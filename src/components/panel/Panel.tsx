@@ -1,7 +1,7 @@
 // Panel privado: cola de revisión (publicar o rechazar facturas) y cifras de la medición anónima.
 // Se entra con Google; el servidor solo responde a los emails de ADMIN_EMAILS.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, type User } from 'firebase/auth'
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut, type User } from 'firebase/auth'
 import { getFunctions, httpsCallable } from 'firebase/functions'
 import { ExternalLink, Check, X, RefreshCw, LogOut, Inbox, BarChart3, TriangleAlert, SquarePlus, Search, MessageSquarePlus, FileText, Clapperboard, Bot, Play } from 'lucide-react'
 import { appFirebase } from '@/lib/firebase'
@@ -61,10 +61,17 @@ const EJEMPLO: Record<string, unknown> = {
 }
 const fn = <A, R>(nombre: string) => (a: A): Promise<R> => DEMO ? new Promise(ok => setTimeout(() => ok(EJEMPLO[nombre] as R), 400)) : httpsCallable<A, R>(getFunctions(appFirebase(), 'europe-west1'), nombre)(a).then(r => r.data)
 const eur = (v: number) => `${v.toLocaleString('es-ES', { maximumFractionDigits: 2 })} €`
-const errorTexto = (e: unknown) => (e as { code?: string })?.code === 'functions/permission-denied' ? 'Esta cuenta no tiene acceso al panel. Entra con la cuenta que pusiste en ADMIN_EMAILS.' : 'No se ha podido cargar. Inténtalo de nuevo.'
+const errorTexto = (e: unknown) => {
+  const x = e as { code?: string; message?: string }
+  if (x?.code === 'functions/permission-denied') return `${x.message || 'Esta cuenta no tiene acceso al panel'}. Sal (botón de arriba a la derecha) y entra con rubenaradillamacias@gmail.com.`
+  if (x?.code === 'functions/unauthenticated') return 'La sesión ha caducado. Sal y vuelve a entrar con Google.'
+  if (x?.code === 'functions/not-found' || x?.code === 'functions/internal') return `El servidor no responde (${x.code.replace('functions/', '')}). Puede que falte hacer el deploy de las funciones.`
+  return `No se ha podido cargar (${x?.code?.replace('functions/', '') || 'sin código'}: ${x?.message || 'error desconocido'}). Inténtalo de nuevo.`
+}
 
 export function Panel() {
   const [usuario, setUsuario] = useState<User | null | undefined>(undefined)
+  const [fallo, setFallo] = useState('')
   const [pestana, setPestana] = useState<'revision' | 'cifras' | 'sectores' | 'videos' | 'agente'>('revision')
   useEffect(() => DEMO ? setUsuario({ email: 'demo@ejemplo.com' } as User) : onAuthStateChanged(getAuth(appFirebase()), setUsuario), [])
   if (usuario === undefined) return <div className="min-h-screen bg-suave" />
@@ -74,7 +81,8 @@ export function Panel() {
         <Logo grande className="justify-center" />
         <h1 className="display mt-10 text-[34px]">Panel privado</h1>
         <p className="mt-3 text-[15px] text-white/60">Entra con tu cuenta de Google para revisar facturas y ver las cifras.</p>
-        <button onClick={() => signInWithPopup(getAuth(appFirebase()), new GoogleAuthProvider()).catch(() => {})} className="pildora mt-8 h-12 w-full bg-melocoton px-6 text-[15px] font-semibold text-azul hover:bg-[#f4b98f]">Entrar con Google</button>
+        <button onClick={() => { setFallo(''); const g = new GoogleAuthProvider(); g.setCustomParameters({ prompt: 'select_account' }); signInWithPopup(getAuth(appFirebase()), g).catch((e: { code?: string; message?: string }) => { if (/popup-blocked|cancelled-popup|operation-not-supported/.test(e?.code ?? '')) signInWithRedirect(getAuth(appFirebase()), g).catch(r => setFallo(String(r?.code || r))); else if (e?.code !== 'auth/popup-closed-by-user') setFallo(`${e?.code || 'error'}${e?.code === 'auth/unauthorized-domain' ? ': añade este dominio en Firebase → Authentication → Configuración → Dominios autorizados' : ''}`) }) }} className="pildora mt-8 h-12 w-full bg-melocoton px-6 text-[15px] font-semibold text-azul hover:bg-[#f4b98f]">Entrar con Google</button>
+        {fallo && <p role="alert" className="mt-4 rounded-[12px] bg-white/10 px-3 py-2 text-[13.5px] text-melocoton">No se ha podido entrar ({fallo}).</p>}
       </div>
     </main>
   )
@@ -87,7 +95,7 @@ export function Panel() {
             {([['revision', Inbox, 'Revisión'], ['agente', Bot, 'Agente'], ['cifras', BarChart3, 'Cifras'], ['videos', Clapperboard, 'Vídeos'], ['sectores', SquarePlus, 'Sectores']] as const).map(([k, I, t]) => (
               <button key={k} role="tab" aria-label={t} aria-selected={pestana === k} onClick={() => setPestana(k)} className={cn('inline-flex h-9 items-center gap-2 rounded-full px-3 text-[14px] font-medium lg:px-4', pestana === k ? 'bg-azul text-white' : 'hover:bg-white')}><I className="h-4 w-4" /><span className="hidden sm:inline">{t}</span></button>))}
           </nav>
-          <span className="ml-auto hidden text-[13px] text-[#8a7f6e] md:block">{usuario.email}</span>
+          <span className="ml-auto hidden max-w-[30vw] truncate text-[13px] text-[#8a7f6e] sm:block">{usuario.email}</span>
           <button onClick={() => signOut(getAuth(appFirebase()))} aria-label="Salir" className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-azul/20 hover:bg-white"><LogOut className="h-4 w-4" /></button>
         </div>
       </header>

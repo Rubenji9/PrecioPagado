@@ -155,7 +155,7 @@ async function gastoIA(db) {
   if (n > TOPE_IA_DIARIO) throw new HttpsError('resource-exhausted', 'Hoy hemos llegado al límite de lecturas automáticas. Prueba mañana o rellénalo a mano.')
 }
 async function avisarGasto(db, ref, n) {
-  const a = ADMINS.value().split(',').map(x => x.trim()).filter(Boolean)[0]
+  const a = ADMINS.value().split(',').map(x => x.trim()).filter(Boolean)[0] || 'rubenaradillamacias@gmail.com'
   if (!a) return
   await enviarEmail(CORREO.value(), a, 'Precio Pagado: la IA va por el 80 % del tope de hoy', plantillaEmail({
     titulo: 'La IA va por el 80 % del tope diario',
@@ -675,8 +675,10 @@ export const avisarPublicada = onDocumentUpdated({ document: 'envios/{id}', regi
 const ADMINS = defineString('ADMIN_EMAILS', { description: 'Emails de Google que pueden entrar al panel, separados por comas' })
 function soloAdmin(req) {
   const t = req.auth?.token
-  const lista = ADMINS.value().split(',').map(x => x.trim().toLowerCase()).filter(Boolean)
-  if (!t?.email || !t.email_verified || !lista.includes(t.email.toLowerCase())) throw new HttpsError('permission-denied', 'Esta cuenta no tiene acceso al panel')
+  // El email del titular va fijo en el código: así el panel no se pierde si el deploy no lee ADMIN_EMAILS
+  const lista = ['rubenaradillamacias@gmail.com', ...ADMINS.value().split(',')].map(x => x.trim().toLowerCase()).filter(Boolean)
+  if (!t?.email) throw new HttpsError('unauthenticated', 'No hay sesión: vuelve a entrar con Google')
+  if (!lista.includes(t.email.toLowerCase())) throw new HttpsError('permission-denied', `La cuenta ${t.email} no tiene acceso al panel`)
 }
 const fecha = v => v?.toDate?.()?.toISOString?.() ?? null
 
@@ -1256,7 +1258,7 @@ export const publicarVideo = onRequest({ region: REGION, secrets: [VIDEOS, INSTA
 
 // Cada vídeo llega por email a quien administra: enlace para descargarlo y el texto listo para copiar (YouTube, TikTok…)
 async function avisarVideo(id, caption, url, permalink) {
-  const a = ADMINS.value().split(',').map(x => x.trim()).filter(Boolean)[0]
+  const a = ADMINS.value().split(',').map(x => x.trim()).filter(Boolean)[0] || 'rubenaradillamacias@gmail.com'
   if (!a) return
   const texto = escapar(caption).replace(/\n/g, '<br>')
   await enviarEmail(CORREO.value(), a, `Reel del ${id.slice(8, 10)}/${id.slice(5, 7)} listo`, plantillaEmail({
@@ -1392,7 +1394,7 @@ async function ejecutarAgente(db, origen = 'programado') {
 
 async function resumenAgente(reg) {
   if (!reg || reg.pausa || (!reg.revisadas && !reg.marcadas)) return
-  const a = ADMINS.value().split(',').map(x => x.trim()).filter(Boolean)[0]
+  const a = ADMINS.value().split(',').map(x => x.trim()).filter(Boolean)[0] || 'rubenaradillamacias@gmail.com'
   if (!a) return
   const etiqueta = { aprobar: 'Publicar', rechazar: 'Rechazar', dudar: 'Dudas', retirada: 'Retirada', marcada: 'Para mirar' }
   const filas = reg.detalle.slice(0, 30).map(x => `<tr><td style="padding:8px 0;border-bottom:1px solid #EADBC5;font-size:14px"><b>${etiqueta[x.decision] || x.decision}</b>${x.aplicado ? ' ✓ hecho' : ''}${x.confianza != null ? ` · ${Math.round(x.confianza * 100)} %` : ''}<br><span style="color:#6b6455">${escapar(x.motivo || '')}</span></td></tr>`).join('')
