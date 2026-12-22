@@ -1139,12 +1139,18 @@ async function tokenInstagram(db) {
 // unificado», que es el que dan las apps nuevas (graph.facebook.com). Se averigua cuál es y la cuenta a la que publicar.
 const IG_FB = 'https://graph.facebook.com/v26.0'
 async function cuentaInstagram(tok) {
+  // Si se ha puesto a mano en Firestore (config/videos.instagramId), se usa esa
+  const fija = (await getFirestore().doc('config/videos').get()).data()?.instagramId
+  if (fija) return { base: IG_FB, id: String(fija) }
   try { const yo = await ig('/me?fields=user_id,username', tok); if (yo.user_id) return { base: IG, id: yo.user_id } } catch { /* no es de ese tipo */ }
   const c = await ig('/me/assigned_instagram_accounts?fields=id,username', tok, {}, IG_FB).catch(() => null)
   if (c?.data?.[0]?.id) return { base: IG_FB, id: c.data[0].id }
   const pags = await ig('/me/accounts?fields=instagram_business_account', tok, {}, IG_FB).catch(() => null)
   const id = pags?.data?.find(p => p.instagram_business_account)?.instagram_business_account?.id
   if (id) return { base: IG_FB, id }
+  // Usuario del sistema de un portfolio comercial: las cuentas de Instagram del portfolio
+  const neg = await ig('/me/businesses?fields=owned_instagram_accounts{id,username},instagram_accounts{id,username}', tok, {}, IG_FB).catch(() => null)
+  for (const b of neg?.data ?? []) { const x = b.owned_instagram_accounts?.data?.[0] || b.instagram_accounts?.data?.[0]; if (x?.id) return { base: IG_FB, id: x.id } }
   throw new Error('El token no da acceso a ninguna cuenta profesional de Instagram')
 }
 const ig = async (ruta, tok, opciones = {}, base = IG) => {
