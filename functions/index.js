@@ -391,7 +391,7 @@ export const impacto = onCall({ region: REGION, maxInstances: 10 }, async req =>
     return { nombre: sinDatosPersonales(t.nombre).slice(0, 80), clave: t.clave || '', precio: t.precio ?? null, publicado, consultas }
   }))
   return {
-    estado: e.estado, sector: e.sector, provincia: e.provincia || '', mes: e.mes ?? null, anio: e.anio ?? null,
+    estado: e.estado === 'retirado' ? 'rechazado' : e.estado, sector: e.sector, provincia: e.provincia || '', mes: e.mes ?? null, anio: e.anio ?? null,
     // Sin número de ticket ni negocio: el id de un envío se deduce de los precios públicos, así que aquí solo va lo que ya es público
     subida: desde.toISOString(), trabajos, consultas: trabajos.reduce((a, t) => a + t.consultas, 0),
   }
@@ -488,7 +488,7 @@ export const avisarPrecio = onDocumentCreated({ document: 'precios/{id}', region
   const nombre = REF.nombres?.[p.sector]?.[p.clave] || p.nombre
   const zona = p.provincia ? REF.provincias[p.provincia]?.nombre : ''
   const rango = await rangoPrecios(db, p.sector, p.clave)
-  const cuando = [zona, p.mes !== null && p.mes !== "" && Number.isInteger(+p.mes) ? `${MESES[+p.mes]} ${p.anio || ''}`.trim() : ''].filter(Boolean).join(' · ')
+  const cuando = [zona, p.mes !== null && p.mes !== "" && Number.isInteger(+p.mes) && MESES[+p.mes - 1] ? `${MESES[+p.mes - 1]} ${p.anio || ''}`.trim() : ''].filter(Boolean).join(' · ')
   // 1) "Avísame cuando haya precios" de este trabajo
   const avisos = await db.collection('avisos').where('sector', '==', p.sector).where('k', '==', p.clave).limit(200).get()
   for (const d of avisos.docs) {
@@ -643,7 +643,7 @@ export const avisarPublicada = onDocumentUpdated({ document: 'envios/{id}', regi
       titulo: 'Tu factura ya está publicada',
       previo: 'Desde hoy tus precios ayudan a otros',
       texto: `La hemos revisado y ya ${n === 1 ? 'está publicado tu precio' : `están publicados tus <b>${n} precios</b>`}, sin tu nombre ni el del negocio. Cada persona que compruebe estos trabajos verá lo que pagaste tú.`,
-      bloque: (ahora.trabajos ?? []).some(t => t.precio > 0) ? bloqueTicket((ahora.trabajos ?? []).filter(t => t.precio > 0).slice(0, 12).map(t => ({ t: t.nombre || 'Trabajo', v: t.precio })), [REF.provincias[ahora.provincia]?.nombre, ahora.mes !== null && ahora.mes !== "" && Number.isInteger(+ahora.mes) ? `${MESES[+ahora.mes]} ${ahora.anio || ''}`.trim() : ''].filter(Boolean).join(' · ')) : '',
+      bloque: (ahora.trabajos ?? []).some(t => t.precio > 0) ? bloqueTicket((ahora.trabajos ?? []).filter(t => t.precio > 0).slice(0, 12).map(t => ({ t: t.nombre || 'Trabajo', v: t.precio })), [REF.provincias[ahora.provincia]?.nombre, ahora.mes !== null && ahora.mes !== "" && Number.isInteger(+ahora.mes) && MESES[+ahora.mes - 1] ? `${MESES[+ahora.mes - 1]} ${ahora.anio || ''}`.trim() : ''].filter(Boolean).join(' · ')) : '',
       boton: 'Ver mi factura', enlace: `${SITIO}/mi-factura/${id}`, secundario: { texto: 'Subir otra factura', enlace: `${SITIO}/subir` },
       baja: `${SITIO}/baja/${d.id}`, motivo: 'Ya hemos borrado tu email: no te escribiremos más por esta factura.',
     }))
@@ -721,6 +721,29 @@ export const panelDecidir = onCall({ region: REGION, maxInstances: 3 }, async re
   const l = await db.doc(`lecturas/${id}`).get()
   await publicar(db, ref, id, e, l.exists ? l.data().huella : null)
   return { estado: 'publicado' }
+})
+
+// Últimas facturas publicadas, para poder retirar alguna (pruebas, errores)
+export const panelPublicadas = onCall({ region: REGION, maxInstances: 3 }, async req => {
+  soloAdmin(req)
+  const q = await getFirestore().collection('envios').where('estado', '==', 'publicado').limit(300).get()
+  return q.docs.map(d => { const e = d.data(); return { id: d.id, sector: e.sector, provincia: e.provincia || '', total: e.total, mes: e.mes, anio: e.anio, revisado: fecha(e.revisado) || fecha(e.creado), trabajos: (e.trabajos ?? []).map(t => ({ nombre: t.nombre, precio: t.precio })) } })
+    .sort((a, b) => String(b.revisado).localeCompare(String(a.revisado))).slice(0, 40)
+})
+// Retirar una factura publicada: se borran sus precios de la web y el envío queda como «retirado»
+export const panelRetirar = onCall({ region: REGION, maxInstances: 3 }, async req => {
+  soloAdmin(req)
+  const id = String(req.data?.id || '')
+  if (!/^[A-Za-z0-9]{15,40}$/.test(id)) throw new HttpsError('invalid-argument', 'Petición no válida')
+  const db = getFirestore(), ref = db.doc(`envios/${id}`), d = await ref.get()
+  if (!d.exists) throw new HttpsError('not-found', 'No existe')
+  const n = Math.max((d.data().trabajos ?? []).length, d.data().publicados ?? 0) + 5
+  const b = db.batch()
+  for (let i = 0; i < n; i++) b.delete(db.doc(`precios/${id}_${i}`))
+  b.update(ref, { estado: 'retirado', retirado: FieldValue.serverTimestamp() })
+  await b.commit()
+  await rehacerResumen(db)
+  return { estado: 'retirado' }
 })
 
 // Seguros y banco: se cuentan juntos en el gráfico diario

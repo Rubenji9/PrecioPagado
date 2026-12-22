@@ -38,6 +38,8 @@ const EJEMPLO: Record<string, unknown> = {
     ideas: { luz: 534, seguros: 412, reclamar: 341, banco: 287, sectores: 263, movil: 198, comunidad: 156, sello: 122 },
     sugerencias: [{ texto: 'Lo que cobra un fisio a domicilio', fecha: new Date().toISOString() }, { texto: 'Precios de ortodoncia invisible', fecha: new Date(Date.now() - 2 * 864e5).toISOString() }] },
   panelDecidir: { estado: 'publicado' },
+  panelRetirar: { estado: 'retirado' },
+  panelPublicadas: [{ id: 'pub1', sector: 'veterinarios', provincia: '41', total: 197.23, mes: 12, anio: 2026, revisado: new Date().toISOString(), trabajos: [{ nombre: 'Consulta general veterinaria', precio: 45.98 }, { nombre: 'Vacuna polivalente', precio: 50.82 }] }, { id: 'pub2', sector: 'dentistas', provincia: '28', total: 145, mes: 12, anio: 2026, revisado: new Date(Date.now() - 864e5).toISOString(), trabajos: [{ nombre: 'Limpieza dental', precio: 60 }, { nombre: 'Empaste', precio: 85 }] }],
   panelSectores: { desde: new Date(Date.now() - 365 * 864e5).toISOString(), recortado: false, lista: [
     { k: 'autoescuela', texto: 'autoescuelas', busquedas: 64, sugerencias: 9, facturas: 3, puntos: 121, ultimo: new Date().toISOString(), ejemplos: [{ nombre: 'Pack de 20 clases prácticas', precio: 640, provincia: '28' }, { nombre: 'Matrícula y teórico', precio: 290, provincia: '28' }] },
     { k: 'optica', texto: 'ópticas', busquedas: 31, sugerencias: 4, facturas: 1, puntos: 53, ultimo: new Date(Date.now() - 3 * 864e5).toISOString(), ejemplos: [{ nombre: 'Gafas progresivas', precio: 420, provincia: '46' }] },
@@ -126,7 +128,39 @@ function Revision() {
             </div>
           </li>))}
       </ul>
+      <Publicadas />
     </section>
+  )
+}
+
+// Últimas publicadas: por si hay que retirar alguna (una prueba, un error)
+type Publicada = { id: string; sector: string; provincia: string; total: number; mes: number; anio: number; revisado: string; trabajos: { nombre: string; precio: number }[] }
+function Publicadas() {
+  const [lista, setLista] = useState<Publicada[] | null>(null), [error, setError] = useState(''), [seguro, setSeguro] = useState(''), [ocupado, setOcupado] = useState('')
+  useEffect(() => { fn<object, Publicada[]>('panelPublicadas')({}).then(setLista).catch(e => setError(errorTexto(e))) }, [])
+  const retirar = async (id: string) => {
+    if (seguro !== id) { setSeguro(id); return }
+    setOcupado(id)
+    try { await fn<{ id: string }, { estado: string }>('panelRetirar')({ id }); setLista(l => l?.filter(x => x.id !== id) ?? null) }
+    catch (e) { setError((e as Error).message || 'No se ha podido.') } finally { setOcupado(''); setSeguro('') }
+  }
+  return (
+    <div className="mt-12">
+      <h2 className="display text-[26px]">Publicadas hace poco</h2>
+      <p className="mt-1 text-[15px] text-[#6b6455]">Si alguna es una prueba o tiene un error, retírala: sus precios desaparecen de la web.</p>
+      {error && <p className="mt-3 text-[14px] text-[#b3412a]">{error}</p>}
+      {!lista ? <p className="mt-4 text-[14px] text-[#8a7f6e]">Cargando…</p> : !lista.length ? <p className="mt-4 text-[14px] text-[#8a7f6e]">Todavía no hay ninguna.</p> :
+        <ul className="mt-4 divide-y divide-[#eadfce] overflow-hidden rounded-[22px] bg-white ring-1 ring-[#eadfce]">
+          {lista.map(p => (
+            <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+              <div className="min-w-0">
+                <p className="text-[15px] font-semibold">{p.trabajos.map(t => t.nombre).slice(0, 2).join(' · ')}{p.trabajos.length > 2 ? ` y ${p.trabajos.length - 2} más` : ''}</p>
+                <p className="text-[13px] text-[#8a7f6e]">{p.sector} · {p.total?.toLocaleString('es-ES', { maximumFractionDigits: 2 })} € · {p.mes}/{p.anio} · publicada {p.revisado ? new Date(p.revisado).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) : ''}</p>
+              </div>
+              <button onClick={() => retirar(p.id)} disabled={!!ocupado} className={cn('pildora h-10 px-4 text-[14px] disabled:opacity-50', seguro === p.id ? 'bg-[#E2774A] text-white' : 'ring-1 ring-azul/20 hover:bg-suave')}>{ocupado === p.id ? 'Retirando…' : seguro === p.id ? '¿Seguro? Retirar' : 'Retirar'}</button>
+            </li>))}
+        </ul>}
+    </div>
   )
 }
 

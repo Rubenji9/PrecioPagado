@@ -157,7 +157,7 @@ window.pintar = function (t) {
   G.escenas.forEach((e, i) => {
     const n = nodos[i], d = e.fin - e.ini, l = t - e.ini
     barras[i].style.width = `${clamp(l / d) * 100}%`
-    const vis = l >= -0.01 && l < d
+    const ultima = i === G.escenas.length - 1, vis = l >= -0.01 && (l < d || ultima)
     if (!vis) { n.el.style.opacity = 0; n.el.style.visibility = 'hidden'; return }
     n.el.style.visibility = 'visible'
     const ent = ease(l / .45), sal = i === G.escenas.length - 1 ? 0 : clamp((l - (d - .3)) / .3)

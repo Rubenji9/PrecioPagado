@@ -66,7 +66,7 @@ export function elegirTema({ publicados, recientes, historial, nombres, sectores
   for (const p of recientes) {
     const e = trab.get(`${p.sector}/${p.clave}`); const st = e && estad(e.vs)
     if (!st || st.n < 5 || usado(`hoy:${p.id}`) >= 0) continue
-    opciones.push({ tipo: 'hoy', clave: `hoy:${p.id}`, peso: 6, s: p.sector, k: p.clave, nombre: nombre(p.sector, p.clave), precio: p.precio, lugar: provincias?.[p.provincia]?.nombre || '', cuando: p.mes != null && p.mes !== '' ? `${MESES[+p.mes]} ${p.anio || ''}`.trim() : '', st })
+    opciones.push({ tipo: 'hoy', clave: `hoy:${p.id}`, peso: 6, s: p.sector, k: p.clave, nombre: nombre(p.sector, p.clave), precio: p.precio, lugar: provincias?.[p.provincia]?.nombre || '', cuando: MESES[+p.mes - 1] ? `${MESES[+p.mes - 1]} ${p.anio || ''}`.trim() : '', st })
   }
   // 2) Rango y extremos de trabajos con suficientes precios
   for (const [c, e] of trab) {
