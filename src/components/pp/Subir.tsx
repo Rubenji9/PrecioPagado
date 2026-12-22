@@ -1,4 +1,4 @@
-import { url, enlaceCompleto } from '@/lib/ruta'
+import { url } from '@/lib/ruta'
 import { pendienteBanco, cuentaDeLectura, BANCO_ACTIVO } from '@/lib/banco'
 import { analizarRenovacion } from '@/lib/renovacion'
 import { ResultadoRenovacion } from './Renovacion'
@@ -66,7 +66,6 @@ export function Subir() {
   const antes = useRef(lectura), [imprimir, setImprimir] = useState(false), impresora = useRef<HTMLDivElement>(null)
   useEffect(() => { if (imprimir) setTimeout(() => impresora.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60) }, [imprimir])
   useEffect(() => { if (antes.current === 'leyendo' && lectura === 'listo' && !matchMedia('(prefers-reduced-motion: reduce)').matches) setImprimir(true); antes.current = lectura }, [lectura])
-  const [copiado, setCopiado] = useState(false)
   const [arr, setArr] = useState(false), [error, setError] = useState(''), [enviando, setEnviando] = useState(false)
   const [retomado, setRetomado] = useState(() => hayBorrador() && !hecho)
   // Una vez enviada, al salir de la página se empieza de cero la próxima vez

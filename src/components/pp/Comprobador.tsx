@@ -1,4 +1,4 @@
-import { url, rutaActual } from '@/lib/ruta'
+import { rutaActual } from '@/lib/ruta'
 import { pendienteSeguros, ASESOR_ACTIVO } from '@/lib/asesorSeguros'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'

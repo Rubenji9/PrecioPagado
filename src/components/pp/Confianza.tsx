@@ -1,6 +1,6 @@
 // Piezas para que se vea qué hacemos con los datos: el ejemplo de factura tapada (antes / después),
 // la foto de la factura que sube la persona (difuminada, nunca se publica) y cómo se calcula un resultado.
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { EyeOff, Eye, FileText, ShieldCheck, ChevronDown, Mail, ScanLine } from 'lucide-react'
 import { TITULAR } from './Legal'
 import { cn } from '@/lib/utils'
