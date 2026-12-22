@@ -1,0 +1,16 @@
+@font-face { font-family: Geist; src: url(fuentes/Geist-Medium.woff2); font-weight: 500 }
+@font-face { font-family: Geist; src: url(fuentes/Geist-SemiBold.woff2); font-weight: 600 }
+@font-face { font-family: Archivo; src: url(fuentes/archivo.woff2); font-weight: 100 900; font-stretch: 62% 125% }
+* { margin: 0; box-sizing: border-box }
+body { width: 1920px; height: 1080px; background: #F6F0E6; color: #1F2A48; font-family: Geist, sans-serif; padding: 60px 70px; position: relative }
+h1 { font-family: Archivo; font-stretch: 108%; font-weight: 800; font-size: 46px; letter-spacing: -.02em }
+.sub { font-size: 22px; color: #6b6455; margin-top: 8px }
+.caja { position: absolute; background: #fff; border: 2px solid #1F2A48; border-radius: 18px; padding: 18px 22px; font-size: 19px; line-height: 1.35 }
+.caja b { display: block; font-size: 22px; margin-bottom: 6px }
+.caja small { display: block; color: #6b6455; font-size: 16px; margin-top: 6px }
+.oscura { background: #1F2A48; color: #F6F0E6; border-color: #1F2A48 } .oscura small { color: rgba(246,240,230,.7) }
+.yt { border-color: #FF0000; border-width: 3px }
+.zona { position: absolute; border: 2px dashed #b9a88d; border-radius: 26px }
+.zona span { position: absolute; top: -16px; left: 24px; background: #F6F0E6; padding: 0 10px; font-size: 18px; font-weight: 600; color: #8a7f6e }
+svg { position: absolute; inset: 0; pointer-events: none }
+.nota { position: absolute; left: 70px; right: 70px; bottom: 46px; font-size: 18px; color: #4a4538; background: #fff; border-radius: 14px; padding: 14px 20px; border: 1px solid #EADBC5 }

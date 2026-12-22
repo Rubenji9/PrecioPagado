@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="comun.css">
+<h1>Precio Pagado Reels — user flows</h1>
+<div class="sub">The only “user” of the API client is the owner of the Precio Pagado channel. Viewers just watch the Shorts on YouTube.</div>
+<div class="zona" style="left:70px;top:190px;width:1780px;height:300px"><span>A · One-time authorization by the channel owner</span></div>
+<div class="caja" style="left:110px;top:250px;width:310px"><b>1. Run youtube-token.mjs</b>On the owner’s computer</div>
+<div class="caja" style="left:480px;top:250px;width:330px"><b>2. Google consent screen</b>Owner picks the Precio Pagado channel and grants youtube.upload</div>
+<div class="caja" style="left:870px;top:250px;width:330px"><b>3. Refresh token</b>Returned to the local script (loopback 127.0.0.1)</div>
+<div class="caja oscura" style="left:1260px;top:250px;width:540px"><b>4. Stored as encrypted GitHub secret</b>Never in the code or the website<small>Revocable any time at myaccount.google.com/permissions</small></div>
+<div class="zona" style="left:70px;top:540px;width:1780px;height:300px"><span>B · Daily automated upload</span></div>
+<div class="caja oscura" style="left:110px;top:600px;width:310px"><b>1. Daily schedule</b>GitHub Actions starts the job</div>
+<div class="caja" style="left:480px;top:600px;width:330px"><b>2. Script of the day</b>From our own price data</div>
+<div class="caja" style="left:870px;top:600px;width:330px"><b>3. Video rendered</b>Vertical, 20–30 s, Spanish voice-over</div>
+<div class="caja yt" style="left:1260px;top:600px;width:540px"><b>4. videos.insert → public Short</b>Title, description with link to preciopagado.es, tags<small>Viewers watch it on youtube.com/@PrecioPagado</small></div>
+<svg viewBox="0 0 1920 1080"><defs><marker id="f" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#1F2A48"/></marker></defs>
+<g stroke="#1F2A48" stroke-width="3" fill="none" marker-end="url(#f)"><path d="M420 300 L478 300"/><path d="M810 300 L868 300"/><path d="M1200 300 L1258 300"/><path d="M420 650 L478 650"/><path d="M810 650 L868 650"/><path d="M1200 650 L1258 650"/>
+<path d="M1530 395 C1530 470 265 470 265 598" stroke-dasharray="10 8"/></g></svg>
+<div class="nota"><b>Revocation:</b> if the owner removes “Precio Pagado” at myaccount.google.com/permissions, the next daily job fails to refresh the token, no upload happens, and the secret is deleted within 7 days. Questions: hola@preciopagado.es</div>

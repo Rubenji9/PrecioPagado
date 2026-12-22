@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="comun.css">
+<h1>Precio Pagado Reels — architecture</h1>
+<div class="sub">One automated upload per day to our own YouTube channel (youtube.com/@PrecioPagado). API client: “Precio Pagado Reels”.</div>
+<div class="zona" style="left:70px;top:190px;width:600px;height:700px"><span>GitHub Actions (private repo, daily schedule)</span></div>
+<div class="zona" style="left:740px;top:190px;width:560px;height:700px"><span>Google Cloud / Firebase project (preciopagado-bc090)</span></div>
+<div class="zona" style="left:1370px;top:190px;width:480px;height:700px"><span>Publishing destinations</span></div>
+<div class="caja oscura" style="left:110px;top:240px;width:520px"><b>1 · Scheduler (cron, once a day)</b>Starts the job hacer.mjs<small>Encrypted secrets: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN</small></div>
+<div class="caja" style="left:110px;top:430px;width:520px"><b>3 · Video rendering</b>HTML template + Playwright frames + ffmpeg (1080×1920), Spanish voice-over (Edge TTS)<small>Only public, aggregated price data. No personal data.</small></div>
+<div class="caja yt" style="left:110px;top:640px;width:520px"><b>4 · YouTube upload (youtube.mjs)</b>OAuth 2.0 refresh → access token<br>videos.insert, resumable upload<small>Scope: youtube.upload only · ~1,600 quota units/day</small></div>
+<div class="caja" style="left:780px;top:240px;width:480px"><b>2 · guionVideo (Cloud Function)</b>Picks the topic of the day from our price database (Firestore) and writes the script<small>Returns scenes + caption. No YouTube data involved.</small></div>
+<div class="caja" style="left:780px;top:480px;width:480px"><b>Firestore</b>Published prices (anonymous) and a log of generated videos</div>
+<div class="caja" style="left:780px;top:660px;width:480px"><b>publicarVideo (Cloud Function)</b>Stores the MP4 for 7 days and publishes it on Instagram</div>
+<div class="caja yt" style="left:1410px;top:520px;width:400px"><b>YouTube Data API v3</b>Short published on youtube.com/@PrecioPagado</div>
+<div class="caja" style="left:1410px;top:720px;width:400px"><b>Instagram</b>Same video as a Reel</div>
+<div class="caja" style="left:1410px;top:240px;width:400px"><b>preciopagado.es</b>Website with the prices; the video links back to it<small>Privacy policy: preciopagado.es/privacidad</small></div>
+<svg viewBox="0 0 1920 1080"><defs><marker id="f" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#1F2A48"/></marker></defs>
+<g stroke="#1F2A48" stroke-width="3" fill="none" marker-end="url(#f)">
+<path d="M630 300 C700 300 720 300 778 300"/><path d="M1020 380 C1020 420 1020 440 1020 478"/>
+<path d="M778 330 C700 330 700 470 632 470"/><path d="M600 586 L600 638"/>
+<path d="M520 798 L520 860 L1330 860 L1330 590 L1406 590" stroke-linejoin="round"/><path d="M632 760 C700 760 720 720 778 720"/><path d="M1260 730 C1320 730 1340 780 1408 780"/></g></svg>
+<div class="nota"><b>Data:</b> we never read, store or share YouTube user or viewer data. The only YouTube-related item we keep is the OAuth refresh token of our own channel, stored as an encrypted GitHub secret; it is deleted within 7 days if access is revoked at myaccount.google.com/permissions.</div>
