@@ -5,7 +5,8 @@ import asyncio, json, sys, os, subprocess
 import edge_tts
 
 async def una(texto, ruta, voz):
-    com = edge_tts.Communicate(texto, voz, rate='+8%', boundary='WordBoundary')
+    # Ritmo y tono configurables (variables PP_RITMO y PP_TONO en GitHub)
+    com = edge_tts.Communicate(texto, voz, rate=os.environ.get('PP_RITMO') or '+18%', pitch=os.environ.get('PP_TONO') or '+2Hz', boundary='WordBoundary')
     palabras = []
     with open(ruta, 'wb') as f:
         async for c in com.stream():

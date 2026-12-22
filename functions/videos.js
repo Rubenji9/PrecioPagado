@@ -208,7 +208,7 @@ export function herramientaGuion(n) {
 export function promptGuion(t, e) {
   return `Eres guionista de Reels para Precio Pagado, una web española que enseña lo que de verdad paga la gente por servicios (talleres, dentistas, veterinarios, cerrajeros…) a partir de facturas reales, sin nombres de negocios.
 
-Escribe un Reel de 15 a 25 segundos. Español de España, cercano y directo, sin sonar a anuncio. Nada de "¡Hola!" ni "en este vídeo". La primera frase tiene que enganchar (una pregunta o un dato que sorprenda). Sin exagerar ni asustar: los datos hablan solos.
+Escribe un Reel de 15 a 25 segundos. Español de España, con el tono de un creador de contenido de consumo: cercano, con energía y algo de chispa, como si se lo contaras a un amigo. Frases muy cortas, de 4 a 10 palabras, con ritmo; alguna pregunta directa al que mira («¿Tú cuánto pagaste?»). Nada de "¡Hola!" ni "en este vídeo". La primera frase tiene que enganchar en el primer segundo (una pregunta o un dato que sorprenda). Sin exagerar ni asustar: los datos hablan solos.
 
 Reglas:
 - Usa SOLO estos hechos. No inventes cifras, porcentajes, fechas ni lugares. Si un número no está aquí, no lo pongas.

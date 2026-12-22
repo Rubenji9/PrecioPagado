@@ -1,0 +1,31 @@
+# Prueba de voces: genera un audio con cada voz disponible en español (de España y multilingües) a dos velocidades.
+# Se descarga al terminar (Artifacts → voces). Para elegir una: Settings → Secrets and variables → Actions → Variables:
+# PP_VOZ (p. ej. es-ES-XimenaNeural), PP_RITMO (p. ej. +20%) y PP_TONO (p. ej. +2Hz).
+name: Probar voces
+on:
+  workflow_dispatch:
+    inputs:
+      frase: { description: 'Frase de prueba', default: '¿Cuánto cuesta abrir una puerta? La mitad de la gente paga entre 60 y 115 euros. ¡Pero hay quien ha pagado 400! ¿Tú cuánto pagaste? Compruébalo gratis en precio pagado punto es.' }
+jobs:
+  voces:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q edge-tts
+      - name: Generar audios
+        env:
+          FRASE: ${{ github.event.inputs.frase }}
+        run: |
+          mkdir voces
+          edge-tts --list-voices > lista.txt
+          VOCES=$(awk 'NR>2 {print $1}' lista.txt | grep -E '^es-ES-|Multilingual' | grep -E '^es-|en-US-(Andrew|Ava|Brian|Emma)|fr-FR-(Vivienne|Remy)|it-IT-(Giuseppe|Isabella)|de-DE-(Seraphina|Florian)')
+          for v in $VOCES; do
+            for r in +10% +25%; do
+              edge-tts --voice "$v" --rate="$r" --pitch=+2Hz --text "$FRASE" --write-media "voces/${v}_ritmo${r/+/}.mp3" || true
+            done
+          done
+          ls voces
+      - uses: actions/upload-artifact@v4
+        with: { name: voces, path: voces/*.mp3, retention-days: 7 }

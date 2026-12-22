@@ -39,6 +39,9 @@ jobs:
       - name: Hacer y publicar el reel
         env:
           PP_CLAVE: ${{ secrets.PP_CLAVE }}
+          PP_VOZ: ${{ vars.PP_VOZ }}
+          PP_RITMO: ${{ vars.PP_RITMO }}
+          PP_TONO: ${{ vars.PP_TONO }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
