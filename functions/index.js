@@ -1140,8 +1140,14 @@ async function tokenInstagram(db) {
 const IG_FB = 'https://graph.facebook.com/v26.0'
 async function cuentaInstagram(tok) {
   // Si se ha puesto a mano en Firestore (config/videos.instagramId), se usa esa
-  const fija = (await getFirestore().doc('config/videos').get()).data()?.instagramId
-  if (fija) return { base: IG_FB, id: String(fija).trim() }
+  const fija = String((await getFirestore().doc('config/videos').get()).data()?.instagramId || '').trim()
+  if (fija) {
+    // Puede ser el número de la cuenta de Instagram o el de la página de Facebook vinculada: si es la página, se saca la cuenta
+    const o = await ig(`/${fija}?fields=instagram_business_account,connected_instagram_account,username`, tok, {}, IG_FB).catch(() => null)
+    const de = o?.instagram_business_account?.id || o?.connected_instagram_account?.id
+    if (de) return { base: IG_FB, id: de }
+    if (o?.username) return { base: IG_FB, id: fija }
+  }
   const fallos = []
   const prueba = async (nombre, f) => { try { return await f() } catch (e) { fallos.push(`${nombre}: ${e.message}`); return null } }
   const yo = await prueba('inicio de Instagram', () => ig('/me?fields=user_id,username', tok))
