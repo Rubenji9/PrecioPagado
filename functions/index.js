@@ -1119,7 +1119,7 @@ const ig = async (ruta, tok, opciones = {}) => {
   return j
 }
 
-export const publicarVideo = onRequest({ region: REGION, secrets: [VIDEOS, INSTAGRAM], timeoutSeconds: 540, memory: '1GiB', maxInstances: 2 }, async (req, res) => {
+export const publicarVideo = onRequest({ region: REGION, secrets: [VIDEOS, INSTAGRAM, CORREO], timeoutSeconds: 540, memory: '1GiB', maxInstances: 2 }, async (req, res) => {
   if (req.method !== 'POST' || !claveVideos(req)) { res.status(403).send('No autorizado'); return }
   const id = String(req.query.id || '')
   if (!/^\d{4}-\d{2}-\d{2}-\d$/.test(id)) { res.status(400).send('id no válido'); return }
@@ -1135,7 +1135,7 @@ export const publicarVideo = onRequest({ region: REGION, secrets: [VIDEOS, INSTA
   await ref.update({ estado: 'subido', url })
   // 2) Instagram
   const token = await tokenInstagram(db)
-  if (!token) { await ref.update({ estado: 'listo' }); res.json({ ok: true, instagram: false, url }); return }
+  if (!token) { await ref.update({ estado: 'listo' }); await avisarVideo(id, v.caption, url, ''); res.json({ ok: true, instagram: false, url }); return }
   try {
     const yo = await ig('/me?fields=user_id,username', token)
     const c = await ig(`/${yo.user_id}/media`, token, { method: 'POST', body: JSON.stringify({ media_type: 'REELS', video_url: url, caption: v.caption, share_to_feed: true }) })
@@ -1149,12 +1149,28 @@ export const publicarVideo = onRequest({ region: REGION, secrets: [VIDEOS, INSTA
     const m = await ig(`/${yo.user_id}/media_publish`, token, { method: 'POST', body: JSON.stringify({ creation_id: c.id }) })
     const info = await ig(`/${m.id}?fields=permalink`, token).catch(() => ({}))
     await ref.update({ estado: 'publicado', ig: m.id, permalink: info.permalink || '', publicado: FieldValue.serverTimestamp() })
+    await avisarVideo(id, v.caption, url, info.permalink || '')
     res.json({ ok: true, permalink: info.permalink || '' })
   } catch (err) {
     await ref.update({ estado: 'error', error: String(err.message).slice(0, 300) })
     console.error(err); res.status(502).send(String(err.message))
   }
 })
+
+// Cada vídeo llega por email a quien administra: enlace para descargarlo y el texto listo para copiar (YouTube, TikTok…)
+async function avisarVideo(id, caption, url, permalink) {
+  const a = ADMINS.value().split(',').map(x => x.trim()).filter(Boolean)[0]
+  if (!a) return
+  const texto = escapar(caption).replace(/\n/g, '<br>')
+  await enviarEmail(CORREO.value(), a, `Reel del ${id.slice(8, 10)}/${id.slice(5, 7)} listo`, plantillaEmail({
+    titulo: permalink ? 'El reel de hoy ya está en Instagram' : 'El reel de hoy está listo',
+    previo: 'Descárgalo y súbelo a YouTube Shorts',
+    texto: permalink ? 'Ya se ha publicado en Instagram. Descárgalo para subirlo también a YouTube Shorts (o TikTok) con este texto.' : 'Descárgalo y súbelo a YouTube Shorts (o a Instagram mientras no se publique solo) con este texto. El enlace dura 7 días.',
+    bloque: bloqueNota(`<b>Texto para la publicación</b><br><br>${texto}<br><br><span style="color:#8a7f6e">En YouTube, añade #Shorts al final del título.</span>`),
+    boton: 'Descargar el vídeo', enlace: url, ...(permalink ? { secundario: { texto: 'Verlo en Instagram', enlace: permalink } } : {}),
+    motivo: 'Aviso interno de los vídeos diarios de Precio Pagado.',
+  })).catch(e => console.warn('No se pudo avisar del vídeo', e.message))
+}
 
 // El token de Instagram dura 60 días: cada semana se cambia por uno nuevo y se guarda en privado/instagram
 export const renovarInstagram = onSchedule({ schedule: 'every monday 05:00', timeZone: 'Europe/Madrid', region: REGION, secrets: [INSTAGRAM] }, async () => {
