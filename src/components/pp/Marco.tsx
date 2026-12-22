@@ -248,6 +248,10 @@ export function Pie() {
           <nav aria-label="Legal"><p className={titulo}>Legal</p><ul className={col}>
             <li><a className={enl} href={url('aviso-legal')}>Aviso legal</a></li><li><a className={enl} href={url('privacidad')}>Privacidad</a></li><li><a className={enl} href={url('cookies')}>Cookies</a></li>
           </ul>
+            <a href="https://www.youtube.com/@PrecioPagado" target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex items-center gap-2.5 rounded-full bg-white/[.07] px-4 py-2.5 text-[14px] font-medium text-white/90 ring-1 ring-white/10 transition-colors hover:bg-white/[.12]">
+              <svg viewBox="0 0 28 20" className="h-[16px] w-[22px]" aria-hidden><rect width="28" height="20" rx="5.5" fill="#FF0000" /><path d="M11.2 5.8v8.4l7.2-4.2z" fill="#fff" /></svg>
+              Vídeos en YouTube
+            </a>
             <p className="mt-8 text-[13px] leading-relaxed text-white/45">{GA_ID ? 'Sin publicidad.' : 'Sin cookies, sin publicidad.'} Las facturas se borran a los 30 días.</p>
             {GA_ID && <button type="button" onClick={abrirAvisoCookies} className="mt-3 text-[13px] text-white/65 underline underline-offset-4 hover:text-white">Configurar cookies</button>}
           </nav>
