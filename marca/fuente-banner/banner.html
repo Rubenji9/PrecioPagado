@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: Archivo; src: url(../../videos/fuentes/archivo.woff2); font-weight: 100 900; font-stretch: 62% 125% }
+@font-face { font-family: Geist; src: url(../../videos/fuentes/Geist-Medium.woff2); font-weight: 500 }
+@font-face { font-family: Geist; src: url(../../videos/fuentes/Geist-SemiBold.woff2); font-weight: 600 }
+* { margin: 0; box-sizing: border-box }
+body { width: 2560px; height: 1440px; background: #172038; overflow: hidden; position: relative; font-family: Geist, sans-serif; color: #F6F0E6 }
+.puntos { position: absolute; inset: 0; background-image: radial-gradient(rgba(246,240,230,.08) 3px, transparent 3.6px); background-size: 48px 48px }
+.luz { position: absolute; width: 1400px; height: 1400px; border-radius: 50%; filter: blur(160px) }
+.zona { position: absolute; left: 507px; top: 508px; width: 1546px; height: 423px; display: flex; align-items: center; justify-content: center; gap: 60px }
+.zona img { width: 290px; height: 290px; flex: none; transform: rotate(-4deg) }
+h1 { font-family: Archivo; font-stretch: 112%; font-weight: 800; font-size: 150px; white-space: nowrap; letter-spacing: -.045em; line-height: .9 }
+p { font-size: 54px; font-weight: 500; margin-top: 26px; color: rgba(246,240,230,.78) }
+p b { color: #F0A979; font-weight: 600 }
+.url { position: absolute; right: 507px; top: 958px; font-size: 40px; font-weight: 600; color: #F0A979; letter-spacing: .01em }
+.etiquetas { position: absolute; inset: 0 }
+.etiquetas span { position: absolute; font-family: Archivo; font-stretch: 112%; font-weight: 800; color: rgba(246,240,230,.07); font-size: 120px; letter-spacing: -.03em; white-space: nowrap }
+</style></head><body>
+<div class="luz" style="left:-300px;top:-700px;background:rgba(240,169,121,.22)"></div>
+<div class="luz" style="right:-400px;bottom:-800px;background:rgba(43,58,102,.9)"></div>
+<div class="puntos"></div>
+<div class="etiquetas">
+  <span style="left:80px;top:120px">1.200 €</span><span style="left:820px;top:70px">85 €</span><span style="left:1500px;top:150px">450 €</span><span style="left:2150px;top:60px">38 €</span>
+  <span style="left:160px;top:1160px">690 €</span><span style="left:900px;top:1230px">2.437 €</span><span style="left:1700px;top:1180px">115 €</span><span style="left:2280px;top:1260px">60 €</span>
+</div>
+<div class="zona"><img src="etiqueta.png"><div><h1>precio pagado</h1><p>Lo que de verdad paga la gente.</p><p style="margin-top:10px;font-size:46px"><b>preciopagado.es</b> · facturas reales, sin nombres</p></div></div>
+
+</body></html>
