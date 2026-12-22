@@ -1,0 +1,6 @@
+{ "id": "ejemplo-cerrajero", "tipo": "temporada", "escenas": [
+  { "tipo": "gancho", "texto": "Te dejas las llaves dentro en Navidad", "voz": "Nochebuena, cierras la puerta… y las llaves se quedan dentro. ¿Cuánto te va a cobrar el cerrajero?" },
+  { "tipo": "rango", "nombre": "Abrir una puerta", "n": 10, "min": 35, "p25": 60, "med": 85, "p75": 115, "max": 400, "texto": "Lo que paga la gente", "voz": "Con diez precios reales: la mitad de la gente paga entre 60 € y 115 €." },
+  { "tipo": "comparar", "items": [{ "t": "Lo más barato", "v": 35 }, { "t": "Lo normal", "v": 85 }, { "t": "Lo más caro", "v": 400 }], "texto": "Por abrir la misma puerta", "voz": "Lo normal son 85 €. Pero hay quien ha pagado 400 € por lo mismo." },
+  { "tipo": "cierre", "texto": "Pregunta el precio antes de que abra", "voz": "Antes de que toque la cerradura, pregunta el precio y compáralo en precio pagado punto es." }
+], "caption": "Nochebuena, llaves dentro y un cerrajero al teléfono. ¿Cuánto es normal pagar? La mitad de la gente paga entre 60 € y 115 € por abrir una puerta… y hay quien ha pagado 400 €. Pregunta el precio antes de que empiece y compáralo gratis en preciopagado.es (enlace en el perfil).", "hashtags": ["cerrajero", "navidad", "ahorro", "consumo", "preciopagado"] }

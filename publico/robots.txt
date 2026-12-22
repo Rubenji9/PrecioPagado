@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /mi-factura/
+Disallow: /mis-facturas
+Disallow: /baja/
+Disallow: /panel
+
+Sitemap: https://preciopagado.es/sitemap.xml

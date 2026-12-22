@@ -1,0 +1,15 @@
+rules_version = '2';
+// Las facturas solo se pueden subir: PDF, JPG, PNG o WEBP, de hasta 10 MB, en facturas/<id>/factura.<ext>.
+// Nadie puede verlas ni cambiarlas desde la web: solo las leen las funciones del servidor y el panel.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /facturas/{id}/{fichero} {
+      allow read, update, delete: if false;
+      allow create: if id.matches('^[A-Za-z0-9]{15,40}$')
+        && fichero.matches('^factura\\.(pdf|jpg|jpeg|png|webp)$')
+        && request.resource.size > 0 && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType in ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+    }
+    match /{all=**} { allow read, write: if false; }
+  }
+}

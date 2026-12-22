@@ -1,0 +1,130 @@
+// Fabrica un Reel de Precio Pagado y lo manda a publicar.
+//   node hacer.mjs                      → pide el guion al servidor (turno 0), hace el vídeo y lo publica
+//   node hacer.mjs --turno 1            → segundo vídeo del día (solo si el servidor tiene 2 o más al día)
+//   node hacer.mjs --guion g.json       → usa un guion local (para pruebas)
+//   node hacer.mjs --sin-publicar       → hace el vídeo y no lo sube
+// Variables: PP_URL (https://europe-west1-preciopagado-bc090.cloudfunctions.net), PP_CLAVE (clave de vídeos),
+//            PP_WEB (https://preciopagado.es), PP_VOZ (es-ES-ElviraNeural)
+import { chromium } from 'playwright'
+import { spawn, execFileSync } from 'node:child_process'
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const AQUI = dirname(fileURLToPath(import.meta.url))
+const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d }
+const tiene = k => process.argv.includes(k)
+const URLF = process.env.PP_URL || 'https://europe-west1-preciopagado-bc090.cloudfunctions.net'
+const CLAVE = process.env.PP_CLAVE || ''
+const WEB = process.env.PP_WEB || 'https://preciopagado.es'
+const VOZ = process.env.PP_VOZ || 'es-ES-ElviraNeural'
+const FPS = 30
+const TMP = join(AQUI, 'salida'); mkdirSync(TMP, { recursive: true })
+const log = (...x) => console.log(new Date().toISOString().slice(11, 19), ...x)
+
+// Duración mínima de cada tipo de escena (s): lo que tardan sus animaciones en leerse
+const MIN = { gancho: 2.4, precio: 3.2, rango: 4.4, comparar: 3.8, veredicto: 2.2, lista: 4.2, movil: 5.5, factura: 4.4, cierre: 3.2 }
+
+async function pedirGuion() {
+  if (arg('--guion')) return JSON.parse(readFileSync(arg('--guion'), 'utf8'))
+  const r = await fetch(`${URLF}/guionVideo`, { method: 'POST', headers: { 'x-clave': CLAVE, 'Content-Type': 'application/json' }, body: JSON.stringify({ turno: Number(arg('--turno', 0)) }) })
+  if (r.status === 204) { log('Hoy no toca vídeo en este turno.'); process.exit(0) }
+  if (!r.ok) throw new Error(`guionVideo ${r.status}: ${await r.text()}`)
+  return r.json()
+}
+
+function voz(escenas) {
+  writeFileSync(join(TMP, 'voz.json'), JSON.stringify(escenas.map((e, i) => ({ i, texto: e.voz || '' }))))
+  try {
+    const py = existsSync(join(AQUI, '.venv/bin/python')) ? join(AQUI, '.venv/bin/python') : 'python3'
+    return JSON.parse(execFileSync(py, [join(AQUI, 'voz.py'), join(TMP, 'voz.json'), TMP, VOZ], { encoding: 'utf8', maxBuffer: 1e7 }))
+  } catch (e) { log('Sin voz (sigue sin ella):', String(e.message).split('\n')[0]); return null }
+}
+
+// Captura de la web en un móvil para las escenas "movil"
+async function capturas(navegador, escenas) {
+  for (const e of escenas.filter(x => x.tipo === 'movil' && x.ruta)) {
+    try {
+      const p = await navegador.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
+      await p.goto(WEB + e.ruta, { waitUntil: 'networkidle', timeout: 40000 })
+      await p.getByRole('button', { name: /rechazar/i }).first().click({ timeout: 3000 }).catch(() => {})
+      await p.waitForTimeout(1500)
+      const b = await p.screenshot({ type: 'jpeg', quality: 85, fullPage: true, clip: { x: 0, y: 0, width: 390, height: 2000 } }).catch(() => p.screenshot({ type: 'jpeg', quality: 85 }))
+      e.img = `data:image/jpeg;base64,${b.toString('base64')}`
+      await p.close()
+    } catch (err) { log('No se pudo capturar', e.ruta, err.message) }
+  }
+  // Si no hay captura, la escena pasa a ser texto (mejor que un móvil en blanco)
+  for (const e of escenas) if (e.tipo === 'movil' && !e.img) { e.tipo = 'gancho'; e.texto = e.texto || 'preciopagado.es' }
+}
+
+async function main() {
+  const guion = await pedirGuion()
+  const id = guion.id || `prueba-${Date.now()}`
+  log('Guion', id, guion.tipo || '', '·', guion.escenas.map(e => e.tipo).join(' → '))
+
+  // 1) Voz y tiempos de cada escena
+  const v = tiene('--sin-voz') ? null : voz(guion.escenas)
+  let t = 0.25
+  const palabras = []
+  guion.escenas.forEach((e, i) => {
+    const habla = v?.[i]?.dur || (e.voz ? e.voz.split(/\s+/).length / 2.7 : 0)
+    e.ini = t; e.fin = t + Math.max(MIN[e.tipo] || 3, habla + 0.55)
+    if (v?.[i]) { e.audio = v[i].audio; v[i].palabras.forEach(p => palabras.push({ t: p.t, ini: e.ini + 0.15 + p.ini, fin: e.ini + 0.15 + p.fin })) }
+    else if (e.voz) { // sin voz: subtítulos repartidos en el tiempo de la escena
+      const ws = e.voz.split(/\s+/).filter(Boolean), paso = (habla || 1) / ws.length
+      ws.forEach((w, j) => palabras.push({ t: w, ini: e.ini + 0.15 + j * paso, fin: e.ini + 0.15 + (j + 1) * paso }))
+    }
+    t = e.fin
+  })
+  const total = t + 0.2
+  log(`Duración ${total.toFixed(1)} s`)
+
+  // 2) Fotogramas
+  const navegador = await chromium.launch()
+  await capturas(navegador, guion.escenas)
+  const pag = await navegador.newPage({ viewport: { width: 1080, height: 1920 } })
+  await pag.goto(pathToFileURL(join(AQUI, 'plantilla.html')).href)
+  await pag.evaluate(g => window.preparar(g), { escenas: guion.escenas, palabras })
+  await pag.evaluate(() => document.fonts.ready)
+  await pag.waitForTimeout(400)
+  if (arg('--fotos')) { // revisión rápida: unos fotogramas sueltos en vez del vídeo
+    for (const x of arg('--fotos').split(',').map(Number)) { await pag.evaluate(v => window.pintar(v), x); await pag.screenshot({ path: join(TMP, `${id}-${x}.jpg`), type: 'jpeg', quality: 80 }) }
+    await navegador.close(); log('Fotos en', TMP); return
+  }
+  const mudo = join(TMP, `${id}-mudo.mp4`)
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', String(FPS), mudo], { stdio: ['pipe', 'inherit', 'inherit'] })
+  const n = Math.ceil(total * FPS)
+  for (let f = 0; f < n; f++) {
+    await pag.evaluate(x => window.pintar(x), f / FPS)
+    const img = await pag.screenshot({ type: 'jpeg', quality: 92 })
+    if (!ff.stdin.write(img)) await new Promise(r => ff.stdin.once('drain', r))
+    if (f % 150 === 0) log(`fotograma ${f}/${n}`)
+  }
+  ff.stdin.end(); await new Promise(r => ff.on('close', r))
+  await navegador.close()
+
+  // 3) Audio: voces en su sitio + música de fondo si hay alguna en musica/
+  const final = join(TMP, `${id}.mp4`)
+  const voces = guion.escenas.map((e, i) => e.audio ? { ruta: e.audio, ms: Math.round((e.ini + 0.15) * 1000) } : null).filter(Boolean)
+  const musicas = existsSync(join(AQUI, 'musica')) ? readdirSync(join(AQUI, 'musica')).filter(x => /\.(mp3|m4a|wav)$/i.test(x)) : []
+  const musica = musicas.length ? join(AQUI, 'musica', musicas[Math.floor(Date.now() / 864e5) % musicas.length]) : null
+  if (!voces.length && !musica) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', mudo, '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-movflags', '+faststart', final])
+  else {
+    const ins = ['-i', mudo], filtros = [], mezcla = []
+    voces.forEach((x, i) => { ins.push('-i', x.ruta); filtros.push(`[${i + 1}:a]adelay=${x.ms}|${x.ms},aresample=44100[v${i}]`); mezcla.push(`[v${i}]`) })
+    if (musica) { ins.push('-stream_loop', '-1', '-i', musica); const k = voces.length + 1; filtros.push(`[${k}:a]volume=${voces.length ? 0.12 : 0.5},afade=t=out:st=${(total - 1.2).toFixed(2)}:d=1.2,aresample=44100[mu]`); mezcla.push('[mu]') }
+    filtros.push(`${mezcla.join('')}amix=inputs=${mezcla.length}:normalize=0,apad[a]`)
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...ins, '-filter_complex', filtros.join(';'), '-map', '0:v', '-map', '[a]', '-t', total.toFixed(2), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', final])
+  }
+  log('Vídeo listo:', final)
+
+  // 4) Publicar
+  if (tiene('--sin-publicar') || !CLAVE) { log(CLAVE ? 'Sin publicar (--sin-publicar).' : 'Sin PP_CLAVE: no se publica.'); return }
+  const r = await fetch(`${URLF}/publicarVideo?id=${encodeURIComponent(id)}`, { method: 'POST', headers: { 'x-clave': CLAVE, 'Content-Type': 'video/mp4' }, body: readFileSync(final) })
+  const txt = await r.text()
+  if (!r.ok) throw new Error(`publicarVideo ${r.status}: ${txt}`)
+  log('Publicado:', txt)
+}
+
+main().catch(e => { console.error(e); process.exit(1) })

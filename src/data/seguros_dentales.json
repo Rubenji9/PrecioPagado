@@ -1,0 +1,8 @@
+[
+  { "k": "lineadirecta", "nombre": "Línea Directa Salud Dental", "cuota": 4.84, "red": ["Red de Línea Directa"], "incluidos": ["limpieza", "extraccion"],
+    "fuente": "https://www.kelisto.es/seguros-salud/consejos-y-analisis/seguros-salud-linea-directa", "fuenteNombre": "Kelisto (precio desde)", "nota": "Precio desde: cambia con la edad y la provincia." },
+  { "k": "dkv", "nombre": "DKV Dentisalud Élite", "cuota": 10.9, "red": ["Red DKV"], "incluidos": ["limpieza", "revision", "extraccion"],
+    "fuente": "https://eng.dkv.es/node/119", "fuenteNombre": "Web de DKV", "nota": "Menores de 14 años, gratis." },
+  { "k": "sanitas", "nombre": "Sanitas Dental Milenium", "cuota": 12.2, "red": ["Clínicas Sanitas Milenium", "Clínicas Sanitas"], "incluidos": ["limpieza", "revision", "extraccion"],
+    "fuente": "https://www.sanitas.es/sanitas/seguros/es/particulares/dental/seguros-dentales/sanitas-dental-milenium/resumen/index.html", "fuenteNombre": "Web de Sanitas", "nota": "Permanencia mínima de 12 meses. Con packs dúo o familia la cuota por persona baja." }
+]

@@ -1,0 +1,8 @@
+{
+  "name": "precio-pagado-videos",
+  "private": true,
+  "type": "module",
+  "description": "Reels diarios de Precio Pagado para Instagram",
+  "scripts": { "video": "node hacer.mjs", "prueba": "node hacer.mjs --guion ejemplos/hoy.json --sin-publicar" },
+  "dependencies": { "playwright": "1.63.0" }
+}

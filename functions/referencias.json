@@ -1,0 +1,3761 @@
+{
+ "valores": {
+  "talleres/embrague": [
+   1800.0,
+   1200.0,
+   677.0,
+   1100.0,
+   1200.0,
+   2000.0,
+   850.0,
+   1200.0,
+   900.0,
+   1023.0,
+   1719.0,
+   970.0,
+   1350.0,
+   1000.0,
+   768.0,
+   1300.0,
+   1200.0,
+   2437.05,
+   600.0,
+   1300.0
+  ],
+  "talleres/distribucion": [
+   500.0,
+   350.0,
+   420.0,
+   350.0,
+   650.0,
+   450.0,
+   590.0,
+   472.0,
+   517.5,
+   500.0,
+   290.0,
+   288.0,
+   950.0,
+   360.0,
+   1700.0,
+   900.0,
+   403.0,
+   445.0
+  ],
+  "talleres/frenos": [
+   300.0,
+   110.0,
+   290.0,
+   640.0,
+   180.0,
+   656.0,
+   240.0,
+   400.0,
+   80.93
+  ],
+  "talleres/diagnosis": [
+   20.0,
+   30.0,
+   35.0,
+   40.0,
+   45.0,
+   62.0,
+   776.82,
+   98.0
+  ],
+  "talleres/aceite": [
+   468.0,
+   230.0,
+   340.0,
+   314.0,
+   200.0,
+   90.0,
+   300.0,
+   160.12,
+   222.22,
+   170.0,
+   170.0,
+   490.0
+  ],
+  "talleres/amortiguadores": [
+   675.03,
+   450.0,
+   1000.0,
+   810.0,
+   1000.0,
+   1500.0,
+   1200.0,
+   700.0,
+   90.0
+  ],
+  "talleres/aire": [
+   70.0,
+   40.0,
+   70.0,
+   60.0,
+   90.0
+  ],
+  "talleres/motor": [
+   900.0,
+   1850.0,
+   160.0,
+   520.0
+  ],
+  "talleres/hora": [
+   44.2
+  ],
+  "talleres/neumaticos": [
+   35.0,
+   60.0,
+   335.0,
+   216.0
+  ],
+  "talleres/bateria": [
+   280.0,
+   1000.0
+  ],
+  "dentistas/endodoncia": [
+   200.0,
+   190.0,
+   244.5,
+   600.0,
+   250.0,
+   95.0,
+   125.0,
+   60.0,
+   75.0,
+   70.0,
+   100.0,
+   121.5,
+   171.9,
+   212.5,
+   140.0,
+   180.0,
+   220.0,
+   139.9,
+   244.5,
+   90.0,
+   145.0,
+   80.0,
+   123.0,
+   80.0,
+   100.0,
+   105.0,
+   130.0,
+   120.0,
+   160.0,
+   90.0,
+   140.0,
+   140.0,
+   185.0,
+   280,
+   190,
+   280,
+   230,
+   140,
+   180,
+   340
+  ],
+  "dentistas/empaste": [
+   56.0,
+   64.0,
+   60.0,
+   120.0,
+   80.0,
+   25.0,
+   35.0,
+   30.0,
+   40.0,
+   38.0,
+   58.9,
+   59.5,
+   78.9,
+   59.5,
+   29.0,
+   40.0,
+   45.0,
+   35.0,
+   40.0,
+   50,
+   90,
+   80,
+   60
+  ],
+  "dentistas/implante_corona": [
+   1200.0,
+   1850.0,
+   1200,
+   1200,
+   1894,
+   1500,
+   1800,
+   1400,
+   1200,
+   1500,
+   890
+  ],
+  "dentistas/corona": [
+   200.0,
+   245.0,
+   300.0,
+   240.0,
+   270.0,
+   195.0,
+   352.0,
+   340.0,
+   430.0,
+   390.0,
+   350.0,
+   399.0,
+   375.0,
+   290,
+   518.9,
+   600,
+   375,
+   200,
+   240,
+   485.5
+  ],
+  "dentistas/implante": [
+   800.0,
+   1000.0,
+   390.0,
+   600.0,
+   650.0,
+   750.0,
+   780.0,
+   680,
+   1014.5,
+   860,
+   590,
+   700,
+   790,
+   790
+  ],
+  "dentistas/invisible": [
+   3600.0,
+   1600.0,
+   4000.0,
+   1470.0,
+   2600.0,
+   3665.0,
+   4200.0,
+   1900.0,
+   4990.0,
+   1990.0,
+   5150.0,
+   4200,
+   5330.5,
+   3000,
+   3500,
+   2515
+  ],
+  "dentistas/reconstruccion": [
+   120.0,
+   300.0,
+   60,
+   91.5,
+   60
+  ],
+  "dentistas/limpieza": [
+   60.0,
+   25.0,
+   25.0,
+   40.0,
+   50,
+   54,
+   120,
+   50,
+   45
+  ],
+  "dentistas/extraccion": [
+   110.0,
+   22.0,
+   250.0,
+   54.0,
+   50,
+   90,
+   40
+  ],
+  "dentistas/curetaje": [
+   200.0,
+   60,
+   97.9,
+   90
+  ],
+  "dentistas/blanqueamiento": [
+   300.0,
+   250.0,
+   150.0,
+   137.0,
+   172.0,
+   425.0,
+   425.0,
+   250.0,
+   150.0,
+   250,
+   552.5,
+   590,
+   350,
+   300,
+   150
+  ],
+  "dentistas/brackets": [
+   2000.0,
+   1950.0,
+   2400.0,
+   2100.0,
+   2600.0,
+   2700,
+   3379.9,
+   2500
+  ],
+  "dentistas/revision": [
+   10.0,
+   21.9,
+   60,
+   50
+  ],
+  "dentistas/cordal": [
+   20.0,
+   40.0,
+   60.0,
+   63.0,
+   73.0,
+   113.0,
+   210,
+   129.9,
+   120,
+   210,
+   70
+  ],
+  "dentistas/corona_implante": [
+   550.0,
+   540.0,
+   265.0,
+   392.0,
+   500.0,
+   510.0,
+   450,
+   664.5,
+   880,
+   390,
+   400,
+   390,
+   490
+  ],
+  "dentistas/ferula": [
+   200.0,
+   200.0,
+   142.0,
+   295.0,
+   295.0,
+   280,
+   382.9
+  ],
+  "reformas/reforma_bano": [
+   10000,
+   3500,
+   4999
+  ],
+  "reformas/plato_ducha": [
+   181.5
+  ],
+  "reformas/banera_ducha": [
+   1500,
+   2100,
+   1850,
+   1750,
+   1900,
+   1329.79,
+   1000,
+   1571.79
+  ],
+  "reformas/contenedor": [
+   80,
+   170
+  ],
+  "reformas/pintar_piso": [
+   580,
+   460,
+   950,
+   800,
+   700,
+   1200,
+   800,
+   490,
+   715,
+   1200,
+   2500,
+   600,
+   750,
+   350,
+   800
+  ],
+  "reformas/pintura_m2": [
+   10,
+   14,
+   10,
+   12,
+   8.5
+  ],
+  "reformas/alisar": [
+   1800,
+   1340
+  ],
+  "reformas/pintar_habitacion": [
+   150,
+   132,
+   200
+  ],
+  "reformas/albanil_hora": [
+   20,
+   30,
+   20,
+   40
+  ],
+  "hogar/urgencia": [
+   880,
+   100,
+   200,
+   200,
+   300,
+   75
+  ],
+  "hogar/fuga": [
+   1300,
+   532.4,
+   100
+  ],
+  "hogar/desplazamiento": [
+   180,
+   190,
+   116,
+   20,
+   45,
+   25,
+   42.35,
+   40
+  ],
+  "hogar/hora": [
+   260,
+   25,
+   40,
+   30,
+   50,
+   72.6,
+   66.55
+  ],
+  "hogar/desatasco": [
+   1863.4,
+   500,
+   847,
+   90.75,
+   150,
+   95.62
+  ],
+  "hogar/termo": [
+   266.2,
+   108
+  ],
+  "hogar/grifo_cisterna": [
+   170,
+   72.6,
+   80
+  ],
+  "hogar/radiador": [
+   55.32
+  ],
+  "hogar/electricidad": [
+   1800,
+   3500
+  ],
+  "cerrajeros/apertura_cambio": [
+   630,
+   992.2,
+   1004.3,
+   609.84,
+   120
+  ],
+  "cerrajeros/apertura": [
+   400,
+   150,
+   90,
+   185,
+   75,
+   50,
+   80,
+   60,
+   90,
+   35,
+   115,
+   60,
+   85,
+   80
+  ],
+  "cerrajeros/apertura_urgencia": [
+   400,
+   300,
+   120,
+   80
+  ],
+  "cerrajeros/bombin": [
+   90,
+   205,
+   80,
+   60,
+   90
+  ],
+  "cerrajeros/cerradura": [
+   140,
+   140,
+   80,
+   120,
+   55,
+   150
+  ],
+  "cerrajeros/desplazamiento": [
+   45,
+   35
+  ],
+  "veterinarios/vacuna": [
+   49,
+   33.95,
+   35,
+   32.1,
+   32.95,
+   24,
+   31,
+   28
+  ],
+  "veterinarios/microchip": [
+   79,
+   57.95,
+   45,
+   59.1,
+   38.5,
+   43.5,
+   36.5,
+   40
+  ],
+  "veterinarios/pasaporte": [
+   76,
+   45,
+   42.4,
+   16
+  ],
+  "veterinarios/consulta": [
+   45,
+   40,
+   35,
+   30,
+   60,
+   44.95,
+   45,
+   29.9,
+   39.95,
+   28,
+   35,
+   30,
+   25,
+   35,
+   42
+  ],
+  "veterinarios/urgencia": [
+   70,
+   85,
+   110,
+   130,
+   68.6,
+   65,
+   90,
+   50,
+   145
+  ],
+  "veterinarios/castracion_perro": [
+   150,
+   275,
+   80,
+   80,
+   215,
+   255,
+   245,
+   242.85,
+   151.8,
+   210,
+   200,
+   160,
+   270,
+   150,
+   160
+  ],
+  "veterinarios/castracion_gato": [
+   100,
+   70,
+   70,
+   95,
+   166.5,
+   115,
+   75.9,
+   100,
+   80,
+   110,
+   140,
+   105,
+   90,
+   90,
+   95
+  ],
+  "veterinarios/esterilizacion_perra": [
+   220,
+   350,
+   475,
+   425,
+   110,
+   130,
+   150,
+   90,
+   110,
+   130,
+   150,
+   265,
+   417,
+   325,
+   307.85,
+   213.4,
+   270,
+   270,
+   380,
+   214,
+   250
+  ],
+  "veterinarios/esterilizacion_gata": [
+   170,
+   90,
+   90,
+   198,
+   293.85,
+   195,
+   130.9,
+   185,
+   110,
+   140,
+   240,
+   175,
+   128,
+   190,
+   70,
+   120
+  ],
+  "veterinarios/limpieza_dental": [
+   160,
+   148,
+   130.6,
+   149.95,
+   105
+  ],
+  "veterinarios/analitica": [
+   37,
+   65,
+   73.95,
+   169.9,
+   55.1,
+   53.9,
+   52,
+   138.1
+  ],
+  "veterinarios/radiografia": [
+   68,
+   25,
+   18,
+   66.8,
+   67.5
+  ],
+  "veterinarios/ecografia": [
+   70,
+   70,
+   25,
+   123.4,
+   60
+  ],
+  "veterinarios/hospitalizacion": [
+   55,
+   40
+  ],
+  "veterinarios/eutanasia": [
+   45,
+   124.4
+  ],
+  "mudanzas/local": [
+   1047,
+   600,
+   834,
+   300,
+   500,
+   600,
+   1000,
+   600,
+   800,
+   400,
+   500,
+   900,
+   459,
+   380,
+   300,
+   140,
+   400
+  ],
+  "mudanzas/guardamuebles": [
+   450,
+   100,
+   300
+  ],
+  "mudanzas/interprovincial": [
+   700,
+   2000,
+   1500,
+   700
+  ],
+  "mudanzas/hora": [
+   40,
+   80,
+   70,
+   82.28,
+   60
+  ],
+  "mudanzas/m3": [
+   35,
+   60,
+   80
+  ],
+  "mudanzas/embalaje": [
+   200,
+   300
+  ],
+  "funerarias/entierro": [
+   3739,
+   6165,
+   5455,
+   2551,
+   2539,
+   4426,
+   6384,
+   2378,
+   5100,
+   4430,
+   6000,
+   1450,
+   2395,
+   3280,
+   1995,
+   3395,
+   1695,
+   2995
+  ],
+  "funerarias/incineracion": [
+   3617,
+   3750,
+   1675,
+   2695,
+   2695,
+   3495,
+   4095,
+   3595,
+   4350,
+   2195,
+   2895,
+   1950,
+   3490,
+   950,
+   1041,
+   2195,
+   3495,
+   2150,
+   2495,
+   1600
+  ],
+  "funerarias/cementerio": [
+   2035,
+   668,
+   74,
+   364.79
+  ],
+  "funerarias/cremacion": [
+   931,
+   200,
+   518,
+   476,
+   465,
+   436,
+   430,
+   242,
+   227,
+   225,
+   571.88,
+   701.99,
+   534.12,
+   317.81
+  ],
+  "funerarias/velatorio": [
+   478.7,
+   746.57,
+   800,
+   765.98
+  ],
+  "autoescuelas/practica": [
+   43.89,
+   27.9,
+   32.5,
+   30,
+   32.5,
+   36,
+   36,
+   33.9,
+   36,
+   29.95,
+   23,
+   32,
+   20
+  ],
+  "autoescuelas/tasa": [
+   94.05
+  ],
+  "autoescuelas/carnet": [
+   665,
+   306,
+   1297,
+   1200,
+   1150,
+   1500,
+   1100
+  ],
+  "autoescuelas/matricula": [
+   600,
+   44,
+   275,
+   60,
+   393.25,
+   190,
+   59,
+   30,
+   100
+  ],
+  "autoescuelas/presentacion": [
+   99,
+   35,
+   30
+  ],
+  "peluqueria_canina/bano_pequeno": [
+   18,
+   10,
+   20,
+   14,
+   22,
+   25
+  ],
+  "peluqueria_canina/corte_pequeno": [
+   29,
+   21.5,
+   28,
+   22,
+   35,
+   37
+  ],
+  "peluqueria_canina/bano_mediano": [
+   23,
+   14,
+   25,
+   15,
+   28,
+   27
+  ],
+  "peluqueria_canina/corte_mediano": [
+   35,
+   25,
+   30,
+   24,
+   38,
+   40,
+   45,
+   50
+  ],
+  "peluqueria_canina/bano_grande": [
+   25,
+   19,
+   40,
+   18,
+   35
+  ],
+  "peluqueria_canina/corte_grande": [
+   40,
+   30,
+   45,
+   27,
+   48,
+   60
+  ],
+  "peluqueria_canina/deslanado": [
+   20,
+   18
+  ],
+  "peluqueria_canina/unas": [
+   8.5,
+   8,
+   5
+  ],
+  "peluqueria_canina/gato": [
+   22,
+   45,
+   85
+  ],
+  "seguros/coche": [
+   975.6,
+   403,
+   456,
+   470,
+   503.01
+  ],
+  "seguros/moto": [
+   196,
+   607
+  ],
+  "seguros/patinete": [
+   30,
+   80
+  ],
+  "seguros/hogar": [
+   272,
+   265,
+   321
+  ],
+  "seguros/inquilino": [
+   99.7,
+   127,
+   225.3,
+   110
+  ],
+  "seguros/salud": [
+   552,
+   902
+  ],
+  "seguros/dental": [
+   58.08,
+   130.8,
+   146.4
+  ],
+  "seguros/vida": [
+   37,
+   48,
+   50,
+   55,
+   49.4,
+   110
+  ],
+  "seguros/decesos": [
+   154,
+   218
+  ],
+  "seguros/perro_rc": [
+   107,
+   31.92,
+   19
+  ],
+  "seguros/viaje": [
+   20,
+   40
+  ],
+  "seguros/impago_alquiler": [
+   306,
+   581,
+   540
+  ],
+  "climatizacion/split_instalado": [
+   599,
+   940,
+   773,
+   690,
+   845,
+   1160
+  ],
+  "climatizacion/instalacion_split": [
+   290.4,
+   329,
+   350
+  ],
+  "climatizacion/revision_caldera": [
+   67,
+   70,
+   89.95,
+   86.03,
+   96.38,
+   70,
+   70,
+   70
+  ],
+  "climatizacion/mantenimiento_caldera": [
+   161.88,
+   138.6,
+   175.2,
+   121,
+   131,
+   132
+  ],
+  "climatizacion/inspeccion_gas": [
+   66.31
+  ],
+  "climatizacion/cambio_caldera": [
+   1600,
+   1289,
+   1190,
+   1500,
+   1790,
+   1800
+  ]
+ },
+ "subtipos": {
+  "embrague": [
+   "Embrague con bimasa",
+   "Embrague sin bimasa"
+  ],
+  "distribucion": [
+   "Correa + bomba de agua",
+   "Solo correa"
+  ],
+  "frenos": [
+   "Pastillas 4 ruedas",
+   "Pastillas un eje",
+   "Discos y pastillas",
+   "Discos y pastillas delanteros"
+  ],
+  "diagnosis": [
+   "Diagnosis",
+   "Reparación electrónica",
+   "Pre-ITV"
+  ],
+  "aceite": [
+   "Revisión",
+   "Aceite y filtro",
+   "Revisión anual"
+  ],
+  "amortiguadores": [
+   "Amortiguadores",
+   "Delanteros",
+   "Los 4",
+   "Traseros"
+  ],
+  "aire": [
+   "Recarga"
+  ],
+  "motor": [
+   "Filtro de partículas: cambio",
+   "Filtro de partículas: limpieza",
+   "Turbo",
+   "Inyectores"
+  ],
+  "hora": [],
+  "neumaticos": [
+   "Montaje por rueda",
+   "Neumáticos montados"
+  ],
+  "bateria": [
+   "Batería"
+  ],
+  "itv": []
+ },
+ "catalogo": {
+  "dentistas": {
+   "empaste": "Empaste",
+   "endodoncia": "Endodoncia",
+   "limpieza": "Limpieza dental",
+   "extraccion": "Extracción",
+   "cordal": "Muela del juicio",
+   "corona": "Corona o funda",
+   "implante": "Implante (solo el tornillo)",
+   "corona_implante": "Corona sobre implante",
+   "implante_corona": "Implante completo",
+   "reconstruccion": "Reconstrucción",
+   "invisible": "Ortodoncia invisible",
+   "brackets": "Brackets",
+   "blanqueamiento": "Blanqueamiento",
+   "ferula": "Férula de descarga",
+   "curetaje": "Curetaje",
+   "revision": "Revisión o primera visita"
+  },
+  "reformas": {
+   "pintar_piso": "Pintar un piso",
+   "pintar_habitacion": "Pintar una habitación o pared",
+   "pintura_m2": "Pintura por m²",
+   "alisar": "Quitar gotelé o alisar paredes",
+   "banera_ducha": "Cambiar bañera por ducha",
+   "plato_ducha": "Plato de ducha y grifería",
+   "reforma_bano": "Reforma completa de baño",
+   "albanil_hora": "Albañil o pintor por hora",
+   "contenedor": "Contenedor de escombros"
+  },
+  "hogar": {
+   "desplazamiento": "Desplazamiento o visita",
+   "hora": "Mano de obra por hora",
+   "urgencia": "Urgencias, noches y festivos",
+   "fuga": "Reparar una fuga",
+   "desatasco": "Desatasco",
+   "grifo_cisterna": "Grifo o cisterna",
+   "termo": "Termo o calentador",
+   "radiador": "Radiadores y calefacción",
+   "electricidad": "Instalación eléctrica"
+  },
+  "cerrajeros": {
+   "apertura": "Abrir una puerta",
+   "apertura_urgencia": "Apertura urgente (noche o festivo)",
+   "apertura_cambio": "Abrir y cambiar bombín o cerradura",
+   "bombin": "Cambiar el bombín",
+   "cerradura": "Cambiar la cerradura",
+   "desplazamiento": "Desplazamiento"
+  },
+  "veterinarios": {
+   "consulta": "Consulta",
+   "urgencia": "Urgencia",
+   "vacuna": "Vacuna",
+   "microchip": "Microchip",
+   "pasaporte": "Pasaporte europeo",
+   "castracion_perro": "Castración de perro",
+   "esterilizacion_perra": "Esterilización de perra",
+   "castracion_gato": "Castración de gato",
+   "esterilizacion_gata": "Esterilización de gata",
+   "limpieza_dental": "Limpieza dental",
+   "analitica": "Análisis de sangre",
+   "radiografia": "Radiografía",
+   "ecografia": "Ecografía",
+   "hospitalizacion": "Hospitalización por día",
+   "eutanasia": "Eutanasia"
+  },
+  "mudanzas": {
+   "local": "Mudanza en la misma ciudad",
+   "interprovincial": "Mudanza a otra provincia",
+   "hora": "Camión con operarios por hora",
+   "m3": "Precio por m³",
+   "embalaje": "Embalaje",
+   "guardamuebles": "Guardamuebles al mes"
+  },
+  "funerarias": {
+   "entierro": "Entierro completo",
+   "incineracion": "Incineración completa",
+   "velatorio": "Sala de velatorio",
+   "cremacion": "Solo la cremación",
+   "cementerio": "Tasas del cementerio"
+  },
+  "autoescuelas": {
+   "carnet": "Carnet B completo",
+   "practica": "Clase práctica",
+   "matricula": "Matrícula y teórico",
+   "presentacion": "Presentación al examen",
+   "tasa": "Tasa de Tráfico (DGT)"
+  },
+  "peluqueria_canina": {
+   "bano_pequeno": "Baño perro pequeño",
+   "bano_mediano": "Baño perro mediano",
+   "bano_grande": "Baño perro grande",
+   "corte_pequeno": "Baño y corte perro pequeño",
+   "corte_mediano": "Baño y corte perro mediano",
+   "corte_grande": "Baño y corte perro grande",
+   "deslanado": "Deslanado",
+   "unas": "Corte de uñas",
+   "gato": "Baño o corte de gato"
+  },
+  "seguros": {
+   "coche": "Seguro de coche",
+   "moto": "Seguro de moto",
+   "patinete": "Seguro de patinete eléctrico",
+   "hogar": "Seguro de hogar",
+   "inquilino": "Seguro de inquilino",
+   "salud": "Seguro de salud",
+   "dental": "Seguro dental",
+   "vida": "Seguro de vida",
+   "decesos": "Seguro de decesos",
+   "perro_rc": "Seguro de responsabilidad civil del perro",
+   "viaje": "Seguro de viaje",
+   "impago_alquiler": "Seguro de impago de alquiler"
+  },
+  "climatizacion": {
+   "revision_caldera": "Revisión de la caldera",
+   "mantenimiento_caldera": "Mantenimiento de caldera (al año)",
+   "inspeccion_gas": "Inspección del gas",
+   "cambio_caldera": "Cambiar la caldera",
+   "split_instalado": "Aire acondicionado con instalación",
+   "instalacion_split": "Solo la instalación del aire"
+  }
+ },
+ "nombres": {
+  "talleres": {
+   "embrague": "Embrague",
+   "distribucion": "Distribución",
+   "aceite": "Aceite y revisión",
+   "frenos": "Frenos",
+   "amortiguadores": "Amortiguadores",
+   "aire": "Aire acondicionado",
+   "neumaticos": "Neumáticos",
+   "bateria": "Batería",
+   "motor": "Turbo, inyectores y FAP",
+   "diagnosis": "Diagnosis",
+   "hora": "Precio por hora",
+   "itv": "ITV"
+  },
+  "dentistas": {
+   "empaste": "Empaste",
+   "endodoncia": "Endodoncia",
+   "limpieza": "Limpieza dental",
+   "extraccion": "Extracción",
+   "cordal": "Muela del juicio",
+   "corona": "Corona o funda",
+   "implante": "Implante (solo el tornillo)",
+   "corona_implante": "Corona sobre implante",
+   "implante_corona": "Implante completo",
+   "reconstruccion": "Reconstrucción",
+   "invisible": "Ortodoncia invisible",
+   "brackets": "Brackets",
+   "blanqueamiento": "Blanqueamiento",
+   "ferula": "Férula de descarga",
+   "curetaje": "Curetaje",
+   "revision": "Revisión o primera visita"
+  },
+  "reformas": {
+   "pintar_piso": "Pintar un piso",
+   "pintar_habitacion": "Pintar una habitación o pared",
+   "pintura_m2": "Pintura por m²",
+   "alisar": "Quitar gotelé o alisar paredes",
+   "banera_ducha": "Cambiar bañera por ducha",
+   "plato_ducha": "Plato de ducha y grifería",
+   "reforma_bano": "Reforma completa de baño",
+   "albanil_hora": "Albañil o pintor por hora",
+   "contenedor": "Contenedor de escombros"
+  },
+  "hogar": {
+   "desplazamiento": "Desplazamiento o visita",
+   "hora": "Mano de obra por hora",
+   "urgencia": "Urgencias, noches y festivos",
+   "fuga": "Reparar una fuga",
+   "desatasco": "Desatasco",
+   "grifo_cisterna": "Grifo o cisterna",
+   "termo": "Termo o calentador",
+   "radiador": "Radiadores y calefacción",
+   "electricidad": "Instalación eléctrica"
+  },
+  "cerrajeros": {
+   "apertura": "Abrir una puerta",
+   "apertura_urgencia": "Apertura urgente (noche o festivo)",
+   "apertura_cambio": "Abrir y cambiar bombín o cerradura",
+   "bombin": "Cambiar el bombín",
+   "cerradura": "Cambiar la cerradura",
+   "desplazamiento": "Desplazamiento"
+  },
+  "veterinarios": {
+   "consulta": "Consulta",
+   "urgencia": "Urgencia",
+   "vacuna": "Vacuna",
+   "microchip": "Microchip",
+   "pasaporte": "Pasaporte europeo",
+   "castracion_perro": "Castración de perro",
+   "esterilizacion_perra": "Esterilización de perra",
+   "castracion_gato": "Castración de gato",
+   "esterilizacion_gata": "Esterilización de gata",
+   "limpieza_dental": "Limpieza dental",
+   "analitica": "Análisis de sangre",
+   "radiografia": "Radiografía",
+   "ecografia": "Ecografía",
+   "hospitalizacion": "Hospitalización por día",
+   "eutanasia": "Eutanasia"
+  },
+  "mudanzas": {
+   "local": "Mudanza en la misma ciudad",
+   "interprovincial": "Mudanza a otra provincia",
+   "hora": "Camión con operarios por hora",
+   "m3": "Precio por m³",
+   "embalaje": "Embalaje",
+   "guardamuebles": "Guardamuebles al mes"
+  },
+  "funerarias": {
+   "entierro": "Entierro completo",
+   "incineracion": "Incineración completa",
+   "velatorio": "Sala de velatorio",
+   "cremacion": "Solo la cremación",
+   "cementerio": "Tasas del cementerio"
+  },
+  "autoescuelas": {
+   "carnet": "Carnet B completo",
+   "practica": "Clase práctica",
+   "matricula": "Matrícula y teórico",
+   "presentacion": "Presentación al examen",
+   "tasa": "Tasa de Tráfico (DGT)"
+  },
+  "peluqueria_canina": {
+   "bano_pequeno": "Baño perro pequeño",
+   "bano_mediano": "Baño perro mediano",
+   "bano_grande": "Baño perro grande",
+   "corte_pequeno": "Baño y corte perro pequeño",
+   "corte_mediano": "Baño y corte perro mediano",
+   "corte_grande": "Baño y corte perro grande",
+   "deslanado": "Deslanado",
+   "unas": "Corte de uñas",
+   "gato": "Baño o corte de gato"
+  },
+  "seguros": {
+   "coche": "Seguro de coche",
+   "moto": "Seguro de moto",
+   "patinete": "Seguro de patinete eléctrico",
+   "hogar": "Seguro de hogar",
+   "inquilino": "Seguro de inquilino",
+   "salud": "Seguro de salud",
+   "dental": "Seguro dental",
+   "vida": "Seguro de vida",
+   "decesos": "Seguro de decesos",
+   "perro_rc": "Seguro de responsabilidad civil del perro",
+   "viaje": "Seguro de viaje",
+   "impago_alquiler": "Seguro de impago de alquiler"
+  },
+  "climatizacion": {
+   "revision_caldera": "Revisión de la caldera",
+   "mantenimiento_caldera": "Mantenimiento de caldera (al año)",
+   "inspeccion_gas": "Inspección del gas",
+   "cambio_caldera": "Cambiar la caldera",
+   "split_instalado": "Aire acondicionado con instalación",
+   "instalacion_split": "Solo la instalación del aire"
+  }
+ },
+ "comparables": {
+  "talleres/embrague": [
+   [
+    1800.0,
+    2018
+   ],
+   [
+    1200.0,
+    2018
+   ],
+   [
+    677.0,
+    2012
+   ],
+   [
+    1100.0,
+    2023
+   ],
+   [
+    1200.0,
+    2023
+   ],
+   [
+    2000.0,
+    2023
+   ],
+   [
+    850.0,
+    2022
+   ],
+   [
+    1200.0,
+    2022
+   ],
+   [
+    900.0,
+    2022
+   ],
+   [
+    1023.0,
+    2022
+   ],
+   [
+    1719.0,
+    2022
+   ],
+   [
+    970.0,
+    2022
+   ],
+   [
+    1350.0,
+    2016
+   ],
+   [
+    1000.0,
+    2016
+   ],
+   [
+    768.0,
+    2023
+   ],
+   [
+    1300.0,
+    2019
+   ],
+   [
+    1200.0,
+    null
+   ],
+   [
+    2437.05,
+    2025
+   ],
+   [
+    600.0,
+    2025
+   ],
+   [
+    1300.0,
+    2025
+   ]
+  ],
+  "talleres/distribucion": [
+   [
+    500.0,
+    2019
+   ],
+   [
+    350.0,
+    2019
+   ],
+   [
+    420.0,
+    2018
+   ],
+   [
+    350.0,
+    2018
+   ],
+   [
+    650.0,
+    2018
+   ],
+   [
+    450.0,
+    2008
+   ],
+   [
+    590.0,
+    2019
+   ],
+   [
+    472.0,
+    2019
+   ],
+   [
+    517.5,
+    2019
+   ],
+   [
+    500.0,
+    2019
+   ],
+   [
+    290.0,
+    2016
+   ],
+   [
+    288.0,
+    2018
+   ],
+   [
+    950.0,
+    2025
+   ],
+   [
+    360.0,
+    null
+   ],
+   [
+    1700.0,
+    2026
+   ],
+   [
+    900.0,
+    2026
+   ],
+   [
+    403.0,
+    2017
+   ],
+   [
+    445.0,
+    2021
+   ]
+  ],
+  "talleres/frenos": [
+   [
+    300.0,
+    2026
+   ],
+   [
+    110.0,
+    2026
+   ],
+   [
+    290.0,
+    2026
+   ],
+   [
+    640.0,
+    2022
+   ],
+   [
+    180.0,
+    2025
+   ],
+   [
+    656.0,
+    2025
+   ],
+   [
+    240.0,
+    2018
+   ],
+   [
+    400.0,
+    2026
+   ],
+   [
+    80.93,
+    2026
+   ]
+  ],
+  "talleres/diagnosis": [
+   [
+    20.0,
+    2012
+   ],
+   [
+    30.0,
+    2012
+   ],
+   [
+    35.0,
+    2021
+   ],
+   [
+    40.0,
+    2024
+   ],
+   [
+    45.0,
+    2020
+   ],
+   [
+    62.0,
+    2024
+   ],
+   [
+    776.82,
+    2026
+   ],
+   [
+    98.0,
+    2025
+   ]
+  ],
+  "talleres/aceite": [
+   [
+    468.0,
+    2026
+   ],
+   [
+    230.0,
+    2026
+   ],
+   [
+    340.0,
+    2026
+   ],
+   [
+    314.0,
+    2026
+   ],
+   [
+    200.0,
+    2025
+   ],
+   [
+    90.0,
+    2025
+   ],
+   [
+    300.0,
+    2025
+   ],
+   [
+    160.12,
+    2024
+   ],
+   [
+    222.22,
+    2024
+   ],
+   [
+    170.0,
+    2025
+   ],
+   [
+    170.0,
+    2022
+   ],
+   [
+    490.0,
+    2026
+   ]
+  ],
+  "talleres/amortiguadores": [
+   [
+    675.03,
+    2025
+   ],
+   [
+    450.0,
+    2025
+   ],
+   [
+    1000.0,
+    2025
+   ],
+   [
+    810.0,
+    2024
+   ],
+   [
+    1000.0,
+    2024
+   ],
+   [
+    1500.0,
+    2024
+   ],
+   [
+    1200.0,
+    2024
+   ],
+   [
+    700.0,
+    2024
+   ],
+   [
+    90.0,
+    2020
+   ]
+  ],
+  "talleres/aire": [
+   [
+    70.0,
+    2025
+   ],
+   [
+    40.0,
+    2026
+   ],
+   [
+    70.0,
+    2024
+   ],
+   [
+    60.0,
+    2018
+   ],
+   [
+    90.0,
+    2018
+   ]
+  ],
+  "talleres/motor": [
+   [
+    900.0,
+    2021
+   ],
+   [
+    1850.0,
+    2025
+   ],
+   [
+    160.0,
+    2021
+   ],
+   [
+    520.0,
+    2025
+   ]
+  ],
+  "talleres/hora": [
+   [
+    44.2,
+    2025
+   ]
+  ],
+  "talleres/neumaticos": [
+   [
+    35.0,
+    2026
+   ],
+   [
+    60.0,
+    2026
+   ],
+   [
+    335.0,
+    2026
+   ],
+   [
+    216.0,
+    2025
+   ]
+  ],
+  "talleres/bateria": [
+   [
+    280.0,
+    2026
+   ],
+   [
+    1000.0,
+    2026
+   ]
+  ],
+  "talleres/itv": [
+   [
+    39.18,
+    2026
+   ],
+   [
+    46.09,
+    2026
+   ],
+   [
+    34.2,
+    2026
+   ],
+   [
+    42.73,
+    2026
+   ],
+   [
+    36.38,
+    2026
+   ],
+   [
+    45.35,
+    2026
+   ],
+   [
+    32.27,
+    2026
+   ],
+   [
+    32.27,
+    2026
+   ],
+   [
+    40.88,
+    2026
+   ],
+   [
+    46.27,
+    2026
+   ],
+   [
+    30.1,
+    2026
+   ],
+   [
+    34.22,
+    2026
+   ],
+   [
+    31.51,
+    2026
+   ],
+   [
+    41.72,
+    2026
+   ],
+   [
+    35.41,
+    2026
+   ],
+   [
+    44.17,
+    2026
+   ]
+  ],
+  "dentistas/endodoncia": [
+   [
+    200.0,
+    2021
+   ],
+   [
+    200.0,
+    2021
+   ],
+   [
+    280,
+    2026
+   ],
+   [
+    190,
+    2026
+   ],
+   [
+    280,
+    null
+   ],
+   [
+    230,
+    2026
+   ],
+   [
+    140,
+    2026
+   ],
+   [
+    180,
+    2026
+   ],
+   [
+    340,
+    2026
+   ]
+  ],
+  "dentistas/empaste": [
+   [
+    56.0,
+    2021
+   ],
+   [
+    64.0,
+    2021
+   ],
+   [
+    60.0,
+    2021
+   ],
+   [
+    78.9,
+    2026
+   ],
+   [
+    50,
+    2026
+   ],
+   [
+    90,
+    2026
+   ],
+   [
+    80,
+    null
+   ],
+   [
+    60,
+    2026
+   ],
+   [
+    31,
+    2018
+   ],
+   [
+    65,
+    2018
+   ]
+  ],
+  "dentistas/implante_corona": [
+   [
+    1200.0,
+    2021
+   ],
+   [
+    1200,
+    2026
+   ],
+   [
+    1200,
+    2026
+   ],
+   [
+    1894,
+    2026
+   ],
+   [
+    1500,
+    2020
+   ],
+   [
+    1250,
+    2020
+   ],
+   [
+    1800,
+    2021
+   ],
+   [
+    1400,
+    2023
+   ],
+   [
+    1200,
+    2020
+   ],
+   [
+    1500,
+    2026
+   ],
+   [
+    890,
+    2026
+   ]
+  ],
+  "dentistas/corona": [
+   [
+    200.0,
+    2021
+   ],
+   [
+    290,
+    2026
+   ],
+   [
+    518.9,
+    2026
+   ],
+   [
+    600,
+    2026
+   ],
+   [
+    375,
+    null
+   ],
+   [
+    200,
+    2026
+   ],
+   [
+    240,
+    2026
+   ],
+   [
+    485.5,
+    2026
+   ]
+  ],
+  "dentistas/implante": [
+   [
+    800.0,
+    2021
+   ],
+   [
+    1600.0,
+    2021
+   ],
+   [
+    680,
+    2026
+   ],
+   [
+    1014.5,
+    2026
+   ],
+   [
+    860,
+    null
+   ],
+   [
+    590,
+    2026
+   ],
+   [
+    700,
+    2020
+   ],
+   [
+    790,
+    2023
+   ],
+   [
+    790,
+    2026
+   ]
+  ],
+  "dentistas/invisible": [
+   [
+    3600.0,
+    2021
+   ],
+   [
+    6000.0,
+    2021
+   ],
+   [
+    4200,
+    2026
+   ],
+   [
+    5330.5,
+    2026
+   ],
+   [
+    3000,
+    2026
+   ],
+   [
+    3500,
+    2026
+   ],
+   [
+    2515,
+    2026
+   ]
+  ],
+  "dentistas/reconstruccion": [
+   [
+    135.0,
+    2021
+   ],
+   [
+    140.0,
+    2021
+   ],
+   [
+    60,
+    2026
+   ],
+   [
+    91.5,
+    2026
+   ],
+   [
+    60,
+    2026
+   ]
+  ],
+  "dentistas/extraccion": [
+   [
+    54.0,
+    2026
+   ],
+   [
+    50,
+    2026
+   ],
+   [
+    90,
+    null
+   ],
+   [
+    40,
+    2026
+   ]
+  ],
+  "dentistas/revision": [
+   [
+    21.9,
+    2026
+   ],
+   [
+    60,
+    2026
+   ],
+   [
+    50,
+    2026
+   ]
+  ],
+  "dentistas/limpieza": [
+   [
+    50,
+    2026
+   ],
+   [
+    54,
+    2026
+   ],
+   [
+    120,
+    2026
+   ],
+   [
+    50,
+    null
+   ],
+   [
+    45,
+    2026
+   ]
+  ],
+  "dentistas/cordal": [
+   [
+    210,
+    2026
+   ],
+   [
+    129.9,
+    2026
+   ],
+   [
+    120,
+    2026
+   ],
+   [
+    210,
+    null
+   ],
+   [
+    70,
+    2026
+   ]
+  ],
+  "dentistas/corona_implante": [
+   [
+    450,
+    2026
+   ],
+   [
+    664.5,
+    2026
+   ],
+   [
+    880,
+    null
+   ],
+   [
+    390,
+    2026
+   ],
+   [
+    400,
+    2020
+   ],
+   [
+    390,
+    2023
+   ],
+   [
+    490,
+    2026
+   ]
+  ],
+  "dentistas/blanqueamiento": [
+   [
+    250,
+    2026
+   ],
+   [
+    552.5,
+    2026
+   ],
+   [
+    590,
+    2026
+   ],
+   [
+    350,
+    null
+   ],
+   [
+    300,
+    2026
+   ],
+   [
+    150,
+    2026
+   ]
+  ],
+  "dentistas/ferula": [
+   [
+    280,
+    2026
+   ],
+   [
+    382.9,
+    2026
+   ]
+  ],
+  "dentistas/brackets": [
+   [
+    2700,
+    2026
+   ],
+   [
+    3379.9,
+    2026
+   ],
+   [
+    2500,
+    2026
+   ]
+  ],
+  "dentistas/curetaje": [
+   [
+    60,
+    2026
+   ],
+   [
+    97.9,
+    2026
+   ],
+   [
+    90,
+    2026
+   ]
+  ],
+  "reformas/pintar_piso": [
+   [
+    2500,
+    null
+   ],
+   [
+    1300,
+    null
+   ],
+   [
+    680,
+    null
+   ],
+   [
+    490,
+    2026
+   ],
+   [
+    715,
+    2025
+   ],
+   [
+    1200,
+    2025
+   ],
+   [
+    1800,
+    2025
+   ],
+   [
+    1100,
+    2025
+   ],
+   [
+    1400,
+    2025
+   ],
+   [
+    2500,
+    2025
+   ],
+   [
+    1000,
+    2024
+   ],
+   [
+    600,
+    2025
+   ],
+   [
+    1300,
+    2025
+   ],
+   [
+    750,
+    2025
+   ],
+   [
+    350,
+    2021
+   ],
+   [
+    1340,
+    2022
+   ],
+   [
+    800,
+    2020
+   ]
+  ],
+  "reformas/banera_ducha": [
+   [
+    1329.79,
+    2026
+   ],
+   [
+    1000,
+    2026
+   ],
+   [
+    1571.79,
+    null
+   ]
+  ],
+  "reformas/reforma_bano": [
+   [
+    4999,
+    2026
+   ]
+  ],
+  "reformas/pintura_m2": [
+   [
+    8.5,
+    2026
+   ]
+  ],
+  "reformas/pintar_habitacion": [
+   [
+    132,
+    2025
+   ],
+   [
+    200,
+    2024
+   ]
+  ],
+  "reformas/alisar": [
+   [
+    2100,
+    2025
+   ],
+   [
+    7000,
+    2025
+   ]
+  ],
+  "hogar/hora": [
+   [
+    72.6,
+    2026
+   ],
+   [
+    66.55,
+    2026
+   ]
+  ],
+  "hogar/desplazamiento": [
+   [
+    25,
+    2026
+   ],
+   [
+    42.35,
+    2026
+   ],
+   [
+    40,
+    2026
+   ]
+  ],
+  "hogar/grifo_cisterna": [
+   [
+    72.6,
+    2026
+   ],
+   [
+    80,
+    2026
+   ]
+  ],
+  "hogar/desatasco": [
+   [
+    90.75,
+    2026
+   ],
+   [
+    150,
+    2026
+   ],
+   [
+    95.62,
+    2026
+   ]
+  ],
+  "hogar/urgencia": [
+   [
+    75,
+    2026
+   ]
+  ],
+  "hogar/fuga": [
+   [
+    100,
+    2026
+   ]
+  ],
+  "cerrajeros/apertura": [
+   [
+    80,
+    2026
+   ],
+   [
+    60,
+    2024
+   ],
+   [
+    90,
+    2026
+   ],
+   [
+    35,
+    2026
+   ],
+   [
+    115,
+    2026
+   ],
+   [
+    60,
+    2026
+   ],
+   [
+    85,
+    2025
+   ],
+   [
+    400,
+    2026
+   ],
+   [
+    280,
+    2020
+   ],
+   [
+    80,
+    2018
+   ]
+  ],
+  "cerrajeros/bombin": [
+   [
+    80,
+    2026
+   ],
+   [
+    60,
+    2024
+   ],
+   [
+    90,
+    2026
+   ]
+  ],
+  "cerrajeros/cerradura": [
+   [
+    120,
+    2024
+   ],
+   [
+    55,
+    2026
+   ],
+   [
+    150,
+    2026
+   ]
+  ],
+  "cerrajeros/apertura_cambio": [
+   [
+    120,
+    2026
+   ]
+  ],
+  "cerrajeros/apertura_urgencia": [
+   [
+    80,
+    2020
+   ],
+   [
+    500,
+    2024
+   ]
+  ],
+  "veterinarios/consulta": [
+   [
+    44.95,
+    2026
+   ],
+   [
+    45,
+    2026
+   ],
+   [
+    29.9,
+    2022
+   ],
+   [
+    39.95,
+    null
+   ],
+   [
+    28,
+    2026
+   ],
+   [
+    35,
+    null
+   ],
+   [
+    30,
+    2021
+   ],
+   [
+    25,
+    2021
+   ],
+   [
+    35,
+    2018
+   ]
+  ],
+  "veterinarios/vacuna": [
+   [
+    33.95,
+    2026
+   ],
+   [
+    35,
+    2026
+   ],
+   [
+    32.1,
+    2022
+   ],
+   [
+    32.95,
+    null
+   ],
+   [
+    24,
+    2026
+   ],
+   [
+    31,
+    null
+   ],
+   [
+    28,
+    null
+   ]
+  ],
+  "veterinarios/microchip": [
+   [
+    57.95,
+    2026
+   ],
+   [
+    45,
+    2026
+   ],
+   [
+    59.1,
+    2022
+   ],
+   [
+    38.5,
+    2026
+   ],
+   [
+    43.5,
+    null
+   ],
+   [
+    36.5,
+    2026
+   ],
+   [
+    40,
+    2025
+   ]
+  ],
+  "veterinarios/analitica": [
+   [
+    73.95,
+    2026
+   ],
+   [
+    169.9,
+    2022
+   ],
+   [
+    55.1,
+    2025
+   ],
+   [
+    53.9,
+    2026
+   ],
+   [
+    52,
+    2026
+   ]
+  ],
+  "veterinarios/urgencia": [
+   [
+    130,
+    2026
+   ],
+   [
+    68.6,
+    2022
+   ],
+   [
+    65,
+    null
+   ],
+   [
+    90,
+    null
+   ]
+  ],
+  "veterinarios/pasaporte": [
+   [
+    45,
+    2026
+   ],
+   [
+    42.4,
+    2022
+   ],
+   [
+    16,
+    2026
+   ]
+  ],
+  "veterinarios/castracion_gato": [
+   [
+    95,
+    2026
+   ],
+   [
+    166.5,
+    2022
+   ],
+   [
+    115,
+    2025
+   ],
+   [
+    75.9,
+    2026
+   ],
+   [
+    100,
+    2026
+   ],
+   [
+    80,
+    2026
+   ],
+   [
+    110,
+    2026
+   ],
+   [
+    140,
+    2025
+   ],
+   [
+    105,
+    null
+   ],
+   [
+    90,
+    2026
+   ],
+   [
+    90,
+    2021
+   ],
+   [
+    95,
+    2021
+   ]
+  ],
+  "veterinarios/esterilizacion_gata": [
+   [
+    198,
+    2026
+   ],
+   [
+    293.85,
+    2022
+   ],
+   [
+    195,
+    2025
+   ],
+   [
+    130.9,
+    2026
+   ],
+   [
+    185,
+    2026
+   ],
+   [
+    110,
+    2026
+   ],
+   [
+    140,
+    2026
+   ],
+   [
+    240,
+    2025
+   ],
+   [
+    175,
+    null
+   ],
+   [
+    128,
+    2026
+   ],
+   [
+    190,
+    2020
+   ],
+   [
+    70,
+    2016
+   ],
+   [
+    200,
+    2016
+   ],
+   [
+    120,
+    2016
+   ]
+  ],
+  "veterinarios/castracion_perro": [
+   [
+    215,
+    2026
+   ],
+   [
+    255,
+    2022
+   ],
+   [
+    245,
+    2025
+   ],
+   [
+    242.85,
+    2025
+   ],
+   [
+    151.8,
+    2026
+   ],
+   [
+    210,
+    2026
+   ],
+   [
+    200,
+    2026
+   ],
+   [
+    160,
+    2026
+   ],
+   [
+    270,
+    2025
+   ],
+   [
+    150,
+    2026
+   ],
+   [
+    160,
+    2013
+   ],
+   [
+    640,
+    2013
+   ],
+   [
+    420,
+    2013
+   ]
+  ],
+  "veterinarios/esterilizacion_perra": [
+   [
+    265,
+    2026
+   ],
+   [
+    417,
+    2022
+   ],
+   [
+    325,
+    2025
+   ],
+   [
+    307.85,
+    2025
+   ],
+   [
+    213.4,
+    2026
+   ],
+   [
+    270,
+    2026
+   ],
+   [
+    270,
+    2026
+   ],
+   [
+    380,
+    2025
+   ],
+   [
+    214,
+    2026
+   ],
+   [
+    250,
+    2020
+   ]
+  ],
+  "veterinarios/limpieza_dental": [
+   [
+    148,
+    2026
+   ],
+   [
+    130.6,
+    2022
+   ],
+   [
+    149.95,
+    null
+   ],
+   [
+    105,
+    2026
+   ]
+  ],
+  "veterinarios/radiografia": [
+   [
+    66.8,
+    2022
+   ],
+   [
+    67.5,
+    2026
+   ]
+  ],
+  "veterinarios/ecografia": [
+   [
+    123.4,
+    2022
+   ],
+   [
+    60,
+    2026
+   ]
+  ],
+  "veterinarios/eutanasia": [
+   [
+    124.4,
+    2022
+   ]
+  ],
+  "mudanzas/local": [
+   [
+    600,
+    2023
+   ],
+   [
+    459,
+    2026
+   ],
+   [
+    380,
+    2026
+   ],
+   [
+    300,
+    2023
+   ],
+   [
+    140,
+    2022
+   ],
+   [
+    400,
+    2022
+   ]
+  ],
+  "mudanzas/hora": [
+   [
+    82.28,
+    null
+   ],
+   [
+    60,
+    2026
+   ],
+   [
+    60,
+    2016
+   ]
+  ],
+  "mudanzas/interprovincial": [
+   [
+    700,
+    2023
+   ]
+  ],
+  "funerarias/cremacion": [
+   [
+    571.88,
+    2026
+   ],
+   [
+    701.99,
+    2026
+   ],
+   [
+    534.12,
+    2026
+   ],
+   [
+    317.81,
+    2025
+   ]
+  ],
+  "funerarias/velatorio": [
+   [
+    478.7,
+    2026
+   ],
+   [
+    746.57,
+    2025
+   ],
+   [
+    765.98,
+    2026
+   ]
+  ],
+  "funerarias/incineracion": [
+   [
+    1675,
+    2026
+   ],
+   [
+    2695,
+    2026
+   ],
+   [
+    2695,
+    2026
+   ],
+   [
+    3495,
+    2026
+   ],
+   [
+    4095,
+    2026
+   ],
+   [
+    3595,
+    2026
+   ],
+   [
+    4350,
+    2026
+   ],
+   [
+    2195,
+    2026
+   ],
+   [
+    2895,
+    2026
+   ],
+   [
+    1950,
+    2026
+   ],
+   [
+    3490,
+    2026
+   ],
+   [
+    950,
+    2026
+   ],
+   [
+    1041,
+    2026
+   ],
+   [
+    2195,
+    2025
+   ],
+   [
+    3495,
+    2025
+   ],
+   [
+    2150,
+    2026
+   ],
+   [
+    2495,
+    2026
+   ],
+   [
+    1600,
+    2026
+   ]
+  ],
+  "funerarias/entierro": [
+   [
+    1450,
+    2026
+   ],
+   [
+    2395,
+    2026
+   ],
+   [
+    3280,
+    2026
+   ],
+   [
+    1995,
+    2025
+   ],
+   [
+    3395,
+    2025
+   ],
+   [
+    1695,
+    2026
+   ],
+   [
+    2995,
+    2026
+   ]
+  ],
+  "funerarias/cementerio": [
+   [
+    364.79,
+    2026
+   ]
+  ],
+  "autoescuelas/tasa": [
+   [
+    94.05,
+    2026
+   ]
+  ],
+  "autoescuelas/practica": [
+   [
+    36,
+    2026
+   ],
+   [
+    33.9,
+    2026
+   ],
+   [
+    36,
+    2026
+   ],
+   [
+    29.95,
+    2026
+   ],
+   [
+    23,
+    2024
+   ],
+   [
+    32,
+    2026
+   ],
+   [
+    20,
+    null
+   ]
+  ],
+  "autoescuelas/matricula": [
+   [
+    60,
+    2026
+   ],
+   [
+    393.25,
+    2026
+   ],
+   [
+    190,
+    2026
+   ],
+   [
+    59,
+    2026
+   ],
+   [
+    30,
+    2024
+   ],
+   [
+    100,
+    null
+   ],
+   [
+    99,
+    2022
+   ]
+  ],
+  "autoescuelas/presentacion": [
+   [
+    99,
+    2026
+   ],
+   [
+    35,
+    2026
+   ],
+   [
+    30,
+    2024
+   ],
+   [
+    40,
+    2022
+   ]
+  ],
+  "autoescuelas/carnet": [
+   [
+    1100,
+    2022
+   ]
+  ],
+  "peluqueria_canina/bano_pequeno": [
+   [
+    18,
+    2026
+   ],
+   [
+    10,
+    2026
+   ],
+   [
+    20,
+    2026
+   ],
+   [
+    14,
+    2026
+   ],
+   [
+    22,
+    2026
+   ],
+   [
+    25,
+    2026
+   ]
+  ],
+  "peluqueria_canina/corte_pequeno": [
+   [
+    29,
+    2026
+   ],
+   [
+    21.5,
+    2026
+   ],
+   [
+    28,
+    2026
+   ],
+   [
+    22,
+    2026
+   ],
+   [
+    35,
+    2026
+   ],
+   [
+    37,
+    2026
+   ]
+  ],
+  "peluqueria_canina/bano_mediano": [
+   [
+    23,
+    2026
+   ],
+   [
+    14,
+    2026
+   ],
+   [
+    25,
+    2026
+   ],
+   [
+    15,
+    2026
+   ],
+   [
+    28,
+    2026
+   ],
+   [
+    27,
+    2026
+   ]
+  ],
+  "peluqueria_canina/corte_mediano": [
+   [
+    35,
+    2026
+   ],
+   [
+    25,
+    2026
+   ],
+   [
+    30,
+    2026
+   ],
+   [
+    24,
+    2026
+   ],
+   [
+    38,
+    2026
+   ],
+   [
+    40,
+    2026
+   ]
+  ],
+  "peluqueria_canina/bano_grande": [
+   [
+    25,
+    2026
+   ],
+   [
+    19,
+    2026
+   ],
+   [
+    40,
+    2026
+   ],
+   [
+    18,
+    2026
+   ],
+   [
+    35,
+    2026
+   ]
+  ],
+  "peluqueria_canina/corte_grande": [
+   [
+    40,
+    2026
+   ],
+   [
+    30,
+    2026
+   ],
+   [
+    45,
+    2026
+   ],
+   [
+    27,
+    2026
+   ],
+   [
+    48,
+    2026
+   ],
+   [
+    60,
+    2026
+   ]
+  ],
+  "peluqueria_canina/deslanado": [
+   [
+    20,
+    2026
+   ],
+   [
+    18,
+    2026
+   ]
+  ],
+  "peluqueria_canina/unas": [
+   [
+    8.5,
+    2026
+   ],
+   [
+    8,
+    2026
+   ],
+   [
+    5,
+    2016
+   ],
+   [
+    25,
+    2016
+   ]
+  ],
+  "peluqueria_canina/gato": [
+   [
+    22,
+    2026
+   ],
+   [
+    45,
+    2017
+   ],
+   [
+    85,
+    2017
+   ]
+  ],
+  "seguros/inquilino": [
+   [
+    99.7,
+    2026
+   ],
+   [
+    127,
+    2026
+   ],
+   [
+    225.3,
+    2026
+   ],
+   [
+    110,
+    2026
+   ]
+  ],
+  "seguros/dental": [
+   [
+    58.08,
+    2026
+   ],
+   [
+    130.8,
+    2026
+   ],
+   [
+    146.4,
+    2026
+   ]
+  ],
+  "seguros/vida": [
+   [
+    37,
+    2026
+   ],
+   [
+    48,
+    2026
+   ],
+   [
+    50,
+    2026
+   ],
+   [
+    55,
+    2026
+   ]
+  ],
+  "seguros/perro_rc": [
+   [
+    19,
+    2026
+   ]
+  ],
+  "seguros/impago_alquiler": [
+   [
+    306,
+    2026
+   ]
+  ],
+  "climatizacion/split_instalado": [
+   [
+    599,
+    2026
+   ],
+   [
+    940,
+    2026
+   ],
+   [
+    773,
+    2026
+   ],
+   [
+    690,
+    2026
+   ],
+   [
+    845,
+    null
+   ],
+   [
+    1160,
+    2026
+   ]
+  ],
+  "climatizacion/instalacion_split": [
+   [
+    290.4,
+    2026
+   ],
+   [
+    329,
+    2026
+   ],
+   [
+    350,
+    null
+   ]
+  ],
+  "climatizacion/revision_caldera": [
+   [
+    67,
+    2020
+   ],
+   [
+    70,
+    2026
+   ],
+   [
+    89.95,
+    2019
+   ],
+   [
+    70,
+    null
+   ],
+   [
+    60,
+    null
+   ],
+   [
+    70,
+    2024
+   ],
+   [
+    140,
+    2024
+   ],
+   [
+    70,
+    2022
+   ],
+   [
+    70,
+    2021
+   ]
+  ],
+  "climatizacion/mantenimiento_caldera": [
+   [
+    161.88,
+    2026
+   ],
+   [
+    138.6,
+    2026
+   ],
+   [
+    175.2,
+    2026
+   ],
+   [
+    121,
+    2026
+   ],
+   [
+    132,
+    2022
+   ]
+  ],
+  "climatizacion/inspeccion_gas": [
+   [
+    66.31,
+    2026
+   ]
+  ],
+  "climatizacion/cambio_caldera": [
+   [
+    1600,
+    2026
+   ],
+   [
+    1289,
+    2026
+   ],
+   [
+    1190,
+    2026
+   ],
+   [
+    1500,
+    2026
+   ],
+   [
+    1790,
+    2026
+   ],
+   [
+    1800,
+    2026
+   ]
+  ]
+ },
+ "provincias": {
+  "01": {
+   "nombre": "Álava",
+   "ccaa": "16"
+  },
+  "02": {
+   "nombre": "Albacete",
+   "ccaa": "08"
+  },
+  "03": {
+   "nombre": "Alicante",
+   "ccaa": "10"
+  },
+  "04": {
+   "nombre": "Almería",
+   "ccaa": "01"
+  },
+  "05": {
+   "nombre": "Ávila",
+   "ccaa": "07"
+  },
+  "06": {
+   "nombre": "Badajoz",
+   "ccaa": "11"
+  },
+  "07": {
+   "nombre": "Islas Baleares",
+   "ccaa": "04"
+  },
+  "08": {
+   "nombre": "Barcelona",
+   "ccaa": "09"
+  },
+  "09": {
+   "nombre": "Burgos",
+   "ccaa": "07"
+  },
+  "10": {
+   "nombre": "Cáceres",
+   "ccaa": "11"
+  },
+  "11": {
+   "nombre": "Cádiz",
+   "ccaa": "01"
+  },
+  "12": {
+   "nombre": "Castellón",
+   "ccaa": "10"
+  },
+  "13": {
+   "nombre": "Ciudad Real",
+   "ccaa": "08"
+  },
+  "14": {
+   "nombre": "Córdoba",
+   "ccaa": "01"
+  },
+  "15": {
+   "nombre": "A Coruña",
+   "ccaa": "12"
+  },
+  "16": {
+   "nombre": "Cuenca",
+   "ccaa": "08"
+  },
+  "17": {
+   "nombre": "Girona",
+   "ccaa": "09"
+  },
+  "18": {
+   "nombre": "Granada",
+   "ccaa": "01"
+  },
+  "19": {
+   "nombre": "Guadalajara",
+   "ccaa": "08"
+  },
+  "20": {
+   "nombre": "Gipuzkoa",
+   "ccaa": "16"
+  },
+  "21": {
+   "nombre": "Huelva",
+   "ccaa": "01"
+  },
+  "22": {
+   "nombre": "Huesca",
+   "ccaa": "02"
+  },
+  "23": {
+   "nombre": "Jaén",
+   "ccaa": "01"
+  },
+  "24": {
+   "nombre": "León",
+   "ccaa": "07"
+  },
+  "25": {
+   "nombre": "Lleida",
+   "ccaa": "09"
+  },
+  "26": {
+   "nombre": "La Rioja",
+   "ccaa": "17"
+  },
+  "27": {
+   "nombre": "Lugo",
+   "ccaa": "12"
+  },
+  "28": {
+   "nombre": "Madrid",
+   "ccaa": "13"
+  },
+  "29": {
+   "nombre": "Málaga",
+   "ccaa": "01"
+  },
+  "30": {
+   "nombre": "Murcia",
+   "ccaa": "14"
+  },
+  "31": {
+   "nombre": "Navarra",
+   "ccaa": "15"
+  },
+  "32": {
+   "nombre": "Ourense",
+   "ccaa": "12"
+  },
+  "33": {
+   "nombre": "Asturias",
+   "ccaa": "03"
+  },
+  "34": {
+   "nombre": "Palencia",
+   "ccaa": "07"
+  },
+  "35": {
+   "nombre": "Las Palmas",
+   "ccaa": "05"
+  },
+  "36": {
+   "nombre": "Pontevedra",
+   "ccaa": "12"
+  },
+  "37": {
+   "nombre": "Salamanca",
+   "ccaa": "07"
+  },
+  "38": {
+   "nombre": "Santa Cruz de Tenerife",
+   "ccaa": "05"
+  },
+  "39": {
+   "nombre": "Cantabria",
+   "ccaa": "06"
+  },
+  "40": {
+   "nombre": "Segovia",
+   "ccaa": "07"
+  },
+  "41": {
+   "nombre": "Sevilla",
+   "ccaa": "01"
+  },
+  "42": {
+   "nombre": "Soria",
+   "ccaa": "07"
+  },
+  "43": {
+   "nombre": "Tarragona",
+   "ccaa": "09"
+  },
+  "44": {
+   "nombre": "Teruel",
+   "ccaa": "02"
+  },
+  "45": {
+   "nombre": "Toledo",
+   "ccaa": "08"
+  },
+  "46": {
+   "nombre": "Valencia",
+   "ccaa": "10"
+  },
+  "47": {
+   "nombre": "Valladolid",
+   "ccaa": "07"
+  },
+  "48": {
+   "nombre": "Bizkaia",
+   "ccaa": "16"
+  },
+  "49": {
+   "nombre": "Zamora",
+   "ccaa": "07"
+  },
+  "50": {
+   "nombre": "Zaragoza",
+   "ccaa": "02"
+  },
+  "51": {
+   "nombre": "Ceuta",
+   "ccaa": "18"
+  },
+  "52": {
+   "nombre": "Melilla",
+   "ccaa": "19"
+  }
+ },
+ "sectores": {
+  "talleres": "Talleres",
+  "reformas": "Reformas y pintura",
+  "hogar": "Fontanería y electricidad",
+  "cerrajeros": "Cerrajeros",
+  "climatizacion": "Calderas y aire acondicionado",
+  "dentistas": "Dentistas",
+  "veterinarios": "Veterinarios",
+  "peluqueria_canina": "Peluquería canina",
+  "seguros": "Seguros",
+  "mudanzas": "Mudanzas",
+  "funerarias": "Funerarias",
+  "autoescuelas": "Autoescuelas"
+ },
+ "porUnidad": [
+  "reformas/pintura_m2",
+  "reformas/albanil_hora",
+  "hogar/hora",
+  "mudanzas/hora",
+  "mudanzas/m3",
+  "autoescuelas/practica"
+ ]
+}

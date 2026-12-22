@@ -1,0 +1,6 @@
+{ "id": "ejemplo-factura", "tipo": "funcion", "escenas": [
+  { "tipo": "gancho", "texto": "Tu factura ayuda a otros. Tus datos, no.", "voz": "¿Te da cosa subir una factura a internet? Mira lo que hacemos con ella." },
+  { "tipo": "factura", "voz": "La leemos y tapamos tu nombre, tu DNI, tu dirección y el nombre del negocio." },
+  { "tipo": "lista", "items": ["Sube una foto o el PDF", "Tapamos tus datos", "Solo se publica el precio"], "voz": "Solo se publica cada trabajo con su precio, la provincia y el mes. Nada más." },
+  { "tipo": "cierre", "texto": "Sube lo que pagaste", "voz": "Así la siguiente persona sabe si le cobran de más. Súbela en precio pagado punto es." }
+], "caption": "¿Te da cosa subir una factura? La leemos, tapamos tu nombre, tu DNI, tu dirección y el negocio, y solo publicamos cada trabajo con su precio. Así la siguiente persona sabe si le están cobrando de más. Súbela gratis en preciopagado.es (enlace en el perfil).", "hashtags": ["preciopagado", "ahorro", "consumo", "facturas"] }

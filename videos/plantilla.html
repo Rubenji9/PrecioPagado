@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<!-- Plantilla de los Reels de Precio Pagado (1080×1920). Se pinta fotograma a fotograma con pintar(t):
+     todo depende solo del tiempo t, así el vídeo sale siempre igual y sin saltos. -->
+<style>
+@font-face { font-family: Archivo; src: url(fuentes/archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+@font-face { font-family: Geist; src: url(fuentes/Geist-Regular.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: Geist; src: url(fuentes/Geist-Medium.woff2) format('woff2'); font-weight: 500; }
+@font-face { font-family: Geist; src: url(fuentes/Geist-SemiBold.woff2) format('woff2'); font-weight: 600; }
+@font-face { font-family: Geist; src: url(fuentes/Geist-Bold.woff2) format('woff2'); font-weight: 700; }
+:root { --noche: #172038; --azul: #1F2A48; --melo: #F0A979; --suave: #F6F0E6; --arena: #EADBC5; --verde: #2E8B64; --rojo: #D2453A; --gris: #8a7f6e }
+* { box-sizing: border-box; margin: 0; padding: 0 }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--noche); color: var(--suave); font-family: Geist, sans-serif; font-feature-settings: "tnum" 1 }
+#lienzo { position: absolute; inset: 0; overflow: hidden }
+.fondo { position: absolute; inset: 0 }
+.mancha { position: absolute; width: 1100px; height: 1100px; border-radius: 50%; filter: blur(120px); opacity: .32 }
+.puntos { position: absolute; inset: 0; background-image: radial-gradient(rgba(246,240,230,.09) 2.2px, transparent 2.6px); background-size: 36px 36px }
+.disp { font-family: Archivo, Geist, sans-serif; font-stretch: 112%; font-weight: 800; letter-spacing: -.035em; line-height: .95 }
+.escena { position: absolute; left: 0; top: 250px; width: 1080px; height: 1000px; padding: 0 90px; display: flex; flex-direction: column; justify-content: center; will-change: transform, opacity }
+.chip { display: inline-flex; align-items: center; gap: 14px; align-self: flex-start; border-radius: 999px; padding: 14px 28px; font-size: 34px; font-weight: 600 }
+.cab { position: absolute; left: 90px; right: 90px; top: 150px; display: flex; align-items: center; justify-content: space-between }
+.logo { display: flex; align-items: center; gap: 18px; font-size: 38px; font-weight: 700; letter-spacing: -.01em }
+.logo img { width: 62px; height: 62px; border-radius: 16px }
+.barras { display: flex; gap: 10px; position: absolute; left: 90px; right: 90px; top: 110px }
+.barras i { flex: 1; height: 7px; border-radius: 9px; background: rgba(246,240,230,.18); overflow: hidden }
+.barras i b { display: block; height: 100%; background: var(--suave) }
+#subs { position: absolute; left: 70px; right: 70px; top: 1300px; min-height: 180px; text-align: center; font-size: 66px; font-weight: 700; line-height: 1.18; letter-spacing: -.01em; text-shadow: 0 4px 24px rgba(0,0,0,.45) }
+#subs span { display: inline-block; margin: 0 .14em; transition: none }
+.ticket { background: var(--suave); color: var(--azul); border-radius: 34px 34px 0 0; padding: 60px 60px 70px; position: relative; box-shadow: 0 50px 90px -40px rgba(0,0,0,.7) }
+.ticket:after { content: ""; position: absolute; left: 0; right: 0; bottom: -34px; height: 34px; background: linear-gradient(-45deg, transparent 17px, var(--suave) 0) 0 0/34px 34px, linear-gradient(45deg, transparent 17px, var(--suave) 0) 0 0/34px 34px }
+.mono { font-family: ui-monospace, "DejaVu Sans Mono", monospace; letter-spacing: .06em }
+.fila { display: flex; align-items: center; gap: 34px; font-size: 60px; font-weight: 600; line-height: 1.15 }
+.check { width: 100px; height: 100px; border-radius: 50%; background: var(--melo); color: var(--azul); display: grid; place-items: center; font-size: 48px; font-weight: 800; flex: none }
+.movil { width: 450px; height: 900px; border-radius: 76px; background: #0b0f1c; padding: 22px; box-shadow: 0 60px 120px -40px rgba(0,0,0,.8), 0 0 0 3px rgba(246,240,230,.12); align-self: center; position: relative }
+.movil .pant { width: 100%; height: 100%; border-radius: 56px; overflow: hidden; background: var(--suave); position: relative }
+.movil .pant img { position: absolute; left: 0; top: 0; width: 100% }
+</style></head>
+<body><div id="lienzo">
+  <div class="fondo"><div class="mancha" id="m1" style="background:#F0A979;opacity:.2"></div><div class="mancha" id="m2" style="background:#2B3A66;opacity:.6"></div><div class="puntos"></div></div>
+  <div class="barras" id="barras"></div>
+  <div class="cab"><div class="logo"><img src="img/icono-192.png" alt="">precio pagado</div><div style="font-size:30px;color:rgba(246,240,230,.6)">Precios reales</div></div>
+  <div id="escenas"></div>
+  <div id="subs"></div>
+</div>
+<script>
+// ---------- utilidades ----------
+const $ = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild }
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3)
+const easeIO = x => x <= 0 ? 0 : x >= 1 ? 1 : x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
+const back = x => { if (x <= 0) return 0; if (x >= 1) return 1; const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2) }
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x))
+const eur = v => `${String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')} €`
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+const TONO = { barato: ['#7FC49A', 'Barato'], normal: ['#F0A979', 'Normal'], caro: ['#F08A7E', 'Caro'] }
+
+// ---------- construcción de las escenas ----------
+let G, nodos = []
+let GRUPOS = []
+window.preparar = function (guion) {
+  G = guion
+  // Subtítulos en grupos de hasta 3 palabras, cortando en los signos de puntuación y en los saltos de escena
+  GRUPOS = []; const P = G.palabras || []; let ini = 0
+  P.forEach((p, i) => { const fin = i === P.length - 1 || /[.,;:?!…]$/.test(p.t) || i + 1 - ini >= 3 || (P[i + 1] && P[i + 1].ini - p.fin > .35); if (fin) { GRUPOS.push([ini, i + 1]); ini = i + 1 } })
+  const cont = document.getElementById('escenas'); cont.innerHTML = ''
+  document.getElementById('barras').innerHTML = G.escenas.map(() => '<i><b style="width:0"></b></i>').join('')
+  nodos = G.escenas.map(e => { const n = construir(e); cont.appendChild(n.el); return n })
+}
+
+function construir(e) {
+  const o = { e }
+  if (e.tipo === 'gancho') {
+    const palabras = (e.texto || '').split(/\s+/).filter(Boolean)
+    o.el = $(`<div class="escena"><div class="chip" style="background:rgba(240,169,121,.16);color:var(--melo);margin-bottom:56px">● Lo que paga la gente de verdad</div><div class="disp" style="font-size:${palabras.join(' ').length > 34 ? 112 : 136}px">${palabras.map(p => `<span style="display:inline-block;margin-right:.22em">${esc(p)}</span>`).join('')}</div></div>`)
+    o.pal = [...o.el.querySelectorAll('.disp span')]
+  }
+  else if (e.tipo === 'precio') {
+    o.el = $(`<div class="escena"><div class="ticket">
+      <div class="mono" style="font-size:30px;color:var(--gris);display:flex;justify-content:space-between"><span>FACTURA REAL</span><span>${esc(e.lugar || '')}</span></div>
+      <div style="height:3px;margin:34px 0;background:repeating-linear-gradient(90deg,var(--arena) 0 18px,transparent 18px 32px)"></div>
+      <div style="font-size:58px;font-weight:700;line-height:1.1">${esc(e.nombre)}</div>
+      <div class="disp" data-n style="font-size:210px;margin-top:24px;color:var(--azul);white-space:nowrap">0 €</div>
+      <div class="chip" style="margin-top:34px;background:#E3F0E1;color:#2f6b3a">✓ ${esc(e.chip || 'Pagado de verdad')}</div>
+    </div></div>`)
+    o.num = o.el.querySelector('[data-n]'); o.ticket = o.el.querySelector('.ticket')
+  }
+  else if (e.tipo === 'rango') {
+    const W = 900, x = v => ((v - e.min) / (e.max - e.min || 1)) * W
+    o.x = x
+    o.el = $(`<div class="escena">
+      <div style="font-size:40px;color:rgba(246,240,230,.65);font-weight:500">${esc(e.texto || 'Lo que paga la gente')}</div>
+      <div style="font-size:60px;font-weight:700;margin-top:10px;line-height:1.1">${esc(e.nombre)}</div>
+      <div style="position:relative;height:300px;margin-top:150px">
+        ${e.marca != null ? `<div data-m style="position:absolute;top:-130px;left:${x(e.marca)}px;transform:translateX(-50%);text-align:center"><div style="background:var(--suave);color:var(--azul);border-radius:22px;padding:14px 26px;font-size:46px;font-weight:800;white-space:nowrap">${eur(e.marca)}</div><div style="width:0;height:0;margin:0 auto;border:22px solid transparent;border-top-color:var(--suave)"></div></div>` : ''}
+        <div data-b style="position:absolute;left:0;top:0;height:46px;width:${W}px;border-radius:99px;background:rgba(246,240,230,.16);overflow:hidden;transform-origin:left">
+          <div data-f style="position:absolute;top:0;bottom:0;left:${x(e.p25)}px;width:${Math.max(30, x(e.p75) - x(e.p25))}px;background:var(--melo);border-radius:99px;transform-origin:center"></div>
+        </div>
+        <div style="position:absolute;top:80px;left:0;font-size:38px;color:rgba(246,240,230,.6)" data-l>${eur(e.min)}<br><span style="font-size:28px">el más barato</span></div>
+        <div style="position:absolute;top:80px;right:0;text-align:right;font-size:38px;color:rgba(246,240,230,.6)" data-l>${eur(e.max)}<br><span style="font-size:28px">el más caro</span></div>
+      </div>
+      <div data-t style="margin-top:20px"><div style="font-size:40px;color:rgba(246,240,230,.7)">La mitad paga entre</div><div class="disp" style="font-size:150px;color:var(--melo);margin-top:14px">${eur(e.p25)}–${eur(e.p75).replace(' €', '')}&nbsp;€</div><div style="font-size:34px;color:rgba(246,240,230,.5);margin-top:24px">Con ${e.n} precios reales</div></div>
+    </div>`)
+    o.bar = o.el.querySelector('[data-b]'); o.fr = o.el.querySelector('[data-f]'); o.mk = o.el.querySelector('[data-m]'); o.ls = [...o.el.querySelectorAll('[data-l]')]; o.tx = o.el.querySelector('[data-t]')
+  }
+  else if (e.tipo === 'comparar') {
+    const max = Math.max(...e.items.map(i => i.v))
+    o.el = $(`<div class="escena">
+      ${e.texto ? `<div style="font-size:60px;font-weight:700;margin-bottom:80px;line-height:1.1">${esc(e.texto)}</div>` : ''}
+      ${e.items.map((it, i) => `<div style="margin-bottom:56px"><div style="font-size:42px;font-weight:600;color:rgba(246,240,230,.8);margin-bottom:18px">${esc(it.t)}</div>
+        <div style="display:flex;align-items:center;gap:30px"><div data-b style="flex:none;height:100px;width:${Math.max(24, it.v / max * 560)}px;border-radius:24px;background:${i === e.items.length - 1 ? 'var(--melo)' : 'rgba(246,240,230,.85)'};transform-origin:left"></div><div class="disp" data-n style="font-size:80px;white-space:nowrap">0 €</div></div></div>`).join('')}
+      ${e.chip ? `<div data-c class="disp" style="position:absolute;right:90px;top:60px;width:260px;height:260px;border-radius:50%;background:var(--suave);color:var(--azul);display:grid;place-items:center;font-size:84px;transform:rotate(-10deg)">${esc(e.chip)}</div>` : ''}
+    </div>`)
+    o.bars = [...o.el.querySelectorAll('[data-b]')]; o.nums = [...o.el.querySelectorAll('[data-n]')]; o.chip = o.el.querySelector('[data-c]')
+  }
+  else if (e.tipo === 'veredicto') {
+    const [c, w] = TONO[e.tono] || TONO.normal
+    o.el = $(`<div class="escena" style="align-items:center;text-align:center"><div style="font-size:46px;color:rgba(246,240,230,.7);margin-bottom:40px">${esc(e.texto && e.texto !== w ? e.texto : 'Comparado con el resto')}</div>
+      <div data-s class="disp" style="font-size:180px;color:${c};border:12px solid ${c};border-radius:36px;padding:24px 56px 36px;transform:rotate(-6deg)">${w}</div></div>`)
+    o.sello = o.el.querySelector('[data-s]')
+  }
+  else if (e.tipo === 'lista') {
+    o.el = $(`<div class="escena">${e.texto ? `<div style="font-size:62px;font-weight:700;margin-bottom:80px;line-height:1.1">${esc(e.texto)}</div>` : ''}${(e.items || []).slice(0, 3).map((t, i) => `<div class="fila" data-i style="margin-bottom:64px"><div class="check">${i + 1}</div><div>${esc(t)}</div></div>`).join('')}</div>`)
+    o.items = [...o.el.querySelectorAll('[data-i]')]
+  }
+  else if (e.tipo === 'movil') {
+    o.el = $(`<div class="escena" style="justify-content:flex-start;padding-top:20px">${e.texto ? `<div style="font-size:56px;font-weight:700;margin-bottom:50px;text-align:center">${esc(e.texto)}</div>` : ''}<div class="movil"><div class="pant">${e.img ? `<img src="${e.img}">` : ''}</div></div></div>`)
+    o.img = o.el.querySelector('.pant img'); o.tel = o.el.querySelector('.movil')
+  }
+  else if (e.tipo === 'factura') {
+    o.el = $(`<div class="escena" style="justify-content:flex-start;padding-top:10px;align-items:center">
+      <div style="position:relative;width:700px;height:860px;border-radius:40px;overflow:hidden;box-shadow:0 60px 120px -40px rgba(0,0,0,.8)">
+        <img src="img/ejemplo-factura-original.webp" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+        <img data-t src="img/ejemplo-factura-tapada.webp" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+        <div data-l style="position:absolute;left:0;right:0;height:140px;background:linear-gradient(180deg,transparent,rgba(240,169,121,.25) 70%,rgba(240,169,121,.95) 97%,transparent)"></div>
+      </div>
+      <div data-c class="chip" style="align-self:center;margin-top:36px;background:var(--suave);color:var(--azul);font-size:40px">Nombre, DNI y negocio: fuera</div></div>`)
+    o.tap = o.el.querySelector('[data-t]'); o.lin = o.el.querySelector('[data-l]'); o.chipF = o.el.querySelector('[data-c]')
+  }
+  else { // cierre
+    o.el = $(`<div class="escena" style="align-items:center;text-align:center">
+      <img src="img/icono-192.png" data-i style="width:190px;height:190px;border-radius:48px;margin-bottom:60px">
+      <div class="disp" style="font-size:98px;white-space:nowrap">preciopagado.es</div>
+      <div style="font-size:52px;font-weight:600;margin-top:40px;color:var(--melo)">${esc(e.texto || 'Comprueba tu presupuesto')}</div>
+      <div style="font-size:36px;margin-top:30px;color:rgba(246,240,230,.6)">Gratis · facturas reales · sin nombres de negocios</div></div>`)
+    o.ico = o.el.querySelector('[data-i]')
+  }
+  o.el.style.opacity = 0
+  return o
+}
+
+// ---------- pintar un fotograma ----------
+window.pintar = function (t) {
+  // Fondo que se mueve despacio
+  const m1 = document.getElementById('m1'), m2 = document.getElementById('m2')
+  m1.style.transform = `translate(${-300 + Math.sin(t * .35) * 160}px, ${-250 + Math.cos(t * .27) * 140}px)`
+  m2.style.transform = `translate(${380 + Math.cos(t * .3) * 150}px, ${1100 + Math.sin(t * .22) * 160}px)`
+  const barras = [...document.querySelectorAll('#barras b')]
+  G.escenas.forEach((e, i) => {
+    const n = nodos[i], d = e.fin - e.ini, l = t - e.ini
+    barras[i].style.width = `${clamp(l / d) * 100}%`
+    const vis = l >= -0.01 && l < d
+    if (!vis) { n.el.style.opacity = 0; n.el.style.visibility = 'hidden'; return }
+    n.el.style.visibility = 'visible'
+    const ent = ease(l / .45), sal = i === G.escenas.length - 1 ? 0 : clamp((l - (d - .3)) / .3)
+    n.el.style.opacity = ent * (1 - sal)
+    n.el.style.transform = `translateY(${(1 - ent) * 70 - sal * 50}px) scale(${1 - sal * .03})`
+    animar(n, l, d)
+  })
+  // Subtítulos de la voz: grupos de pocas palabras; la que suena, en melocotón
+  const subs = document.getElementById('subs'), P = G.palabras || []
+  const k = P.findIndex(p => t >= p.ini && t < p.fin + .25)
+  if (k < 0) { subs.innerHTML = ''; return }
+  const [g, h] = GRUPOS.find(([a, b]) => k >= a && k < b) || [k, k + 1]
+  subs.innerHTML = P.slice(g, h).map((p, j) => `<span style="color:${g + j === k ? '#F0A979' : '#F6F0E6'};transform:scale(${g + j === k ? 1.06 : 1})">${esc(p.t)}</span>`).join(' ')
+}
+
+function animar(n, l, d) {
+  const e = n.e
+  if (e.tipo === 'gancho') n.pal.forEach((p, i) => { const a = back(clamp((l - .1 - i * .11) / .45)); p.style.opacity = clamp((l - .1 - i * .11) / .2); p.style.transform = `translateY(${(1 - a) * 60}px)` })
+  if (e.tipo === 'precio') {
+    n.num.textContent = eur(e.valor * easeIO(clamp((l - .3) / 1.2)))
+    n.ticket.style.transform = `translateY(${(1 - ease(l / .7)) * 400}px) rotate(${(1 - ease(l / .7)) * 4}deg)`
+  }
+  if (e.tipo === 'rango') {
+    n.bar.style.transform = `scaleX(${ease(clamp((l - .2) / .8))})`
+    n.fr.style.transform = `scaleX(${ease(clamp((l - .8) / .6))})`
+    n.ls.forEach(x => x.style.opacity = clamp((l - .9) / .4))
+    if (n.mk) { const a = back(clamp((l - 1.5) / .5)); n.mk.style.opacity = clamp((l - 1.5) / .2); n.mk.style.marginTop = `${(1 - a) * -80}px` }
+    n.tx.style.opacity = clamp((l - 1.2) / .4); n.tx.style.transform = `translateY(${(1 - ease(clamp((l - 1.2) / .5))) * 40}px)`
+  }
+  if (e.tipo === 'comparar') {
+    n.bars.forEach((b, i) => { b.style.transform = `scaleX(${ease(clamp((l - .3 - i * .35) / .8))})` })
+    n.nums.forEach((x, i) => { x.textContent = eur(e.items[i].v * easeIO(clamp((l - .3 - i * .35) / .9))); x.style.opacity = clamp((l - .3 - i * .35) / .3) })
+    if (n.chip) { const a = back(clamp((l - 1.4) / .45)); n.chip.style.opacity = clamp((l - 1.4) / .15); n.chip.style.transform = `rotate(${-10 - (1 - a) * 20}deg) scale(${.4 + a * .6})` }
+  }
+  if (e.tipo === 'veredicto') { const a = back(clamp((l - .2) / .4)); n.sello.style.transform = `rotate(-6deg) scale(${2.2 - a * 1.2})`; n.sello.style.opacity = clamp((l - .2) / .12) }
+  if (e.tipo === 'lista') n.items.forEach((it, i) => { const a = back(clamp((l - .3 - i * .45) / .45)); it.style.opacity = clamp((l - .3 - i * .45) / .2); it.style.transform = `translateX(${(1 - a) * -80}px)` })
+  if (e.tipo === 'movil') {
+    if (n.img) { const h = n.img.naturalHeight / n.img.naturalWidth * 426, sobra = Math.max(0, h - 916); n.img.style.transform = `translateY(${-easeIO(clamp((l - .8) / Math.max(1, d - 1.6))) * sobra}px)` }
+    n.tel.style.transform = `translateY(${(1 - ease(l / .8)) * 300}px)`
+  }
+  if (e.tipo === 'factura') {
+    const k = clamp((l - .5) / 1.6)
+    n.lin.style.top = `${-140 + k * 1000}px`; n.lin.style.opacity = k > 0 && k < 1 ? 1 : 0
+    n.tap.style.clipPath = `inset(0 0 ${100 - k * 100}% 0)`
+    n.chipF.style.opacity = clamp((l - 2.1) / .3); n.chipF.style.transform = `scale(${.8 + back(clamp((l - 2.1) / .4)) * .2})`
+  }
+  if (e.tipo === 'cierre') n.ico.style.transform = `scale(${.6 + back(clamp(l / .5)) * .4}) rotate(${(1 - ease(l / .6)) * -12}deg)`
+}
+</script></body></html>

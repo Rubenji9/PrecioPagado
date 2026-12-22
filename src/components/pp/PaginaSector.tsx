@@ -1,0 +1,290 @@
+// Página de un sector (la misma para todos, talleres incluido): pestañas para cambiar de sector,
+// lista compacta de trabajos con lo habitual y, al elegir uno, su detalle (fijo al lado en ordenador,
+// hoja que sube desde abajo en el móvil). Cada trabajo tiene su dirección: /dentistas/empaste.
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { ArrowRight, Check, ChevronDown, ExternalLink, FileUp, Map as MapaIcono, Share2, X, CircleHelp } from 'lucide-react'
+import { fichas, resumenSector, sectoresConPagina, numero, type Ficha } from '@/lib/catalogo'
+import { FUENTES } from '@/lib/fuentes'
+import { eur } from '@/lib/datos'
+import { textoPeriodo, anoCorte, anoDe } from '@/lib/comprobar'
+import { enlaceCompleto, ir, rutaActual } from '@/lib/ruta'
+import { medir } from '@/lib/medir'
+import { ICONOS_SECTOR } from './comun'
+import { LED_FUENTE } from './Led'
+import { Comprobador, Resultado } from './Comprobador'
+import { cn } from '@/lib/utils'
+
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+const fecha = (f: string) => { const m = /^(\d{4})(?:-(\d{2}))?/.exec(f); return m ? (m[2] ? `${MESES[+m[2] - 1]} ${m[1]}` : m[1]) : '' }
+const techo = (v: number) => { const paso = v > 2000 ? 1000 : v > 600 ? 200 : v > 200 ? 100 : v > 60 ? 20 : 10; return Math.ceil(v / paso) * paso }
+const rango = (lo: number, hi: number) => Math.round(lo) === Math.round(hi) ? eur(Math.round(lo)) : `${numero(lo)}–${eur(Math.round(hi))}`
+const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
+const num = (t: string) => { const v = parseFloat(t.replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isFinite(v) && v > 0 ? v : null }
+
+function useAncho() {
+  const q = '(min-width: 1024px)'
+  const [a, setA] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(q).matches)
+  useEffect(() => { const m = matchMedia(q), f = () => setA(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f) }, [])
+  return a
+}
+
+type Orden = 'precios' | 'caro' | 'barato' | 'az'
+const ORDENES: [Orden, string][] = [['precios', 'Más precios'], ['caro', 'Más caros'], ['barato', 'Más baratos'], ['az', 'A–Z']]
+const valorDe = (f: Ficha) => f.habitual?.med ?? ((f.orientativo!.lo + f.orientativo!.hi) / 2)
+
+export function PaginaSector({ k, t }: { k: string; t?: string }) {
+  const lista = fichas(k), info = resumenSector(k)
+  const sector = sectoresConPagina().find(s => s.k === k)!
+  const ancho = useAncho()
+  const [orden, setOrden] = useState<Orden>('precios')
+  const [sel, setSel] = useState<string | null>(t ?? null)
+  useEffect(() => { setSel(t ?? null) }, [t])
+  const ordenada = useMemo(() => [...lista].sort((a, b) => orden === 'precios' ? b.total - a.total : orden === 'az' ? a.nombre.localeCompare(b.nombre, 'es') : orden === 'caro' ? valorDe(b) - valorDe(a) : valorDe(a) - valorDe(b)), [lista, orden])
+  // En ordenador siempre hay uno abierto; en el móvil solo si se elige
+  const activa = lista.find(f => f.k === sel) ?? (ancho ? ordenada[0] : undefined)
+  const elegir = (f: Ficha) => { setSel(f.k); ir(`${k}/${f.k}`, { arriba: false, reemplazar: true }) }
+  const cerrarHoja = () => { setSel(null); if (rutaActual() !== k) ir(k, { arriba: false, reemplazar: true }) }
+  const cta = FUENTES[k]?.cta ?? '¿Has pasado por el taller hace poco?'
+
+  return (
+    <main className="bg-suave text-azul">
+      <section className="bg-[linear-gradient(180deg,#F4EBDD_0%,#EADBC5_100%)]">
+        <div className="mx-auto max-w-[1200px] px-4 pb-10 pt-8 sm:px-8 sm:pt-12">
+          <h1 className="display text-[42px] leading-[1] sm:text-[64px]">{sector.nombre}</h1>
+          <p className="mt-3 max-w-2xl text-[16.5px] leading-relaxed text-[#5f594d]">
+            {plural(info.total, 'precio', 'precios')} de {plural(info.trabajos, 'trabajo', 'trabajos')}
+            {info.pagados ? <>, <b className="font-semibold text-[#b85d24]">{info.pagados} {info.pagados === 1 ? 'pagado' : 'pagados'} de verdad</b>.</> : '. Aún sin facturas pagadas: son tarifas, estudios y guías.'} Cada precio con su fuente.
+          </p>
+          <div className="mt-6"><Comprobador sector={k} ejemplosMovil={false} /></div>
+        </div>
+      </section>
+
+      <Pestanas activo={k} />
+
+      <div className="mx-auto grid max-w-[1200px] gap-6 px-4 pb-16 pt-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start">
+        <section aria-label="Trabajos">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-[17px] font-semibold">{plural(lista.length, 'trabajo', 'trabajos')}</h2>
+            <div role="radiogroup" aria-label="Ordenar" className="-mx-1 flex gap-1 overflow-x-auto rounded-full bg-white p-1 ring-1 ring-[#e3d6c0]">
+              {ORDENES.map(([o, n]) => <button key={o} role="radio" aria-checked={orden === o} onClick={() => setOrden(o)} className={cn('h-8 shrink-0 rounded-full px-3 text-[13px] font-medium', orden === o ? 'bg-azul text-white' : 'hover:bg-suave')}>{n}</button>)}
+            </div>
+          </div>
+          {k === 'dentistas' && <button onClick={() => ir('seguro-dental')} className="mt-3 flex w-full items-center gap-3 rounded-[18px] bg-azul px-4 py-3.5 text-left text-suave hover:bg-noche sm:px-5">
+            <span className="min-w-0 flex-1"><b className="block text-[15.5px]">¿Te compensa un seguro dental?</b><span className="text-[13.5px] text-suave/70">Marca lo que vas a necesitar y compara con Línea Directa, DKV y Sanitas</span></span><ArrowRight className="h-5 w-5 shrink-0 text-melocoton" />
+          </button>}
+          <ul className="mt-3 overflow-hidden rounded-[22px] bg-white ring-1 ring-[#e8dcc8]">
+            {ordenada.map(f => <Fila key={f.k} f={f} activa={activa?.k === f.k} elegir={() => elegir(f)} />)}
+            {k === 'talleres' && <li className="border-t border-[#f0e7d9]">
+              <button onClick={() => ir('mapa')} className="flex w-full items-center gap-4 px-4 py-4 text-left hover:bg-[#fcf8f1] sm:px-5">
+                <span className="min-w-0 flex-1"><span className="block text-[16px] font-semibold">ITV</span><span className="text-[13px] text-[#8a7f6e]">Precio oficial de cada comunidad, en el mapa</span></span>
+                <span className="text-[19px] tracking-[0.02em]" style={LED_FUENTE}>25–58 €</span><MapaIcono className="h-5 w-5 shrink-0 text-[#8a7f6e]" />
+              </button>
+            </li>}
+          </ul>
+          <div className="mt-6 flex flex-col items-start gap-4 rounded-[22px] bg-azul p-6 text-suave sm:flex-row sm:items-center sm:justify-between">
+            <span><b className="block text-[18px]">{cta}</b><span className="text-[14px] text-suave/70">Cada factura que subes convierte una estimación en un precio real.</span></span>
+            <button onClick={() => ir('subir')} className="pildora h-11 shrink-0 gap-2 bg-melocoton px-5 text-[14.5px] font-semibold text-azul hover:bg-[#f4b98f]"><FileUp className="h-4 w-4" />Subir mi factura</button>
+          </div>
+        </section>
+
+        {ancho && activa && <aside className="sticky self-start transition-[top] duration-500" style={{ top: 'calc(var(--nav-alto, 64px) + 72px)' }}>
+          <Detalle key={activa.k} f={activa} />
+        </aside>}
+      </div>
+      {!ancho && activa && <Hoja cerrar={cerrarHoja}><Detalle key={activa.k} f={activa} enHoja /></Hoja>}
+    </main>
+  )
+}
+
+// Selector de sector, pegado debajo de la barra de arriba: "Precios › Mudanzas ▾" y un menú con todos los sectores.
+// Ocupa lo mismo con 12 sectores que con 50 (con muchos aparece un filtro).
+const sinTildes = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+function Pestanas({ activo }: { activo: string }) {
+  const [abierto, setAbierto] = useState(false), [q, setQ] = useState('')
+  const caja = useRef<HTMLDivElement>(null)
+  const todos = sectoresConPagina(), actual = todos.find(s => s.k === activo)
+  const Icono = actual ? ICONOS_SECTOR[actual.k] : null
+  const f = sinTildes(q.trim())
+  const lista = f ? todos.filter(s => sinTildes(s.nombre).includes(f) || fichas(s.k).some(x => sinTildes(x.nombre).includes(f))) : todos
+  useEffect(() => {
+    if (!abierto) return
+    const fuera = (e: MouseEvent) => { if (!caja.current?.contains(e.target as Node)) setAbierto(false) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setAbierto(false) }
+    document.addEventListener('mousedown', fuera); document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('mousedown', fuera); document.removeEventListener('keydown', esc) }
+  }, [abierto])
+  useEffect(() => { setAbierto(false); setQ('') }, [activo])
+  return (
+    <nav aria-label="Sectores" className="sticky z-30 border-b border-azul/[.07] bg-[#F6F0E6] transition-[top] duration-500" style={{ top: 'var(--nav-alto, 64px)' }}>
+      <div ref={caja} className="relative mx-auto flex max-w-[1200px] items-center gap-1.5 px-4 py-2 sm:px-8">
+        <button type="button" onClick={() => ir('precios')} className="rounded-full px-2 py-1.5 text-[14px] text-azul/60 hover:text-azul">Precios</button>
+        <span aria-hidden className="text-azul/30">/</span>
+        <button type="button" aria-expanded={abierto} aria-haspopup="true" onClick={() => setAbierto(v => !v)}
+          className={cn('inline-flex h-10 items-center gap-2 rounded-full pl-3 pr-2.5 text-[15px] font-semibold transition-colors', abierto ? 'bg-azul text-white' : 'bg-white ring-1 ring-[#e3d6c0] hover:ring-azul/40')}>
+          {Icono && <Icono className="h-4 w-4" />}{actual?.nombre ?? 'Sectores'}<ChevronDown className={cn('h-4 w-4 transition-transform', abierto && 'rotate-180')} />
+        </button>
+        <span className="ml-auto hidden text-[13px] text-[#8a7f6e] sm:block">{todos.length} sectores</span>
+        {abierto && <div className="absolute left-4 right-4 top-full mt-2 max-h-[min(70vh,560px)] overflow-y-auto rounded-[22px] bg-white p-3 shadow-[0_30px_60px_-20px_rgba(31,42,72,.35)] ring-1 ring-[#e3d6c0] sm:left-8 sm:right-auto sm:w-[620px]">
+          {todos.length > 10 && <label className="mb-2 flex h-10 items-center gap-2 rounded-full bg-suave px-4">
+            <input autoFocus={matchMedia("(pointer: fine)").matches} value={q} onChange={e => setQ(e.target.value)} placeholder="Busca un sector o un trabajo" aria-label="Buscar sector" className="min-w-0 flex-1 bg-transparent text-[14.5px] outline-none placeholder:text-[#a89c87]" />
+            {q && <button type="button" aria-label="Borrar" onClick={() => setQ('')}><X className="h-4 w-4 text-azul/50" /></button>}
+          </label>}
+          <ul className="grid gap-1 sm:grid-cols-2">
+            {lista.map(s => { const I = ICONOS_SECTOR[s.k], a = s.k === activo; return (
+              <li key={s.k}><button type="button" aria-current={a ? 'page' : undefined} onClick={() => { setAbierto(false); if (!a) ir(s.k) }}
+                className={cn('flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-left transition-colors', a ? 'bg-azul text-white' : 'hover:bg-suave')}>
+                <span className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-full', a ? 'bg-white/15' : 'bg-suave')}><I className="h-4 w-4" /></span>
+                <span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-semibold">{s.nombre}</span><span className={cn('block text-[12.5px]', a ? 'text-white/70' : 'text-[#8a7f6e]')}>{resumenSector(s.k).total} precios</span></span>
+                {a && <Check className="h-4 w-4 shrink-0" />}
+              </button></li>) })}
+            {!lista.length && <li className="px-3 py-2 text-[14px] text-[#6b6455]">No tenemos ese sector todavía.</li>}
+          </ul>
+        </div>}
+      </div>
+    </nav>
+  )
+}
+
+// Una fila de la lista: nombre, lo habitual y cómo se reparten los precios
+function Fila({ f, activa, elegir }: { f: Ficha; activa: boolean; elegir: () => void }) {
+  const lo = Math.min(...f.puntos.map(p => p.p)), hi = Math.max(...f.puntos.map(p => p.p)), anchoR = hi - lo || 1
+  return (
+    <li className="border-t border-[#f0e7d9] first:border-t-0">
+      <button onClick={elegir} aria-current={activa || undefined}
+        className={cn('relative grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-4 text-left transition-colors sm:px-5', activa ? 'bg-[#fbf3e6]' : 'hover:bg-[#fcf8f1]')}>
+        {activa && <span aria-hidden className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-melocoton" />}
+        <span className="min-w-0">
+          <span className="block truncate text-[16px] font-semibold">{f.nombre}</span>
+          <span className="text-[13px] text-[#8a7f6e]">{plural(f.total, 'precio', 'precios')} · {f.pagados ? <span className="font-medium text-[#b85d24]">{plural(f.pagados, 'pagado', 'pagados')}</span> : 'ninguno pagado aún'}{f.a.periodo.hasta ? ` · hasta ${f.a.periodo.hasta}` : ''}</span>
+        </span>
+        <span className="text-right">
+          <span className="block whitespace-nowrap text-[20px] leading-none tracking-[0.02em]" style={LED_FUENTE}>{f.habitual ? eur(Math.round(f.habitual.med)) : rango(f.orientativo!.lo, f.orientativo!.hi)}{f.porHora ? '/h' : ''}</span>
+          <span className="mt-1 block text-[12px] text-[#8a7f6e]">{f.habitual ? (f.habitual.pocos ? 'pocos casos' : 'lo habitual') : f.orientativo?.soloReclamaciones ? 'solo reclamaciones' : 'orientativo'}</span>
+        </span>
+        <span aria-hidden className="relative col-span-2 h-3">
+          <span className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-[#f1e9dc]" />
+          {f.habitual && !f.habitual.pocos && <span className="absolute top-1/2 h-2 -translate-y-1/2 rounded-full bg-melocoton/45" style={{ left: `${((f.habitual.lo - lo) / anchoR) * 100}%`, width: `${Math.max(1.5, ((f.habitual.hi - f.habitual.lo) / anchoR) * 100)}%` }} />}
+          {f.puntos.map((p, i) => <span key={i} className="absolute top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: `${((p.p - lo) / anchoR) * 100}%`, background: p.pagado ? '#D9622B' : '#b9ad99' }} />)}
+        </span>
+      </button>
+    </li>
+  )
+}
+
+// El detalle de un trabajo
+function Detalle({ f, enHoja }: { f: Ficha; enHoja?: boolean }) {
+  const [todosVer, setTodosVer] = useState(false), [ptxt, setPtxt] = useState(''), [res, setRes] = useState<number | null | undefined>(undefined)
+  const [copiado, setCopiado] = useState(false)
+  const max = techo(Math.max(...f.puntos.map(p => p.p)))
+  const pos = (v: number) => `${Math.max(1, Math.min(99, (v / max) * 100))}%`
+  const [porFecha, setPorFecha] = useState(true)
+  const corte = anoCorte(f.a)
+  const ordenados = porFecha ? [...f.puntos].sort((x, y) => (y.fe || '0').localeCompare(x.fe || '0')) : f.puntos
+  const visibles = todosVer ? ordenados : ordenados.slice(0, 5)
+  const compartir = async () => {
+    const u = enlaceCompleto(`${f.sector}/${f.k}`, 'ref=compartido')
+    medir('compartir', { sector: f.sector, k: f.k })
+    try { if (navigator.share && matchMedia('(max-width: 768px)').matches) await navigator.share({ title: `${f.nombre}: lo que paga la gente`, url: u }); else { await navigator.clipboard.writeText(u); setCopiado(true); setTimeout(() => setCopiado(false), 2000) } } catch { /* cancelado */ }
+  }
+  return (
+    <article className={cn('text-azul', !enHoja && 'max-h-[calc(100vh-var(--nav-alto,64px)-96px)] overflow-y-auto rounded-[26px] bg-white p-5 ring-1 ring-[#e8dcc8] [scrollbar-width:thin] sm:p-6')}>
+      <h2 className="pr-10 text-[24px] font-semibold leading-tight">{f.nombre}</h2>
+      <p className="mt-1 text-[13.5px] text-[#8a7f6e]">{plural(f.total, 'precio', 'precios')} · {f.pagados ? plural(f.pagados, 'pagado de verdad', 'pagados de verdad') : 'ninguno pagado aún'}</p>
+
+      {/* Lo habitual */}
+      <div className="mt-4 rounded-[20px] bg-[#131a2e] p-5 text-suave">
+        <p className="text-[13px] font-medium text-white/60">{f.habitual ? (f.habitual.pocos ? `Con ${plural(f.a.n, 'caso', 'casos')} se ha pagado` : 'Lo habitual') : f.orientativo?.soloReclamaciones ? 'Solo hay reclamaciones (casos caros, no lo habitual)' : 'Referencias (sin precios pagados aún)'}</p>
+        <p className="mt-1.5 text-[40px] leading-none text-melocoton" style={{ ...LED_FUENTE, textShadow: '0 0 22px rgba(240,169,121,.45)' }}>
+          {f.habitual ? (f.habitual.pocos ? rango(f.habitual.lo, f.habitual.hi) : eur(Math.round(f.habitual.med))) : rango(f.orientativo!.lo, f.orientativo!.hi)}{f.porHora ? '/h' : ''}
+        </p>
+        {f.habitual && !f.habitual.pocos && <p className="mt-2 text-[14px] text-white/70">La mitad paga entre {rango(f.habitual.lo, f.habitual.hi)}</p>}
+        {f.habitual && textoPeriodo(f.a) && <p className="mt-1 text-[12.5px] text-white/50">Con precios {textoPeriodo(f.a)}</p>}
+        <form onSubmit={e => { e.preventDefault(); setRes(num(ptxt)) }} className="mt-4 flex gap-2">
+          <label className="relative min-w-0 flex-1"><span className="sr-only">Cuánto te piden</span>
+            <input inputMode="decimal" value={ptxt} onChange={e => setPtxt(e.target.value.replace(/[^\d.,]/g, ''))} placeholder="¿Cuánto te piden?" className="h-11 w-full rounded-[14px] bg-white/10 pl-3.5 pr-8 text-[15px] text-white outline-none placeholder:text-white/45 focus:ring-2 focus:ring-melocoton" />
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50">€</span>
+          </label>
+          <button className="pildora h-11 shrink-0 bg-melocoton px-4 text-[14.5px] font-semibold text-azul hover:bg-[#f4b98f]">Comprobar</button>
+        </form>
+      </div>
+
+      {/* Cómo se reparten, por tipo de precio */}
+      <div className="mt-5">
+        <h3 className="text-[14.5px] font-semibold">Cada tipo de precio, por separado</h3>
+        <div className="mt-3 space-y-3">
+          {f.habitual && !f.habitual.pocos && <div className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-3">
+            <span className="text-[12.5px] font-semibold">Lo normal</span>
+            <span className="relative h-5 rounded-full bg-[#f6f0e6]">
+              <span className="absolute inset-y-0.5 rounded-full bg-melocoton/45" style={{ left: pos(f.habitual.lo), width: `calc(${pos(f.habitual.hi)} - ${pos(f.habitual.lo)})` }} />
+              <span className="absolute inset-y-0 w-[3px] -translate-x-1/2 rounded-full bg-azul" style={{ left: pos(f.habitual.med) }} title={`Mediana: ${eur(Math.round(f.habitual.med))}`} />
+            </span>
+          </div>}
+          {f.tipos.map(t => (
+            <div key={t.nombre} className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
+              <span className="truncate text-[12.5px] font-medium" style={{ color: t.color === '#1F2A48' ? '#1F2A48' : t.color }}>{t.nombre}</span>
+              <span className="relative h-5 rounded-full bg-[#f6f0e6]">
+                {t.valores.map((v, i) => <span key={i} title={eur(v)} className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: pos(v), background: t.nombre === 'Presupuesto' ? '#fff' : t.color, boxShadow: t.nombre === 'Presupuesto' ? `inset 0 0 0 2px ${t.color}` : '0 0 0 2px #fff' }} />)}
+              </span>
+              <span className="col-start-2 text-[12.5px] tabular-nums text-[#6b6455]">{rango(Math.min(...t.valores), Math.max(...t.valores))} · {plural(t.valores.length, 'precio', 'precios')}</span>
+            </div>))}
+          <div className="grid grid-cols-[88px_minmax(0,1fr)] gap-3 text-[11px] tabular-nums text-[#a89d8a]"><span /><span className="flex justify-between"><span>0 €</span><span>{eur(max / 2)}</span><span>{eur(max)}</span></span></div>
+        </div>
+      </div>
+
+      {(f.nota || f.preguntas.length > 0) && <div className="mt-5 space-y-3">
+        {f.nota && <div className="rounded-[16px] bg-[#f7f1e7] p-4"><h3 className="text-[14px] font-semibold">Qué suele incluir</h3><p className="mt-1 text-[14px] leading-relaxed text-[#5f594d]">{f.nota}</p></div>}
+        {f.preguntas.length > 0 && <div className="rounded-[16px] bg-[#f7f1e7] p-4"><h3 className="flex items-center gap-1.5 text-[14px] font-semibold"><CircleHelp className="h-4 w-4" />Pregunta antes de aceptar</h3><ul className="mt-1.5 list-disc space-y-1 pl-5 text-[14px] leading-snug text-[#5f594d]">{f.preguntas.map(p => <li key={p}>{p}</li>)}</ul></div>}
+      </div>}
+
+      {/* Cada precio con su fuente */}
+      <div className="mt-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-[14.5px] font-semibold">Cada precio, con su fuente</h3>
+          <div role="radiogroup" aria-label="Ordenar precios" className="flex gap-1 rounded-full bg-suave p-0.5 text-[12.5px]">
+            {([[true, 'Más recientes'], [false, 'Por precio']] as const).map(([v, n]) => <button key={n} role="radio" aria-checked={porFecha === v} onClick={() => setPorFecha(v)} className={cn('h-7 rounded-full px-2.5 font-medium', porFecha === v ? 'bg-white shadow-sm' : 'text-[#6b6455]')}>{n}</button>)}
+          </div>
+        </div>
+        <ul className="mt-2 divide-y divide-[#f0e7d9]">
+          {visibles.map((p, i) => (
+            <li key={i} className="grid grid-cols-[86px_minmax(0,1fr)] gap-x-3 py-3">
+              <span><span className="block text-[17px] leading-tight tracking-[0.02em]" style={LED_FUENTE}>{eur(p.p)}</span>{anoDe(p.fe) && <span className={cn('mt-1 inline-block rounded-full px-2 py-0.5 text-[11.5px] font-semibold tabular-nums', corte && p.comparable && anoDe(p.fe)! < corte ? 'bg-[#f1ebe0] text-[#a89d8a]' : 'bg-azul/[.07] text-azul')}>{anoDe(p.fe)}</span>}</span>
+              <span className="min-w-0">
+                <span className="block text-[14px] font-medium leading-snug">{p.d}</span>
+                <span className="mt-0.5 block text-[12.5px] leading-snug text-[#8a7f6e]">{p.tipo}{p.l && !/^(No consta|España)$/.test(p.l) ? ` · ${p.l}` : ''}{fecha(p.fe) ? ` · ${fecha(p.fe)}` : ''}{corte && p.comparable && (anoDe(p.fe) ?? 0) < corte ? (anoDe(p.fe) ? ' · no cuenta para lo habitual: es antiguo' : ' · no cuenta para lo habitual: sin fecha') : ''}</span>
+                {p.u ? <a href={p.u} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-[12.5px] font-medium text-azul/80 underline decoration-azul/25 underline-offset-2 hover:text-azul">{p.fu || 'Ver la fuente'}<ExternalLink className="h-3 w-3" /></a> : p.fu ? <span className="mt-1 block text-[12.5px] text-[#6b6455]">{p.fu}</span> : null}
+              </span>
+            </li>))}
+        </ul>
+        {f.puntos.length > 5 && <button onClick={() => setTodosVer(v => !v)} aria-expanded={todosVer} className="mt-1 inline-flex items-center gap-1.5 text-[14px] font-semibold underline decoration-azul/25 underline-offset-4">{todosVer ? 'Ver menos' : `Ver los ${f.puntos.length} precios`}<ChevronDown className={cn('h-4 w-4 transition-transform', todosVer && 'rotate-180')} /></button>}
+      </div>
+
+      <div className="mt-5 flex flex-wrap gap-2 border-t border-[#f0e7d9] pt-4">
+        <button onClick={compartir} className="pildora h-10 gap-2 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-suave">{copiado ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}{copiado ? 'Enlace copiado' : 'Compartir'}</button>
+        {f.sector === 'talleres' && <button onClick={() => ir(f.k)} className="pildora h-10 gap-2 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-suave">Ver la página completa<ArrowRight className="h-4 w-4" /></button>}
+        <button onClick={() => ir('subir')} className="pildora h-10 gap-2 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-suave"><FileUp className="h-4 w-4" />¿Lo has pagado? Súbelo</button>
+      </div>
+      {res !== undefined && <Resultado a={f.a} precio={res} setPrecio={setRes} cerrar={() => setRes(undefined)} />}
+    </article>
+  )
+}
+
+// Hoja que sube desde abajo (móvil)
+function Hoja({ children, cerrar }: { children: React.ReactNode; cerrar: () => void }) {
+  useEffect(() => {
+    document.documentElement.style.overflow = 'hidden'
+    const f = (e: KeyboardEvent) => { if (e.key === 'Escape') cerrar() }
+    addEventListener('keydown', f)
+    return () => { document.documentElement.style.overflow = ''; removeEventListener('keydown', f) }
+  }, [cerrar])
+  return createPortal(
+    <div className="fixed inset-0 z-[60] flex items-end bg-[#131a2e]/55" role="dialog" aria-modal="true" onClick={e => { if (e.target === e.currentTarget) cerrar() }}>
+      <div className="relative max-h-[90vh] w-full animate-[entra_.4s_cubic-bezier(.16,1,.3,1)_both] overflow-y-auto rounded-t-[28px] bg-white px-5 pb-8 pt-3">
+        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-[#e3d6c0]" />
+        <div className="absolute right-4 top-4"><button onClick={cerrar} aria-label="Cerrar" className="grid h-10 w-10 place-items-center rounded-full bg-white ring-1 ring-azul/15 hover:bg-suave"><X className="h-4 w-4" /></button></div>
+        {children}
+      </div>
+    </div>,
+    document.body,
+  )
+}

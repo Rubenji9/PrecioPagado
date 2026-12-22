@@ -1,0 +1,3 @@
+Si pones aquí un .mp3 de música libre de derechos (por ejemplo de la Biblioteca de audio de YouTube,
+la de "sin atribución"), sonará bajita debajo de la voz. Si hay varios, se va turnando uno cada día.
+Sin música, el vídeo lleva solo la voz.

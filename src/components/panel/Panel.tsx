@@ -1,0 +1,347 @@
+// Panel privado: cola de revisión (publicar o rechazar facturas) y cifras de la medición anónima.
+// Se entra con Google; el servidor solo responde a los emails de ADMIN_EMAILS.
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, type User } from 'firebase/auth'
+import { getFunctions, httpsCallable } from 'firebase/functions'
+import { ExternalLink, Check, X, RefreshCw, LogOut, Inbox, BarChart3, TriangleAlert, SquarePlus, Search, MessageSquarePlus, FileText } from 'lucide-react'
+import { appFirebase } from '@/lib/firebase'
+import { Logo } from '../pp/comun'
+import { LED_FUENTE } from '../pp/Led'
+import { nombreSector } from '@/lib/todo'
+import { nombreProvincia } from '@/lib/geo'
+import { SECTORES } from '@/lib/datos'
+import { categorias } from '@/lib/reparto'
+import { sugerir } from '@/lib/comprobar'
+import { cn } from '@/lib/utils'
+
+type Envio = { id: string; estado: string; motivos: string[]; sector: string; sectorLibre?: string; provincia: string; zona: string; negocio: string; total: number; mes: number; anio: number; ticket: string; creado: string | null; comentario: string; factura: string
+  trabajos: { nombre: string; clave: string; precio: number; lineas: number }[] }
+type Cifras = { dias: number; eventos: number; recortado: boolean; visitas: number; movil: number; tipos: Record<string, number>; veredictos: Record<string, number>
+  porDia: { dia: string; visitas: number; comprobar: number; subidas: number; productos?: number }[]; origen: { k: string; v: number }[]; buscados: { k: string; v: number; nombre: string }[]
+  totales: { enRevision: number; publicados: number; alertas: number; avisos: number; precios: number }
+  ideas?: Record<string, number>; sugerencias?: { texto: string; fecha: string }[] }
+const NOMBRE_IDEA: Record<string, string> = { seguros: 'Seguros', banco: 'Comisiones del banco', luz: 'Luz y gas', movil: 'Móvil y fibra', comunidad: 'Comunidad de vecinos', reclamar: 'Reclamar un cobro', sello: 'Sello Precio justo', sectores: 'Más sectores' }
+type Pedido = { k: string; texto: string; busquedas: number; sugerencias: number; facturas: number; puntos: number; ultimo: string; ejemplos: { nombre: string; precio: number | null; provincia: string }[] }
+
+// En pruebas y vistas previas (sin servidor) el panel enseña datos de ejemplo
+const DEMO = location.protocol !== 'https:' || /claude|usercontent/.test(location.hostname)
+const EJEMPLO: Record<string, unknown> = {
+  panelRevision: [{ id: 'demo1', estado: 'revision', motivos: ['El total (330,93 €) no coincide con la factura (303,93 €)', '"Purgado de frenos": 149 € está fuera de lo normal (20–120 €)'], sector: 'talleres', provincia: '28', zona: 'Alcobendas', negocio: 'Talleres Ejemplo S.L.', total: 330.93, mes: 11, anio: 2026, ticket: '2516', creado: new Date().toISOString(), comentario: '', factura: '',
+    trabajos: [{ nombre: 'Cambio de discos y pastillas delanteros', clave: 'frenos', precio: 281.44, lineas: 3 }, { nombre: 'Purgado de líquido de frenos', clave: 'frenos', precio: 49.49, lineas: 1 }] },
+    { id: 'demo2', estado: 'revision', motivos: ['Sector que aún no tenemos: Autoescuelas. Se guarda para decidir si se abre el sector (no se puede publicar todavía).'], sector: 'otro', sectorLibre: 'Autoescuelas', provincia: '46', zona: 'Valencia', negocio: '', total: 455, mes: 10, anio: 2026, ticket: '2519', creado: new Date(Date.now() - 864e5).toISOString(), comentario: '', factura: '',
+      trabajos: [{ nombre: 'Bono de 10 clases prácticas', clave: 'otro', precio: 330, lineas: 1 }, { nombre: 'Presentación al examen práctico', clave: 'otro', precio: 125, lineas: 1 }] }],
+  panelCifras: { dias: 30, eventos: 1840, recortado: false, visitas: 612, movil: 441, tipos: { comprobar: 803, subir_enviado: 23, presupuesto: 41, compartir: 57, abrir_compartido: 96, alerta: 12, avisame: 9, asesor_seguros: 64, subida_seguro: 38, renovacion_seguro: 11, banco_comisiones: 27 }, veredictos: { normal: 290, caro: 180, bien: 120, pocos: 60, sin_precio: 153 },
+    porDia: Array.from({ length: 30 }, (_, i) => { const v = Math.round(8 + i * 1.2 + (i % 7 === 5 ? 25 : 0) + Math.sin(i) * 4); return { dia: new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10), visitas: v, comprobar: Math.round(v * 1.3), subidas: i % 4 ? 0 : 2, productos: Math.round(v * 0.3) } }),
+    origen: [{ k: 'instagram', v: 240 }, { k: 'directo', v: 160 }, { k: 'tiktok', v: 98 }, { k: 'compartido', v: 71 }, { k: 'google.com', v: 43 }],
+    buscados: [{ k: 'talleres/embrague', v: 140, nombre: 'Embrague' }, { k: 'dentistas/empaste', v: 98, nombre: 'Empaste' }, { k: 'talleres/frenos', v: 77, nombre: 'Frenos' }, { k: 'dentistas/implante', v: 51, nombre: 'Implante' }],
+    totales: { enRevision: 1, publicados: 18, alertas: 10, avisos: 6, precios: 49 },
+    ideas: { luz: 534, seguros: 412, reclamar: 341, banco: 287, sectores: 263, movil: 198, comunidad: 156, sello: 122 },
+    sugerencias: [{ texto: 'Lo que cobra un fisio a domicilio', fecha: new Date().toISOString() }, { texto: 'Precios de ortodoncia invisible', fecha: new Date(Date.now() - 2 * 864e5).toISOString() }] },
+  panelDecidir: { estado: 'publicado' },
+  panelSectores: { desde: new Date(Date.now() - 365 * 864e5).toISOString(), recortado: false, lista: [
+    { k: 'autoescuela', texto: 'autoescuelas', busquedas: 64, sugerencias: 9, facturas: 3, puntos: 121, ultimo: new Date().toISOString(), ejemplos: [{ nombre: 'Pack de 20 clases prácticas', precio: 640, provincia: '28' }, { nombre: 'Matrícula y teórico', precio: 290, provincia: '28' }] },
+    { k: 'optica', texto: 'ópticas', busquedas: 31, sugerencias: 4, facturas: 1, puntos: 53, ultimo: new Date(Date.now() - 3 * 864e5).toISOString(), ejemplos: [{ nombre: 'Gafas progresivas', precio: 420, provincia: '46' }] },
+    { k: 'fisioterapia', texto: 'fisioterapia', busquedas: 22, sugerencias: 2, facturas: 0, puntos: 28, ultimo: new Date(Date.now() - 9 * 864e5).toISOString(), ejemplos: [] },
+    { k: 'abogado', texto: 'abogado', busquedas: 12, sugerencias: 1, facturas: 0, puntos: 15, ultimo: new Date(Date.now() - 20 * 864e5).toISOString(), ejemplos: [] },
+  ] },
+}
+const fn = <A, R>(nombre: string) => (a: A): Promise<R> => DEMO ? new Promise(ok => setTimeout(() => ok(EJEMPLO[nombre] as R), 400)) : httpsCallable<A, R>(getFunctions(appFirebase(), 'europe-west1'), nombre)(a).then(r => r.data)
+const eur = (v: number) => `${v.toLocaleString('es-ES', { maximumFractionDigits: 2 })} €`
+const errorTexto = (e: unknown) => (e as { code?: string })?.code === 'functions/permission-denied' ? 'Esta cuenta no tiene acceso al panel. Entra con la cuenta que pusiste en ADMIN_EMAILS.' : 'No se ha podido cargar. Inténtalo de nuevo.'
+
+export function Panel() {
+  const [usuario, setUsuario] = useState<User | null | undefined>(undefined)
+  const [pestana, setPestana] = useState<'revision' | 'cifras' | 'sectores'>('revision')
+  useEffect(() => DEMO ? setUsuario({ email: 'demo@ejemplo.com' } as User) : onAuthStateChanged(getAuth(appFirebase()), setUsuario), [])
+  if (usuario === undefined) return <div className="min-h-screen bg-suave" />
+  if (!usuario) return (
+    <main className="grid min-h-screen place-items-center bg-[#131a2e] px-5 text-suave">
+      <div className="w-full max-w-sm text-center">
+        <Logo grande className="justify-center" />
+        <h1 className="display mt-10 text-[34px]">Panel privado</h1>
+        <p className="mt-3 text-[15px] text-white/60">Entra con tu cuenta de Google para revisar facturas y ver las cifras.</p>
+        <button onClick={() => signInWithPopup(getAuth(appFirebase()), new GoogleAuthProvider()).catch(() => {})} className="pildora mt-8 h-12 w-full bg-melocoton px-6 text-[15px] font-semibold text-azul hover:bg-[#f4b98f]">Entrar con Google</button>
+      </div>
+    </main>
+  )
+  return (
+    <div className="min-h-screen bg-suave text-azul">
+      <header className="sticky top-0 z-20 border-b border-azul/10 bg-[#F6F0E6]/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-5">
+          <a href="/" aria-label="Ir a la web"><span className="sm:hidden"><Logo claro={false} texto={0} /></span><span className="hidden sm:inline"><Logo claro={false} /></span></a>
+          <nav role="tablist" className="ml-auto flex sm:ml-4 gap-1 rounded-full bg-azul/[.06] p-1">
+            {([['revision', Inbox, 'Revisión'], ['cifras', BarChart3, 'Cifras'], ['sectores', SquarePlus, 'Sectores']] as const).map(([k, I, t]) => (
+              <button key={k} role="tab" aria-label={t} aria-selected={pestana === k} onClick={() => setPestana(k)} className={cn('inline-flex h-9 items-center gap-2 rounded-full px-4 text-[14px] font-medium', pestana === k ? 'bg-azul text-white' : 'hover:bg-white')}><I className="h-4 w-4" /><span className="hidden sm:inline">{t}</span></button>))}
+          </nav>
+          <span className="ml-auto hidden text-[13px] text-[#8a7f6e] md:block">{usuario.email}</span>
+          <button onClick={() => signOut(getAuth(appFirebase()))} aria-label="Salir" className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-azul/20 hover:bg-white"><LogOut className="h-4 w-4" /></button>
+        </div>
+      </header>
+      <main className="mx-auto max-w-6xl px-5 py-8">{pestana === 'revision' ? <Revision /> : pestana === 'cifras' ? <CifrasVista /> : <SectoresVista />}</main>
+    </div>
+  )
+}
+
+function Revision() {
+  const [lista, setLista] = useState<Envio[] | null>(null), [error, setError] = useState(''), [ocupado, setOcupado] = useState(''), [seguro, setSeguro] = useState('')
+  const cargar = useCallback(() => { setError(''); setLista(null); fn<object, Envio[]>('panelRevision')({}).then(setLista).catch(e => setError(errorTexto(e))) }, [])
+  useEffect(cargar, [cargar])
+  const decidir = async (id: string, accion: 'publicar' | 'rechazar' | 'mover', extra: { sector?: string; claves?: string[] } = {}) => {
+    if (accion === 'rechazar' && seguro !== id) { setSeguro(id); return }
+    setOcupado(id + accion)
+    try { await fn<{ id: string; accion: string; sector?: string; claves?: string[] }, { estado: string }>('panelDecidir')({ id, accion, ...extra }); setLista(l => l?.filter(x => x.id !== id) ?? null) }
+    catch (e) { setError((e as Error).message || 'No se ha podido.') } finally { setOcupado(''); setSeguro('') }
+  }
+  return (
+    <section>
+      <div className="flex items-end justify-between gap-4">
+        <div><h1 className="display text-[34px]">Por revisar</h1><p className="mt-1 text-[15px] text-[#6b6455]">Aquí llegan solo las facturas que no se han podido publicar solas porque algo no cuadraba. Mira la foto, comprueba los importes y decide.</p></div>
+        <button onClick={cargar} className="pildora h-10 gap-2 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-white"><RefreshCw className="h-4 w-4" />Actualizar</button>
+      </div>
+      {error && <p role="alert" className="mt-6 rounded-[14px] bg-[#E2774A]/10 px-4 py-3 text-[14.5px] text-[#9b3b14]">{error}</p>}
+      {!lista && !error && <div className="mt-6 space-y-3">{[0, 1].map(i => <div key={i} className="h-40 animate-pulse rounded-[22px] bg-white/70" />)}</div>}
+      {lista?.length === 0 && <div className="mt-8 rounded-[22px] bg-white p-10 text-center"><Check className="mx-auto h-8 w-8 text-[#4f7d63]" /><p className="mt-3 text-[17px] font-semibold">No hay nada pendiente</p><p className="mt-1 text-[14.5px] text-[#6b6455]">Todo lo que ha llegado se ha publicado solo.</p></div>}
+      <ul className="mt-6 space-y-4">
+        {lista?.map(e => (
+          <li key={e.id} className="rounded-[22px] bg-white p-5 ring-1 ring-[#eadfce] sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-[13px] text-[#8a7f6e]">{e.creado ? new Date(e.creado).toLocaleString('es-ES') : ''}{e.ticket ? ` · ticket nº ${e.ticket}` : ''}</p>
+                <p className="mt-1 text-[18px] font-semibold">{e.sector === 'otro' ? `Sector nuevo: ${e.sectorLibre || 'sin decir'}` : nombreSector(e.sector)}{e.provincia ? ` · ${nombreProvincia(e.provincia)}` : ''}{e.zona ? ` (${e.zona})` : ''}</p>
+                {e.negocio && <p className="text-[14px] text-[#6b6455]">{e.negocio}</p>}
+              </div>
+              <span className={cn('rounded-full px-3 py-1 text-[12.5px] font-semibold', e.estado === 'revision' ? 'bg-melocoton/35 text-[#8f4517]' : 'bg-[#efe5d4]')}>{e.estado === 'revision' ? 'En revisión' : 'Atascada en pendiente'}</span>
+            </div>
+            {e.motivos.filter(m => !m.startsWith('Revisión manual')).length > 0 && <ul className="mt-4 space-y-1.5 rounded-[14px] bg-[#fbf3e6] p-3.5 text-[14px]">{e.motivos.filter(m => !m.startsWith('Revisión manual')).map((m, i) => <li key={i} className="flex gap-2"><TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#c0703e]" />{m}</li>)}</ul>}
+            {e.comentario && <p className="mt-3 text-[14px] italic text-[#5f594d]">«{e.comentario}»</p>}
+            <table className="mt-4 w-full text-[14.5px]"><tbody>
+              {e.trabajos.map((t, i) => <tr key={i} className="border-b border-dashed border-[#eadfce]"><td className="py-2 pr-3">{t.nombre}<span className="ml-2 text-[12px] text-[#9a9283]">{t.clave}</span></td><td className="whitespace-nowrap py-2 text-right font-semibold tabular-nums">{t.precio ? eur(t.precio) : '—'}</td></tr>)}
+              <tr><td className="pt-2 font-semibold">Total</td><td className="whitespace-nowrap pt-2 text-right font-semibold tabular-nums">{eur(e.total)}</td></tr>
+            </tbody></table>
+            {e.sector === 'otro' && <Mover e={e} ocupado={ocupado === e.id + 'mover'} mover={(sector, claves) => decidir(e.id, 'mover', { sector, claves })} />}
+            <div className="mt-5 flex flex-wrap gap-2">
+              {e.factura ? <a href={e.factura} target="_blank" rel="noreferrer" className="pildora h-10 gap-2 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-suave"><ExternalLink className="h-4 w-4" />Ver factura</a> : <span className="inline-flex h-10 items-center px-2 text-[13.5px] text-[#9a9283]">Sin factura (escrita a mano o ya borrada)</span>}
+              {e.sector === 'otro' ? null : <button onClick={() => decidir(e.id, 'publicar')} disabled={!!ocupado} className="pildora h-10 gap-2 bg-azul px-4 text-[14px] text-white hover:bg-noche disabled:opacity-50"><Check className="h-4 w-4" />{ocupado === e.id + 'publicar' ? 'Publicando…' : 'Publicar'}</button>}
+              <button onClick={() => decidir(e.id, 'rechazar')} disabled={!!ocupado} className={cn('pildora h-10 gap-2 px-4 text-[14px] disabled:opacity-50', seguro === e.id ? 'bg-[#E2774A] text-white' : 'ring-1 ring-azul/20 hover:bg-suave')}><X className="h-4 w-4" />{seguro === e.id ? 'Sí, rechazar y borrar la factura' : 'Rechazar'}</button>
+            </div>
+          </li>))}
+      </ul>
+    </section>
+  )
+}
+
+function Barras({ datos }: { datos: Cifras['porDia'] }) {
+  const max = Math.max(1, ...datos.map(d => Math.max(d.visitas, d.comprobar, d.productos ?? 0)))
+  return (
+    <div className="flex h-44 items-end gap-[3px]" role="img" aria-label="Visitas por día">
+      {datos.map(d => (
+        <div key={d.dia} className="group relative flex h-full flex-1 flex-col justify-end">
+          <div className="flex h-full items-end gap-[2px]">
+            <div className="flex-1 rounded-t-[3px] bg-azul/80 transition-colors group-hover:bg-azul" style={{ height: `${(d.visitas / max) * 100}%` }} />
+            <div className="flex-1 rounded-t-[3px] bg-melocoton" style={{ height: `${(d.comprobar / max) * 100}%` }} />
+            <div className="flex-1 rounded-t-[3px] bg-[#6E9E83]" style={{ height: `${((d.productos ?? 0) / max) * 100}%` }} />
+          </div>
+          <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-[8px] bg-azul px-2 py-1 text-[12px] text-white group-hover:block">{new Date(d.dia).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}: {d.visitas} visitas · {d.comprobar} comprobaciones · {d.productos ?? 0} seguros y banco · {d.subidas} facturas</span>
+        </div>))}
+    </div>
+  )
+}
+
+function Lista({ titulo, filas }: { titulo: string; filas: { k: string; v: number }[] }) {
+  const max = Math.max(1, ...filas.map(f => f.v))
+  return (
+    <div className="rounded-[22px] bg-white p-5 ring-1 ring-[#eadfce]">
+      <h2 className="text-[16px] font-semibold">{titulo}</h2>
+      {!filas.length && <p className="mt-3 text-[14px] text-[#8a7f6e]">Todavía nada.</p>}
+      <ul className="mt-3 space-y-2">{filas.map(f => (
+        <li key={f.k} className="relative overflow-hidden rounded-[8px] px-2.5 py-1.5 text-[14px]">
+          <span className="absolute inset-y-0 left-0 rounded-[8px] bg-melocoton/25" style={{ width: `${(f.v / max) * 100}%` }} />
+          <span className="relative flex justify-between gap-3"><span className="min-w-0 truncate">{f.k}</span><b className="tabular-nums">{f.v}</b></span>
+        </li>))}</ul>
+    </div>
+  )
+}
+
+function CifrasVista() {
+  const [dias, setDias] = useState(30), [c, setC] = useState<Cifras | null>(null), [error, setError] = useState('')
+  useEffect(() => { setC(null); setError(''); fn<{ dias: number }, Cifras>('panelCifras')({ dias }).then(setC).catch(e => setError(errorTexto(e))) }, [dias])
+  const tiles = useMemo(() => c ? [
+    ['Visitas', c.visitas, `${c.visitas ? Math.round((c.movil / c.visitas) * 100) : 0} % desde el móvil`],
+    ['Comprobaciones', c.tipos.comprobar ?? 0, `${c.visitas ? ((c.tipos.comprobar ?? 0) / c.visitas).toFixed(1).replace('.', ',') : 0} por visita`],
+    ['Facturas enviadas', c.tipos.subir_enviado ?? 0, `${c.totales.publicados} publicadas en total`],
+    ['Presupuestos revisados', c.tipos.presupuesto ?? 0, 'con foto o PDF'],
+    ['Resultados compartidos', c.tipos.compartir ?? 0, `${c.tipos.abrir_compartido ?? 0} abiertos desde un enlace`],
+    ['Avisos pedidos', (c.tipos.alerta ?? 0) + (c.tipos.avisame ?? 0) + (c.tipos.recordatorio ?? 0), `${c.tipos.recordatorio ?? 0} para recordar subir la factura`],
+    ['Precios publicados', c.totales.precios, 'desde facturas de usuarios'],
+    ['Por revisar', c.totales.enRevision, 'facturas esperando'],
+  ] as const : [], [c])
+  const veredictos = c ? Object.entries(c.veredictos).map(([k, v]) => ({ k: ({ bien: 'Buen precio', normal: 'Lo habitual', caro: 'Caro', pocos: 'Pocos casos', sin_precio: 'Sin precio escrito' } as Record<string, string>)[k] ?? k, v })).sort((a, b) => b.v - a.v) : []
+  return (
+    <section>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div><h1 className="display text-[34px]">Cifras</h1><p className="mt-1 text-[15px] text-[#6b6455]">De la medición anónima, sin cookies. Se actualiza cada 5 minutos.</p></div>
+        <div role="radiogroup" aria-label="Periodo" className="flex gap-1 rounded-full bg-azul/[.06] p-1">
+          {[7, 30, 90].map(d => <button key={d} role="radio" aria-checked={dias === d} onClick={() => setDias(d)} className={cn('h-9 rounded-full px-4 text-[14px] font-medium', dias === d ? 'bg-azul text-white' : 'hover:bg-white')}>{d} días</button>)}
+        </div>
+      </div>
+      {error && <p role="alert" className="mt-6 rounded-[14px] bg-[#E2774A]/10 px-4 py-3 text-[14.5px] text-[#9b3b14]">{error}</p>}
+      {!c && !error && <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">{Array.from({ length: 8 }, (_, i) => <div key={i} className="h-28 animate-pulse rounded-[20px] bg-white/70" />)}</div>}
+      {c && <>
+        <ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">{tiles.map(([t, v, d]) => (
+          <li key={t} className="rounded-[20px] bg-[#131a2e] p-4 text-suave sm:p-5">
+            <p className="text-[13px] text-white/60">{t}</p>
+            <p className="mt-2 text-[40px] leading-none text-melocoton" style={LED_FUENTE}>{v.toLocaleString('es-ES')}</p>
+            <p className="mt-2 text-[12.5px] text-white/50">{d}</p>
+          </li>))}</ul>
+        <h2 className="mt-8 text-[16px] font-semibold">Seguros y banco</h2>
+        <ul className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">{([
+          ['Facturas seguidas', c.tipos.seguir_factura ?? 0, `emails para seguir su factura · ${c.tipos.mis_facturas ?? 0} pidieron sus enlaces`],
+          ['Subidas de seguro', c.tipos.subida_seguro ?? 0, 'renovaciones comprobadas'],
+          ['Avisos de renovación', c.tipos.renovacion_seguro ?? 0, 'emails pedidos para antes de renovar'],
+          ['Comisiones del banco', c.tipos.banco_comisiones ?? 0, 'documentos o cuentas revisadas'],
+        ] as const).map(([t, v, d]) => (
+          <li key={t} className="rounded-[20px] bg-white p-4 ring-1 ring-[#eadfce] sm:p-5">
+            <p className="text-[13px] text-[#6b6455]">{t}</p>
+            <p className="mt-2 text-[36px] leading-none text-azul" style={LED_FUENTE}>{v.toLocaleString('es-ES')}</p>
+            <p className="mt-2 text-[12.5px] text-[#8a7f6e]">{d}</p>
+          </li>))}</ul>
+        <div className="mt-4 rounded-[22px] bg-white p-5 ring-1 ring-[#eadfce]">
+          <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-[16px] font-semibold">Cada día</h2>
+            <p className="flex gap-4 text-[13px] text-[#6b6455]"><span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-azul/80" />Visitas</span><span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-melocoton" />Comprobaciones</span><span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#6E9E83]" />Seguros y banco</span></p></div>
+          <div className="mt-5">{c.porDia.length ? <Barras datos={c.porDia} /> : <p className="text-[14px] text-[#8a7f6e]">Todavía no hay visitas en este periodo.</p>}</div>
+        </div>
+        <div className="mt-4 grid gap-4 lg:grid-cols-3">
+          <Lista titulo="De dónde llegan" filas={c.origen} />
+          <Lista titulo="Lo que más se comprueba" filas={c.buscados.map(b => ({ k: b.nombre, v: b.v }))} />
+          <Lista titulo="Qué veredicto sale" filas={veredictos} />
+        </div>
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <Lista titulo="Lo que viene: votos" filas={Object.entries(c.ideas ?? {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ k: NOMBRE_IDEA[k] ?? k, v }))} />
+          <div className="rounded-[22px] bg-white p-5 ring-1 ring-[#eadfce]"><h2 className="text-[16px] font-semibold">Ideas que nos escriben</h2>
+            {(c.sugerencias ?? []).length ? <ul className="mt-3 divide-y divide-[#efe6d8] text-[14px]">{c.sugerencias!.map((x, i) => <li key={i} className="flex justify-between gap-3 py-2"><span className="min-w-0">{x.texto}</span><span className="shrink-0 text-[12.5px] text-[#8a7f6e]">{x.fecha ? new Date(x.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) : ''}</span></li>)}</ul> : <p className="mt-3 text-[14px] text-[#8a7f6e]">Todavía ninguna.</p>}
+          </div>
+        </div>
+        {c.recortado && <p className="mt-4 text-[13px] text-[#8a7f6e]">Hay más de 20.000 eventos en el periodo: las cifras por día y las listas cuentan los más recientes.</p>}
+      </>}
+      <BloqueGA dias={dias} />
+    </section>
+  )
+}
+
+// Google Analytics: solo cuenta a quien acepta las cookies, así que sale por debajo de las visitas de arriba
+type GA = { configurado: boolean; cuentaServicio?: string; error?: string; dias?: number
+  totales?: { usuarios: number; sesiones: number; vistas: number; duracion: number; rebote: number }
+  porDia?: { dia: string; usuarios: number; sesiones: number; vistas: number }[]; paginas?: { k: string; v: number }[]; fuentes?: { k: string; v: number }[] }
+function BloqueGA({ dias }: { dias: number }) {
+  const [g, setG] = useState<GA | null>(null), [error, setError] = useState('')
+  useEffect(() => { if (DEMO) { setG({ configurado: false, cuentaServicio: '557633244019-compute@developer.gserviceaccount.com' }); return } setG(null); setError(''); fn<{ dias: number }, GA>('panelGA')({ dias }).then(setG).catch(e => setError(errorTexto(e))) }, [dias])
+  const max = Math.max(1, ...(g?.porDia ?? []).map(d => d.usuarios))
+  return (
+    <div className="mt-10">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div><h2 className="display text-[28px]">Google Analytics</h2><p className="mt-1 text-[14px] text-[#6b6455]">Solo cuenta a quien acepta las cookies, así que sale por debajo de las visitas de arriba. Se actualiza cada 10 minutos.</p></div>
+        <a href="https://analytics.google.com" target="_blank" rel="noopener" className="text-[14px] font-medium underline underline-offset-4">Abrir Google Analytics</a>
+      </div>
+      {error && <p role="alert" className="mt-4 rounded-[14px] bg-[#E2774A]/10 px-4 py-3 text-[14.5px] text-[#9b3b14]">{error}</p>}
+      {!g && !error && <div className="mt-4 h-40 animate-pulse rounded-[22px] bg-white/70" />}
+      {g && (!g.configurado || g.error) && <div className="mt-4 rounded-[22px] bg-white p-5 text-[14.5px] leading-relaxed ring-1 ring-[#eadfce]">
+        <p className="font-semibold">{g.error ? 'No se han podido leer los datos de Google Analytics' : 'Falta conectar Google Analytics con el panel'}</p>
+        {g.error && <p className="mt-1 text-[13.5px] text-[#9b3b14]">{g.error}</p>}
+        <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-[#4f4a40]">
+          <li>En Google Analytics, entra en Administrar → Gestión de acceso a la propiedad y añade como <b>Lector</b> a: <code className="rounded bg-suave px-1.5 py-0.5 text-[13px]">{g.cuentaServicio || 'la cuenta de servicio de las funciones'}</code></li>
+          <li>En Google Cloud (proyecto preciopagado-bc090), activa la API <b>Google Analytics Data API</b>.</li>
+          <li>Copia el <b>ID de la propiedad</b> (Administrar → Detalles de la propiedad; es un número) para ponerlo en las funciones.</li>
+        </ol>
+      </div>}
+      {g?.configurado && !g.error && g.totales && <>
+        <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">{([
+          ['Usuarios', g.totales.usuarios, 'que aceptaron cookies'], ['Sesiones', g.totales.sesiones, `${g.totales.rebote} % de rebote`],
+          ['Páginas vistas', g.totales.vistas, `${g.totales.sesiones ? (g.totales.vistas / g.totales.sesiones).toFixed(1).replace('.', ',') : 0} por sesión`],
+          ['Tiempo por sesión', g.totales.duracion, 'segundos de media'],
+        ] as const).map(([t, v, d]) => (
+          <li key={t} className="rounded-[20px] bg-white p-4 ring-1 ring-[#eadfce] sm:p-5"><p className="text-[13px] text-[#6b6455]">{t}</p><p className="mt-2 text-[36px] leading-none text-azul" style={LED_FUENTE}>{v.toLocaleString('es-ES')}</p><p className="mt-2 text-[12.5px] text-[#8a7f6e]">{d}</p></li>))}</ul>
+        <div className="mt-4 rounded-[22px] bg-white p-5 ring-1 ring-[#eadfce]">
+          <h3 className="text-[16px] font-semibold">Usuarios cada día</h3>
+          <div className="mt-5 flex h-36 items-end gap-[3px]" role="img" aria-label="Usuarios por día">
+            {(g.porDia ?? []).map(d => <div key={d.dia} className="group relative flex h-full flex-1 items-end">
+              <div className="w-full rounded-t-[3px] bg-azul/70 group-hover:bg-azul" style={{ height: `${(d.usuarios / max) * 100}%` }} />
+              <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-[8px] bg-azul px-2 py-1 text-[12px] text-white group-hover:block">{new Date(d.dia).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}: {d.usuarios} usuarios · {d.vistas} páginas</span>
+            </div>)}
+          </div>
+        </div>
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <Lista titulo="Páginas más vistas" filas={g.paginas ?? []} />
+          <Lista titulo="De dónde llegan (Analytics)" filas={g.fuentes ?? []} />
+        </div>
+      </>}
+    </div>
+  )
+}
+
+// Qué sectores pide la gente: búsquedas sin resultado, sugerencias y facturas de "otra cosa"
+function SectoresVista() {
+  const [d, setD] = useState<{ lista: Pedido[]; desde: string; recortado: boolean } | null>(null), [error, setError] = useState('')
+  useEffect(() => { fn<object, { lista: Pedido[]; desde: string; recortado: boolean }>('panelSectores')({}).then(setD).catch(e => setError(errorTexto(e))) }, [])
+  const max = Math.max(1, ...(d?.lista ?? []).map(x => x.puntos))
+  return (
+    <section>
+      <h1 className="display text-[34px]">Sectores que faltan</h1>
+      <p className="mt-1 max-w-2xl text-[15px] text-[#6b6455]">Lo que la gente busca y no encuentra, lo que pide y las facturas que sube de cosas que aún no tenemos (último año). Una factura cuenta como 10 búsquedas y una sugerencia como 3.</p>
+      {error && <p role="alert" className="mt-6 rounded-[14px] bg-[#E2774A]/10 px-4 py-3 text-[14.5px] text-[#9b3b14]">{error}</p>}
+      {!d && !error && <div className="mt-6 space-y-3">{[0, 1, 2].map(i => <div key={i} className="h-20 animate-pulse rounded-[18px] bg-white/70" />)}</div>}
+      {d?.lista.length === 0 && <div className="mt-8 rounded-[22px] bg-white p-10 text-center"><p className="text-[17px] font-semibold">Todavía nadie ha pedido nada</p><p className="mt-1 text-[14.5px] text-[#6b6455]">Aparecerá aquí en cuanto alguien busque algo que no tenemos.</p></div>}
+      <ol className="mt-6 space-y-3">
+        {d?.lista.map((x, i) => {
+          const listo = x.facturas >= 5 || x.puntos >= 60
+          return (
+            <li key={x.k} className="relative overflow-hidden rounded-[20px] bg-white p-4 ring-1 ring-[#eadfce] sm:p-5">
+              <span aria-hidden className="absolute inset-y-0 left-0 bg-melocoton/15" style={{ width: `${(x.puntos / max) * 100}%` }} />
+              <div className="relative flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[18px] font-semibold first-letter:uppercase"><span className="mr-2 text-[13px] font-normal text-[#9a9283] tabular-nums">{i + 1}</span>{x.texto}</p>
+                  <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] text-[#6b6455]">
+                    <span className="inline-flex items-center gap-1.5"><Search className="h-3.5 w-3.5" />{x.busquedas} {x.busquedas === 1 ? 'búsqueda' : 'búsquedas'}</span>
+                    <span className="inline-flex items-center gap-1.5"><MessageSquarePlus className="h-3.5 w-3.5" />{x.sugerencias} lo piden</span>
+                    <span className="inline-flex items-center gap-1.5"><FileText className="h-3.5 w-3.5" />{x.facturas} {x.facturas === 1 ? 'factura guardada' : 'facturas guardadas'}</span>
+                  </p>
+                </div>
+                <span className={cn('rounded-full px-3 py-1 text-[12.5px] font-semibold', listo ? 'bg-[#6E9E83]/20 text-[#2f5a43]' : 'bg-suave text-[#8a7f6e]')}>{listo ? 'Merece la pena abrirlo' : 'Aún pocos'}</span>
+              </div>
+              {x.ejemplos.length > 0 && <ul className="relative mt-3 flex flex-wrap gap-2">{x.ejemplos.map((e, j) => <li key={j} className="rounded-full bg-suave px-3 py-1 text-[13px]">{e.nombre}{e.precio ? ` · ${eur(e.precio)}` : ''}{e.provincia ? ` · ${nombreProvincia(e.provincia)}` : ''}</li>)}</ul>}
+            </li>)
+        })}
+      </ol>
+      {d && <div className="mt-8 rounded-[22px] bg-[#131a2e] p-5 text-suave sm:p-6">
+        <h2 className="text-[16px] font-semibold">Cómo se abre un sector</h2>
+        <p className="mt-2 text-[14.5px] leading-relaxed text-white/70">Cada sector es una ficha: su nombre, sus trabajos (con qué suele incluir cada uno y con qué palabras lo busca la gente) y unos primeros precios con su fuente. Pide a Claude «abre el sector de autoescuelas» y te prepara la ficha con tarifas públicas y estudios. Las facturas que lleguen como «otra cosa» se quedan en Revisión (con su archivo, hasta 12 meses) para publicarlas en cuanto el sector exista.</p>
+      </div>}
+      {d?.recortado && <p className="mt-4 text-[13px] text-[#8a7f6e]">Hay más de 10.000 búsquedas en el año: se cuentan las más recientes.</p>}
+    </section>
+  )
+}
+
+// Factura de un sector que aún no existía: se pasa a uno de la web, con el trabajo de cada línea, y se publica
+function Mover({ e, ocupado, mover }: { e: Envio; ocupado: boolean; mover: (sector: string, claves: string[]) => void }) {
+  const propuesto = SECTORES.find(x => (e.sectorLibre || '').toLowerCase().includes(x.nombre.toLowerCase().slice(0, 6)))?.k ?? ''
+  const [sector, setSector] = useState(propuesto)
+  const cats = sector ? categorias(sector) : []
+  const adivina = (nombre: string, s: string) => { const k = sugerir(nombre, s, 1)[0]?.k; return k && categorias(s).some(c => c[0] === k) ? k : '' }
+  const [claves, setClaves] = useState<string[]>(() => e.trabajos.map(t => propuesto ? adivina(t.nombre, propuesto) : ''))
+  const cambiaSector = (s: string) => { setSector(s); setClaves(e.trabajos.map(t => s ? adivina(t.nombre, s) : '')) }
+  const listo = !!sector && claves.every(Boolean)
+  return (
+    <div className="mt-4 rounded-[16px] bg-[#f3efe6] p-4">
+      <p className="text-[14px] font-semibold">¿Ya existe el sector? Pásala y publícala</p>
+      <p className="mt-0.5 text-[13px] text-[#6b6455]">Si aún no existe, déjala aquí: se guarda hasta 12 meses.</p>
+      <label className="mt-3 block max-w-xs text-[13px] font-medium">Sector
+        <select value={sector} onChange={x => cambiaSector(x.target.value)} className="mt-1 h-10 w-full rounded-[12px] bg-white px-3 text-[14.5px] ring-1 ring-[#e3d6c0]"><option value="">Elige</option>{SECTORES.map(x => <option key={x.k} value={x.k}>{x.nombre}</option>)}</select>
+      </label>
+      {sector && <ul className="mt-3 space-y-2">{e.trabajos.map((t, i) => (
+        <li key={i} className="grid gap-2 text-[14px] sm:grid-cols-[minmax(0,1fr)_260px] sm:items-center">
+          <span className="min-w-0 truncate">{t.nombre} <b className="tabular-nums">{t.precio ? eur(t.precio) : ''}</b></span>
+          <select aria-label={`Trabajo de ${t.nombre}`} value={claves[i]} onChange={x => setClaves(c => c.map((v, j) => j === i ? x.target.value : v))} className={cn('h-10 rounded-[12px] bg-white px-3 text-[14px] ring-1', claves[i] ? 'ring-[#e3d6c0]' : 'ring-[#E2774A]')}><option value="">Elige el trabajo</option>{cats.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
+        </li>))}</ul>}
+      <button disabled={!listo || ocupado} onClick={() => mover(sector, claves)} className="pildora mt-3 h-10 gap-2 bg-azul px-4 text-[14px] text-white hover:bg-noche disabled:opacity-40"><Check className="h-4 w-4" />{ocupado ? 'Publicando…' : `Pasar a ${SECTORES.find(x => x.k === sector)?.nombre ?? 'un sector'} y publicar`}</button>
+    </div>
+  )
+}

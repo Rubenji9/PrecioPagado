@@ -1,0 +1,45 @@
+# Reels diarios de Precio Pagado. Se ejecuta solo a tres horas del día; cuántas de ellas publican
+# lo decide el servidor (config/videos.porDia en Firestore, 1 por defecto). También se puede lanzar a mano.
+name: Reels diarios
+on:
+  schedule:
+    - cron: '17 12 * * *'   # turno 0 · 13:17 en invierno (14:17 en verano), hora de Madrid
+    - cron: '47 16 * * *'   # turno 1 · 17:47
+    - cron: '23 19 * * *'   # turno 2 · 20:23
+  workflow_dispatch:
+    inputs:
+      turno: { description: 'Turno (0, 1 o 2)', default: '0' }
+      publicar: { description: 'Publicar en Instagram', type: boolean, default: true }
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: videos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          pip install -q edge-tts
+      - name: Turno
+        run: |
+          T="${{ github.event.inputs.turno || '0' }}"
+          [ "${{ github.event.schedule }}" = "47 16 * * *" ] && T=1
+          [ "${{ github.event.schedule }}" = "23 19 * * *" ] && T=2
+          echo "TURNO=$T" >> "$GITHUB_ENV"
+      - name: Hacer y publicar el reel
+        env:
+          PP_CLAVE: ${{ secrets.PP_CLAVE }}
+        run: node hacer.mjs --turno "$TURNO" ${{ github.event.inputs.publicar == 'false' && '--sin-publicar' || '' }}
+      - name: Guardar el vídeo (se descarga desde la ejecución durante 7 días)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: reel, path: 'videos/salida/*.mp4', retention-days: 7, if-no-files-found: ignore }

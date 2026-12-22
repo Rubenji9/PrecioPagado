@@ -1,0 +1,274 @@
+import { GA_ID } from '@/lib/analitica'
+import { abrirAvisoCookies } from './AvisoCookies'
+import { url } from '@/lib/ruta'
+// Cabecera y pie de toda la web.
+// Cabecera: se esconde al bajar y vuelve al subir; "Precios" abre un menú con los sectores y sus
+// trabajos más buscados (con el precio habitual); en el móvil, un menú a pantalla completa.
+// Pie: llamada a la acción, cifras en vivo, enlaces y la marca en grande.
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowRight, ArrowUp, ChevronDown, FileUp, Mail, Search, Download, List, Receipt, Sparkles } from 'lucide-react'
+import { BANCO_ACTIVO } from '@/lib/banco'
+import { Logo, ir, ICONOS_SECTOR } from './comun'
+import { esApp } from '@/lib/app'
+import { pedirInstalar, IconoApp } from './InstalarApp'
+import { LED_FUENTE } from './Led'
+import { SECTORES } from '@/lib/datos'
+import { totales, todos } from '@/lib/todo'
+import { cn } from '@/lib/utils'
+import { misEnvios } from '@/lib/firebase'
+import { correoCorreccion } from './Confianza'
+import { TITULAR } from './Legal'
+
+
+// Cifra que cuenta desde 0 cuando aparece
+function Contador({ v, className, style }: { v: number; className?: string; style?: React.CSSProperties }) {
+  const [n, setN] = useState(0), ref = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const el = ref.current; if (!el) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(v); return }
+    let raf = 0
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      io.disconnect(); const t0 = performance.now()
+      const paso = (t: number) => { const k = Math.min(1, (t - t0) / 1100); setN(Math.round(v * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(paso) }
+      raf = requestAnimationFrame(paso)
+    })
+    io.observe(el); return () => { io.disconnect(); cancelAnimationFrame(raf) }
+  }, [v])
+  return <span ref={ref} className={className} style={style}>{n.toLocaleString('es-ES')}</span>
+}
+
+const enlaces = [
+  { k: 'comprobar', t: 'Comprobar presupuesto' },
+  { k: 'como-funciona', t: 'Cómo funciona' },
+  { k: 'preguntas', t: 'Preguntas' },
+]
+
+export function Nav({ ruta = '' }: { ruta?: string }) {
+  const [movil, setMovil] = useState(false), [menu, setMenu] = useState(false)
+  const caja = useRef<HTMLDivElement>(null), cierre = useRef<number | undefined>(undefined)
+  const yaApp = typeof window !== 'undefined' && esApp()
+  const [pastilla, setPastilla] = useState<{ x: number; w: number } | null>(null)
+  const nav = useRef<HTMLElement>(null)
+  const t = totales()
+  const h = ruta
+  // Cuántas facturas ha subido desde este navegador (se recalcula al cambiar de página)
+  const nMias = useMemo(() => (typeof window === 'undefined' ? 0 : misEnvios().length), [ruta])
+
+  useEffect(() => { setMovil(false); setMenu(false) }, [h])
+  // La barra está siempre visible: las barras pegajosas de cada página se colocan justo debajo
+  useEffect(() => { document.documentElement.style.setProperty('--nav-alto', '64px') }, [])
+  // El desplegable se cierra al pulsar fuera
+  useEffect(() => {
+    if (!menu) return
+    const f = (e: MouseEvent) => { if (!caja.current?.contains(e.target as Node)) setMenu(false) }
+    document.addEventListener('mousedown', f); return () => document.removeEventListener('mousedown', f)
+  }, [menu])
+  const abrir = () => { clearTimeout(cierre.current); setMenu(true) }
+  const cerrarLuego = () => { cierre.current = window.setTimeout(() => setMenu(false), 180) }
+  useEffect(() => { document.documentElement.style.overflow = movil ? 'hidden' : ''; return () => { document.documentElement.style.overflow = '' } }, [movil])
+  useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMovil(false); setMenu(false) } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
+
+  // Pastilla que sigue al ratón entre los enlaces
+  const sobre = (e: React.PointerEvent | React.FocusEvent) => {
+    const a = (e.currentTarget as HTMLElement).getBoundingClientRect(), b = nav.current!.getBoundingClientRect()
+    setPastilla({ x: a.left - b.left, w: a.width })
+  }
+
+  return (
+    <>
+      <header className="sticky top-0 z-40 text-azul"
+        style={{ backgroundColor: 'rgba(246,240,230,.97)', boxShadow: '0 1px 0 rgba(31,42,72,.08)' }}>
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:px-8">
+          <a href={url('')} aria-label="Precio Pagado, inicio" className="mr-3 shrink-0"><Logo claro={false} /></a>
+
+          <nav ref={nav} aria-label="Principal" className="relative hidden items-center lg:flex" onPointerLeave={() => setPastilla(null)}>
+            <span aria-hidden className="absolute top-1/2 h-9 -translate-y-1/2 rounded-full bg-azul/[.07] transition-all duration-300 ease-[cubic-bezier(.2,.8,.2,1)]" style={{ left: pastilla?.x ?? 0, width: pastilla?.w ?? 0, opacity: pastilla ? 1 : 0 }} />
+            <div ref={caja} className="relative" onPointerEnter={abrir} onPointerLeave={cerrarLuego}>
+              <button type="button" aria-expanded={menu} aria-controls="menu-precios" onPointerEnter={sobre} onFocus={sobre} onClick={() => setMenu(m => !m)}
+                className={cn('relative inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[14.5px] font-medium xl:px-4', h === 'precios' && 'after:absolute after:inset-x-4 after:-bottom-0.5 after:h-[2px] after:rounded-full after:bg-melocoton')}>
+                Precios<ChevronDown className={cn('h-4 w-4 transition-transform duration-200', menu && 'rotate-180')} />
+              </button>
+              {menu && <MenuPrecios />}
+            </div>
+            {enlaces.map(x => (
+              <a key={x.k} href={url(x.k)} onPointerEnter={sobre} onFocus={sobre} className={cn('relative inline-flex h-9 items-center whitespace-nowrap rounded-full px-3 text-[14.5px] xl:px-4 font-medium', h === x.k && 'text-azul after:absolute after:inset-x-4 after:-bottom-0.5 after:h-[2px] after:rounded-full after:bg-melocoton')}>{x.k === 'comprobar' ? <><span className="xl:hidden">Comprobar</span><span className="hidden xl:inline">{x.t}</span></> : x.t}</a>
+            ))}
+          </nav>
+
+          <div className="ml-auto flex items-center gap-2">
+            <button type="button" onClick={() => ir('precios')} className="hidden h-9 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium ring-1 ring-azul/15 hover:ring-azul/35 2xl:inline-flex" title="Ver todos los precios">
+              <span className="h-2 w-2 animate-[latido_2.2s_ease-out_infinite] rounded-full bg-[#7FB596]" />
+              <Contador v={t.precios} className="tabular-nums" /> precios con su fuente
+            </button>
+            <a href={url('mis-facturas')} onClick={e => { e.preventDefault(); ir('mis-facturas') }} title="Tus aportaciones" className={cn('relative hidden h-10 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[14px] font-medium ring-1 ring-azul/15 hover:ring-azul/35 sm:inline-flex sm:px-4', h === 'mis-facturas' && 'bg-white ring-azul/30')}>
+              <Receipt className="h-4 w-4" /><span className="hidden md:inline">Mis facturas</span>
+              {nMias > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-melocoton px-1 text-[11.5px] font-semibold text-azul">{nMias}</span>}
+            </a>
+            <button onClick={() => ir('subir')} className="pildora h-10 gap-2 whitespace-nowrap bg-azul px-4 text-[14px] text-white hover:bg-noche sm:px-5"><FileUp className="h-4 w-4" /><span className="hidden sm:inline">Subir factura</span><span className="sm:hidden">Subir</span></button>
+            <button type="button" onClick={() => setMovil(m => !m)} aria-expanded={movil} aria-controls="menu-movil" aria-label={movil ? 'Cerrar menú' : 'Abrir menú'} className="relative grid h-10 w-10 place-items-center rounded-full ring-1 ring-azul/20 lg:hidden">
+              <span aria-hidden className="relative block h-3.5 w-[18px]">
+                <span className={cn('absolute left-0 top-0 h-[2px] w-full rounded-full bg-azul transition-transform duration-300', movil && 'translate-y-[6px] rotate-45')} />
+                <span className={cn('absolute left-0 top-[6px] h-[2px] w-full rounded-full bg-azul transition-opacity duration-200', movil && 'opacity-0')} />
+                <span className={cn('absolute left-0 top-[12px] h-[2px] w-full rounded-full bg-azul transition-transform duration-300', movil && '-translate-y-[6px] -rotate-45')} />
+              </span>
+            </button>
+          </div>
+        </div>
+
+      </header>
+
+      {/* Menú del móvil, a pantalla completa */}
+      <div id="menu-movil" role={movil ? "dialog" : undefined} aria-modal={movil || undefined} aria-label="Menú" aria-hidden={!movil}
+        className={cn('fixed inset-x-0 bottom-0 top-16 z-30 overflow-y-auto bg-[#F6F0E6] px-5 pb-10 pt-4 text-azul transition-[opacity,transform,visibility] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:hidden', movil ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-3 opacity-0')}>
+        {movil && <>
+          <ul className="divide-y divide-azul/10 border-b border-azul/10">
+            {[{ k: 'comprobar', t: 'Comprobar presupuesto' }, { k: 'subir', t: 'Subir factura' }, { k: 'mis-facturas', t: 'Mis facturas' }, ...enlaces.slice(1), { k: 'precios', t: 'Todos los precios' }, { k: 'lo-que-viene', t: 'Lo que viene: vota' }].map((x, i) => (
+              <li key={x.k} className="animate-[entra_.45s_cubic-bezier(.16,1,.3,1)_both]" style={{ animationDelay: `${40 + i * 40}ms` }}>
+                <a href={url(x.k)} className="flex items-center justify-between py-4 font-ancha text-[24px] font-semibold" style={{ fontStretch: '112%', letterSpacing: '-0.02em' }}>{x.t}<ArrowRight className="h-5 w-5 opacity-40" /></a>
+              </li>))}
+          </ul>
+          {!yaApp && <button type="button" onClick={() => { setMovil(false); void pedirInstalar() }} className="mt-6 flex w-full items-center gap-3 rounded-[18px] bg-azul p-4 text-left text-white animate-[entra_.45s_cubic-bezier(.16,1,.3,1)_both]" style={{ animationDelay: '260ms' }}>
+            <IconoApp className="h-12 w-12 shrink-0" /><span className="min-w-0 flex-1"><b className="block text-[16px]">Instalar la app</b><span className="text-[13px] text-white/70">Gratis. Y comparte presupuestos desde WhatsApp</span></span><Download className="h-5 w-5 shrink-0 text-melocoton" />
+          </button>}
+          <p className="mt-8 text-[13px] font-semibold text-[#8a7f6e]">Sectores</p>
+          <ul className="mt-3 grid grid-cols-2 gap-2.5">
+            {SECTORES.map((sec, i) => { const I = ICONOS_SECTOR[sec.k], n = todos().filter(x => x.sector === sec.k).length; return (
+              <li key={sec.k} className="animate-[entra_.45s_cubic-bezier(.16,1,.3,1)_both]" style={{ animationDelay: `${280 + i * 40}ms` }}>
+                <button type="button" onClick={() => ir(sec.k)} className="flex w-full flex-col gap-3 rounded-[16px] bg-white p-3.5 text-left ring-1 ring-[#eadfce]">
+                  <I className="h-5 w-5" /><span><span className="block text-[14.5px] font-semibold leading-tight">{sec.nombre}</span><span className="text-[12.5px] text-[#8a7f6e]">{n} precios</span></span>
+                </button>
+              </li>) })}
+          </ul>
+
+          <a href={`mailto:${TITULAR.email}`} className="mt-8 inline-flex items-center gap-2 text-[14.5px] text-[#5f594d]"><Mail className="h-4 w-4" />{TITULAR.email}</a>
+        </>}
+      </div>
+    </>
+  )
+}
+
+// Desplegable de "Precios": pequeño, una fila por sector con cuántos precios tiene, y dos atajos abajo.
+// Se monta solo al abrirlo, así que no cuesta nada mientras está cerrado.
+function MenuPrecios() {
+  const filas = useMemo(() => SECTORES.map(sec => ({ sec, n: todos().filter(x => x.sector === sec.k).length })), [])
+  return (
+    <div id="menu-precios" className="absolute left-0 top-full z-50 pt-2">
+      <div className="w-[500px] animate-[entra_.25s_cubic-bezier(.16,1,.3,1)_both] rounded-[20px] bg-white p-2 shadow-[0_24px_50px_-20px_rgba(31,42,72,.35)] ring-1 ring-[#e8dcc8]">
+        <ul className="grid grid-cols-2 gap-0.5">
+          {filas.map(({ sec, n }) => { const I = ICONOS_SECTOR[sec.k]; return (
+            <li key={sec.k}><a href={url(sec.k)} className="group flex items-center gap-2.5 rounded-[12px] px-2.5 py-2 hover:bg-suave">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-suave group-hover:bg-white"><I className="h-4 w-4" /></span>
+              <span className="min-w-0"><span className="block text-[14px] font-semibold leading-tight">{sec.nombre}</span><span className="text-[12px] text-[#8a7f6e]">{n} precios</span></span>
+            </a></li>) })}
+        </ul>
+        <div className="mt-1 grid grid-cols-2 gap-1 border-t border-[#efe6d8] pt-2">
+          <a href={url('precios')} className="flex items-center gap-2 rounded-[12px] px-3 py-2.5 text-[14px] font-medium hover:bg-suave"><List className="h-4 w-4" />Todos los precios</a>
+          <a href={url('lo-que-viene')} className="flex items-center gap-2 rounded-[12px] px-3 py-2.5 text-[14px] font-medium hover:bg-suave"><Sparkles className="h-4 w-4 text-melocoton" />Lo que viene</a>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function Pie() {
+  const t = totales()
+  const provincias = useMemo(() => new Set(todos().filter(x => x.prov).map(x => x.prov)).size, [])
+  const marca = useRef<HTMLDivElement>(null), [ver, setVer] = useState(false)
+  useEffect(() => {
+    const el = marca.current; if (!el) return
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVer(true); io.disconnect() } }, { threshold: 0.3 })
+    io.observe(el); return () => io.disconnect()
+  }, [])
+  // La marca grande ocupa justo el ancho de la pantalla, sea cual sea la tipografía que cargue el navegador
+  const [tam, setTam] = useState(120)
+  useEffect(() => {
+    const el = marca.current, txt = el?.firstElementChild as HTMLElement | null; if (!el || !txt) return
+    const ajustar = () => {
+      const disponible = el.clientWidth - 24
+      const antes = txt.style.fontSize
+      txt.style.fontSize = '100px'
+      const ancho = txt.getBoundingClientRect().width
+      txt.style.fontSize = antes
+      if (ancho > 0) setTam(Math.floor((100 * disponible) / ancho))
+    }
+    ajustar()
+    const ro = new ResizeObserver(ajustar); ro.observe(el)
+    document.fonts?.ready.then(ajustar).catch(() => {})
+    return () => ro.disconnect()
+  }, [])
+  const col = 'space-y-3 text-[14.5px]'
+  const enl = 'text-white/65 transition-colors hover:text-white'
+  const titulo = 'mb-4 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-melocoton'
+  return (
+    <footer className="relative overflow-hidden text-suave" style={{ background: 'radial-gradient(520px 420px at 0% 0%, rgba(240,169,121,.14), transparent 70%), #131a2e' }}>
+      {/* Llamada a la acción */}
+      <div className="mx-auto max-w-[1400px] px-5 pt-16 sm:px-8 sm:pt-20">
+        <div className="flex flex-col gap-8 border-b border-white/10 pb-14 lg:flex-row lg:items-end lg:justify-between">
+          <h2 className="display max-w-2xl text-[40px] sm:text-[60px]">¿Tienes un presupuesto delante?</h2>
+          <div className="flex flex-wrap gap-3">
+            <button onClick={() => ir('comprobar')} className="pildora h-14 gap-2 bg-melocoton px-7 text-[16px] font-semibold text-azul hover:bg-[#f4b98f]"><Search className="h-5 w-5" />Comprobarlo ahora</button>
+            <button onClick={() => ir('subir')} className="pildora h-14 gap-2 px-7 text-[16px] text-white ring-1 ring-white/25 hover:bg-white/10"><FileUp className="h-5 w-5" />Subir mi factura</button>
+          </div>
+        </div>
+
+        {/* Cifras en vivo */}
+        <dl className="grid grid-cols-2 gap-6 border-b border-white/10 py-10 md:grid-cols-4">
+          {[[t.precios, 'precios con su fuente'], [t.pagados, 'pagados de verdad'], [t.sectores, 'sectores'], [provincias, 'provincias con datos']].map(([v, l]) => (
+            <div key={l as string}>
+              <dt className="sr-only">{l as string}</dt>
+              <dd><Contador v={v as number} className="block text-[44px] leading-none text-melocoton sm:text-[56px]" style={{ ...LED_FUENTE, textShadow: '0 0 24px rgba(240,169,121,.45)' }} /><span className="mt-2 block text-[14px] text-white/60">{l as string}</span></dd>
+            </div>))}
+        </dl>
+
+        {/* Enlaces */}
+        <div className="grid grid-cols-2 gap-10 py-12 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
+          <div className="col-span-2 md:col-span-1">
+            <Logo grande />
+            <p className="mt-5 max-w-xs text-[15px] leading-relaxed text-white/65">Lo que de verdad paga la gente en talleres, dentistas, veterinarios, reformas, fontanería, cerrajeros, mudanzas, funerarias, autoescuelas, calderas, peluquería canina y seguros. Cada precio, con su fuente.</p>
+            <a href={`mailto:${TITULAR.email}`} className="mt-6 inline-flex items-center gap-2 text-[14.5px] text-white/80 underline decoration-white/25 underline-offset-4 hover:text-white"><Mail className="h-4 w-4" />{TITULAR.email}</a>
+          </div>
+          <nav aria-label="Producto"><p className={titulo}>Producto</p><ul className={col}>
+            <li><a className={enl} href={url('comprobar')}>Comprobar presupuesto</a></li>
+            <li><a className={enl} href={url('subir')}>Subir factura</a></li>
+            <li><a className={enl} href={url('mis-facturas')}>Mis facturas</a></li>
+            <li><a className={enl} href={correoCorreccion()}>¿Ves un error? Escríbenos</a></li>
+            <li><a className={enl} href={url('precios')}>Todos los precios</a></li>
+            <li><a className={enl} href={url('como-funciona')}>Cómo funciona</a></li>
+            <li><a className={enl} href={url('seguros')}>¿Te han subido el seguro?</a></li>
+            {BANCO_ACTIVO && <li><a className={enl} href={url('banco')}>¿Cuánto te cobra tu banco?</a></li>}
+            <li><a className={enl} href={url('lo-que-viene')}>Lo que viene: vota</a></li>
+            <li><a className={enl} href={url('seguro-dental')}>¿Te compensa un seguro dental?</a></li>
+            <li><a className={enl} href={url('preguntas')}>Preguntas y quién está detrás</a></li>
+            <li><button type="button" className={cn(enl, 'inline-flex items-center gap-2 text-melocoton')} onClick={() => void pedirInstalar()}><Download className="h-4 w-4" />Instalar la app</button></li>
+          </ul></nav>
+          <nav aria-label="Sectores"><p className={titulo}>Sectores</p><ul className={col}>
+            {SECTORES.map(x => { const I = ICONOS_SECTOR[x.k]; return <li key={x.k}><button className={cn(enl, 'group inline-flex items-start gap-2 text-left')} onClick={() => ir(x.k)}><I className="mt-0.5 h-4 w-4 shrink-0 opacity-50 transition-opacity group-hover:opacity-100" />{x.nombre}</button></li> })}
+          </ul></nav>
+          <nav aria-label="Legal"><p className={titulo}>Legal</p><ul className={col}>
+            <li><a className={enl} href={url('aviso-legal')}>Aviso legal</a></li><li><a className={enl} href={url('privacidad')}>Privacidad</a></li><li><a className={enl} href={url('cookies')}>Cookies</a></li>
+          </ul>
+            <p className="mt-8 text-[13px] leading-relaxed text-white/45">{GA_ID ? 'Sin publicidad.' : 'Sin cookies, sin publicidad.'} Las facturas se borran a los 30 días.</p>
+            {GA_ID && <button type="button" onClick={abrirAvisoCookies} className="mt-3 text-[13px] text-white/65 underline underline-offset-4 hover:text-white">Configurar cookies</button>}
+          </nav>
+        </div>
+      </div>
+
+      {/* La marca en grande */}
+      <div ref={marca} aria-hidden className="pointer-events-none select-none overflow-hidden px-3 text-center">
+        <span className="inline-block whitespace-nowrap pb-[0.06em] font-ancha font-extrabold leading-[0.9] text-transparent" style={{ fontSize: tam, fontStretch: '125%', letterSpacing: '-0.05em', backgroundImage: 'linear-gradient(180deg, rgba(246,240,230,.24) 0%, rgba(246,240,230,.03) 88%)', WebkitBackgroundClip: 'text', backgroundClip: 'text' }}>
+          {'precio pagado'.split('').map((c, i) => (
+            <span key={i} className="inline-block transition-[transform,opacity] duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)]" style={{ transform: ver ? 'none' : 'translateY(60%)', opacity: ver ? 1 : 0, transitionDelay: `${i * 40}ms` }}>{c === ' ' ? '\u00a0' : c}</span>
+          ))}
+        </span>
+      </div>
+
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-[1400px] flex-col gap-3 px-5 py-6 text-[13px] text-white/45 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <p>© 2026 Precio Pagado · Hecho en España</p>
+          <button onClick={() => scrollTo({ top: 0, behavior: 'smooth' })} className="group inline-flex items-center gap-2 self-start text-white/60 hover:text-white sm:self-auto">Volver arriba<span className="grid h-8 w-8 place-items-center rounded-full ring-1 ring-white/20 transition-transform group-hover:-translate-y-1"><ArrowUp className="h-4 w-4" /></span></button>
+        </div>
+      </div>
+    </footer>
+  )
+}

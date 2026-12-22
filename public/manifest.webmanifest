@@ -1,0 +1,26 @@
+{
+  "name": "Precio Pagado",
+  "short_name": "Precio Pagado",
+  "description": "¿Te están cobrando de más? Compara tu presupuesto con lo que paga la gente de verdad.",
+  "lang": "es",
+  "start_url": "/?ref=app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F6F0E6",
+  "theme_color": "#1F2A48",
+  "icons": [
+    { "src": "/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icono-mascara.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "share_target": {
+    "action": "/recibir",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "titulo",
+      "text": "texto",
+      "files": [{ "name": "archivo", "accept": ["image/*", "application/pdf", ".pdf", ".jpg", ".jpeg", ".png", ".webp"] }]
+    }
+  }
+}

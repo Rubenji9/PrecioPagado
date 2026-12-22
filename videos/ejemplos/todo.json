@@ -1,0 +1,9 @@
+{ "id": "todo", "escenas": [
+  { "tipo": "precio", "nombre": "Consulta veterinaria", "valor": 46, "lugar": "Sevilla · diciembre 2026", "chip": "Pagado de verdad", "voz": "Alguien acaba de subir su factura: 46 € por una consulta en Sevilla." },
+  { "tipo": "rango", "nombre": "Consulta veterinaria", "n": 16, "min": 20, "p25": 30, "med": 38, "p75": 45, "max": 70, "marca": 46, "voz": "La mitad de la gente paga entre 30 € y 45 €." },
+  { "tipo": "veredicto", "tono": "normal", "voz": "Así que es un precio normal, tirando a alto." },
+  { "tipo": "movil", "ruta": "#lo-que-viene", "texto": "Vota lo que quieres comparar", "voz": "Seguros, la luz, el banco. Tú decides qué añadimos." },
+  { "tipo": "factura", "voz": "Tapamos tu nombre, tu DNI y el negocio." },
+  { "tipo": "lista", "items": ["Sube una foto o el PDF", "Tapamos tus datos", "Solo se publica el precio"], "voz": "Sube una foto. Tapamos tus datos. Solo se publica el precio." },
+  { "tipo": "comparar", "items": [{"t":"Taller oficial","v":1200},{"t":"Taller independiente","v":850}], "chip": "+41 %", "voz": "Taller oficial, 1.200 €. Independiente, 850 €." }
+] }

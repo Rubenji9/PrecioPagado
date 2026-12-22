@@ -1,0 +1,111 @@
+rules_version = '2';
+// Desde la web solo se puede CREAR un envío, con campos y tipos controlados.
+// Nadie puede leer, cambiar ni borrar envíos desde la web: se revisan en la consola.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /envios/{id} {
+      allow read, update, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly(
+          ['sector','sectorLibre','trabajos','comunes','detalle','zona','provincia','tipoTaller','negocio','total','mes','anio','ticket','ia','revision','fichero','estado','creado'])
+        && request.resource.data.sector in ['talleres','reformas','hogar','cerrajeros','dentistas','veterinarios','mudanzas','funerarias','autoescuelas','peluqueria_canina','climatizacion','seguros','otro']
+        && (!('sectorLibre' in request.resource.data) || (request.resource.data.sectorLibre is string && request.resource.data.sectorLibre.size() <= 40))
+        && request.resource.data.trabajos is list && request.resource.data.trabajos.size() >= 1 && request.resource.data.trabajos.size() <= 15
+        && request.resource.data.comunes is list && request.resource.data.comunes.size() <= 20
+        && request.resource.data.detalle is string && request.resource.data.detalle.size() <= 200
+        && request.resource.data.zona is string && request.resource.data.zona.size() <= 80
+        && request.resource.data.provincia is string && request.resource.data.provincia.size() <= 2
+        && request.resource.data.tipoTaller is string && request.resource.data.tipoTaller.size() <= 20
+        && request.resource.data.negocio is string && request.resource.data.negocio.size() <= 120
+        && request.resource.data.ia is bool
+        && (!('revision' in request.resource.data) || (request.resource.data.revision is map && request.resource.data.revision.keys().hasOnly(['pedida','comentario']) && request.resource.data.revision.comentario is string && request.resource.data.revision.comentario.size() <= 500))
+        && request.resource.data.total is number && request.resource.data.total > 0 && request.resource.data.total < 100000
+        && request.resource.data.mes is int && request.resource.data.mes >= 1 && request.resource.data.mes <= 12
+        && request.resource.data.anio is int && request.resource.data.anio >= 2015 && request.resource.data.anio <= 2030
+        && request.resource.data.ticket is string && request.resource.data.ticket.size() <= 8
+        && request.resource.data.fichero is string && request.resource.data.fichero.size() <= 120
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.creado == request.time;
+    }
+    // Votos de «Lo que viene»: los totales se leen desde la web; solo el servidor los escribe
+    match /ideas/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    // Precios publicados: cualquiera puede leerlos; solo la función del servidor los escribe
+    // "Avísame cuando haya precios": solo crear, nadie puede leerlos desde la web
+    match /avisos/{id} {
+      allow read, update, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly(['email','sector','k','nombre','acepta','creado'])
+        && request.resource.data.email is string && request.resource.data.email.size() <= 120
+        && request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[a-zA-Z]{2,24}$')
+        && request.resource.data.sector is string && request.resource.data.sector.size() <= 40
+        && request.resource.data.k is string && request.resource.data.k.size() <= 40
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 80
+        && request.resource.data.acepta == true
+        && request.resource.data.creado == request.time;
+    }
+    // "Recuérdame subir la factura": solo crear (lo envía y lo borra el servidor)
+    match /recordatorios/{id} {
+      allow read, update, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly(['email','sector','k','nombre','dias','acepta','creado'])
+        && request.resource.data.email is string && request.resource.data.email.size() <= 120
+        && request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[a-zA-Z]{2,24}$')
+        && request.resource.data.sector is string && request.resource.data.sector.size() <= 40
+        && request.resource.data.k is string && request.resource.data.k.size() <= 40
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 80
+        && request.resource.data.dias in [7, 14, 30]
+        && request.resource.data.acepta == true
+        && request.resource.data.creado == request.time;
+    }
+    // "Avísame antes de que renueve el seguro": solo crear (lo envía y lo borra el servidor)
+    match /renovaciones/{id} {
+      allow read, update, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly(['email','tipo','mes','acepta','creado'])
+        && request.resource.data.email is string && request.resource.data.email.size() <= 120
+        && request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[a-zA-Z]{2,24}$')
+        && request.resource.data.tipo in ['coche','moto','hogar','inquilino','salud','dental','decesos','vida','otro']
+        && request.resource.data.mes is string && request.resource.data.mes.matches('^20[0-9]{2}-(0[1-9]|1[0-2])$')
+        && request.resource.data.acepta == true
+        && request.resource.data.creado == request.time;
+    }
+    // Alertas de precio: solo crear (las lee y envía el servidor)
+    match /alertas/{id} {
+      allow read, update, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly(['email','sector','k','nombre','umbral','prov','activa','acepta','creado'])
+        && request.resource.data.email is string && request.resource.data.email.size() <= 120
+        && request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[a-zA-Z]{2,24}$')
+        && request.resource.data.sector is string && request.resource.data.sector.size() <= 40
+        && request.resource.data.k is string && request.resource.data.k.size() <= 40
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 80
+        && request.resource.data.umbral is number && request.resource.data.umbral > 0 && request.resource.data.umbral < 100000
+        && request.resource.data.prov is string && request.resource.data.prov.size() <= 2
+        && request.resource.data.activa == true && request.resource.data.acepta == true
+        && request.resource.data.creado == request.time;
+    }
+    // Estadísticas anónimas: solo se pueden crear, con campos acotados; nadie puede leerlas desde la web
+    match /eventos/{id} {
+      allow read, update, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly(['tipo','sector','k','veredicto','conPrecio','n','origen','pagina','movil','t'])
+        && request.resource.data.tipo in ['visita','vista','comprobar','compartir','abrir_compartido','subir_enviado','avisame','presupuesto','alerta','sin_resultado','sugerencia','recordatorio','asesor_seguros','banco_comisiones','renovacion_seguro','subida_seguro','seguir_factura','mis_facturas']
+        && request.resource.data.sector is string && request.resource.data.sector.size() <= 40
+        && request.resource.data.k is string && request.resource.data.k.size() <= 40
+        && request.resource.data.veredicto is string && request.resource.data.veredicto.size() <= 40
+        && request.resource.data.origen is string && request.resource.data.origen.size() <= 40
+        && request.resource.data.pagina is string && request.resource.data.pagina.size() <= 40
+        && request.resource.data.conPrecio is bool && request.resource.data.movil is bool
+        && request.resource.data.n is int && request.resource.data.n >= 0 && request.resource.data.n <= 99
+        && request.resource.data.t == request.time;
+    }
+    // Resumen de todos los precios publicados (lo escribe solo el servidor)
+    match /resumen/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /precios/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    // lecturas/, huellas/ y limites/ solo los usa la función del servidor
+    match /{document=**} { allow read, write: if false; }
+  }
+}

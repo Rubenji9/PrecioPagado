@@ -1,0 +1,196 @@
+{
+ "tasa": 4.18,
+ "nota": "Precio final aproximado de un turismo: tarifa oficial de 2025 (AECA-ITV, recogida por el RACE) con su IVA o IGIC, más la tasa de Tráfico de 4,18 €. En 2026 algunas comunidades la han subido en torno a un 3 %. Madrid y Murcia no regulan el precio: se muestra la media de las estaciones que comparó FACUA en 2026.",
+ "ccaa": {
+  "01": {
+   "g": 33.28,
+   "d": 38.39,
+   "bg": 24.05,
+   "bd": 28.27,
+   "imp": 0.21,
+   "tipo": "regulada",
+   "nota": "Turismos de menos de 1.600 cc. Por encima: 32,51 € (gasolina) y 36,73 € (diésel) sin impuestos.",
+   "fuente": "https://www.race.es/precio-itv"
+  },
+  "02": {
+   "g": 48.2,
+   "d": 59.05,
+   "bg": 36.38,
+   "bd": 45.35,
+   "imp": 0.21,
+   "tipo": "regulada",
+   "nota": "",
+   "fuente": "https://www.race.es/precio-itv"
+  },
+  "03": {
+   "g": 43.23,
+   "d": 43.23,
+   "bg": 32.27,
+   "bd": 32.27,
+   "imp": 0.21,
+   "tipo": "regulada",
+   "nota": "Mismo precio para gasolina y diésel.",
+   "fuente": "https://www.race.es/precio-itv"
+  },
+  "04": {
+   "g": 24.76,
+   "d": 41.59,
+   "bg": 17.01,
+   "bd": 30.92,
+   "imp": 0.21,
+   "tipo": "regulada",
+   "nota": "Mallorca. En Menorca: 25,55 € (gasolina) y 38,81 € (diésel) sin impuestos.",
+   "fuente": "https://www.race.es/precio-itv"
+  },
+  "05": {
+   "g": 42.07,
+   "d": 51.44,
+   "bg": 35.41,
+   "bd": 44.17,
+   "imp": 0.07,
+   "tipo": "máxima",
+   "nota": "Tarifa máxima: cada estación puede cobrar menos. Lleva IGIC (7 %), no IVA.",
+   "fuente": "https://www.race.es/precio-itv"
+  },
+  "06": {
+   "g": 53.64,
+   "d": 60.17,
+   "bg": 40.88,
+   "bd": 46.27,
+   "imp": 0.21,
+   "tipo": "regulada",
+   "nota": "",
+   "fuente": "https://www.race.es/precio-itv"
+  },
+  "07": {
+   "g": 49.81,
+   "d": 58.87,
+   "bg": 37.71,
+   "bd": 45.2,
+   "imp": 0.21,
+   "tipo": "regulada",
+   "nota": "",
+   "fuente": "https://www.race.es/precio-itv"
+  },
+  "08": {
+   "g": 42.31,
+   "d": 54.66,
+   "bg": 31.51,
+   "bd": 41.72,
+   "imp": 0.21,
+   "tipo": "máxima",
+   "nota": "Tarifa máxima. El operador factura además una tasa de 1,04 €.",
+   "fuente": "https://www.race.es/precio-itv"
+  },
+  "09": {
+   "g": 40.6,
+   "d": 45.59,
+   "bg": 30.1,
+   "bd": 34.22,
+   "imp": 0.21,
+   "tipo": "máxima",
+   "nota": "Tarifa máxima: cada estación puede cobrar menos.",
+   "fuente": "https://www.race.es/precio-itv"
+  },
+  "10": {
+   "g": 41.47,
+   "d": 56.15,
+   "bg": 30.82,
+   "bd": 42.95,
+   "imp": 0.21,
+   "tipo": "regulada",
+   "nota": "",
+   "fuente": "https://www.race.es/precio-itv"
+  },
+  "11": {
+   "g": 43.0,
+   "d": 43.0,
+   "bg": 32.08,
+   "bd": 32.08,
+   "imp": 0.21,
+   "tipo": "regulada",
+   "nota": "Mismo precio para gasolina y diésel en las estaciones de la Administración.",
+   "fuente": "https://www.race.es/precio-itv"
+  },
+  "12": {
+   "g": 42.83,
+   "d": 51.18,
+   "bg": 31.94,
+   "bd": 38.84,
+   "imp": 0.21,
+   "tipo": "regulada",
+   "nota": "",
+   "fuente": "https://www.race.es/precio-itv"
+  },
+  "15": {
+   "g": 48.16,
+   "d": 53.22,
+   "bg": 36.35,
+   "bd": 40.53,
+   "imp": 0.21,
+   "tipo": "regulada",
+   "nota": "",
+   "fuente": "https://www.race.es/precio-itv"
+  },
+  "16": {
+   "g": 57.81,
+   "d": 60.19,
+   "bg": 44.32,
+   "bd": 46.29,
+   "imp": 0.21,
+   "tipo": "regulada",
+   "nota": "",
+   "fuente": "https://www.race.es/precio-itv"
+  },
+  "17": {
+   "g": 41.8,
+   "d": 47.61,
+   "bg": 31.09,
+   "bd": 35.89,
+   "imp": 0.21,
+   "tipo": "máxima",
+   "nota": "Tarifa máxima: cada estación puede cobrar menos.",
+   "fuente": "https://www.race.es/precio-itv"
+  },
+  "18": {
+   "g": 50.18,
+   "d": 58.75,
+   "bg": 46.0,
+   "bd": 54.57,
+   "imp": 0.0,
+   "tipo": "regulada",
+   "nota": "Ceuta aplica IPSI en lugar de IVA; aquí se muestra sin él.",
+   "fuente": "https://www.race.es/precio-itv"
+  },
+  "19": {
+   "g": 40.47,
+   "d": 40.47,
+   "bg": 36.29,
+   "bd": 36.29,
+   "imp": 0.0,
+   "tipo": "máxima",
+   "nota": "Melilla aplica IPSI en lugar de IVA; aquí se muestra sin él.",
+   "fuente": "https://www.race.es/precio-itv"
+  },
+  "13": {
+   "g": 42.01,
+   "d": 51.04,
+   "bg": null,
+   "bd": null,
+   "imp": 0.21,
+   "tipo": "libre",
+   "nota": "Precio libre: lo fija cada estación. Es la media de las estaciones que comparó FACUA en septiembre de 2026 (con IVA).",
+   "fuente": "https://campinadigital.me/2026/09/26/facua-detecta-diferencias-de-hasta-un-225-en-las-tarifas-de-itv-en-funcion-de-la-comunidad-autonoma/"
+  },
+  "14": {
+   "g": 42.18,
+   "d": 54.01,
+   "bg": null,
+   "bd": null,
+   "imp": 0.21,
+   "tipo": "libre",
+   "nota": "Precio libre: lo fija cada estación. Es la media de las estaciones que comparó FACUA en septiembre de 2026 (con IVA).",
+   "fuente": "https://campinadigital.me/2026/09/26/facua-detecta-diferencias-de-hasta-un-225-en-las-tarifas-de-itv-en-funcion-de-la-comunidad-autonoma/"
+  }
+ }
+}
