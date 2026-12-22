@@ -1172,7 +1172,7 @@ async function cuentaInstagram(tok) {
 const ig = async (ruta, tok, opciones = {}, base = IG) => {
   const r = await fetch(`${base}${ruta}`, { ...opciones, headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json', ...(opciones.headers || {}) } })
   const j = await r.json().catch(() => ({}))
-  if (!r.ok || j.error) throw new Error(`Instagram ${ruta.split('?')[0]}: ${j.error?.message || r.status}`)
+  if (!r.ok || j.error) { const e = j.error || {}; throw new Error(`Instagram ${ruta.split('?')[0]}: ${e.message || r.status}${e.code ? ` (código ${e.code}${e.error_subcode ? `/${e.error_subcode}` : ''})` : ''}${e.error_user_msg ? ` ${e.error_user_msg}` : ''}`) }
   return j
 }
 
@@ -1204,7 +1204,21 @@ export const publicarVideo = onRequest({ region: REGION, secrets: [VIDEOS, INSTA
       if (estado === 'ERROR' || estado === 'EXPIRED') throw new Error(`Instagram no pudo procesar el vídeo (${estado})`)
     }
     if (estado !== 'FINISHED') throw new Error('Instagram tarda demasiado en procesar el vídeo')
-    const m = await ig(`/${cta.id}/media_publish`, token, { method: 'POST', body: JSON.stringify({ creation_id: c.id }) }, cta.base)
+    // Publicar. Instagram a veces responde con error aunque haya publicado: se comprueba y, si no, se reintenta una vez
+    const ultimo = async () => (await ig(`/${cta.id}/media?fields=id,timestamp,media_product_type&limit=1`, token, {}, cta.base).catch(() => ({}))).data?.[0]
+    const antes = (await ultimo())?.id
+    let m
+    for (let intento = 0; intento < 2 && !m; intento++) {
+      try { m = await ig(`/${cta.id}/media_publish`, token, { method: 'POST', body: JSON.stringify({ creation_id: c.id }) }, cta.base) }
+      catch (err) {
+        console.warn('media_publish falló', intento + 1, err.message)
+        await new Promise(r => setTimeout(r, 20000))
+        const u = await ultimo()
+        if (u?.id && u.id !== antes && Date.now() - new Date(u.timestamp).getTime() < 10 * 60e3) m = { id: u.id }
+        else if (intento === 1) throw err
+        else await new Promise(r => setTimeout(r, 15000))
+      }
+    }
     const info = await ig(`/${m.id}?fields=permalink`, token, {}, cta.base).catch(() => ({}))
     // Primer comentario invitando a contar su precio (necesita instagram_manage_comments; si no lo tiene, se omite)
     const COMENTARIOS = ['¿Cuánto te cobraron a ti? Cuéntalo aquí o sube tu factura en preciopagado.es 👇', '¿Te ha pasado? Deja aquí lo que pagaste y ayuda a la siguiente persona 👇', 'Si tienes la factura, súbela en preciopagado.es: se publica sin tus datos y ayuda a otros 🧾']
