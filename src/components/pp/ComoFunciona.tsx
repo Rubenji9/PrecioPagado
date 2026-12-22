@@ -12,7 +12,7 @@ import { ir } from './comun'
 import { cn } from '@/lib/utils'
 
 const PASOS: [string, string][] = [
-  ['Busca el trabajo', 'Lo que sea: un embrague, pintar una pared, un empaste, el seguro del coche. Mira lo que paga la gente.'],
+  ['Busca el trabajo', 'Lo que sea: un embrague, pintar una pared, un empaste, la revisión de la caldera. Mira lo que paga la gente.'],
   ['Compara tu presupuesto', 'Escribe lo que te piden, o sube la foto del presupuesto, y te decimos si es buen precio, lo habitual o caro.'],
   ['Sube lo que pagaste', 'Tu factura, sin tu nombre ni el del negocio, ayuda a la siguiente persona a no pagar de más.'],
 ]

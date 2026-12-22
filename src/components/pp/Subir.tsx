@@ -11,7 +11,7 @@ import { useBorrador, hayBorrador, borrarBorrador } from '@/lib/borrador'
 import { facturaPendiente } from '@/lib/comprobar'
 import { precioComparable } from '@/lib/fuentes'
 import { FileUp, X, Check, FileText, ArrowLeft, Plus, Trash2, Pencil, SquarePlus } from 'lucide-react'
-import { TRABAJOS, SECTORES, eur } from '@/lib/datos'
+import { TRABAJOS, SECTORES, SEGUROS_ACTIVO, eur } from '@/lib/datos'
 import { ICONOS_SECTOR, ir } from './comun'
 import { cn } from '@/lib/utils'
 import { PROVINCIAS, nombreProvincia, ubicar } from '@/lib/geo'
@@ -104,7 +104,7 @@ export function Subir() {
   })
 
   const aplicar = (l: Lectura) => {
-    setSeguro(l.seguro?.prima_nueva ? { ...l.seguro, fecha: l.fecha ?? null } : null)
+    setSeguro(SEGUROS_ACTIVO && l.seguro?.prima_nueva ? { ...l.seguro, fecha: l.fecha ?? null } : null)
     const fecha = /^(\d{4})-(\d{2})/.exec(l.fecha ?? '')
     const sector = SECTORES.some(z => z.k === l.sector) || l.sector === 'otro' ? l.sector : ''
     setF(x => ({
@@ -155,6 +155,7 @@ export function Subir() {
       const l = await leerFactura(s.id)
       if (turno !== turnoLectura) return
       if (l.banco) { if (BANCO_ACTIVO) { pendienteBanco.cuenta = cuentaDeLectura(l.banco); ir('banco') } else ir('lo-que-viene'); return }
+      if (!SEGUROS_ACTIVO && l.seguro?.prima_nueva && !(l.trabajos ?? []).length) { ir('lo-que-viene'); return }
       if (!l.es_valido) { setLectura('novalido'); return }
       aplicar(l); setLectura('listo')
     } catch (e) { if (turno === turnoLectura) setLectura((e as { code?: string })?.code === 'functions/already-exists' ? 'repetida' : 'error') }

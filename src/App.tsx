@@ -14,6 +14,7 @@ import { MisFacturas } from '@/components/pp/MisFacturas'
 import { EjemploFacturaReal } from '@/components/pp/Confianza'
 import { LoQueViene } from '@/components/pp/LoQueViene'
 import { BANCO_ACTIVO } from '@/lib/banco'
+import { SEGUROS_ACTIVO } from '@/lib/datos'
 const previa = typeof location !== 'undefined' && (location.protocol !== 'https:' || /claude|usercontent/.test(location.hostname))
 import { MiFactura } from '@/components/pp/MiFactura'
 import { Baja } from '@/components/pp/Baja'
@@ -111,7 +112,7 @@ export default function App() {
     <div className="min-h-screen bg-suave">
       <Nav ruta={h} />
       <div key={datos} className="contents">
-      {h === 'seguros' ? <Seguros /> : h === 'banco' ? (BANCO_ACTIVO ? <Banco /> : <LoQueViene destacar="banco" />) : h === 'lo-que-viene' ? <LoQueViene /> : h === 'mapa' ? <MapaEspana /> : h === 'seguro-dental' ? <SeguroDental /> : h.startsWith('baja/') ? <Baja key={h} id={h.slice(5)} /> : h === 'mis-facturas' ? <MisFacturas /> : h === 'ejemplo-factura' && previa ? <EjemploFacturaReal /> : h.startsWith('mi-factura/') ? <MiFactura key={h} id={h.slice(11)} /> : trabajo ? <Trabajo key={h} k={h} /> : h === 'subir' ? <Subir /> : esSector ? <PaginaSector key={sec} k={sec} t={sub || undefined} /> : LEGALES[h] ? (() => { const L = LEGALES[h]; return <L /> })() : existeH ? <Inicio /> : <NoEncontrada />}
+      {!SEGUROS_ACTIVO && (h === 'seguros' || h === 'seguro-dental' || h.startsWith('seguros/') || h.startsWith('c=seguros')) ? <LoQueViene destacar="seguros" /> : h === 'seguros' ? <Seguros /> : h === 'banco' ? (BANCO_ACTIVO ? <Banco /> : <LoQueViene destacar="banco" />) : h === 'lo-que-viene' ? <LoQueViene /> : h === 'mapa' ? <MapaEspana /> : h === 'seguro-dental' ? <SeguroDental /> : h.startsWith('baja/') ? <Baja key={h} id={h.slice(5)} /> : h === 'mis-facturas' ? <MisFacturas /> : h === 'ejemplo-factura' && previa ? <EjemploFacturaReal /> : h.startsWith('mi-factura/') ? <MiFactura key={h} id={h.slice(11)} /> : trabajo ? <Trabajo key={h} k={h} /> : h === 'subir' ? <Subir /> : esSector ? <PaginaSector key={sec} k={sec} t={sub || undefined} /> : LEGALES[h] ? (() => { const L = LEGALES[h]; return <L /> })() : existeH ? <Inicio /> : <NoEncontrada />}
       </div>
       <Pie />
       <Compartido />

@@ -1,5 +1,6 @@
 import { rutaActual } from '@/lib/ruta'
 import { pendienteSeguros, ASESOR_ACTIVO } from '@/lib/asesorSeguros'
+import { SEGUROS_ACTIVO } from '@/lib/datos'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Search, X, ArrowRight, FileUp, CircleHelp, Share2, Check, LoaderCircle } from 'lucide-react'
@@ -141,7 +142,7 @@ export function Resultado({ a, precio, setPrecio, cerrar }: { a: Analisis; preci
             {a.preguntas.length > 0 && <div className="rounded-[18px] bg-white p-4"><h3 className="flex items-center gap-1.5 text-[14.5px] font-semibold"><CircleHelp className="h-4 w-4" />Pregunta antes de aceptar</h3><ul className="mt-1.5 list-disc space-y-1 pl-5 text-[14.5px] leading-snug text-[#5f594d]">{a.preguntas.slice(0, 3).map(p => <li key={p}>{p}</li>)}</ul></div>}
           </div>}
 
-          {a.op.sector === 'dentistas' && <button onClick={() => { cerrar(); ir('seguro-dental') }} className="flex w-full items-center justify-between gap-3 rounded-[18px] bg-white p-4 text-left text-[14.5px] ring-1 ring-[#eadfce] hover:bg-[#fffdf8]"><span><b className="block">¿Te compensa un seguro dental?</b><span className="text-[#6b6455]">Calcúlalo con los tratamientos que necesitas</span></span><ArrowRight className="h-5 w-5 shrink-0" /></button>}
+          {a.op.sector === 'dentistas' && SEGUROS_ACTIVO && <button onClick={() => { cerrar(); ir('seguro-dental') }} className="flex w-full items-center justify-between gap-3 rounded-[18px] bg-white p-4 text-left text-[14.5px] ring-1 ring-[#eadfce] hover:bg-[#fffdf8]"><span><b className="block">¿Te compensa un seguro dental?</b><span className="text-[#6b6455]">Calcúlalo con los tratamientos que necesitas</span></span><ArrowRight className="h-5 w-5 shrink-0" /></button>}
           {s && <ComoCalculamos sector={a.op.sector} n={s.n} pagados={s.pagados} />}
           <Avisos key={`${a.op.sector}.${a.op.k}`} a={a} precio={precio} />
           {(copiado || enlaceVisible) && <div role="status" className="rounded-[14px] bg-white px-4 py-3 text-[14px] ring-1 ring-[#eadfce]">{copiado || <>Copia este texto para compartirlo:<textarea readOnly value={enlaceVisible} onFocus={e => e.target.select()} className="mt-2 h-20 w-full resize-none rounded-[10px] bg-suave p-2 text-[13px] outline-none" /></>}</div>}
@@ -199,7 +200,7 @@ export function Comprobador({ grande, sector, ejemplos = true, ejemplosMovil = t
     // Comisiones del banco: tienen su propia herramienta
     if (!op && /\bbancos?\b|comisi[oó]n(es)? de (mantenimiento|la cuenta|mi cuenta)|mantenimiento de (la |mi )?cuenta|estado de comisiones/i.test(q)) { ir('banco'); return }
     // Renovación del seguro: "me suben el seguro del coche de 480 a 530" → la calculadora de renovación con los números
-    if (!op && /seguro|p[oó]liza/i.test(q) && /sub(e|en|ido|ida|ir)|renova|increment|encarec/i.test(q)) { irARenovacion(q); return }
+    if (SEGUROS_ACTIVO && !op && /seguro|p[oó]liza/i.test(q) && /sub(e|en|ido|ida|ir)|renova|increment|encarec/i.test(q)) { irARenovacion(q); return }
     // Qué seguros necesita: cuenta su situación o lo pregunta (sin precio) → el asesor de seguros con su texto
     if (ASESOR_ACTIVO && !op && !precio && (/qu[eé] seguros?|seguros? (necesito|me (conviene|hace falta|hacen falta))|necesito (alg[uú]n |un )?seguro|me conviene (un )?seguro/i.test(q) || (/seguro/i.test(q) && /\b\d{2} a[nñ]os|hipoteca|alquiler|hijos?|perro|gato|aut[oó]nomo/i.test(q)))) { irASeguros(q); return }
     if (!op && q.trim()) {

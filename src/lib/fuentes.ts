@@ -11,6 +11,7 @@ import AUT from '@/data/autoescuelas.json'
 import PEL from '@/data/peluqueria_canina.json'
 import CLI from '@/data/climatizacion.json'
 import SEG from '@/data/seguros.json'
+import { SEGUROS_ACTIVO } from './datos'
 
 export type Grupo = 'pagado' | 'sin' | 'seguro' | 'docente' | 'estudio' | 'guia'
 export type Precio = { id: string; t: string; d: string; p: number; g: Grupo; tp: string; c: string; l: string; ce: string; f: string; fu: string; u: string; n: string }
@@ -202,6 +203,7 @@ export const FUENTES: Record<string, Sector> = {
   },
 
 }
+if (!SEGUROS_ACTIVO) delete FUENTES.seguros
 
 export const sectorFuentes = (k: string): Sector | undefined => FUENTES[k]
 export const gruposDe = (s: Sector): InfoGrupo[] => BASE.map(g => ({ ...g, ...(s.grupos?.[g.k as Grupo] ?? {}) }))

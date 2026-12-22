@@ -54,7 +54,7 @@ function SubirAqui() {
         <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-melocoton/40"><FileUp className="h-6 w-6" /></span>
         <span className="min-w-0 flex-1">
           <span className="block text-[18px] font-semibold leading-tight"><span className="sm:hidden">Toca para elegir tu documento</span><span className="hidden sm:inline">Arrastra aquí tu factura o documento</span></span>
-          <span className="mt-1 block text-[14.5px] text-[#6b6455]">Factura, presupuesto o recibo del seguro. Foto o PDF: lo leemos y te decimos qué hacer.</span>
+          <span className="mt-1 block text-[14.5px] text-[#6b6455]">Factura o presupuesto. Foto o PDF: lo leemos y te decimos qué hacer.</span>
         </span>
         <span className="pildora h-12 shrink-0 bg-azul px-6 text-[15px] text-white">Elegir archivo</span>
         <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={e => elegir(e.target.files?.[0])} />

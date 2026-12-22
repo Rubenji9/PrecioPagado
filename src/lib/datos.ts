@@ -61,7 +61,9 @@ export function veredicto(x: number, s: Resumen): Veredicto {
 }
 
 export type Sector = { k: string; nombre: string; ejemplo: string; activo?: boolean; pagina?: boolean; claves: string[] } // pagina: tiene página propia aunque aún no sea un sector completo
-export const SECTORES: Sector[] = [
+// Seguros queda aparcado para más adelante (sale en «Lo que viene»). Ponlo a true para volver a mostrarlo.
+export const SEGUROS_ACTIVO = false
+const TODOS_SECTORES: Sector[] = [
   { k: 'talleres', nombre: 'Talleres', ejemplo: 'Embrague, frenos, revisión…', activo: true, claves: ['coche', 'taller', 'moto', 'furgoneta', 'recargar', 'recarga', 'gas del aire'] },
   { k: 'reformas', nombre: 'Reformas y pintura', ejemplo: 'Pintar, alicatar, cocina…', pagina: true, claves: ['pintar', 'pintura', 'pared', 'baño', 'bano', 'reforma', 'alicatar', 'azulejo', 'cocina', 'suelo', 'parquet', 'albañil', 'albanil', 'techo', 'tabique', 'obra'] },
   { k: 'hogar', nombre: 'Fontanería y electricidad', ejemplo: 'Fuga, enchufe, termo…', pagina: true, claves: ['fontanero', 'fontaneria', 'fuga', 'tuberia', 'grifo', 'electricista', 'enchufe', 'cuadro', 'boletin', 'calentador', 'termo', 'cisterna', 'desatasc', 'atasco', 'radiador', 'grifo'] },
@@ -75,5 +77,6 @@ export const SECTORES: Sector[] = [
   { k: 'funerarias', nombre: 'Funerarias', ejemplo: 'Entierro, incineración…', pagina: true, claves: ['funeraria', 'funerario', 'entierro', 'incineracion', 'tanatorio', 'velatorio', 'nicho', 'cementerio', 'feretro', 'ataud', 'crematorio', 'sepelio'] },
   { k: 'autoescuelas', nombre: 'Autoescuelas', ejemplo: 'Carnet, clases prácticas…', pagina: true, claves: ['autoescuela', 'carnet de conducir', 'carne de conducir', 'clases de conducir', 'practicas de conducir', 'permiso de conducir', 'clase practica'] },
 ]
+export const SECTORES = TODOS_SECTORES.filter(s => SEGUROS_ACTIVO || s.k !== 'seguros')
 // precio que el buscador de la portada deja preparado para el comprobador de un trabajo
 export const pendiente = { precio: '' }

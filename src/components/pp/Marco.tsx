@@ -12,7 +12,7 @@ import { Logo, ir, ICONOS_SECTOR } from './comun'
 import { esApp } from '@/lib/app'
 import { pedirInstalar, IconoApp } from './InstalarApp'
 import { LED_FUENTE } from './Led'
-import { SECTORES } from '@/lib/datos'
+import { SECTORES, SEGUROS_ACTIVO } from '@/lib/datos'
 import { totales, todos } from '@/lib/todo'
 import { cn } from '@/lib/utils'
 import { misEnvios } from '@/lib/firebase'
@@ -225,7 +225,7 @@ export function Pie() {
         <div className="grid grid-cols-2 gap-10 py-12 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div className="col-span-2 md:col-span-1">
             <Logo grande />
-            <p className="mt-5 max-w-xs text-[15px] leading-relaxed text-white/65">Lo que de verdad paga la gente en talleres, dentistas, veterinarios, reformas, fontanería, cerrajeros, mudanzas, funerarias, autoescuelas, calderas, peluquería canina y seguros. Cada precio, con su fuente.</p>
+            <p className="mt-5 max-w-xs text-[15px] leading-relaxed text-white/65">Lo que de verdad paga la gente en talleres, dentistas, veterinarios, reformas, fontanería, cerrajeros, mudanzas, funerarias, autoescuelas, calderas, y peluquería canina. Cada precio, con su fuente.</p>
             <a href={`mailto:${TITULAR.email}`} className="mt-6 inline-flex items-center gap-2 text-[14.5px] text-white/80 underline decoration-white/25 underline-offset-4 hover:text-white"><Mail className="h-4 w-4" />{TITULAR.email}</a>
           </div>
           <nav aria-label="Producto"><p className={titulo}>Producto</p><ul className={col}>
@@ -235,10 +235,10 @@ export function Pie() {
             <li><a className={enl} href={correoCorreccion()}>¿Ves un error? Escríbenos</a></li>
             <li><a className={enl} href={url('precios')}>Todos los precios</a></li>
             <li><a className={enl} href={url('como-funciona')}>Cómo funciona</a></li>
-            <li><a className={enl} href={url('seguros')}>¿Te han subido el seguro?</a></li>
+            {SEGUROS_ACTIVO && <li><a className={enl} href={url('seguros')}>¿Te han subido el seguro?</a></li>}
             {BANCO_ACTIVO && <li><a className={enl} href={url('banco')}>¿Cuánto te cobra tu banco?</a></li>}
             <li><a className={enl} href={url('lo-que-viene')}>Lo que viene: vota</a></li>
-            <li><a className={enl} href={url('seguro-dental')}>¿Te compensa un seguro dental?</a></li>
+            {SEGUROS_ACTIVO && <li><a className={enl} href={url('seguro-dental')}>¿Te compensa un seguro dental?</a></li>}
             <li><a className={enl} href={url('preguntas')}>Preguntas y quién está detrás</a></li>
             <li><button type="button" className={cn(enl, 'inline-flex items-center gap-2 text-melocoton')} onClick={() => void pedirInstalar()}><Download className="h-4 w-4" />Instalar la app</button></li>
           </ul></nav>

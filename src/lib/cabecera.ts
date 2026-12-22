@@ -12,7 +12,7 @@ const FIJAS: Record<string, [string, string]> = {
   'mis-facturas': [`Tus aportaciones | ${MARCA}`, 'Las facturas que has subido, en qué punto está cada una y a cuánta gente has ayudado.'],
   subir: [`Sube tu factura | ${MARCA}`, 'Sube tu factura y ayuda a que la siguiente persona sepa si le cobran de más. La leemos por ti y nunca publicamos tus datos.'],
   'como-funciona': [`Cómo funciona | ${MARCA}`, 'Juntamos lo que la gente paga de verdad, cada precio con su fuente, para que sepas si un presupuesto es normal antes de aceptarlo.'],
-  'que-hacemos': [`Cómo funciona | ${MARCA}`, 'Juntamos lo que la gente paga de verdad en talleres, dentistas, veterinarios, reformas, fontanería, cerrajeros, mudanzas, funerarias, autoescuelas, calderas, peluquería canina y seguros, cada precio con su fuente.'],
+  'que-hacemos': [`Cómo funciona | ${MARCA}`, 'Juntamos lo que la gente paga de verdad en talleres, dentistas, veterinarios, reformas, fontanería, cerrajeros, mudanzas, funerarias, autoescuelas, calderas y peluquería canina, cada precio con su fuente.'],
   mapa: [`Dónde se paga más: el mapa de precios de España | ${MARCA}`, 'Cuánto cuesta la ITV y otros trabajos en cada comunidad y provincia, con lo que paga la gente y cada precio con su fuente.'],
   banco: [`¿Cuánto te cobra tu banco? Comisiones y cuentas sin comisiones | ${MARCA}`, 'Sube el Estado de comisiones que te manda tu banco cada enero y te decimos cuánto pagas, qué te puedes ahorrar y qué cuentas sin comisiones puedes abrir.'],
   seguros: [`¿Te han subido el seguro? Renovación y precios de seguros | ${MARCA}`, 'Mira si la subida de tu renovación es normal y lo que cuesta cada seguro (coche, hogar, salud, vida, decesos), con su fuente. Sin vender seguros.'],

@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom'
 import { ArrowRight, Check, ChevronDown, ExternalLink, FileUp, Map as MapaIcono, Share2, X, CircleHelp } from 'lucide-react'
 import { fichas, resumenSector, sectoresConPagina, numero, type Ficha } from '@/lib/catalogo'
 import { FUENTES } from '@/lib/fuentes'
-import { eur } from '@/lib/datos'
+import { eur, SEGUROS_ACTIVO } from '@/lib/datos'
 import { textoPeriodo, anoCorte, anoDe } from '@/lib/comprobar'
 import { enlaceCompleto, ir, rutaActual } from '@/lib/ruta'
 import { medir } from '@/lib/medir'
@@ -70,7 +70,7 @@ export function PaginaSector({ k, t }: { k: string; t?: string }) {
               {ORDENES.map(([o, n]) => <button key={o} role="radio" aria-checked={orden === o} onClick={() => setOrden(o)} className={cn('h-8 shrink-0 rounded-full px-3 text-[13px] font-medium', orden === o ? 'bg-azul text-white' : 'hover:bg-suave')}>{n}</button>)}
             </div>
           </div>
-          {k === 'dentistas' && <button onClick={() => ir('seguro-dental')} className="mt-3 flex w-full items-center gap-3 rounded-[18px] bg-azul px-4 py-3.5 text-left text-suave hover:bg-noche sm:px-5">
+          {k === 'dentistas' && SEGUROS_ACTIVO && <button onClick={() => ir('seguro-dental')} className="mt-3 flex w-full items-center gap-3 rounded-[18px] bg-azul px-4 py-3.5 text-left text-suave hover:bg-noche sm:px-5">
             <span className="min-w-0 flex-1"><b className="block text-[15.5px]">¿Te compensa un seguro dental?</b><span className="text-[13.5px] text-suave/70">Marca lo que vas a necesitar y compara con Línea Directa, DKV y Sanitas</span></span><ArrowRight className="h-5 w-5 shrink-0 text-melocoton" />
           </button>}
           <ul className="mt-3 overflow-hidden rounded-[22px] bg-white ring-1 ring-[#e8dcc8]">

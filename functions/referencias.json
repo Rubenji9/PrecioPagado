@@ -1161,20 +1161,6 @@
    "unas": "Corte de uñas",
    "gato": "Baño o corte de gato"
   },
-  "seguros": {
-   "coche": "Seguro de coche",
-   "moto": "Seguro de moto",
-   "patinete": "Seguro de patinete eléctrico",
-   "hogar": "Seguro de hogar",
-   "inquilino": "Seguro de inquilino",
-   "salud": "Seguro de salud",
-   "dental": "Seguro dental",
-   "vida": "Seguro de vida",
-   "decesos": "Seguro de decesos",
-   "perro_rc": "Seguro de responsabilidad civil del perro",
-   "viaje": "Seguro de viaje",
-   "impago_alquiler": "Seguro de impago de alquiler"
-  },
   "climatizacion": {
    "revision_caldera": "Revisión de la caldera",
    "mantenimiento_caldera": "Mantenimiento de caldera (al año)",
@@ -1296,20 +1282,6 @@
    "deslanado": "Deslanado",
    "unas": "Corte de uñas",
    "gato": "Baño o corte de gato"
-  },
-  "seguros": {
-   "coche": "Seguro de coche",
-   "moto": "Seguro de moto",
-   "patinete": "Seguro de patinete eléctrico",
-   "hogar": "Seguro de hogar",
-   "inquilino": "Seguro de inquilino",
-   "salud": "Seguro de salud",
-   "dental": "Seguro dental",
-   "vida": "Seguro de vida",
-   "decesos": "Seguro de decesos",
-   "perro_rc": "Seguro de responsabilidad civil del perro",
-   "viaje": "Seguro de viaje",
-   "impago_alquiler": "Seguro de impago de alquiler"
   },
   "climatizacion": {
    "revision_caldera": "Revisión de la caldera",
@@ -3745,7 +3717,6 @@
   "dentistas": "Dentistas",
   "veterinarios": "Veterinarios",
   "peluqueria_canina": "Peluquería canina",
-  "seguros": "Seguros",
   "mudanzas": "Mudanzas",
   "funerarias": "Funerarias",
   "autoescuelas": "Autoescuelas"

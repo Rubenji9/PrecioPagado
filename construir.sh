@@ -14,7 +14,7 @@ s=s.replace('<title>Precio Pagado</title>','<title>Precio Pagado: lo que de verd
 # Vista previa al compartir en WhatsApp, Instagram, X, LinkedIn… (la imagen se sirve desde el dominio publicado)
 SITIO='https://preciopagado.es'
 T='¿Te están cobrando de más? | Precio Pagado'
-D='Compara tu presupuesto con lo que ha pagado la gente de verdad: talleres, dentistas, veterinarios, reformas, fontanería, cerrajeros, mudanzas, funerarias, autoescuelas, calderas, peluquería canina y seguros.'
+D='Compara tu presupuesto con lo que ha pagado la gente de verdad: talleres, dentistas, veterinarios, reformas, fontanería, cerrajeros, mudanzas, funerarias, autoescuelas, calderas y peluquería canina.'
 og=(f'<meta property="og:type" content="website"><meta property="og:site_name" content="Precio Pagado"><meta property="og:locale" content="es_ES">'
     f'<meta property="og:title" content="{T}"><meta property="og:description" content="{D}"><meta property="og:url" content="{SITIO}/">'
     f'<meta property="og:image" content="{SITIO}/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
@@ -40,14 +40,16 @@ python3 - <<'PY'
 import re, datetime
 SITIO = 'https://preciopagado.es'
 d = open('src/lib/datos.ts').read()
-sectores = re.findall(r"\{ k: '([a-z]+)', nombre: '[^']+', ejemplo:", d)
+sectores = re.findall(r"\{ k: '([a-z_]+)', nombre: '[^']+', ejemplo:", d)
+seg = 'SEGUROS_ACTIVO = true' in d
+if not seg: sectores = [x for x in sectores if x != 'seguros']
 i = d.index('export const TRABAJOS'); j = d.index('\n]', i)
 trabajos = re.findall(r"\{ k: '([a-z]+)'", d[i:j])
 # Páginas de cada trabajo de los demás sectores, solo si tienen al menos 2 precios (las de 1 no aportan a Google)
 import json, collections
 ref = json.load(open('functions/referencias.json'))
-fichas = [k for k, v in ref['valores'].items() if not k.startswith('talleres/') and len(v) >= 2]
-rutas = [('', '1.0'), ('subir', '0.9'), ('mapa', '0.3'), ('seguro-dental', '0.7'), ('lo-que-viene', '0.5')] + [(s, '0.8') for s in sectores] + [(t, '0.7') for t in trabajos] + [(x, '0.6') for x in sorted(fichas)] + [(x, '0.2') for x in ('aviso-legal', 'privacidad', 'cookies')]
+fichas = [k for k, v in ref['valores'].items() if not k.startswith('talleres/') and len(v) >= 2 and (seg or not k.startswith('seguros/'))]
+rutas = [('', '1.0'), ('subir', '0.9'), ('mapa', '0.3'), ('lo-que-viene', '0.5')] + ([('seguro-dental', '0.7')] if seg else []) + [(s, '0.8') for s in sectores] + [(t, '0.7') for t in trabajos] + [(x, '0.6') for x in sorted(fichas)] + [(x, '0.2') for x in ('aviso-legal', 'privacidad', 'cookies')]
 hoy = datetime.date.today().isoformat()
 xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITIO}/{r}</loc><lastmod>{hoy}</lastmod><priority>{p}</priority></url>\n' for r, p in rutas) + '</urlset>\n'
 open('publico/sitemap.xml', 'w').write(xml)

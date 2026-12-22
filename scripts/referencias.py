@@ -29,8 +29,11 @@ dts = (raiz / 'src/lib/datos.ts').read_text()
 i = dts.index('export const TRABAJOS'); j = dts.index('\n]', i)
 catalogo_talleres = {k: n for k, n in re.findall(r"\{ k: '(\w+)', nombre: '([^']+)'", dts[i:j])}
 # Nombres de los sectores (src/lib/datos.ts): así las funciones conocen los sectores nuevos sin tocarlas
-i = dts.index('export const SECTORES'); j = dts.index('\n]', i)
+i = dts.index('const TODOS_SECTORES'); j = dts.index('\n]', i)
 sectores = dict(re.findall(r"\{ k: '(\w+)', nombre: '([^']+)'", dts[i:j]))
+# Seguros aparcado: las funciones no lo ofrecen al leer facturas
+if 'SEGUROS_ACTIVO = true' not in dts:
+    sectores.pop('seguros', None); catalogo.pop('seguros', None)
 geo = (raiz / 'src/lib/geo.ts').read_text()
 provincias = {c: {'nombre': n, 'ccaa': a} for c, n, a in re.findall(r"\['(\d\d)', '([^']+)', '(\d\d)'", geo)}
 json.dump({'valores': valores, 'subtipos': subtipos, 'catalogo': catalogo, 'nombres': {'talleres': catalogo_talleres, **catalogo}, 'comparables': comparables, 'provincias': provincias, 'sectores': sectores, 'porUnidad': por_unidad}, open(raiz / 'functions/referencias.json', 'w'), ensure_ascii=False, indent=1)
