@@ -1143,11 +1143,13 @@ async function cuentaInstagram(tok) {
   // Si se ha puesto a mano en Firestore (config/videos.instagramId), se usa esa
   const fija = String((await getFirestore().doc('config/videos').get()).data()?.instagramId || '').trim()
   if (fija) {
-    // Puede ser el número de la cuenta de Instagram o el de la página de Facebook vinculada: si es la página, se saca la cuenta
-    const o = await ig(`/${fija}?fields=instagram_business_account,connected_instagram_account,username`, tok, {}, IG_FB).catch(e => { fallosFija = `número ${fija}: ${e.message}`; return null })
-    const de = o?.instagram_business_account?.id || o?.connected_instagram_account?.id
-    if (de) return { base: IG_FB, id: de }
-    if (o?.username) return { base: IG_FB, id: fija }
+    // Puede ser el número de la cuenta de Instagram o el de la página de Facebook vinculada
+    const cuenta = await ig(`/${fija}?fields=id,username`, tok, {}, IG_FB).catch(e => { fallosFija = `número ${fija}: ${e.message}`; return null })
+    if (cuenta?.username) return { base: IG_FB, id: fija } // es la cuenta de Instagram
+    const pag = await ig(`/${fija}?fields=instagram_business_account,connected_instagram_account`, tok, {}, IG_FB).catch(() => null)
+    const de = pag?.instagram_business_account?.id || pag?.connected_instagram_account?.id
+    if (de) return { base: IG_FB, id: de } // era la página: su cuenta vinculada
+    if (cuenta?.id) return { base: IG_FB, id: fija }
   }
   const fallos = []
   const prueba = async (nombre, f) => { try { return await f() } catch (e) { fallos.push(`${nombre}: ${e.message}`); return null } }
