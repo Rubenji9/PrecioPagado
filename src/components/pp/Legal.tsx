@@ -116,6 +116,9 @@ export function Privacidad() {
       </ul>
       <p>No cedemos tus datos a nadie más, salvo obligación legal.</p>
 
+      <h2>Nuestros vídeos en YouTube e Instagram</h2>
+      <p>Publicamos vídeos con precios en nuestros propios canales. Para subirlos a YouTube usamos los Servicios de API de YouTube, solo para publicar en el canal de Precio Pagado: no accedemos a datos de otras cuentas de YouTube ni de quien ve los vídeos. Al usar YouTube aceptas sus <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">Condiciones del servicio</a>, y Google trata los datos según su <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Política de privacidad</a>. Los vídeos no contienen datos personales de nadie, ni nombres de negocios. Quien administra el canal puede retirar el acceso en cualquier momento desde <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">los permisos de su cuenta de Google</a>.</p>
+
       <h2>Cuánto tiempo los guardamos</h2>
       <ul>
         <li><b>La factura original y su lectura automática:</b> 30 días desde que la envías, para poder revisar el envío o resolver dudas. Si está en revisión, hasta que se resuelva (como mucho 12 meses). Si la subes pero no llegas a enviarla, 2 días. Después se borran automáticamente.</li>

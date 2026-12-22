@@ -10,6 +10,7 @@ import { spawn, execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { youtubeListo, subirYoutube } from './youtube.mjs'
 
 const AQUI = dirname(fileURLToPath(import.meta.url))
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d }
@@ -120,14 +121,26 @@ async function main() {
   log('Vídeo listo:', final)
 
   // 4) Publicar
-  if (tiene('--sin-publicar') || !CLAVE) { log(CLAVE ? 'Sin publicar (--sin-publicar).' : 'Sin PP_CLAVE: no se publica.'); return }
+  if (tiene('--sin-publicar')) { log('Sin publicar (--sin-publicar).'); return }
+  let fallos = 0
+  // YouTube Shorts (si están los permisos del canal)
+  if (youtubeListo() && !tiene('--sin-youtube')) {
+    try {
+      const gancho = (guion.escenas.find(e => e.tipo === 'gancho')?.texto || String(guion.caption || '').split(/[.?!]\s/)[0] || 'Precio Pagado').trim()
+      const cuerpo = String(guion.caption || '').replace(/\n\n#.*$/s, '').trim()
+      const tags = [...String(guion.caption || '').matchAll(/#([\p{L}\d]+)/gu)].map(m => m[1])
+      const yt = await subirYoutube(final, { titulo: `${gancho.slice(0, 85)} #Shorts`, descripcion: `${cuerpo}\n\n👉 Comprueba tu presupuesto gratis: https://preciopagado.es\n\n${tags.map(t => '#' + t).join(' ')}`, etiquetas: [...tags, 'precios', 'ahorro'] })
+      log('YouTube:', yt.url, yt.privado === 'private' ? '(privado: hasta que aprueben la auditoría de la API)' : '')
+    } catch (e) { fallos++; console.error(e.message) }
+  }
+  if (!CLAVE) { log('Sin PP_CLAVE: no se publica en Instagram.'); if (fallos) process.exit(1); return }
   // Portada: el momento con la cifra ya animada (ticket, barra, comparación o veredicto)
   const ep = guion.escenas.find(e => ['precio', 'rango', 'comparar', 'veredicto', 'factura'].includes(e.tipo))
   const portada = ep ? Math.round(Math.min(ep.fin - 0.3, ep.ini + 2.2) * 1000) : 1500
   const r = await fetch(`${URLF}/publicarVideo?id=${encodeURIComponent(id)}&portada=${portada}`, { method: 'POST', headers: { 'x-clave': CLAVE, 'Content-Type': 'video/mp4' }, body: readFileSync(final) })
   const txt = await r.text()
-  if (!r.ok) throw new Error(`publicarVideo ${r.status}: ${txt}`)
-  log('Publicado:', txt)
+  if (!r.ok) { fallos++; console.error(`publicarVideo ${r.status}: ${txt}`) } else log('Publicado:', txt)
+  if (fallos) process.exit(1)
 }
 
 main().catch(e => { console.error(e); process.exit(1) })
