@@ -1091,7 +1091,7 @@ export const limpiar = onSchedule({ schedule: 'every day 04:00', timeZone: 'Euro
 // ---------- Reels diarios en Instagram ----------
 // El programa de GitHub (carpeta videos/) pide aquí el guion del día, fabrica el vídeo y lo manda a publicarVideo.
 // Cuántos al día: documento config/videos { porDia: 1, pausa: false } en Firestore (si no existe, VIDEOS_POR_DIA).
-const VIDEOS_POR_DIA = 1
+const VIDEOS_POR_DIA = 2
 const IG = 'https://graph.instagram.com/v25.0'
 const claveVideos = req => { const c = String(req.get('x-clave') || ''); return c.length >= 20 && c === VIDEOS.value() }
 const hoyMadrid = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' })

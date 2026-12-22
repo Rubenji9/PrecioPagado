@@ -10,7 +10,7 @@ Cada día, a su hora, GitHub ejecuta `hacer.mjs` (el flujo está en `.github/wor
 
 En Firestore, documento `config/videos`:
 
-- `porDia`: 1, 2 o 3 (por defecto 1). Los turnos son a las 13:17, 17:47 y 20:23 (hora de invierno de Madrid).
+- `porDia`: 1, 2 o 3 (por defecto 1). Los turnos son a las 13:17 (turno 0), 20:47 (turno 1) y 17:23 (turno 2, de reserva), en hora de invierno de Madrid.
 - `pausa`: true para parar sin tocar nada más.
 
 Cada vídeo queda en la colección `videos` con su estado (`guion`, `subido`, `publicado`, `error`), el texto y el enlace a Instagram.
