@@ -122,7 +122,7 @@ async function main() {
 
   // 4) Publicar
   if (tiene('--sin-publicar')) { log('Sin publicar (--sin-publicar).'); return }
-  let fallos = 0
+  let fallos = 0, ytId = ''
   // YouTube Shorts (si están los permisos del canal)
   if (youtubeListo() && !tiene('--sin-youtube')) {
     try {
@@ -130,6 +130,7 @@ async function main() {
       const cuerpo = String(guion.caption || '').replace(/\n\n#.*$/s, '').trim()
       const tags = [...String(guion.caption || '').matchAll(/#([\p{L}\d]+)/gu)].map(m => m[1])
       const yt = await subirYoutube(final, { titulo: `${gancho.slice(0, 85)} #Shorts`, descripcion: `${cuerpo}\n\n👉 Comprueba tu presupuesto gratis: https://preciopagado.es\n\n${tags.map(t => '#' + t).join(' ')}`, etiquetas: [...tags, 'precios', 'ahorro'] })
+      ytId = yt.id
       log('YouTube:', yt.url, yt.privado === 'private' ? '(privado: hasta que aprueben la auditoría de la API)' : '')
     } catch (e) { fallos++; console.error(e.message) }
   }
@@ -137,7 +138,7 @@ async function main() {
   // Portada: el momento con la cifra ya animada (ticket, barra, comparación o veredicto)
   const ep = guion.escenas.find(e => ['precio', 'rango', 'comparar', 'veredicto', 'factura'].includes(e.tipo))
   const portada = ep ? Math.round(Math.min(ep.fin - 0.3, ep.ini + 2.2) * 1000) : 1500
-  const r = await fetch(`${URLF}/publicarVideo?id=${encodeURIComponent(id)}&portada=${portada}`, { method: 'POST', headers: { 'x-clave': CLAVE, 'Content-Type': 'video/mp4' }, body: readFileSync(final) })
+  const r = await fetch(`${URLF}/publicarVideo?id=${encodeURIComponent(id)}&portada=${portada}${ytId ? `&yt=${ytId}` : ''}`, { method: 'POST', headers: { 'x-clave': CLAVE, 'Content-Type': 'video/mp4' }, body: readFileSync(final) })
   const txt = await r.text()
   if (!r.ok) { fallos++; console.error(`publicarVideo ${r.status}: ${txt}`) } else log('Publicado:', txt)
   if (fallos) process.exit(1)

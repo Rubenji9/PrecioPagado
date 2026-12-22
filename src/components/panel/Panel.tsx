@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, type User } from 'firebase/auth'
 import { getFunctions, httpsCallable } from 'firebase/functions'
-import { ExternalLink, Check, X, RefreshCw, LogOut, Inbox, BarChart3, TriangleAlert, SquarePlus, Search, MessageSquarePlus, FileText } from 'lucide-react'
+import { ExternalLink, Check, X, RefreshCw, LogOut, Inbox, BarChart3, TriangleAlert, SquarePlus, Search, MessageSquarePlus, FileText, Clapperboard, Bot, Play } from 'lucide-react'
 import { appFirebase } from '@/lib/firebase'
 import { Logo } from '../pp/comun'
 import { LED_FUENTE } from '../pp/Led'
@@ -15,6 +15,7 @@ import { sugerir } from '@/lib/comprobar'
 import { cn } from '@/lib/utils'
 
 type Envio = { id: string; estado: string; motivos: string[]; sector: string; sectorLibre?: string; provincia: string; zona: string; negocio: string; total: number; mes: number; anio: number; ticket: string; creado: string | null; comentario: string; factura: string
+  agente?: { decision: 'aprobar' | 'rechazar' | 'dudar'; motivo: string; confianza: number; mensaje: string; fecha: string | null } | null
   trabajos: { nombre: string; clave: string; precio: number; lineas: number }[] }
 type Cifras = { dias: number; eventos: number; recortado: boolean; visitas: number; movil: number; tipos: Record<string, number>; veredictos: Record<string, number>
   porDia: { dia: string; visitas: number; comprobar: number; subidas: number; productos?: number }[]; origen: { k: string; v: number }[]; buscados: { k: string; v: number; nombre: string }[]
@@ -26,7 +27,7 @@ type Pedido = { k: string; texto: string; busquedas: number; sugerencias: number
 // En pruebas y vistas previas (sin servidor) el panel enseña datos de ejemplo
 const DEMO = location.protocol !== 'https:' || /claude|usercontent/.test(location.hostname)
 const EJEMPLO: Record<string, unknown> = {
-  panelRevision: [{ id: 'demo1', estado: 'revision', motivos: ['El total (330,93 €) no coincide con la factura (303,93 €)', '"Purgado de frenos": 149 € está fuera de lo normal (20–120 €)'], sector: 'talleres', provincia: '28', zona: 'Alcobendas', negocio: 'Talleres Ejemplo S.L.', total: 330.93, mes: 11, anio: 2026, ticket: '2516', creado: new Date().toISOString(), comentario: '', factura: '',
+  panelRevision: [{ id: 'demo1', agente: { decision: 'aprobar', confianza: 0.91, motivo: 'Factura real de taller; el total incluye IVA y cuadra con las líneas.', mensaje: '', fecha: null }, estado: 'revision', motivos: ['El total (330,93 €) no coincide con la factura (303,93 €)', '"Purgado de frenos": 149 € está fuera de lo normal (20–120 €)'], sector: 'talleres', provincia: '28', zona: 'Alcobendas', negocio: 'Talleres Ejemplo S.L.', total: 330.93, mes: 11, anio: 2026, ticket: '2516', creado: new Date().toISOString(), comentario: '', factura: '',
     trabajos: [{ nombre: 'Cambio de discos y pastillas delanteros', clave: 'frenos', precio: 281.44, lineas: 3 }, { nombre: 'Purgado de líquido de frenos', clave: 'frenos', precio: 49.49, lineas: 1 }] },
     { id: 'demo2', estado: 'revision', motivos: ['Sector que aún no tenemos: Autoescuelas. Se guarda para decidir si se abre el sector (no se puede publicar todavía).'], sector: 'otro', sectorLibre: 'Autoescuelas', provincia: '46', zona: 'Valencia', negocio: '', total: 455, mes: 10, anio: 2026, ticket: '2519', creado: new Date(Date.now() - 864e5).toISOString(), comentario: '', factura: '',
       trabajos: [{ nombre: 'Bono de 10 clases prácticas', clave: 'otro', precio: 330, lineas: 1 }, { nombre: 'Presentación al examen práctico', clave: 'otro', precio: 125, lineas: 1 }] }],
@@ -38,6 +39,17 @@ const EJEMPLO: Record<string, unknown> = {
     ideas: { luz: 534, seguros: 412, reclamar: 341, banco: 287, sectores: 263, movil: 198, comunidad: 156, sello: 122 },
     sugerencias: [{ texto: 'Lo que cobra un fisio a domicilio', fecha: new Date().toISOString() }, { texto: 'Precios de ortodoncia invisible', fecha: new Date(Date.now() - 2 * 864e5).toISOString() }] },
   panelDecidir: { estado: 'publicado' },
+  panelVideos: { canal: { vistas: 2310, suscriptores: 18, videos: 7 }, avisos: ['Para ver las visualizaciones de Instagram, añade el permiso instagram_manage_insights al token'], videos: [
+    { id: '2026-12-23-0', tipo: 'extremos', clave: 'talleres/embrague', estado: 'publicado', caption: 'Lo que de verdad cuesta cambiar el embrague 👇', creado: new Date().toISOString(), error: '', instagram: { url: 'https://instagram.com', megusta: 14, comentarios: 2, vistas: 812, alcance: 640 }, youtube: { url: 'https://youtube.com', vistas: 1260, megusta: 31, comentarios: 4 } },
+    { id: '2026-12-22-1', tipo: 'comparar', clave: 'dentistas/empaste', estado: 'publicado', caption: '¿Empaste a 40 € o a 120 €? Depende de dónde vivas', creado: new Date(Date.now() - 864e5).toISOString(), error: '', instagram: { url: 'https://instagram.com', megusta: 9, comentarios: 0, vistas: null, alcance: null }, youtube: { url: 'https://youtube.com', vistas: 540, megusta: 12, comentarios: 1 } },
+    { id: '2026-12-22-0', tipo: 'hoy', clave: 'veterinarios/vacuna', estado: 'error', caption: 'Vacuna del perro: lo que se paga en España', creado: new Date(Date.now() - 1.2 * 864e5).toISOString(), error: 'media_publish: Fatal', instagram: null, youtube: { url: 'https://youtube.com', vistas: 98, megusta: 3, comentarios: 0 } },
+  ] },
+  panelAgente: { modo: 'propone', pausa: false, ultima: null, pasadas: [
+    { fecha: new Date().toISOString(), modo: 'propone', origen: 'programado', revisadas: 2, aprobadas: 0, rechazadas: 0, dudas: 1, propuestas: 1, marcadas: 1, retiradas: 0, detalle: [
+      { id: 'demo1', decision: 'aprobar', confianza: 0.91, motivo: 'Factura real de taller; el total incluye IVA y cuadra con las líneas', aplicado: false },
+      { id: 'demo2', decision: 'dudar', confianza: 0.55, motivo: 'Autoescuelas es un sector nuevo: decide tú si se abre', aplicado: false },
+      { id: 'pub1', decision: 'marcada', motivo: '«Cambio de aceite» a 980 € está muy fuera de lo normal (45–160 €)' }] },
+  ] },
   panelRetirar: { estado: 'retirado' },
   panelPublicadas: [{ id: 'pub1', sector: 'veterinarios', provincia: '41', total: 197.23, mes: 12, anio: 2026, revisado: new Date().toISOString(), trabajos: [{ nombre: 'Consulta general veterinaria', precio: 45.98 }, { nombre: 'Vacuna polivalente', precio: 50.82 }] }, { id: 'pub2', sector: 'dentistas', provincia: '28', total: 145, mes: 12, anio: 2026, revisado: new Date(Date.now() - 864e5).toISOString(), trabajos: [{ nombre: 'Limpieza dental', precio: 60 }, { nombre: 'Empaste', precio: 85 }] }],
   panelSectores: { desde: new Date(Date.now() - 365 * 864e5).toISOString(), recortado: false, lista: [
@@ -53,7 +65,7 @@ const errorTexto = (e: unknown) => (e as { code?: string })?.code === 'functions
 
 export function Panel() {
   const [usuario, setUsuario] = useState<User | null | undefined>(undefined)
-  const [pestana, setPestana] = useState<'revision' | 'cifras' | 'sectores'>('revision')
+  const [pestana, setPestana] = useState<'revision' | 'cifras' | 'sectores' | 'videos' | 'agente'>('revision')
   useEffect(() => DEMO ? setUsuario({ email: 'demo@ejemplo.com' } as User) : onAuthStateChanged(getAuth(appFirebase()), setUsuario), [])
   if (usuario === undefined) return <div className="min-h-screen bg-suave" />
   if (!usuario) return (
@@ -71,33 +83,33 @@ export function Panel() {
       <header className="sticky top-0 z-20 border-b border-azul/10 bg-[#F6F0E6]/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-5">
           <a href="/" aria-label="Ir a la web"><span className="sm:hidden"><Logo claro={false} texto={0} /></span><span className="hidden sm:inline"><Logo claro={false} /></span></a>
-          <nav role="tablist" className="ml-auto flex sm:ml-4 gap-1 rounded-full bg-azul/[.06] p-1">
-            {([['revision', Inbox, 'Revisión'], ['cifras', BarChart3, 'Cifras'], ['sectores', SquarePlus, 'Sectores']] as const).map(([k, I, t]) => (
-              <button key={k} role="tab" aria-label={t} aria-selected={pestana === k} onClick={() => setPestana(k)} className={cn('inline-flex h-9 items-center gap-2 rounded-full px-4 text-[14px] font-medium', pestana === k ? 'bg-azul text-white' : 'hover:bg-white')}><I className="h-4 w-4" /><span className="hidden sm:inline">{t}</span></button>))}
+          <nav role="tablist" className="ml-auto flex sm:ml-4 gap-0.5 sm:gap-1 rounded-full bg-azul/[.06] p-1">
+            {([['revision', Inbox, 'Revisión'], ['agente', Bot, 'Agente'], ['cifras', BarChart3, 'Cifras'], ['videos', Clapperboard, 'Vídeos'], ['sectores', SquarePlus, 'Sectores']] as const).map(([k, I, t]) => (
+              <button key={k} role="tab" aria-label={t} aria-selected={pestana === k} onClick={() => setPestana(k)} className={cn('inline-flex h-9 items-center gap-2 rounded-full px-3 text-[14px] font-medium lg:px-4', pestana === k ? 'bg-azul text-white' : 'hover:bg-white')}><I className="h-4 w-4" /><span className="hidden sm:inline">{t}</span></button>))}
           </nav>
           <span className="ml-auto hidden text-[13px] text-[#8a7f6e] md:block">{usuario.email}</span>
           <button onClick={() => signOut(getAuth(appFirebase()))} aria-label="Salir" className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-azul/20 hover:bg-white"><LogOut className="h-4 w-4" /></button>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-5 py-8">{pestana === 'revision' ? <Revision /> : pestana === 'cifras' ? <CifrasVista /> : <SectoresVista />}</main>
+      <main className="mx-auto max-w-6xl px-5 py-8">{pestana === 'revision' ? <Revision /> : pestana === 'cifras' ? <CifrasVista /> : pestana === 'videos' ? <VideosVista /> : pestana === 'agente' ? <AgenteVista /> : <SectoresVista />}</main>
     </div>
   )
 }
 
 function Revision() {
-  const [lista, setLista] = useState<Envio[] | null>(null), [error, setError] = useState(''), [ocupado, setOcupado] = useState(''), [seguro, setSeguro] = useState('')
+  const [lista, setLista] = useState<Envio[] | null>(null), [error, setError] = useState(''), [ocupado, setOcupado] = useState(''), [seguro, setSeguro] = useState(''), [motivo, setMotivo] = useState('')
   const cargar = useCallback(() => { setError(''); setLista(null); fn<object, Envio[]>('panelRevision')({}).then(setLista).catch(e => setError(errorTexto(e))) }, [])
   useEffect(cargar, [cargar])
   const decidir = async (id: string, accion: 'publicar' | 'rechazar' | 'mover', extra: { sector?: string; claves?: string[] } = {}) => {
-    if (accion === 'rechazar' && seguro !== id) { setSeguro(id); return }
+    if (accion === 'rechazar' && seguro !== id) { setSeguro(id); setMotivo(lista?.find(x => x.id === id)?.agente?.mensaje || ''); return }
     setOcupado(id + accion)
-    try { await fn<{ id: string; accion: string; sector?: string; claves?: string[] }, { estado: string }>('panelDecidir')({ id, accion, ...extra }); setLista(l => l?.filter(x => x.id !== id) ?? null) }
-    catch (e) { setError((e as Error).message || 'No se ha podido.') } finally { setOcupado(''); setSeguro('') }
+    try { await fn<{ id: string; accion: string; sector?: string; claves?: string[]; motivo?: string }, { estado: string }>('panelDecidir')({ id, accion, ...extra, ...(accion === 'rechazar' && motivo.trim() ? { motivo: motivo.trim() } : {}) }); setLista(l => l?.filter(x => x.id !== id) ?? null) }
+    catch (e) { setError((e as Error).message || 'No se ha podido.') } finally { setOcupado(''); setSeguro(''); setMotivo('') }
   }
   return (
     <section>
       <div className="flex items-end justify-between gap-4">
-        <div><h1 className="display text-[34px]">Por revisar</h1><p className="mt-1 text-[15px] text-[#6b6455]">Aquí llegan solo las facturas que no se han podido publicar solas porque algo no cuadraba. Mira la foto, comprueba los importes y decide.</p></div>
+        <div><h1 className="display text-[34px]">Por revisar</h1><p className="mt-1 text-[15px] text-[#6b6455]">Aquí llegan las facturas que no se han publicado solas: algo no cuadraba o traen algo nuevo (un sector o un trabajo que aún no está en la web). El agente deja su propuesta; tú decides.</p></div>
         <button onClick={cargar} className="pildora h-10 gap-2 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-white"><RefreshCw className="h-4 w-4" />Actualizar</button>
       </div>
       {error && <p role="alert" className="mt-6 rounded-[14px] bg-[#E2774A]/10 px-4 py-3 text-[14.5px] text-[#9b3b14]">{error}</p>}
@@ -116,6 +128,10 @@ function Revision() {
             </div>
             {e.motivos.filter(m => !m.startsWith('Revisión manual')).length > 0 && <ul className="mt-4 space-y-1.5 rounded-[14px] bg-[#fbf3e6] p-3.5 text-[14px]">{e.motivos.filter(m => !m.startsWith('Revisión manual')).map((m, i) => <li key={i} className="flex gap-2"><TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#c0703e]" />{m}</li>)}</ul>}
             {e.comentario && <p className="mt-3 text-[14px] italic text-[#5f594d]">«{e.comentario}»</p>}
+            {e.agente && <div className={cn('mt-3 flex gap-3 rounded-[14px] p-3.5 text-[14px]', e.agente.decision === 'aprobar' ? 'bg-[#e6f0e8]' : e.agente.decision === 'rechazar' ? 'bg-[#E2774A]/10' : 'bg-[#efe9f7]')}>
+              <Bot className="mt-0.5 h-4 w-4 shrink-0" />
+              <p><b>El agente propone {e.agente.decision === 'aprobar' ? 'publicarla' : e.agente.decision === 'rechazar' ? 'rechazarla' : 'que la mires tú'}</b> <span className="text-[#6b6455]">· {Math.round(e.agente.confianza * 100)} % de seguridad</span><br />{e.agente.motivo}{e.agente.mensaje && <span className="mt-1 block text-[13px] text-[#6b6455]">Le diría: «{e.agente.mensaje}»</span>}</p>
+            </div>}
             <table className="mt-4 w-full text-[14.5px]"><tbody>
               {e.trabajos.map((t, i) => <tr key={i} className="border-b border-dashed border-[#eadfce]"><td className="py-2 pr-3">{t.nombre}<span className="ml-2 text-[12px] text-[#9a9283]">{t.clave}</span></td><td className="whitespace-nowrap py-2 text-right font-semibold tabular-nums">{t.precio ? eur(t.precio) : '—'}</td></tr>)}
               <tr><td className="pt-2 font-semibold">Total</td><td className="whitespace-nowrap pt-2 text-right font-semibold tabular-nums">{eur(e.total)}</td></tr>
@@ -124,8 +140,11 @@ function Revision() {
             <div className="mt-5 flex flex-wrap gap-2">
               {e.factura ? <a href={e.factura} target="_blank" rel="noreferrer" className="pildora h-10 gap-2 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-suave"><ExternalLink className="h-4 w-4" />Ver factura</a> : <span className="inline-flex h-10 items-center px-2 text-[13.5px] text-[#9a9283]">Sin factura (escrita a mano o ya borrada)</span>}
               {e.sector === 'otro' ? null : <button onClick={() => decidir(e.id, 'publicar')} disabled={!!ocupado} className="pildora h-10 gap-2 bg-azul px-4 text-[14px] text-white hover:bg-noche disabled:opacity-50"><Check className="h-4 w-4" />{ocupado === e.id + 'publicar' ? 'Publicando…' : 'Publicar'}</button>}
-              <button onClick={() => decidir(e.id, 'rechazar')} disabled={!!ocupado} className={cn('pildora h-10 gap-2 px-4 text-[14px] disabled:opacity-50', seguro === e.id ? 'bg-[#E2774A] text-white' : 'ring-1 ring-azul/20 hover:bg-suave')}><X className="h-4 w-4" />{seguro === e.id ? 'Sí, rechazar y borrar la factura' : 'Rechazar'}</button>
+              <button onClick={() => decidir(e.id, 'rechazar')} disabled={!!ocupado} className={cn('pildora h-10 gap-2 px-4 text-[14px] disabled:opacity-50', seguro === e.id ? 'bg-[#E2774A] text-white' : 'ring-1 ring-azul/20 hover:bg-suave')}><X className="h-4 w-4" />{seguro === e.id ? 'Sí, rechazar' : 'Rechazar'}</button>
             </div>
+            {seguro === e.id && <label className="mt-3 block text-[13.5px] text-[#6b6455]">Motivo que le llegará por email a quien la sigue (opcional)
+              <input value={motivo} onChange={ev => setMotivo(ev.target.value)} maxLength={300} placeholder="Por ejemplo: la foto no es una factura" className="mt-1.5 h-11 w-full rounded-[12px] bg-suave px-3 text-[14.5px] text-azul outline-none ring-1 ring-azul/15 focus:ring-2 focus:ring-melocoton" />
+              <span className="mt-1 block text-[12.5px]">La factura no se borra: queda guardada como rechazada.</span></label>}
           </li>))}
       </ul>
       <Publicadas />
@@ -202,7 +221,7 @@ function CifrasVista() {
   const tiles = useMemo(() => c ? [
     ['Visitas', c.visitas, `${c.visitas ? Math.round((c.movil / c.visitas) * 100) : 0} % desde el móvil`],
     ['Comprobaciones', c.tipos.comprobar ?? 0, `${c.visitas ? ((c.tipos.comprobar ?? 0) / c.visitas).toFixed(1).replace('.', ',') : 0} por visita`],
-    ['Facturas enviadas', c.tipos.subir_enviado ?? 0, `${c.totales.publicados} publicadas en total`],
+    ['Facturas enviadas', c.tipos.subir_enviado ?? 0, `${c.totales.publicados} publicadas · ${c.tipos.seguir_factura ?? 0} seguidas por email`],
     ['Presupuestos revisados', c.tipos.presupuesto ?? 0, 'con foto o PDF'],
     ['Resultados compartidos', c.tipos.compartir ?? 0, `${c.tipos.abrir_compartido ?? 0} abiertos desde un enlace`],
     ['Avisos pedidos', (c.tipos.alerta ?? 0) + (c.tipos.avisame ?? 0) + (c.tipos.recordatorio ?? 0), `${c.tipos.recordatorio ?? 0} para recordar subir la factura`],
@@ -226,18 +245,6 @@ function CifrasVista() {
             <p className="text-[13px] text-white/60">{t}</p>
             <p className="mt-2 text-[40px] leading-none text-melocoton" style={LED_FUENTE}>{v.toLocaleString('es-ES')}</p>
             <p className="mt-2 text-[12.5px] text-white/50">{d}</p>
-          </li>))}</ul>
-        <h2 className="mt-8 text-[16px] font-semibold">Seguros y banco</h2>
-        <ul className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">{([
-          ['Facturas seguidas', c.tipos.seguir_factura ?? 0, `emails para seguir su factura · ${c.tipos.mis_facturas ?? 0} pidieron sus enlaces`],
-          ['Subidas de seguro', c.tipos.subida_seguro ?? 0, 'renovaciones comprobadas'],
-          ['Avisos de renovación', c.tipos.renovacion_seguro ?? 0, 'emails pedidos para antes de renovar'],
-          ['Comisiones del banco', c.tipos.banco_comisiones ?? 0, 'documentos o cuentas revisadas'],
-        ] as const).map(([t, v, d]) => (
-          <li key={t} className="rounded-[20px] bg-white p-4 ring-1 ring-[#eadfce] sm:p-5">
-            <p className="text-[13px] text-[#6b6455]">{t}</p>
-            <p className="mt-2 text-[36px] leading-none text-azul" style={LED_FUENTE}>{v.toLocaleString('es-ES')}</p>
-            <p className="mt-2 text-[12.5px] text-[#8a7f6e]">{d}</p>
           </li>))}</ul>
         <div className="mt-4 rounded-[22px] bg-white p-5 ring-1 ring-[#eadfce]">
           <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-[16px] font-semibold">Cada día</h2>
@@ -377,5 +384,95 @@ function Mover({ e, ocupado, mover }: { e: Envio; ocupado: boolean; mover: (sect
         </li>))}</ul>}
       <button disabled={!listo || ocupado} onClick={() => mover(sector, claves)} className="pildora mt-3 h-10 gap-2 bg-azul px-4 text-[14px] text-white hover:bg-noche disabled:opacity-40"><Check className="h-4 w-4" />{ocupado ? 'Publicando…' : `Pasar a ${SECTORES.find(x => x.k === sector)?.nombre ?? 'un sector'} y publicar`}</button>
     </div>
+  )
+}
+
+// Vídeos publicados con sus visualizaciones en YouTube e Instagram
+type Red = { url: string; vistas?: number | null; megusta?: number | null; comentarios?: number | null; alcance?: number | null }
+type Video = { id: string; tipo: string; clave: string; estado: string; caption: string; creado: string | null; error: string; instagram: Red | null; youtube: Red | null }
+const num = (v?: number | null) => v == null ? '—' : v.toLocaleString('es-ES')
+function VideosVista() {
+  const [d, setD] = useState<{ avisos: string[]; canal?: { vistas: number; suscriptores: number; videos: number } | null; videos: Video[] } | null>(null), [error, setError] = useState('')
+  const cargar = useCallback(() => { setError(''); setD(null); fn<object, { avisos: string[]; canal?: { vistas: number; suscriptores: number; videos: number } | null; videos: Video[] }>('panelVideos')({}).then(setD).catch(e => setError(errorTexto(e))) }, [])
+  useEffect(cargar, [cargar])
+  const suma = (r: 'youtube' | 'instagram', k: 'vistas' | 'megusta') => d?.videos.reduce((a, v) => a + (v[r]?.[k] ?? 0), 0) ?? 0
+  return (
+    <section>
+      <div className="flex items-end justify-between gap-4">
+        <div><h1 className="display text-[34px]">Vídeos</h1><p className="mt-1 text-[15px] text-[#6b6455]">Los Shorts y Reels que se publican solos cada día, con sus visualizaciones.</p></div>
+        <button onClick={cargar} className="pildora h-10 gap-2 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-white"><RefreshCw className="h-4 w-4" />Actualizar</button>
+      </div>
+      {error && <p role="alert" className="mt-6 rounded-[14px] bg-[#E2774A]/10 px-4 py-3 text-[14.5px] text-[#9b3b14]">{error}</p>}
+      {!d && !error && <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map(i => <div key={i} className="h-28 animate-pulse rounded-[20px] bg-white/70" />)}</div>}
+      {d && <>
+        <ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">{([
+          d.canal ? ['Canal de YouTube', d.canal.vistas, `vistas en total · ${d.canal.suscriptores.toLocaleString('es-ES')} suscriptores · ${d.canal.videos} vídeos`] : ['Vistas en YouTube', suma('youtube', 'vistas'), `${suma('youtube', 'megusta').toLocaleString('es-ES')} me gusta`],
+          ['Vistas en Instagram', suma('instagram', 'vistas'), `${suma('instagram', 'megusta').toLocaleString('es-ES')} me gusta`],
+          ['Vídeos', d.videos.length, 'los últimos 40'],
+          ['Con error', d.videos.filter(v => v.estado === 'error').length, 'no llegaron a publicarse'],
+        ] as const).map(([t, v, x]) => (
+          <li key={t} className="rounded-[20px] bg-[#131a2e] p-4 text-suave sm:p-5">
+            <p className="text-[13px] text-white/60">{t}</p>
+            <p className="mt-2 text-[40px] leading-none text-melocoton" style={LED_FUENTE}>{v.toLocaleString('es-ES')}</p>
+            <p className="mt-2 text-[12.5px] text-white/50">{x}</p>
+          </li>))}</ul>
+        {d.avisos.map(a => <p key={a} className="mt-3 rounded-[14px] bg-[#fbf3e6] px-4 py-3 text-[14px]"><TriangleAlert className="mr-2 inline h-4 w-4 text-[#c0702f]" />{a}</p>)}
+        {d.videos.length === 0 && <p className="mt-6 rounded-[22px] bg-white p-8 text-center text-[15px] text-[#6b6455]">Aún no se ha publicado ningún vídeo.</p>}
+        <ul className="mt-6 space-y-3">{d.videos.map(v => (
+          <li key={v.id} className="rounded-[20px] bg-white p-4 ring-1 ring-[#eadfce] sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0"><p className="text-[13px] text-[#8a7f6e]">{v.creado ? new Date(v.creado).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' }) : v.id} · {v.tipo} · {v.clave}</p>
+                <p className="mt-1 text-[16px] font-semibold">{v.caption || 'Sin texto'}</p></div>
+              <span className={cn('rounded-full px-3 py-1 text-[12.5px] font-semibold', v.estado === 'error' ? 'bg-[#E2774A]/15 text-[#9b3b14]' : v.estado === 'publicado' ? 'bg-[#e6f0e8] text-[#2f5d43]' : 'bg-[#efe5d4]')}>{({ error: 'Error', publicado: 'Publicado', guion: 'Preparándose', subido: 'Subido, sin Instagram', listo: 'Listo, sin Instagram' } as Record<string, string>)[v.estado] || v.estado}</span>
+            </div>
+            {v.error && <p className="mt-2 text-[13.5px] text-[#9b3b14]">{v.error}</p>}
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">{([['YouTube', v.youtube], ['Instagram', v.instagram]] as const).map(([n, r]) => (
+              <div key={n} className="flex items-center justify-between gap-3 rounded-[14px] bg-suave px-3.5 py-2.5 text-[14px]">
+                <span className="font-semibold">{n}</span>
+                {r ? <span className="flex items-center gap-3 tabular-nums"><span title="Visualizaciones"><Play className="mr-1 inline h-3.5 w-3.5" />{num(r.vistas)}</span><span title="Me gusta">♥ {num(r.megusta)}</span><span title="Comentarios">💬 {num(r.comentarios)}</span>{r.url && <a href={r.url} target="_blank" rel="noreferrer" aria-label={`Abrir en ${n}`} className="hover:text-[#c0702f]"><ExternalLink className="h-4 w-4" /></a>}</span> : <span className="text-[#9a9283]">No subido</span>}
+              </div>))}</div>
+          </li>))}</ul>
+      </>}
+    </section>
+  )
+}
+
+// Agente de revisión: modo, pasadas y lanzarlo a mano
+type Pasada = { fecha: string | null; modo: string; origen: string; revisadas: number; aprobadas: number; rechazadas: number; dudas: number; propuestas: number; marcadas: number; retiradas: number; detalle: { id: string; decision: string; confianza?: number; motivo: string; aplicado?: boolean }[] }
+type EstadoAgente = { modo: 'propone' | 'decide'; pausa: boolean; pasadas: Pasada[]; ultima: Pasada | null }
+function AgenteVista() {
+  const [d, setD] = useState<EstadoAgente | null>(null), [error, setError] = useState(''), [ocupado, setOcupado] = useState('')
+  const llamar = useCallback((datos: object, que = '') => { setError(''); setOcupado(que); return fn<object, EstadoAgente>('panelAgente')(datos).then(r => setD(DEMO && que === 'modo' ? { ...r, ...datos } as EstadoAgente : r)).catch(e => setError(errorTexto(e))).finally(() => setOcupado('')) }, [])
+  useEffect(() => { llamar({}) }, [llamar])
+  const etiqueta: Record<string, string> = { aprobar: 'Publicar', rechazar: 'Rechazar', dudar: 'Dudas', marcada: 'Para mirar', retirada: 'Retirada' }
+  return (
+    <section>
+      <h1 className="display text-[34px]">Agente de revisión</h1>
+      <p className="mt-1 max-w-3xl text-[15px] text-[#6b6455]">Cada día a las 8:30 revisa con IA las facturas pendientes (mirando la foto o el PDF) y repasa lo publicado en las últimas 24 horas buscando textos ofensivos y precios imposibles. Nunca borra nada y te manda un resumen por email.</p>
+      {error && <p role="alert" className="mt-6 rounded-[14px] bg-[#E2774A]/10 px-4 py-3 text-[14.5px] text-[#9b3b14]">{error}</p>}
+      {!d && !error && <div className="mt-6 h-40 animate-pulse rounded-[22px] bg-white/70" />}
+      {d && <>
+        <div className="mt-6 grid gap-3 md:grid-cols-2">{([
+          ['propone', 'Solo propone', 'Deja su propuesta en cada factura y tú la confirmas en Revisión. Recomendado al principio.'],
+          ['decide', 'Decide solo', 'Publica o rechaza lo que tiene claro (90 % o más de seguridad). Lo dudoso, lo nuevo y lo que lleve datos personales sigue esperándote.'],
+        ] as const).map(([k, t, x]) => (
+          <button key={k} onClick={() => d.modo !== k && llamar({ modo: k }, 'modo')} disabled={!!ocupado} aria-pressed={d.modo === k} className={cn('rounded-[20px] p-5 text-left ring-1 transition disabled:opacity-60', d.modo === k ? 'bg-azul text-white ring-azul' : 'bg-white ring-[#eadfce] hover:ring-azul/40')}>
+            <p className="text-[16px] font-semibold">{t}{d.modo === k && ' · activo'}</p><p className={cn('mt-1 text-[14px]', d.modo === k ? 'text-white/70' : 'text-[#6b6455]')}>{x}</p>
+          </button>))}</div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button onClick={() => llamar({ ejecutar: true }, 'ejecutar')} disabled={!!ocupado} className="pildora h-11 gap-2 bg-melocoton px-5 text-[14.5px] font-semibold text-azul hover:bg-[#f4b98f] disabled:opacity-60"><Play className="h-4 w-4" />{ocupado === 'ejecutar' ? 'Revisando… (puede tardar un par de minutos)' : 'Ejecutar ahora'}</button>
+          <button onClick={() => llamar({ pausa: !d.pausa }, 'pausa')} disabled={!!ocupado} className="pildora h-11 px-5 text-[14.5px] ring-1 ring-azul/20 hover:bg-white disabled:opacity-60">{d.pausa ? 'Reanudar el agente' : 'Pausar el agente'}</button>
+          {d.pausa && <span className="inline-flex items-center text-[14px] text-[#9b3b14]">En pausa: no se ejecuta por la mañana.</span>}
+        </div>
+        <h2 className="mt-8 text-[16px] font-semibold">Últimas pasadas</h2>
+        {d.pasadas.length === 0 && <p className="mt-3 rounded-[20px] bg-white p-6 text-[14.5px] text-[#6b6455]">Aún no se ha ejecutado. Pulsa «Ejecutar ahora» para probarlo.</p>}
+        <ul className="mt-3 space-y-3">{d.pasadas.map((p, i) => (
+          <li key={i} className="rounded-[20px] bg-white p-4 ring-1 ring-[#eadfce] sm:p-5">
+            <p className="text-[13px] text-[#8a7f6e]">{p.fecha ? new Date(p.fecha).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' }) : ''} · {p.origen === 'manual' ? 'a mano' : 'programada'} · {p.modo === 'decide' ? 'decide solo' : 'solo propone'}</p>
+            <p className="mt-1 text-[15px] font-semibold">{p.revisadas} revisadas · {p.aprobadas} publicadas · {p.rechazadas} rechazadas · {p.dudas + p.propuestas} para ti · {p.marcadas} publicadas marcadas{p.retiradas ? ` · ${p.retiradas} retiradas` : ''}</p>
+            {p.detalle.length > 0 && <ul className="mt-2 space-y-1 text-[14px]">{p.detalle.map((x, j) => <li key={j}><b>{etiqueta[x.decision] || x.decision}</b>{x.aplicado ? ' ✓' : ''}{x.confianza != null ? <span className="text-[#8a7f6e]"> · {Math.round(x.confianza * 100)} %</span> : null} — {x.motivo}</li>)}</ul>}
+          </li>))}</ul>
+      </>}
+    </section>
   )
 }
