@@ -1139,11 +1139,12 @@ async function tokenInstagram(db) {
 // unificado», que es el que dan las apps nuevas (graph.facebook.com). Se averigua cuál es y la cuenta a la que publicar.
 const IG_FB = 'https://graph.facebook.com/v26.0'
 async function cuentaInstagram(tok) {
+  let fallosFija = ''
   // Si se ha puesto a mano en Firestore (config/videos.instagramId), se usa esa
   const fija = String((await getFirestore().doc('config/videos').get()).data()?.instagramId || '').trim()
   if (fija) {
     // Puede ser el número de la cuenta de Instagram o el de la página de Facebook vinculada: si es la página, se saca la cuenta
-    const o = await ig(`/${fija}?fields=instagram_business_account,connected_instagram_account,username`, tok, {}, IG_FB).catch(() => null)
+    const o = await ig(`/${fija}?fields=instagram_business_account,connected_instagram_account,username`, tok, {}, IG_FB).catch(e => { fallosFija = `número ${fija}: ${e.message}`; return null })
     const de = o?.instagram_business_account?.id || o?.connected_instagram_account?.id
     if (de) return { base: IG_FB, id: de }
     if (o?.username) return { base: IG_FB, id: fija }
@@ -1159,7 +1160,12 @@ async function cuentaInstagram(tok) {
   if (id) return { base: IG_FB, id }
   const neg = await prueba('portfolio', () => ig('/me/businesses?fields=owned_instagram_accounts{id,username},instagram_accounts{id,username}', tok, {}, IG_FB))
   for (const n of neg?.data ?? []) { const x = n.owned_instagram_accounts?.data?.[0] || n.instagram_accounts?.data?.[0]; if (x?.id) return { base: IG_FB, id: x.id } }
-  throw new Error(`No encuentro la cuenta de Instagram con este token. Pon su número en Firestore, config/videos.instagramId. Detalle: ${fallos.join(' | ').slice(0, 600)}`)
+  // Diagnóstico: de quién es el token y qué permisos tiene
+  const quien = await ig('/me?fields=id,name', tok, {}, IG_FB).catch(e => ({ error: e.message }))
+  const perms = await ig('/me/permissions', tok, {}, IG_FB).catch(() => null)
+  const concedidos = (perms?.data ?? []).filter(p => p.status === 'granted').map(p => p.permission).join(', ')
+  const vacio = ['cuentas asignadas', 'páginas', 'portfolio'].filter(n => !fallos.some(f => f.startsWith(n))).join(', ')
+  throw new Error(`No encuentro la cuenta de Instagram con este token. Token de: ${quien.name || quien.error || '?'} (${quien.id || ''}). Permisos: ${concedidos || 'ninguno visible'}. Sin resultados en: ${vacio || '-'}. ${fallosFija} ${fallos.join(' | ')}`.slice(0, 900))
 }
 const ig = async (ruta, tok, opciones = {}, base = IG) => {
   const r = await fetch(`${base}${ruta}`, { ...opciones, headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json', ...(opciones.headers || {}) } })
