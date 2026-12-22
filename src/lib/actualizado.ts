@@ -1,2 +1,2 @@
 // Fecha de la última actualización de los datos (la escribe construir.sh)
-export const ACTUALIZADO = '2026-12-22'
+export const ACTUALIZADO = '2026-12-23'

@@ -30,6 +30,7 @@ bundle.html
 bundle.log
 .firebase/
 functions/.env*
+!functions/.env.preciopagado-bc090
 *.secret.*
 videos/salida/
 videos/.venv/
