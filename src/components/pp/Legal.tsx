@@ -118,6 +118,7 @@ export function Privacidad() {
 
       <h2>Nuestros vídeos en YouTube e Instagram</h2>
       <p>Publicamos vídeos con precios en nuestros propios canales. Para subirlos a YouTube usamos los Servicios de API de YouTube, solo para publicar en el canal de Precio Pagado: no accedemos a datos de otras cuentas de YouTube ni de quien ve los vídeos. Al usar YouTube aceptas sus <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">Condiciones del servicio</a>, y Google trata los datos según su <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Política de privacidad</a>. Los vídeos no contienen datos personales de nadie, ni nombres de negocios. Quien administra el canal puede retirar el acceso en cualquier momento desde <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">los permisos de su cuenta de Google</a>.</p>
+      <p><b>Qué datos de YouTube guardamos y cómo se eliminan.</b> No leemos ni guardamos datos de YouTube: ni de usuarios, ni de espectadores, ni estadísticas. Lo único que conservamos es el permiso de subida del canal de Precio Pagado (un token de acceso), guardado cifrado como secreto en nuestros sistemas y usado solo para subir nuestros vídeos. Si se retira el acceso desde la cuenta de Google, el token deja de funcionar y lo borramos en un plazo máximo de 7 días. Para cualquier petición sobre estos datos, escribe a <Email />.</p>
 
       <h2>Cuánto tiempo los guardamos</h2>
       <ul>
