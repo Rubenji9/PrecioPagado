@@ -1179,7 +1179,8 @@ export const publicarVideo = onRequest({ region: REGION, secrets: [VIDEOS, INSTA
   if (!token) { await ref.update({ estado: 'listo' }); await avisarVideo(id, v.caption, url, ''); res.json({ ok: true, instagram: false, url }); return }
   try {
     const cta = await cuentaInstagram(token)
-    const c = await ig(`/${cta.id}/media`, token, { method: 'POST', body: JSON.stringify({ media_type: 'REELS', video_url: url, caption: v.caption, share_to_feed: true }) }, cta.base)
+    const portada = Math.max(0, Math.min(120000, Math.round(Number(req.query.portada) || 0)))
+    const c = await ig(`/${cta.id}/media`, token, { method: 'POST', body: JSON.stringify({ media_type: 'REELS', video_url: url, caption: v.caption, share_to_feed: true, ...(portada ? { thumb_offset: portada } : {}) }) }, cta.base)
     let estado = ''
     for (let i = 0; i < 40 && estado !== 'FINISHED'; i++) {
       await new Promise(r => setTimeout(r, 10000))
@@ -1189,6 +1190,9 @@ export const publicarVideo = onRequest({ region: REGION, secrets: [VIDEOS, INSTA
     if (estado !== 'FINISHED') throw new Error('Instagram tarda demasiado en procesar el vídeo')
     const m = await ig(`/${cta.id}/media_publish`, token, { method: 'POST', body: JSON.stringify({ creation_id: c.id }) }, cta.base)
     const info = await ig(`/${m.id}?fields=permalink`, token, {}, cta.base).catch(() => ({}))
+    // Primer comentario invitando a contar su precio (necesita instagram_manage_comments; si no lo tiene, se omite)
+    const COMENTARIOS = ['¿Cuánto te cobraron a ti? Cuéntalo aquí o sube tu factura en preciopagado.es 👇', '¿Te ha pasado? Deja aquí lo que pagaste y ayuda a la siguiente persona 👇', 'Si tienes la factura, súbela en preciopagado.es: se publica sin tus datos y ayuda a otros 🧾']
+    await ig(`/${m.id}/comments`, token, { method: 'POST', body: JSON.stringify({ message: COMENTARIOS[new Date().getDate() % COMENTARIOS.length] }) }, cta.base).catch(e => console.warn('Sin comentario automático:', e.message))
     await ref.update({ estado: 'publicado', ig: m.id, permalink: info.permalink || '', publicado: FieldValue.serverTimestamp() })
     await avisarVideo(id, v.caption, url, info.permalink || '')
     res.json({ ok: true, permalink: info.permalink || '' })

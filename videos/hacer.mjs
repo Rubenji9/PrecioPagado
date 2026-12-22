@@ -121,7 +121,10 @@ async function main() {
 
   // 4) Publicar
   if (tiene('--sin-publicar') || !CLAVE) { log(CLAVE ? 'Sin publicar (--sin-publicar).' : 'Sin PP_CLAVE: no se publica.'); return }
-  const r = await fetch(`${URLF}/publicarVideo?id=${encodeURIComponent(id)}`, { method: 'POST', headers: { 'x-clave': CLAVE, 'Content-Type': 'video/mp4' }, body: readFileSync(final) })
+  // Portada: el momento con la cifra ya animada (ticket, barra, comparación o veredicto)
+  const ep = guion.escenas.find(e => ['precio', 'rango', 'comparar', 'veredicto', 'factura'].includes(e.tipo))
+  const portada = ep ? Math.round(Math.min(ep.fin - 0.3, ep.ini + 2.2) * 1000) : 1500
+  const r = await fetch(`${URLF}/publicarVideo?id=${encodeURIComponent(id)}&portada=${portada}`, { method: 'POST', headers: { 'x-clave': CLAVE, 'Content-Type': 'video/mp4' }, body: readFileSync(final) })
   const txt = await r.text()
   if (!r.ok) throw new Error(`publicarVideo ${r.status}: ${txt}`)
   log('Publicado:', txt)
