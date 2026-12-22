@@ -1135,8 +1135,20 @@ async function tokenInstagram(db) {
   const t = String(INSTAGRAM.value() || '').trim()
   return t.length > 30 ? t : ''
 }
-const ig = async (ruta, tok, opciones = {}) => {
-  const r = await fetch(`${IG}${ruta}`, { ...opciones, headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json', ...(opciones.headers || {}) } })
+// Dos tipos de token: el de «inicio de sesión de Instagram» (graph.instagram.com) y el de «inicio de sesión
+// unificado», que es el que dan las apps nuevas (graph.facebook.com). Se averigua cuál es y la cuenta a la que publicar.
+const IG_FB = 'https://graph.facebook.com/v26.0'
+async function cuentaInstagram(tok) {
+  try { const yo = await ig('/me?fields=user_id,username', tok); if (yo.user_id) return { base: IG, id: yo.user_id } } catch { /* no es de ese tipo */ }
+  const c = await ig('/me/assigned_instagram_accounts?fields=id,username', tok, {}, IG_FB).catch(() => null)
+  if (c?.data?.[0]?.id) return { base: IG_FB, id: c.data[0].id }
+  const pags = await ig('/me/accounts?fields=instagram_business_account', tok, {}, IG_FB).catch(() => null)
+  const id = pags?.data?.find(p => p.instagram_business_account)?.instagram_business_account?.id
+  if (id) return { base: IG_FB, id }
+  throw new Error('El token no da acceso a ninguna cuenta profesional de Instagram')
+}
+const ig = async (ruta, tok, opciones = {}, base = IG) => {
+  const r = await fetch(`${base}${ruta}`, { ...opciones, headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json', ...(opciones.headers || {}) } })
   const j = await r.json().catch(() => ({}))
   if (!r.ok || j.error) throw new Error(`Instagram ${ruta.split('?')[0]}: ${j.error?.message || r.status}`)
   return j
@@ -1160,17 +1172,17 @@ export const publicarVideo = onRequest({ region: REGION, secrets: [VIDEOS, INSTA
   const token = await tokenInstagram(db)
   if (!token) { await ref.update({ estado: 'listo' }); await avisarVideo(id, v.caption, url, ''); res.json({ ok: true, instagram: false, url }); return }
   try {
-    const yo = await ig('/me?fields=user_id,username', token)
-    const c = await ig(`/${yo.user_id}/media`, token, { method: 'POST', body: JSON.stringify({ media_type: 'REELS', video_url: url, caption: v.caption, share_to_feed: true }) })
+    const cta = await cuentaInstagram(token)
+    const c = await ig(`/${cta.id}/media`, token, { method: 'POST', body: JSON.stringify({ media_type: 'REELS', video_url: url, caption: v.caption, share_to_feed: true }) }, cta.base)
     let estado = ''
     for (let i = 0; i < 40 && estado !== 'FINISHED'; i++) {
       await new Promise(r => setTimeout(r, 10000))
-      estado = (await ig(`/${c.id}?fields=status_code`, token)).status_code
+      estado = (await ig(`/${c.id}?fields=status_code`, token, {}, cta.base)).status_code
       if (estado === 'ERROR' || estado === 'EXPIRED') throw new Error(`Instagram no pudo procesar el vídeo (${estado})`)
     }
     if (estado !== 'FINISHED') throw new Error('Instagram tarda demasiado en procesar el vídeo')
-    const m = await ig(`/${yo.user_id}/media_publish`, token, { method: 'POST', body: JSON.stringify({ creation_id: c.id }) })
-    const info = await ig(`/${m.id}?fields=permalink`, token).catch(() => ({}))
+    const m = await ig(`/${cta.id}/media_publish`, token, { method: 'POST', body: JSON.stringify({ creation_id: c.id }) }, cta.base)
+    const info = await ig(`/${m.id}?fields=permalink`, token, {}, cta.base).catch(() => ({}))
     await ref.update({ estado: 'publicado', ig: m.id, permalink: info.permalink || '', publicado: FieldValue.serverTimestamp() })
     await avisarVideo(id, v.caption, url, info.permalink || '')
     res.json({ ok: true, permalink: info.permalink || '' })
@@ -1199,8 +1211,9 @@ async function avisarVideo(id, caption, url, permalink) {
 export const renovarInstagram = onSchedule({ schedule: 'every monday 05:00', timeZone: 'Europe/Madrid', region: REGION, secrets: [INSTAGRAM] }, async () => {
   const db = getFirestore(), token = await tokenInstagram(db)
   if (!token) return
+  // Solo los tokens de «inicio de sesión de Instagram» se renuevan así; los del inicio unificado no caducan igual
   const r = await fetch(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token)}`)
   const j = await r.json().catch(() => ({}))
-  if (!r.ok || !j.access_token) { console.error('No se pudo renovar el token de Instagram', j.error?.message || r.status); return }
+  if (!r.ok || !j.access_token) { console.warn('Token de Instagram no renovable por esta vía (normal con el inicio de sesión unificado)', j.error?.message || r.status); return }
   await db.doc('privado/instagram').set({ token: j.access_token, caduca: new Date(Date.now() + (j.expires_in || 5184000) * 1000), renovado: FieldValue.serverTimestamp() })
 })
