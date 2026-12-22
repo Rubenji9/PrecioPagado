@@ -2,69 +2,18 @@
 @font-face { font-family: Archivo; src: url(../../videos/fuentes/archivo.woff2); font-weight: 100 900; font-stretch: 62% 125% }
 @font-face { font-family: Geist; src: url(../../videos/fuentes/Geist-Medium.woff2); font-weight: 500 }
 @font-face { font-family: Geist; src: url(../../videos/fuentes/Geist-SemiBold.woff2); font-weight: 600 }
-@font-face { font-family: Mono; src: url(../../videos/fuentes/GeistMono-Medium.woff2); font-weight: 500 }
-@font-face { font-family: Mono; src: url(../../videos/fuentes/GeistMono-Bold.woff2); font-weight: 700 }
 * { margin: 0; box-sizing: border-box }
-body { width: 2560px; height: 1440px; overflow: hidden; position: relative; font-family: Geist, sans-serif; color: #F6F0E6;
-  background: radial-gradient(1200px 700px at 50% 52%, #24305a 0%, #172038 60%, #10172b 100%) }
-.grano { position: absolute; inset: 0; background-image: radial-gradient(rgba(246,240,230,.06) 2.4px, transparent 3px); background-size: 40px 40px }
-/* Tickets */
-.t { position: absolute; width: 380px; background: #F6F0E6; color: #1F2A48; font-family: Mono; padding: 40px 34px 46px; box-shadow: 0 40px 70px -24px rgba(0,0,0,.75), 0 8px 18px rgba(0,0,0,.25);
-  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/26px 51% repeat-x, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top/26px 51% repeat-x }
-.t .cab { text-align: center; font-weight: 700; font-size: 26px; letter-spacing: .18em }
-.t .sub { text-align: center; font-size: 18px; letter-spacing: .14em; color: #8a7f6e; margin-top: 6px }
-.t hr { border: 0; border-top: 3px dashed #d9cbb3; margin: 22px 0 }
-.t .fila { display: flex; justify-content: space-between; gap: 10px; font-size: 19px; color: #6b6455; letter-spacing: .06em; margin: 6px 0 }
-.t .trab { font-size: 24px; font-weight: 700; letter-spacing: .04em; line-height: 1.25; text-transform: uppercase }
-.t .precio { font-family: Archivo; font-stretch: 110%; font-weight: 800; font-size: 76px; letter-spacing: -.03em; margin-top: 10px; line-height: 1 }
-.t .mitad { font-size: 18px; letter-spacing: .06em; color: #6b6455; margin-top: 14px; line-height: 1.4 }
-.t .barra { height: 12px; border-radius: 9px; background: #e6dac6; position: relative; margin-top: 14px }
-.t .barra i { position: absolute; top: 0; bottom: 0; background: #F0A979; border-radius: 9px }
-.t .barra b { position: absolute; top: -9px; width: 6px; height: 30px; background: #1F2A48; border-radius: 3px }
-.sello { position: absolute; font-family: Archivo; font-stretch: 108%; font-weight: 800; font-size: 40px; letter-spacing: .03em; padding: 2px 16px 7px; border: 5px solid; border-radius: 12px; mix-blend-mode: multiply; opacity: .9 }
-.caro { color: #C7392D; border-color: #C7392D } .normal { color: #2E8B64; border-color: #2E8B64 } .barato { color: #2E8B64; border-color: #2E8B64 }
-/* Centro */
+body { width: 2560px; height: 1440px; overflow: hidden; background: #1F2A48; color: #F6F0E6; font-family: Geist, sans-serif; position: relative }
 .centro { position: absolute; left: 507px; top: 508px; width: 1546px; height: 423px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center }
-.marca { display: flex; align-items: center; gap: 18px; font-size: 44px; font-weight: 600; letter-spacing: -.01em }
-.marca img { width: 64px; height: 64px }
-h1 { font-family: Archivo; font-stretch: 114%; font-weight: 800; font-size: 118px; letter-spacing: -.045em; line-height: .93; margin-top: 26px }
-.pie { margin-top: 28px; font-size: 38px; font-weight: 500; color: rgba(246,240,230,.72) }
-.pie b { color: #F0A979; font-weight: 600 }
+.marca { display: flex; align-items: center; gap: 18px; font-size: 42px; font-weight: 600 }
+.marca img { width: 62px; height: 62px }
+h1 { font-family: Archivo; font-stretch: 114%; font-weight: 800; font-size: 94px; letter-spacing: -.04em; line-height: 1; margin-top: 30px; white-space: nowrap }
+.barra { width: 560px; height: 12px; border-radius: 99px; background: rgba(246,240,230,.16); margin-top: 40px; position: relative }
+.barra i { position: absolute; left: 28%; width: 30%; top: 0; bottom: 0; border-radius: 99px; background: #F0A979 }
+.barra b { position: absolute; left: 70%; top: -14px; width: 8px; height: 42px; border-radius: 4px; background: #F6F0E6 }
 </style></head><body>
-<div class="grano"></div>
-<div id="tickets"></div>
 <div class="centro">
   <div class="marca"><img src="etiqueta.png">precio pagado</div>
-  <h1>¿Te están cobrando<br>de más?</h1>
-  <div class="pie">Compara con lo que ha pagado la gente de verdad · <b>preciopagado.es</b></div>
-</div>
-<script>
-const eur = v => `${String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')} €`
-// Precios reales de la base de Precio Pagado; el sello compara con lo que paga la mitad
-const T = [
-  // laterales: se ven también en el ordenador (franja central), nunca encima del titular
-  { x: 60, y: 455, r: -7, trab: 'Abrir una puerta', p: 400, a: 60, b: 115, min: 35, max: 400, v: 'caro', z: 3, sx: 175, sy: 118, sr: -13 },
-  { x: 95, y: 790, r: 8, trab: 'Empaste', p: 56, a: 56, b: 79, min: 40, max: 90, v: 'barato', z: 2, sx: 175, sy: 118, sr: 9 },
-  { x: 2125, y: 450, r: 7, trab: 'Embrague', p: 1200, a: 970, b: 1300, min: 600, max: 2437, v: 'normal', z: 3, sx: 175, sy: 118, sr: -9 },
-  { x: 2095, y: 810, r: -6, trab: 'Pintar un piso', p: 2500, a: 715, b: 1340, min: 400, max: 2500, v: 'caro', z: 2, sx: 175, sy: 118, sr: 11 },
-  // arriba y abajo: solo se ven en la tele
-  { x: 720, y: -360, r: 6, trab: 'Esterilización de gata', p: 185, a: 128, b: 198, min: 90, max: 294, v: 'normal', z: 1, sx: 175, sy: 118, sr: -8 },
-  { x: 1500, y: -330, r: -5, trab: 'Endodoncia', p: 190, a: 190, b: 280, min: 150, max: 340, v: 'barato', z: 1, sx: 175, sy: 118, sr: 10 },
-  { x: 880, y: 1110, r: -6, trab: 'Frenos', p: 290, a: 180, b: 400, min: 90, max: 656, v: 'normal', z: 1, sx: 175, sy: 118, sr: 8 },
-  { x: 1560, y: 1120, r: 5, trab: 'Castración de perro', p: 640, a: 160, b: 255, min: 120, max: 640, v: 'caro', z: 1, sx: 175, sy: 118, sr: -10 },
-]
-const cont = document.getElementById('tickets')
-T.forEach((t, i) => {
-  const pos = v => ((v - t.min) / (t.max - t.min)) * 100
-  const el = document.createElement('div'); el.className = 't'
-  el.style.cssText = `left:${t.x}px;top:${t.y}px;transform:rotate(${t.r}deg);z-index:${t.z}`
-  el.innerHTML = `<div class="cab">PRECIO PAGADO</div><div class="sub">TICKET Nº ${4201 + i * 37}</div><hr>
-    <div class="fila"><span>FECHA</span><span>DIC 2026</span></div><div class="fila"><span>DATOS</span><span>BORRADOS</span></div><hr>
-    <div class="trab">${t.trab}</div><div class="precio">${eur(t.p)}</div>
-    <div class="barra"><i style="left:${pos(t.a)}%;width:${Math.max(6, pos(t.b) - pos(t.a))}%"></i><b style="left:calc(${pos(t.p)}% - 3px)"></b></div>
-    <div class="mitad">LA MITAD PAGA<br>${eur(t.a)} – ${eur(t.b)}</div>
-    <div class="sello ${t.v}" style="left:${t.v === 'caro' ? 175 : 112}px;top:${t.sy}px;transform:rotate(${t.sr}deg)">${t.v.toUpperCase()}</div>`
-  cont.appendChild(el)
-})
-</script>
-</body></html>
+  <h1>¿Te están cobrando de más?</h1>
+  <div class="barra"><i></i><b></b></div>
+</div></body></html>
