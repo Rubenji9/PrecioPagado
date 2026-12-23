@@ -24,6 +24,6 @@ if (carga) {
   const t0 = (window as unknown as { __ppCarga?: number }).__ppCarga ?? Date.now()
   setTimeout(() => {
     carga.classList.add('sale'); document.documentElement.classList.remove('cargando')
-    setTimeout(() => carga.remove(), 900)
-  }, Math.max(150, 1600 - (Date.now() - t0)))
+    setTimeout(() => carga.remove(), 1400)
+  }, Math.max(200, 2300 - (Date.now() - t0)))
 }

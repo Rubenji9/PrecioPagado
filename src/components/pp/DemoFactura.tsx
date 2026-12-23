@@ -26,18 +26,18 @@ export function DemoFactura({ className }: { className?: string }) {
               </div>
               <div className="relative mt-3 h-2">
                 <span className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 rounded-full bg-[#EEF0F4]" />
-                <span className="absolute top-1/2 h-[6px] -translate-y-1/2 rounded-full bg-[#BFE0CF] [animation:pp-aparece_9s_ease-out_infinite_backwards] motion-reduce:animate-none" style={{ left: pct(l.a, l.lo, l.hi), width: `calc(${pct(l.b, l.lo, l.hi)} - ${pct(l.a, l.lo, l.hi)})`, animationDelay: `${1 + i * 0.7}s` }} />
-                <span className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#141A2E] shadow [animation:pp-aparece_9s_ease-out_infinite_backwards] motion-reduce:animate-none" style={{ left: pct(l.p, l.lo, l.hi), animationDelay: `${1.15 + i * 0.7}s` }} />
+                <span className="absolute top-1/2 h-[6px] -translate-y-1/2 rounded-full bg-[#BFE0CF] [animation:pp-aparece_13s_ease-out_infinite_backwards] motion-reduce:animate-none" style={{ left: pct(l.a, l.lo, l.hi), width: `calc(${pct(l.b, l.lo, l.hi)} - ${pct(l.a, l.lo, l.hi)})`, animationDelay: `${1.4 + i * 1.1}s` }} />
+                <span className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#141A2E] shadow [animation:pp-aparece_13s_ease-out_infinite_backwards] motion-reduce:animate-none" style={{ left: pct(l.p, l.lo, l.hi), animationDelay: `${1.6 + i * 1.1}s` }} />
               </div>
               <div className="mt-2.5 flex items-center justify-between gap-3 text-[12.5px]">
                 <span className="text-[#7A8091]">Lo habitual: {l.h} €</span>
-                <span className={cn('rounded-full px-2.5 py-0.5 font-semibold [animation:pp-sello_9s_cubic-bezier(.34,1.56,.64,1)_infinite_backwards] motion-reduce:animate-none', l.c)} style={{ animationDelay: `${1.3 + i * 0.7}s` }}>{l.v}</span>
+                <span className={cn('rounded-full px-2.5 py-0.5 font-semibold [animation:pp-sello_13s_cubic-bezier(.34,1.56,.64,1)_infinite_backwards] motion-reduce:animate-none', l.c)} style={{ animationDelay: `${1.8 + i * 1.1}s` }}>{l.v}</span>
               </div>
             </li>
           ))}
-          <span className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-transparent via-[#F0A979]/25 to-transparent [animation:pp-lee_9s_linear_infinite_backwards] motion-reduce:hidden" style={{ animationDelay: '.6s' }} />
+          <span className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-transparent via-[#F0A979]/25 to-transparent [animation:pp-lee_13s_linear_infinite_backwards] motion-reduce:hidden" style={{ animationDelay: '.8s' }} />
         </ul>
-        <div className="flex items-center justify-between gap-3 bg-[#141A2E] px-5 py-4 text-white [animation:pp-aparece_9s_ease-out_infinite_backwards] motion-reduce:animate-none" style={{ animationDelay: '3.4s' }}>
+        <div className="flex items-center justify-between gap-3 bg-[#141A2E] px-5 py-4 text-white [animation:pp-aparece_13s_ease-out_infinite_backwards] motion-reduce:animate-none" style={{ animationDelay: '5.2s' }}>
           <span className="text-[14px] text-white/70">En total</span>
           <span className="text-[15.5px] font-semibold">Unos 70 € más de lo habitual</span>
         </div>
