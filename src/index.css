@@ -109,3 +109,12 @@
 .portada [class*="text-[#6b6455]"], .portada [class*="text-[#5f594d]"] { color: #5B6172; }
 .portada [class*="text-[#8a7f6e]"] { color: #7A8091; }
 .portada .display, .portada .marca { font-family: Geist, system-ui, sans-serif; font-stretch: 100%; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+
+/* Portada: cada bloque con su fondo (alternando blanco y gris) y una línea que lo separa del anterior */
+.portada > .bloque { border-top: 1px solid #E3E6EB; }
+.portada > .bloque.gris { background-color: #F3F4F6; }
+.portada > .bloque.blanco { background-color: #ffffff; }
+.portada > .bloque.gris section, .portada > .bloque.blanco section { background-color: transparent !important; }
+.portada > .bloque > section > div.border-t { border-top: 0; padding-top: 0; }
+.portada input::placeholder, .portada textarea::placeholder { color: #9AA0AD; }
+.portada [class*="text-[#a89d8a]"], .portada [class*="text-[#9a9283]"] { color: #8A90A0; }

@@ -38,7 +38,7 @@ function populares(): { op: Opcion; med: number; p25: number; p75: number; n: nu
   return orden.slice(0, 8).map(x => ({ op: x.op, med: x.s!.med, p25: x.s!.p25, p75: x.s!.p75, n: x.s!.n, valores: x.valores }))
 }
 
-function SubirAqui({ alBuscar }: { alBuscar: () => void }) {
+function SubirAqui() {
   const [arr, setArr] = useState(false), [error, setError] = useState('')
   const elegir = (f: File | null | undefined) => {
     if (!f) return
@@ -48,23 +48,29 @@ function SubirAqui({ alBuscar }: { alBuscar: () => void }) {
   }
   return (
     <div>
-      <label
+      <div
         onDragOver={e => { e.preventDefault(); setArr(true) }} onDragLeave={() => setArr(false)}
         onDrop={e => { e.preventDefault(); setArr(false); elegir(e.dataTransfer.files[0]) }}
-        className={cn('group flex cursor-pointer items-center gap-4 rounded-[18px] bg-white p-2.5 pl-4 ring-1 transition-[box-shadow,background-color] focus-within:ring-2 focus-within:ring-[#141A2E] sm:pl-5', arr ? 'bg-[#F3F5F9] ring-2 ring-[#141A2E]' : 'shadow-[0_12px_32px_-20px_rgba(20,26,46,.35)] ring-[#DFE2E8] hover:ring-[#B9BFCB]')}>
-        <FileUp className="h-5 w-5 shrink-0 text-[#141A2E]" />
-        <span className="min-w-0 flex-1 py-1.5">
-          <span className="block text-[15.5px] font-medium text-[#141A2E]"><span className="sm:hidden">Foto o PDF de tu factura</span><span className="hidden sm:inline">Arrastra aquí tu factura o presupuesto</span></span>
-          <span className="block text-[13px] text-[#7A8091]">PDF o foto · nunca se publica</span>
-        </span>
-        <span className="inline-flex h-12 shrink-0 items-center gap-2 rounded-[12px] bg-[#141A2E] px-4 text-[15px] font-medium text-white transition-colors group-hover:bg-black sm:px-5"><Camera className="h-4 w-4 sm:hidden" /><span className="hidden sm:inline">Subir y comparar</span><span className="sm:hidden">Subir</span></span>
-        <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={e => elegir(e.target.files?.[0])} />
-      </label>
-      {error && <p role="alert" className="mt-2 text-[14px] font-medium text-[#b9542b]">{error}</p>}
-      <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-[#5B6172]">
-        <a href="mailto:hola@preciopagado.es?subject=Mi%20factura&body=Adjunto%20mi%20factura." className="inline-flex items-center gap-1.5 hover:text-[#141A2E]"><Mail className="h-4 w-4" />Reenvíala a <span className="font-medium text-[#141A2E]">hola@preciopagado.es</span></a>
-        <button type="button" onClick={alBuscar} className="inline-flex items-center gap-1.5 hover:text-[#141A2E]"><Search className="h-4 w-4" />¿Sin papel? <span className="font-medium text-[#141A2E] underline decoration-[#C5CAD4] underline-offset-4">Busca un precio</span></button>
-      </p>
+        className={cn('flex flex-col items-center rounded-[22px] border-2 border-dashed px-5 py-10 text-center transition-colors sm:py-12', arr ? 'border-[#141A2E] bg-[#EEF1F6]' : 'border-[#D3D8E1] bg-[#F8F9FB]')}>
+        <span className={cn('grid h-16 w-16 place-items-center rounded-[20px] bg-white text-[#141A2E] shadow-[0_8px_20px_-10px_rgba(20,26,46,.35)] ring-1 ring-[#E6E8EE] transition-transform', arr && 'scale-110')}><FileUp className="h-7 w-7" /></span>
+        <p className="mt-5 text-[21px] font-semibold tracking-tight text-[#141A2E] sm:text-[24px]"><span className="sm:hidden">Sube tu factura o presupuesto</span><span className="hidden sm:inline">Arrastra aquí tu factura o presupuesto</span></p>
+        <p className="mt-1.5 text-[15px] text-[#5B6172]">PDF o foto. En unos segundos te decimos línea a línea si es caro.</p>
+        <div className="mt-6 flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
+          <label className="inline-flex h-[52px] cursor-pointer items-center justify-center gap-2 rounded-[14px] bg-[#141A2E] px-6 text-[16px] font-medium text-white transition-colors hover:bg-black focus-within:ring-2 focus-within:ring-[#141A2E] focus-within:ring-offset-2">
+            <FileUp className="h-5 w-5" />Elegir archivo
+            <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={e => elegir(e.target.files?.[0])} />
+          </label>
+          <label className="inline-flex h-[52px] cursor-pointer items-center justify-center gap-2 rounded-[14px] bg-white px-6 text-[16px] font-medium text-[#141A2E] ring-1 ring-[#D3D8E1] transition-colors hover:ring-[#141A2E] focus-within:ring-2 focus-within:ring-[#141A2E] sm:hidden">
+            <Camera className="h-5 w-5" />Hacer una foto
+            <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={e => elegir(e.target.files?.[0])} />
+          </label>
+        </div>
+      </div>
+      {error && <p role="alert" className="mt-3 text-[14px] font-medium text-[#b9542b]">{error}</p>}
+      <div className="mt-4 flex flex-col gap-2 px-1 text-[14px] text-[#5B6172] sm:flex-row sm:items-center sm:justify-between">
+        <a href="mailto:hola@preciopagado.es?subject=Mi%20factura&body=Adjunto%20mi%20factura." className="inline-flex items-center gap-2 hover:text-[#141A2E]"><Mail className="h-4 w-4 shrink-0" /><span>¿En el correo? Reenvíala a <b className="font-medium text-[#141A2E]">hola@preciopagado.es</b></span></a>
+        <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 shrink-0 text-[#2E8B64]" />Tu documento nunca se publica</span>
+      </div>
     </div>
   )
 }
@@ -128,32 +134,52 @@ export function Inicio() {
   const pop = useMemo(populares, [])
   return (
     <main className="portada text-azul">
-      {/* Arriba: subir la factura (lo principal) y, al lado, una factura de ejemplo comparándose */}
-      <section className="relative overflow-hidden bg-[#FAFAF9] px-4 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-20">
-        <div aria-hidden className="pointer-events-none absolute inset-0 [background-image:radial-gradient(#DCDFE6_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_70%_60%_at_70%_30%,#000,transparent)]" />
-        <div className="relative mx-auto grid max-w-[1120px] items-center gap-12 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,.92fr)] lg:gap-16">
-          <div className="min-w-0">
-            <p className="inline-flex animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_both] items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[13px] text-[#5B6172] ring-1 ring-[#E6E8EE]"><span className="h-1.5 w-1.5 rounded-full bg-[#2E8B64]" />{numero(tot.precios)} precios reales · actualizado el {fechaActualizado()}</p>
-            <h1 className="titular mt-6 animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_.06s_both] text-[44px] text-[#141A2E] sm:text-[72px]">¿Te han cobrado de más?</h1>
-            <p className="mt-5 max-w-[30rem] animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_.12s_both] text-[17.5px] leading-relaxed text-[#5B6172] sm:text-[19px]">Sube tu factura o tu presupuesto. Comparamos cada línea con lo que ha pagado la gente y te decimos qué hacer.</p>
-            <div className="mt-8 animate-[entra_.9s_cubic-bezier(.16,1,.3,1)_.2s_both]">
-              {modo === 'comprobar' ? null : <SubirAqui alBuscar={() => setModo('comprobar')} />}
-              <div className={modo === 'comprobar' ? 'rounded-[20px] bg-white p-3 ring-1 ring-[#E6E8EE] sm:p-4' : 'hidden'}>
-                <button type="button" onClick={() => setModo('subir')} className="mb-3 inline-flex items-center gap-1.5 px-1 text-[14px] font-medium text-[#5B6172] hover:text-[#141A2E]"><ArrowLeft className="h-4 w-4" />Mejor subo mi factura</button>
-                <Comprobador grande />
-              </div>
-              {ASESOR_ACTIVO && modo === 'seguros' && <SegurosAqui />}
-            </div>
-            <ul className="mt-8 flex animate-[aparece_1s_ease-out_.6s_both] flex-wrap gap-x-5 gap-y-2 text-[13.5px] text-[#7A8091]">
-              {['Gratis y sin registro', 'Sin tus datos', `${numero(tot.pagados)} facturas reales`].map(x => <li key={x} className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-[#2E8B64]" />{x}</li>)}
-            </ul>
+      {/* Arriba: lo que se viene a hacer. Subir la factura (por defecto) o buscar un precio, en un panel grande */}
+      <section className="relative overflow-hidden bg-[#F3F4F6] px-4 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20">
+        <div aria-hidden className="pointer-events-none absolute inset-0 [background-image:radial-gradient(#D5D9E1_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_0%,#000,transparent)]" />
+        <div className="relative mx-auto max-w-[880px] text-center">
+          <p className="inline-flex animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_both] items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[13px] text-[#5B6172] ring-1 ring-[#E1E4EA]"><span className="h-1.5 w-1.5 rounded-full bg-[#2E8B64]" />{numero(tot.precios)} precios reales · actualizado el {fechaActualizado()}</p>
+          <h1 className="titular mx-auto mt-6 max-w-[14ch] animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_.06s_both] text-[46px] text-[#141A2E] sm:text-[80px]">¿Te han cobrado de más?</h1>
+          <p className="mx-auto mt-5 max-w-[34rem] animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_.12s_both] text-[17.5px] leading-relaxed text-[#5B6172] sm:text-[19px]">Sube tu factura o tu presupuesto y lo comparamos con lo que ha pagado la gente de verdad. O busca cuánto cuesta un trabajo.</p>
+        </div>
+
+        <div className="relative mx-auto mt-10 max-w-[880px] animate-[entra_.9s_cubic-bezier(.16,1,.3,1)_.2s_both] sm:mt-12">
+          <div role="tablist" aria-label="Qué quieres hacer" className="mx-auto mb-3 grid max-w-[580px] grid-cols-2 gap-1 rounded-[16px] bg-white p-1 ring-1 ring-[#E1E4EA]">
+            {([['subir', FileUp, 'Subir factura', 'Subir mi factura o presupuesto'], ['comprobar', Search, 'Buscar precio', 'Buscar un precio']] as const).map(([m, I, corto, largo]) => (
+              <button key={m} role="tab" type="button" aria-selected={modo === m} onClick={() => setModo(m)}
+                className={cn('flex h-12 items-center justify-center gap-2 rounded-[12px] text-[15px] font-medium transition-colors', modo === m ? 'bg-[#141A2E] text-white shadow-[0_6px_14px_-8px_rgba(20,26,46,.6)]' : 'text-[#5B6172] hover:bg-[#F3F4F6] hover:text-[#141A2E]')}>
+                <I className="h-[18px] w-[18px]" /><span className="sm:hidden">{corto}</span><span className="hidden sm:inline">{largo}</span>
+              </button>))}
           </div>
-          <DemoFactura className="mx-auto w-full max-w-[440px] animate-[entra_1s_cubic-bezier(.16,1,.3,1)_.3s_both] lg:max-w-none" />
+          <div role="tabpanel" className="rounded-[30px] bg-white p-3 shadow-[0_1px_0_rgba(20,26,46,.04),0_40px_80px_-40px_rgba(20,26,46,.35)] ring-1 ring-[#E1E4EA] sm:p-5">
+            {modo === 'subir' && <SubirAqui />}
+            <div className={modo === 'comprobar' ? 'p-1 sm:p-2' : 'hidden'}><Comprobador grande /></div>
+            {ASESOR_ACTIVO && modo === 'seguros' && <SegurosAqui />}
+          </div>
+          <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13.5px] text-[#5B6172]">
+            {['Gratis y sin registro', 'Sin tu nombre ni el del negocio', `${numero(tot.pagados)} facturas reales`].map(x => <li key={x} className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-[#2E8B64]" />{x}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      {/* Lo que te devolvemos: una factura de ejemplo comparándose sola */}
+      <section className="bloque bg-white px-4 py-16 sm:px-8 sm:py-24">
+        <div className="mx-auto grid max-w-[1120px] items-center gap-12 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] lg:gap-20">
+          <div>
+            <h2 className="titular text-[34px] text-[#141A2E] sm:text-[48px]">Te lo devolvemos línea a línea</h2>
+            <p className="mt-4 max-w-md text-[17px] leading-relaxed text-[#5B6172]">Leemos cada trabajo de tu factura y lo ponemos frente a lo que ha pagado la gente por lo mismo.</p>
+            <dl className="mt-8 space-y-5">
+              {[['Un veredicto por línea', 'Buen precio, lo habitual, caro o muy caro.'], ['Cuánto te desvías', 'En euros, frente a lo que paga la mayoría.'], ['Qué hacer', 'Negociar, pedir otro presupuesto o reclamar.']].map(([t, d]) => (
+                <div key={t} className="flex gap-3"><Check className="mt-1 h-5 w-5 shrink-0 text-[#2E8B64]" /><div><dt className="text-[16px] font-semibold text-[#141A2E]">{t}</dt><dd className="text-[15px] text-[#5B6172]">{d}</dd></div></div>))}
+            </dl>
+            <button type="button" onClick={() => { scrollTo({ top: 0, behavior: 'smooth' }); setModo('subir') }} className="mt-9 inline-flex h-12 items-center gap-2 rounded-[14px] bg-[#141A2E] px-6 text-[15px] font-medium text-white hover:bg-black"><FileUp className="h-[18px] w-[18px]" />Probar con mi factura</button>
+          </div>
+          <DemoFactura className="mx-auto w-full max-w-[480px]" />
         </div>
       </section>
 
       {/* Atajo por sector */}
-      <section id="sectores" className="scroll-mt-20 bg-[#FAFAF9] px-4 pt-14 sm:px-8 sm:pt-20">
+      <section id="sectores" className="bloque scroll-mt-20 bg-[#F3F4F6] px-4 py-16 sm:px-8 sm:py-24">
         <div className="mx-auto max-w-[1040px]">
           <IndiceSectores />
         </div>
@@ -161,7 +187,7 @@ export function Inicio() {
 
 
       {/* Lo habitual en los trabajos más buscados: un toque abre el resultado completo */}
-      <section className="bg-suave px-4 py-14 sm:px-8 sm:py-20">
+      <section className="bloque bg-white px-4 py-16 sm:px-8 sm:py-24">
         <div className="mx-auto max-w-[1040px]">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2 className="text-[24px] font-semibold sm:text-[30px]">Lo que se suele pagar</h2>
@@ -183,10 +209,10 @@ export function Inicio() {
         </div>
       </section>
 
-      <Ultimos alSubir={() => { scrollTo({ top: 0, behavior: 'smooth' }); setModo('subir') }} />
-      <SeccionComoFunciona />
+      <div className="bloque gris"><Ultimos alSubir={() => { scrollTo({ top: 0, behavior: 'smooth' }); setModo('subir') }} /></div>
+      <div className="bloque blanco pt-16 sm:pt-24"><SeccionComoFunciona /></div>
       {/* Dos atajos: qué hacemos con tu factura y lo que viene (o las comisiones del banco) */}
-      <section className="bg-suave px-4 pt-14 sm:px-8 sm:pt-20 [contain-intrinsic-size:auto_900px] [content-visibility:auto]">
+      <section className="bloque bg-[#F3F4F6] px-4 py-16 sm:px-8 sm:py-24 [contain-intrinsic-size:auto_900px] [content-visibility:auto]">
         <div className="mx-auto grid max-w-[1040px] gap-4 md:grid-cols-2">
           <div className="flex flex-col overflow-hidden rounded-[28px] bg-white p-6 ring-1 ring-[#e3d6c0] sm:p-8">
             <h2 className="display text-[30px] leading-[1.02] sm:text-[38px]">Tu factura, tapada</h2>
@@ -204,11 +230,10 @@ export function Inicio() {
           </button> : <AvanceLoQueViene />}
         </div>
       </section>
-      <AvanceIndice />
+      <div className="bloque blanco pb-16 pt-2 sm:pb-24"><AvanceIndice /></div>
       {/* La app del móvil: compartir presupuestos desde WhatsApp */}
-      <div className="bg-suave pt-14 sm:pt-20" />
-      <SeccionApp />
-      <SeccionPreguntas />
+      <div className="bloque gris pt-16 sm:pt-24"><SeccionApp /></div>
+      <div className="bloque blanco"><SeccionPreguntas /></div>
     </main>
   )
 }
