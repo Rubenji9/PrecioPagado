@@ -1,7 +1,8 @@
 // Portada: el propio producto. Arriba, las dos cosas que se pueden hacer (comprobar un presupuesto
 // o subir una factura); debajo, atajos para empezar y lo justo para fiarse.
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, Check, FileUp, Search, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Check, FileUp, Search, ShieldCheck, Mail } from 'lucide-react'
+import { AvanceIndice } from './Indice'
 import { pendienteSeguros, ASESOR_ACTIVO } from '@/lib/asesorSeguros'
 import { BANCO_ACTIVO } from '@/lib/banco'
 import { AvanceLoQueViene } from './LoQueViene'
@@ -67,6 +68,9 @@ function SubirAqui() {
         </span>
         <button type="button" onClick={() => ir('subir')} className="font-medium text-azul underline decoration-azul/30 underline-offset-4">Prefiero escribirlo a mano</button>
       </div>
+      <a href="mailto:hola@preciopagado.es?subject=Mi%20factura&body=Adjunto%20mi%20factura." className="mt-3 flex items-center gap-3 rounded-[16px] bg-white/70 px-4 py-3 text-[14px] text-[#5f594d] ring-1 ring-[#e3d6c0] hover:ring-azul/30">
+        <Mail className="h-5 w-5 shrink-0 text-azul" /><span><b className="text-azul">¿La tienes en el correo?</b> Reenvíala a <b className="text-azul">hola@preciopagado.es</b> y la subimos por ti. Te contestamos con el resultado.</span>
+      </a>
     </div>
   )
 }
@@ -216,6 +220,7 @@ export function Inicio() {
           </button> : <AvanceLoQueViene />}
         </div>
       </section>
+      <AvanceIndice />
       {/* La app del móvil: compartir presupuestos desde WhatsApp */}
       <div className="bg-suave pt-14 sm:pt-20" />
       <SeccionApp />

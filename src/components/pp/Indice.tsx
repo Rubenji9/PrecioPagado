@@ -1,6 +1,6 @@
 // Índice Precio Pagado: resumen mensual de lo que paga la gente (/indice y /indice/2026-12) y suscripción al boletín.
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, Equal, Mail, Check, Share2, Sparkles, Search, Receipt, TrendingUp, LoaderCircle } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowRight, Equal, Mail, Check, Share2, Sparkles, Search, Receipt, TrendingUp, LoaderCircle } from 'lucide-react'
 import { leerIndices, suscribirBoletin, gestionarBoletin, type Indice as TIndice } from '@/lib/firebase'
 import { ICONOS_SECTOR } from '@/components/pp/comun'
 import { LED_FUENTE } from '@/components/pp/Led'
@@ -206,5 +206,35 @@ export function BoletinEnlace({ accion, clave }: { accion: 'confirmar' | 'baja';
         <button onClick={() => ir(estado === 'caducado' ? 'indice' : estado === 'confirmado' ? 'indice' : '')} className="pildora mt-8 h-12 bg-azul px-6 text-[15px] text-white hover:bg-noche">{estado === 'caducado' || estado === 'confirmado' ? 'Ver el índice' : 'Ir al inicio'}</button>
       </div>
     </main>
+  )
+}
+
+// Avance del índice en la portada: el titular del último mes, tres precios de la cesta y la suscripción
+export function AvanceIndice() {
+  const [x, setX] = useState<TIndice | null | undefined>(undefined)
+  useEffect(() => { leerIndices().then(l => setX(l[0] ?? (local ? EJEMPLO : null))).catch(() => setX(local ? EJEMPLO : null)) }, [])
+  if (x === undefined) return null
+  return (
+    <section aria-labelledby="avance-indice" className="bg-suave px-4 pt-14 sm:px-8 sm:pt-20">
+      <div className="relative mx-auto max-w-[1040px] overflow-hidden rounded-[28px] bg-[#131a2e] p-6 text-suave sm:p-9">
+        <div aria-hidden className="pointer-events-none absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full bg-melocoton/15 blur-3xl" />
+        <div className="relative grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-melocoton/15 px-3.5 py-1.5 text-[13px] font-semibold text-melocoton"><Sparkles className="h-4 w-4" />Índice Precio Pagado{x ? ` · ${x.etiqueta}` : ''}</span>
+            <h2 id="avance-indice" className="display mt-4 text-[30px] leading-[1.03] sm:text-[42px]">{x ? x.titulo : 'Lo que pagamos, cada mes'}</h2>
+            <p className="mt-3 max-w-xl text-[15.5px] leading-relaxed text-white/70">{x ? x.entradilla : 'El día 1 de cada mes publicamos lo que de verdad cuesta lo que más se busca, qué sube, qué baja y el precio más llamativo, con facturas reales.'}</p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <a href={url(x ? `indice/${x.id}` : 'indice')} className="pildora h-12 gap-2 bg-melocoton px-6 text-[15px] font-semibold text-azul hover:bg-[#f4b98f]">{x ? 'Ver el índice' : 'Saber más'}<ArrowRight className="h-4 w-4" /></a>
+              <a href={`${url('indice')}#suscribirse`} className="pildora h-12 gap-2 px-6 text-[15px] text-white ring-1 ring-white/25 hover:bg-white/10"><Mail className="h-4 w-4" />Recibirlo cada mes</a>
+            </div>
+          </div>
+          {x && x.cesta.length > 0 && <ul className="grid gap-2.5">{x.cesta.slice(0, 3).map(r => (
+            <li key={r.c} className="flex items-center justify-between gap-3 rounded-[18px] bg-white/[.06] px-4 py-3.5 ring-1 ring-white/10">
+              <span className="min-w-0"><span className="block text-[12px] text-white/50">{r.sector}</span><span className="block truncate text-[15.5px] font-semibold">{r.nombre}</span></span>
+              <span className="flex shrink-0 items-center gap-2"><span className="text-[26px] text-melocoton" style={LED_FUENTE}>{eur(r.med)}</span><Variacion v={r.variacion} /></span>
+            </li>))}</ul>}
+        </div>
+      </div>
+    </section>
   )
 }

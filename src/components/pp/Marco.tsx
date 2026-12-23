@@ -41,6 +41,7 @@ function Contador({ v, className, style }: { v: number; className?: string; styl
 const enlaces = [
   { k: 'comprobar', t: 'Comprobar presupuesto' },
   { k: 'como-funciona', t: 'Cómo funciona' },
+  { k: 'indice', t: 'Índice mensual' },
   { k: 'preguntas', t: 'Preguntas' },
 ]
 

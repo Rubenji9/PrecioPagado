@@ -27,6 +27,7 @@ export function correo({ previo = '', titulo, texto, bloque = '', boton, enlace,
   </td></tr>
   <tr><td style="padding:22px 32px 0;font-size:12.5px;line-height:1.6;color:${C.gris}">
     <b style="color:${C.azul}">Precio Pagado</b> · lo que de verdad paga la gente. Sin publicidad y sin vender datos.<br>
+    ¿Tienes otra factura? Reenvíala a <a href="mailto:hola@preciopagado.es" style="color:${C.azul}">hola@preciopagado.es</a> y la subimos por ti.<br>
     ${esc(motivo)}${baja ? ` <a href="${baja}" style="color:${C.gris}">Darme de baja</a>.` : ''}
   </td></tr>
 </table></td></tr></table></body></html>`
