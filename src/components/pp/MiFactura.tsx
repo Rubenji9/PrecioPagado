@@ -34,7 +34,7 @@ function Pasos({ d }: { d: Impacto }) {
     { t: 'Ayudando a otros', x: 'Aquí verás cuántas personas han comprobado esos trabajos desde que la subiste.', hecho: publicada, actual: publicada },
   ]
   return (
-    <ol className="mt-8 rounded-[24px] bg-white p-5 ring-1 ring-[#eadfce] sm:p-7">
+    <ol className="rounded-[24px] bg-white p-5 ring-1 ring-[#EADFCF] sm:p-7">
       {pasos.map((p, i) => (
         <li key={p.t} className="relative flex gap-4 pb-6 last:pb-0">
           {i < pasos.length - 1 && <span aria-hidden className={cn('absolute left-[13px] top-8 h-[calc(100%-28px)] w-0.5', p.hecho ? 'bg-[#7FB596]' : 'bg-[#eadfce]')} />}
@@ -65,59 +65,80 @@ export function MiFactura({ id }: { id: string }) {
     const texto = `He subido mi factura a Precio Pagado y ya la han usado ${d?.consultas ?? 0} personas para saber si les cobraban de más. Compruébalo tú:`
     try { if (navigator.share) await navigator.share({ title: 'Precio Pagado', text: texto, url: enlaceCompleto('', 'ref=mi-factura') }); else await navigator.clipboard.writeText(`${texto} ${enlaceCompleto('', 'ref=mi-factura')}`) } catch { /* cancelado */ }
   }
+  const total = d ? d.trabajos.reduce((a, t) => a + (t.precio || 0), 0) : 0
   return (
     <main className="bg-[#FCF9F4] text-azul">
-      <div className="mx-auto max-w-[760px] px-5 pb-24 pt-10 sm:px-8 lg:pt-14">
+      <div className="mx-auto max-w-[1080px] px-5 pb-20 pt-8 sm:px-8 lg:pt-12">
         <button onClick={() => ir('')} className="inline-flex items-center gap-1.5 text-[14px] text-azul/60 hover:text-azul"><ArrowLeft className="h-4 w-4" />Inicio</button>
-        <h1 className="titular mt-5 text-[38px] sm:text-[52px]">Tu factura</h1>
-        {error && <p role="alert" className="mt-6 rounded-[18px] bg-white p-5 text-[15.5px]">{error}</p>}
-        {!d && !error && <div className="mt-8 h-64 animate-pulse rounded-[28px] bg-white/60" />}
+        {error && <p role="alert" className="mt-6 rounded-[18px] bg-white p-5 text-[15.5px] ring-1 ring-[#EADFCF]">{error}</p>}
+        {!d && !error && <div className="mt-6 h-64 animate-pulse rounded-[28px] bg-white/70" />}
         {d && <>
-          <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[15.5px] text-[#5f594d]">
-            <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13.5px] font-semibold', estado.c)}><estado.I className="h-3.5 w-3.5" />{estado.t}</span>
-            {nombreSector(d.sector)}{d.provincia ? ` · ${nombreProvincia(d.provincia)}` : ''}{d.mes && d.anio ? ` · ${MESES[d.mes - 1]} ${d.anio}` : ''}
-          </p>
+          {/* Cabecera: título, estado y de qué es */}
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+            <div>
+              <h1 className="titular text-[36px] sm:text-[48px]">Tu factura</h1>
+              <p className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[15px] text-[#5f594d]">
+                <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[13px] font-semibold', estado.c)}><estado.I className="h-3.5 w-3.5" />{estado.t}</span>
+                <span>{nombreSector(d.sector)}{d.provincia ? ` · ${nombreProvincia(d.provincia)}` : ''}{d.mes && d.anio ? ` · ${MESES[d.mes - 1]} ${d.anio}` : ''}</span>
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <button onClick={() => ir('subir')} className="pildora h-11 gap-2 rounded-[12px] bg-azul px-4 text-[14.5px] text-white hover:bg-noche"><FileUp className="h-4 w-4" />Subir otra</button>
+              <button onClick={() => ir('comprobar')} className="pildora h-11 gap-2 rounded-[12px] bg-white px-4 text-[14.5px] ring-1 ring-[#E1D7C7] hover:ring-azul/40"><Search className="h-4 w-4" /><span className="hidden sm:inline">Comprobar un presupuesto</span><span className="sm:hidden">Comprobar</span></button>
+            </div>
+          </div>
 
-          {/* Publicada: la cifra que importa. Si no, en qué paso está */}
-          {publicada ? (
-            <section className="relative mt-8 overflow-hidden rounded-[28px] bg-white p-6 shadow-[0_24px_48px_-32px_rgba(31,42,72,.28)] ring-1 ring-[#EADFCF] sm:p-9">
-              <p className="text-[15px] text-[#6b6455]">{`En ${dias === 1 ? 'el último día' : `estos ${dias} días`}, personas que han comprobado precios de lo que tú pagaste`}</p>
-              <p className="mt-3 text-[84px] leading-none text-azul sm:text-[110px]" style={LED_FUENTE}>{d.consultas.toLocaleString('es-ES')}</p>
-              <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[#5f594d]">Cada una ha visto una comparación que incluye tu precio. Gracias a ti saben mejor si les cobran de más.</p>
-              <button onClick={compartir} className="pildora mt-6 h-12 gap-2 bg-azul px-5 text-[15px] text-white hover:bg-noche"><Share2 className="h-4 w-4" />Cuéntalo</button>
-            </section>
-          ) : <Pasos d={d} />}
+          <div className="mt-8 grid items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+            {/* Izquierda: lo que ha pasado con tu factura y tus precios */}
+            <div className="space-y-5">
+              {publicada ? (
+                <section className="rounded-[24px] bg-white p-6 ring-1 ring-[#EADFCF] sm:p-7">
+                  <div className="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                      <p className="text-[14px] text-[#6b6455]">Personas que han comprobado lo que tú pagaste</p>
+                      <p className="mt-2 text-[64px] leading-none sm:text-[76px]" style={LED_FUENTE}>{d.consultas.toLocaleString('es-ES')}</p>
+                    </div>
+                    <button onClick={compartir} className="pildora h-11 gap-2 rounded-[12px] bg-[#FBF1E4] px-4 text-[14.5px] font-medium text-[#9A4F1C] hover:bg-[#F7E6D2]"><Share2 className="h-4 w-4" />Cuéntalo</button>
+                  </div>
+                  <p className="mt-4 text-[14.5px] leading-relaxed text-[#5f594d]">{d.consultas > 0 ? `En ${dias === 1 ? 'el último día' : `estos ${dias} días`}, cada una ha visto una comparación con tu precio dentro.` : 'Ya está publicada. En cuanto alguien compare estos trabajos, lo verás aquí.'}</p>
+                </section>
+              ) : <Pasos d={d} />}
 
-          {d.estado !== 'rechazado' && <SeguirFactura id={id} publicada={publicada} className="mt-6" />}
-
-          {/* Cada trabajo */}
-          <h2 className="mt-10 text-[20px] font-semibold">{d.trabajos.length === 1 ? 'El precio que aportaste' : `Los ${d.trabajos.length} precios que aportaste`}</h2>
-          <ul className="mt-4 space-y-3">
-            {d.trabajos.map((t, i) => (
-              <li key={i} className="flex items-center gap-4 rounded-[20px] bg-white p-4 ring-1 ring-[#eadfce] sm:p-5">
-                <div className="min-w-0 flex-1">
-                  <p className="text-[16px] font-semibold leading-snug">{t.nombre}</p>
-                  <p className="mt-1 text-[13.5px] text-[#8a7f6e]">{t.precio ? eur(t.precio) : ''}{publicada ? (t.publicado ? ' · publicado' : ' · no se ha publicado') : d.estado === 'rechazado' ? '' : ' · pendiente de revisión'}</p>
+              <section className="overflow-hidden rounded-[24px] bg-white ring-1 ring-[#EADFCF]">
+                <div className="flex items-baseline justify-between gap-3 px-6 pb-3 pt-5">
+                  <h2 className="text-[17px] font-semibold">{d.trabajos.length === 1 ? 'El precio que aportaste' : `Los ${d.trabajos.length} precios que aportaste`}</h2>
+                  <span className="text-[14px] text-[#8a7f6e]">{eur(Math.round(total * 100) / 100)}</span>
                 </div>
-                {publicada && t.publicado && <div className="shrink-0 text-right">
-                  <p className="text-[28px] leading-none" style={LED_FUENTE}>{t.consultas}</p>
-                  <p className="mt-1 text-[12px] text-[#8a7f6e]">{t.consultas === 1 ? 'consulta' : 'consultas'}</p>
-                </div>}
-              </li>))}
-          </ul>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <button onClick={() => ir('subir')} className="pildora h-12 sm:flex-1 gap-2 bg-azul px-5 text-[15px] text-white hover:bg-noche"><FileUp className="h-4 w-4" />Subir otra factura</button>
-            <button onClick={() => ir('comprobar')} className="pildora h-12 sm:flex-1 gap-2 px-5 text-[15px] ring-1 ring-azul/20 hover:bg-white"><Search className="h-4 w-4" />Comprobar un presupuesto</button>
-          </div>
+                <ul className="divide-y divide-[#F2EBE0] border-t border-[#F2EBE0]">
+                  {d.trabajos.map((t, i) => (
+                    <li key={i} className="flex items-center gap-4 px-6 py-3.5">
+                      <span aria-hidden className={cn('h-2 w-2 shrink-0 rounded-full', publicada ? (t.publicado ? 'bg-[#7FB596]' : 'bg-[#E2774A]') : d.estado === 'rechazado' ? 'bg-[#E2774A]' : 'bg-melocoton')} />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[15px] font-medium">{t.nombre}</p>
+                        <p className="text-[13px] text-[#8a7f6e]">{publicada ? (t.publicado ? 'Publicado' : 'No se ha publicado') : d.estado === 'rechazado' ? 'No publicado' : 'Pendiente de revisión'}{publicada && t.publicado ? ` · ${t.consultas} ${t.consultas === 1 ? 'consulta' : 'consultas'}` : ''}</p>
+                      </div>
+                      <span className="shrink-0 text-[15px] font-semibold tabular-nums">{t.precio ? eur(t.precio) : ''}</span>
+                    </li>))}
+                </ul>
+              </section>
+            </div>
 
-          {/* Las demás: las recuerda este navegador; desde otro móvil, por email */}
-          <div className="mt-12 border-t border-[#e6dac5] pt-8">
-            <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-[17px] font-semibold">Tus otras facturas</h2><a href={url('mis-facturas')} onClick={e => { e.preventDefault(); ir('mis-facturas') }} className="text-[14px] font-medium text-azul underline decoration-azul/30 underline-offset-4">Ver todas tus aportaciones</a></div>
-            <p className="mt-1 flex items-start gap-2 text-[13.5px] leading-snug text-[#8a7f6e]"><Info className="mt-0.5 h-4 w-4 shrink-0" />No hay cuentas: este navegador recuerda las facturas que subiste desde él. Si cambias de móvil o borras los datos del navegador, se pierde la lista, pero puedes recuperarla por email.</p>
-            {otras.length > 0 && <ul className="mt-3 divide-y divide-[#e6dac5]">{otras.map(x => <li key={x.id}><a href={url(`mi-factura/${x.id}`)} className="flex justify-between gap-3 py-3 text-[15px] hover:text-azul"><span>{x.nombre || 'Factura'}{x.n > 1 ? ` y ${x.n - 1} más` : ''}</span><span className="shrink-0 text-[#8a7f6e]">{new Date(x.t).toLocaleDateString('es-ES')}</span></a></li>)}</ul>}
-            <PedirMisFacturas className="mt-4" />
+            {/* Derecha: guardarla y las demás */}
+            <aside className="space-y-5 lg:sticky lg:top-24">
+              {d.estado !== 'rechazado' && <SeguirFactura id={id} publicada={publicada} className="rounded-[24px] p-5 sm:p-6" />}
+              <section className="rounded-[24px] bg-white p-5 ring-1 ring-[#EADFCF] sm:p-6">
+                <div className="flex items-center justify-between gap-2"><h2 className="text-[15.5px] font-semibold">Tus otras facturas</h2>{otras.length > 0 && <a href={url('mis-facturas')} onClick={e => { e.preventDefault(); ir('mis-facturas') }} className="text-[13.5px] font-medium text-azul underline decoration-azul/30 underline-offset-4">Ver todas</a>}</div>
+                {otras.length > 0
+                  ? <ul className="mt-2 divide-y divide-[#F2EBE0]">{otras.slice(0, 4).map(x => <li key={x.id}><a href={url(`mi-factura/${x.id}`)} className="flex justify-between gap-3 py-2.5 text-[14.5px] hover:text-azul"><span className="truncate">{x.nombre || 'Factura'}{x.n > 1 ? ` y ${x.n - 1} más` : ''}</span><span className="shrink-0 text-[#8a7f6e]">›</span></a></li>)}</ul>
+                  : <p className="mt-1.5 text-[14px] leading-snug text-[#6b6455]">Este navegador recuerda las que subes desde él.</p>}
+                <details className="group mt-3">
+                  <summary className="cursor-pointer list-none text-[13.5px] font-medium text-azul underline decoration-azul/30 underline-offset-4 [&::-webkit-details-marker]:hidden">¿Las subiste desde otro móvil?</summary>
+                  <PedirMisFacturas className="mt-3" />
+                </details>
+              </section>
+              <p className="flex items-start gap-2 px-1 text-[12.5px] leading-snug text-[#8a7f6e]"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />Contamos las comprobaciones de estos trabajos desde el día que la subiste. La foto se borra a los 30 días; esta página sigue funcionando.</p>
+            </aside>
           </div>
-          <p className="mt-10 text-[13px] text-[#8a7f6e]">Contamos las comprobaciones de esos mismos trabajos desde el día que la subiste. La foto de la factura se borra a los 30 días; esta página sigue funcionando.</p>
         </>}
       </div>
     </main>
