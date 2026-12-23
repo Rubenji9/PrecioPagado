@@ -66,10 +66,10 @@ export function MiFactura({ id }: { id: string }) {
     try { if (navigator.share) await navigator.share({ title: 'Precio Pagado', text: texto, url: enlaceCompleto('', 'ref=mi-factura') }); else await navigator.clipboard.writeText(`${texto} ${enlaceCompleto('', 'ref=mi-factura')}`) } catch { /* cancelado */ }
   }
   return (
-    <main className="bg-[linear-gradient(180deg,#F4EBDD_0%,#EFE3D1_100%)] text-azul">
+    <main className="bg-[#FCF9F4] text-azul">
       <div className="mx-auto max-w-[760px] px-5 pb-24 pt-10 sm:px-8 lg:pt-14">
         <button onClick={() => ir('')} className="inline-flex items-center gap-1.5 text-[14px] text-azul/60 hover:text-azul"><ArrowLeft className="h-4 w-4" />Inicio</button>
-        <h1 className="display mt-5 text-[34px] sm:text-[48px]">Tu factura</h1>
+        <h1 className="titular mt-5 text-[38px] sm:text-[52px]">Tu factura</h1>
         {error && <p role="alert" className="mt-6 rounded-[18px] bg-white p-5 text-[15.5px]">{error}</p>}
         {!d && !error && <div className="mt-8 h-64 animate-pulse rounded-[28px] bg-white/60" />}
         {d && <>
@@ -80,12 +80,11 @@ export function MiFactura({ id }: { id: string }) {
 
           {/* Publicada: la cifra que importa. Si no, en qué paso está */}
           {publicada ? (
-            <section className="relative mt-8 overflow-hidden rounded-[28px] bg-[#131a2e] p-6 text-suave sm:p-9">
-              <span aria-hidden className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-melocoton/25 blur-3xl" />
-              <p className="text-[15px] text-white/70">{`En ${dias === 1 ? 'el último día' : `estos ${dias} días`}, personas que han comprobado precios de lo que tú pagaste`}</p>
-              <p className="mt-3 text-[84px] leading-none text-melocoton sm:text-[110px]" style={{ ...LED_FUENTE, textShadow: '0 0 30px rgba(240,169,121,.5)' }}>{d.consultas.toLocaleString('es-ES')}</p>
-              <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/70">Cada una ha visto una comparación que incluye tu precio. Gracias a ti saben mejor si les cobran de más.</p>
-              <button onClick={compartir} className="pildora mt-6 h-12 gap-2 bg-melocoton px-5 text-[15px] font-semibold text-azul hover:bg-[#f4b98f]"><Share2 className="h-4 w-4" />Cuéntalo</button>
+            <section className="relative mt-8 overflow-hidden rounded-[28px] bg-white p-6 shadow-[0_24px_48px_-32px_rgba(31,42,72,.28)] ring-1 ring-[#EADFCF] sm:p-9">
+              <p className="text-[15px] text-[#6b6455]">{`En ${dias === 1 ? 'el último día' : `estos ${dias} días`}, personas que han comprobado precios de lo que tú pagaste`}</p>
+              <p className="mt-3 text-[84px] leading-none text-azul sm:text-[110px]" style={LED_FUENTE}>{d.consultas.toLocaleString('es-ES')}</p>
+              <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[#5f594d]">Cada una ha visto una comparación que incluye tu precio. Gracias a ti saben mejor si les cobran de más.</p>
+              <button onClick={compartir} className="pildora mt-6 h-12 gap-2 bg-azul px-5 text-[15px] text-white hover:bg-noche"><Share2 className="h-4 w-4" />Cuéntalo</button>
             </section>
           ) : <Pasos d={d} />}
 
