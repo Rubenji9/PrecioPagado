@@ -71,7 +71,7 @@ function construir(e) {
   const o = { e }
   if (e.tipo === 'gancho') {
     const palabras = (e.texto || '').split(/\s+/).filter(Boolean)
-    o.el = $(`<div class="escena"><div class="chip" style="background:rgba(240,169,121,.16);color:var(--melo);margin-bottom:56px">${G.numero ? `¿Cuánto cuesta? · Nº ${G.numero}` : '● Lo que paga la gente de verdad'}</div><div class="disp" style="font-size:${palabras.join(' ').length > 34 ? 112 : 136}px">${palabras.map(p => `<span style="display:inline-block;margin-right:.22em">${esc(p)}</span>`).join('')}</div></div>`)
+    o.el = $(`<div class="escena"><div class="chip" style="background:rgba(240,169,121,.16);color:var(--melo);margin-bottom:56px">● Lo que paga la gente de verdad</div><div class="disp" style="font-size:${palabras.join(' ').length > 34 ? 112 : 136}px">${palabras.map(p => `<span style="display:inline-block;margin-right:.22em">${esc(p)}</span>`).join('')}</div></div>`)
     o.pal = [...o.el.querySelectorAll('.disp span')]
   }
   else if (e.tipo === 'precio') {
