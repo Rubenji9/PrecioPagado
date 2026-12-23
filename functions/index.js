@@ -5,7 +5,7 @@
 import { onCall, onRequest, HttpsError } from 'firebase-functions/v2/https'
 import { pintar } from './imagen.js'
 import { calcularIndice, hechosIndice, inventaNumerosIndice, herramientaIndice, promptIndice, textosBase, bloqueIndice } from './indice.js'
-import { elegirTemas, esqueleto, guionBase, herramientaGuion, promptGuion, inventaNumeros, rendimientoPorTipo, serieDe, resumenTema } from './videos.js'
+import { elegirTemas, esqueleto, guionBase, herramientaGuion, promptGuion, inventaNumeros, rendimientoPorTipo, serieDe, resumenTema, temasDe } from './videos.js'
 import { correo, bloquePrecio, bloquePasos, bloqueTicket, bloqueFacturas, bloqueTres, bloqueNota, eur } from './correos.js'
 import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/firestore'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
@@ -1185,7 +1185,8 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   } catch (err) { console.warn('Sin IA para el guion:', err.message) }
   if (!g || g.escenas.some(z => z.tipo === 'lista' && !(z.items ?? []).length)) g = guionBase(tema)
   const caption = `${g.caption}\n\n${['preciopagado', ...g.hashtags.filter(h => h !== 'preciopagado')].map(h => `#${h}`).join(' ')}`
-  await db.doc(`videos/${id}`).set({ tipo: tema.tipo, clave: tema.clave, caption, estado: 'guion', ia: g !== null, serie, numero, porque, creado: FieldValue.serverTimestamp() }, { merge: true })
+  const sobre = temasDe(tema)
+  await db.doc(`videos/${id}`).set({ tipo: tema.tipo, clave: tema.clave, temas: sobre.trabajos, sectores: sobre.sectores, caption, estado: 'guion', ia: g !== null, serie, numero, porque, creado: FieldValue.serverTimestamp() }, { merge: true })
   res.json({ id, tipo: tema.tipo, escenas: g.escenas, caption, serie, numero })
 })
 

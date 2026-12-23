@@ -131,7 +131,7 @@ export function elegirTemas({ publicados, recientes, historial, nombres, sectore
     const orden = [...xs].sort((p, q) => q.st.med - p.st.med)
     for (const [modo, tres] of [['caros', orden.slice(0, 3)], ['baratos', orden.slice(-3).reverse()]]) {
       const c = `ranking:${sec}:${modo}`
-      if (usado(c) < 0) opciones.push({ tipo: 'ranking', clave: c, peso: 2.5, modo, sector: sectorDe(sec), items: tres.map(x => ({ t: x.nombre, v: x.st.med, n: x.st.n })) })
+      if (usado(c) < 0) opciones.push({ tipo: 'ranking', clave: c, peso: 2.5, modo, sector: sectorDe(sec), items: tres.map(x => ({ t: x.nombre, v: x.st.med, n: x.st.n, c: x.c })) })
     }
   }
   // ¿Dónde se paga más?: el mismo trabajo en distintas provincias (con al menos 2 precios en cada una)
@@ -147,6 +147,18 @@ export function elegirTemas({ publicados, recientes, historial, nombres, sectore
   // Último recurso (no debería pasar): un precio real cualquiera aunque ya haya salido
   if (!opciones.length && DATOS.length) { const d = DATOS[Math.floor(rnd() * DATOS.length)], st = estad(trab.get(`${d.s}/${d.k}`)?.vs ?? []); if (st) opciones.push({ tipo: 'adivina', clave: `adivina:${d.s}/${d.k}/r${Date.now()}`, peso: 1, s: d.s, k: d.k, nombre: nombre(d.s, d.k), precio: d.p, pagado: d.pg, lugar: lugar(d.l), anio: d.a, st }) }
   if (!opciones.length) return []
+  // No repetir de qué trata un vídeo: ningún trabajo que haya salido en los últimos 50 vídeos (sea cual sea el tipo),
+  // y nada del mismo sector que los 5 últimos. Si con eso no queda nada (pocos datos), se relaja poco a poco.
+  const temasH = historial.map(h => h.temas?.length || h.sectores?.length ? { trabajos: h.temas ?? [], sectores: h.sectores ?? [] } : temasDeClave(h.clave))
+  const elegibles = (ventana, sectoresAtras) => {
+    // Un vídeo de un solo trabajo «gasta» ese trabajo para 50 vídeos; uno que cruza varios (ranking, ¿qué es más caro?), para 15
+    const usadosT = new Set([...temasH.slice(0, ventana).filter(x => x.trabajos.length === 1), ...temasH.slice(0, Math.min(ventana, 15))].flatMap(x => x.trabajos))
+    const usadosS = new Set(temasH.slice(0, sectoresAtras).flatMap(x => x.sectores))
+    const usadosHoy = new Set(temasH.slice(0, Math.min(ventana, 10)).flatMap(x => x.trabajos))
+    return opciones.filter(o => { const t = temasDe(o); return !t.trabajos.some(x => (o.tipo === 'hoy' ? usadosHoy : usadosT).has(x)) && !t.sectores.some(x => usadosS.has(x)) })
+  }
+  const filtradas = [[50, 5], [50, 3], [30, 2], [15, 1], [8, 0]].map(([v, sa]) => elegibles(v, sa)).find(x => x.length) ?? opciones
+  opciones.length = 0; opciones.push(...filtradas)
   // Se prefiere el tipo que hace más que no sale; dentro, el más pesado; y se varía con el día y el turno
   const semilla = Math.floor(ahora.getTime() / 864e5) * 7 + slot
   // Aprende de las vistas: el peso de cada tipo se multiplica por cómo le ha ido (0,5 a 2; 1 si aún no hay datos)
@@ -328,4 +340,24 @@ export function rendimientoPorTipo(videos) {
     r[t] = Math.max(0.5, Math.min(2, (m * xs.length + media * k) / (xs.length + k) / media))
   }
   return r
+}
+
+// De qué trata un vídeo: los trabajos ("sector/clave") y los sectores que salen en él.
+// Se guarda en cada vídeo (temas, sectores); para los antiguos se deduce de su clave.
+export function temasDeClave(clave = '') {
+  const [tipo, ...resto] = String(clave).split(':'), r = resto.join(':')
+  const trabajos = []
+  if (['rango', 'extremos', 'comparar', 'provincia', 'consejos'].includes(tipo)) trabajos.push(r)
+  else if (tipo === 'temporada') trabajos.push(r.split(':')[0])
+  else if (tipo === 'adivina') { const [s, k] = r.split('/'); trabajos.push(`${s}/${k}`) }
+  else if (tipo === 'par') { const [s, k1, k2] = r.split('/'); trabajos.push(`${s}/${k1}`, `${s}/${k2}`) }
+  else if (tipo === 'quiz') trabajos.push(...r.split('|'))
+  const sectores = tipo === 'ranking' ? [r.split(':')[0]] : [...new Set(trabajos.map(x => x.split('/')[0]))]
+  return { trabajos: trabajos.filter(x => /^[a-z_]+\/[a-z0-9_]+$/.test(x)), sectores: sectores.filter(Boolean) }
+}
+export function temasDe(t) {
+  const base = temasDeClave(t.clave)
+  if (t.tipo === 'hoy' && t.s && t.k) return { trabajos: [`${t.s}/${t.k}`], sectores: [t.s] }
+  if (t.tipo === 'ranking') return { trabajos: (t.items ?? []).map(x => x.c).filter(Boolean), sectores: base.sectores }
+  return base
 }
