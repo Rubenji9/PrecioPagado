@@ -1,14 +1,15 @@
-# Reels diarios de Precio Pagado. Se ejecuta solo a seis horas del día; cuántas de ellas publican
+# Reels diarios de Precio Pagado. Los lanza Firebase a su hora (lanzarReel0…5); los horarios de aquí son el respaldo,
+# 35 min después (si el vídeo ya está hecho o en marcha, no se repite). Se ejecuta solo a seis horas del día; cuántas de ellas publican
 # lo decide el servidor (config/videos.porDia en Firestore, 1 por defecto). También se puede lanzar a mano.
 name: Reels diarios
 on:
   schedule:
-    - cron: '17 12 * * *'   # turno 0 · 13:17 en invierno (14:17 en verano), hora de Madrid: hora de comer
-    - cron: '47 19 * * *'   # turno 1 · 20:47 (21:47 en verano): pico de la noche
-    - cron: '23 16 * * *'   # turno 2 · 17:23 (si porDia ≥ 3)
-    - cron: '13 9 * * *'    # turno 3 · 10:13: media mañana (si porDia ≥ 4)
-    - cron: '41 14 * * *'   # turno 4 · 15:41: sobremesa (si porDia ≥ 5)
-    - cron: '19 21 * * *'   # turno 5 · 22:19: antes de dormir (si porDia = 6; YouTube admite como mucho 6 subidas al día)
+    - cron: '52 12 * * *'   # turno 0 · respaldo 13:52 (hora de Madrid)
+    - cron: '22 20 * * *'   # turno 1 · respaldo 21:22
+    - cron: '58 16 * * *'   # turno 2 · respaldo 17:58 (si porDia ≥ 3)
+    - cron: '48 9 * * *'    # turno 3 · respaldo 10:48: media mañana (si porDia ≥ 4)
+    - cron: '16 15 * * *'   # turno 4 · respaldo 16:16: sobremesa (si porDia ≥ 5)
+    - cron: '54 21 * * *'   # turno 5 · respaldo 22:54: antes de dormir (si porDia = 6; YouTube admite como mucho 6 subidas al día)
   workflow_dispatch:
     inputs:
       turno: { description: 'Turno (0 a 5)', default: '0' }
@@ -36,11 +37,11 @@ jobs:
       - name: Turno
         run: |
           T="${{ github.event.inputs.turno || '0' }}"
-          [ "${{ github.event.schedule }}" = "47 19 * * *" ] && T=1
-          [ "${{ github.event.schedule }}" = "23 16 * * *" ] && T=2
-          [ "${{ github.event.schedule }}" = "13 9 * * *" ] && T=3
-          [ "${{ github.event.schedule }}" = "41 14 * * *" ] && T=4
-          [ "${{ github.event.schedule }}" = "19 21 * * *" ] && T=5
+          [ "${{ github.event.schedule }}" = "22 20 * * *" ] && T=1
+          [ "${{ github.event.schedule }}" = "58 16 * * *" ] && T=2
+          [ "${{ github.event.schedule }}" = "48 9 * * *" ] && T=3
+          [ "${{ github.event.schedule }}" = "16 15 * * *" ] && T=4
+          [ "${{ github.event.schedule }}" = "54 21 * * *" ] && T=5
           echo "TURNO=$T" >> "$GITHUB_ENV"
       - name: Hacer y publicar el reel
         env:

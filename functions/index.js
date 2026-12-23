@@ -1137,6 +1137,9 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   const id = `${hoyMadrid()}-${turno}`
   const ya = await db.doc(`videos/${id}`).get()
   if (ya.exists && ya.data().estado === 'publicado') { res.status(204).end(); return }
+  // Si ese turno ya se está fabricando (lo lanzó Firebase y ahora llega el respaldo de GitHub), no se hace dos veces
+  const enCurso = ya.exists && ['guion', 'subido', 'listo'].includes(ya.data().estado) && Date.now() - (ya.data().creado?.toMillis?.() ?? 0) < 40 * 60e3
+  if (enCurso && !req.body?.forzar) { res.status(204).end(); return }
   // Historial (para no repetir), precios publicados y los de las últimas 48 h
   const hist = (await db.collection('videos').orderBy('creado', 'desc').limit(250).get()).docs.map(d => d.data()).filter(h => h.clave)
   const rendimiento = rendimientoPorTipo(hist)
@@ -1781,3 +1784,27 @@ ${n >= 3 ? `<p class="m">${eur(Math.round(pc(0.5)))}</p><p class="r">Lo normal. 
 <div class="c" style="margin-top:10px;flex-wrap:wrap"><span class="s">${n} precios reales · ${o.filter(x => x.pg).length} facturas publicadas · ${new Date().toLocaleDateString('es-ES', { month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' })}</span><a class="p" href="${enlace}" target="_blank" rel="noopener">Comprueba tu presupuesto →</a></div>
 </body></html>`)
 })
+
+// ---------- Lanzar los vídeos a su hora ----------
+// Las tareas programadas de GitHub llegan con horas de retraso (o no llegan). Firebase (Cloud Scheduler) es puntual:
+// a cada hora pide a GitHub que fabrique el vídeo de ese turno. Los horarios de GitHub quedan de respaldo, más tarde.
+const GITHUB_REELS = defineSecret('GITHUB_REELS_TOKEN') // token de GitHub con permiso Actions: lectura y escritura en el repositorio
+async function lanzarReel(turno) {
+  const db = getFirestore(), cfg = (await db.doc('config/videos').get()).data() || {}
+  const porDia = Number.isFinite(Number(cfg.porDia)) ? Number(cfg.porDia) : VIDEOS_POR_DIA
+  if (cfg.pausa || turno >= porDia) return
+  const r = await fetch('https://api.github.com/repos/Rubenji9/PrecioPagado/actions/workflows/reels.yml/dispatches', {
+    method: 'POST', headers: { Authorization: `Bearer ${GITHUB_REELS.value()}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'preciopagado' },
+    body: JSON.stringify({ ref: 'main', inputs: { turno: String(turno) } }),
+  })
+  if (r.ok) return
+  console.error('No se pudo lanzar el vídeo', turno, r.status, await r.text())
+  const admin = ADMINS.value().split(',').map(x => x.trim()).filter(Boolean)[0]
+  if (admin && [401, 403, 404].includes(r.status)) await enviarEmail(CORREO.value(), admin, 'Los vídeos no se han podido lanzar', plantillaEmail({ titulo: 'GitHub no acepta el token de los vídeos', texto: `Firebase intentó lanzar el vídeo del turno ${turno} y GitHub respondió ${r.status}. Seguramente el token ha caducado o no tiene permiso de Actions. Genera uno nuevo y guárdalo con <b>firebase functions:secrets:set GITHUB_REELS_TOKEN</b>. Mientras, los horarios de respaldo de GitHub siguen funcionando.`, boton: 'Abrir GitHub', enlace: 'https://github.com/settings/personal-access-tokens', motivo: 'Aviso interno para quien administra Precio Pagado.' })).catch(() => {})
+}
+export const lanzarReel0 = onSchedule({ schedule: '17 13 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(0))
+export const lanzarReel1 = onSchedule({ schedule: '47 20 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(1))
+export const lanzarReel2 = onSchedule({ schedule: '23 17 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(2))
+export const lanzarReel3 = onSchedule({ schedule: '13 10 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(3))
+export const lanzarReel4 = onSchedule({ schedule: '41 15 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(4))
+export const lanzarReel5 = onSchedule({ schedule: '19 22 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(5))
