@@ -9,6 +9,7 @@ const FIJAS: Record<string, [string, string]> = {
   '': [`¿Te están cobrando de más? | ${MARCA}`, BASE],
   comprobar: [`Comprobar un presupuesto | ${MARCA}`, 'Escribe qué te van a hacer y cuánto te piden y te decimos si es buen precio, lo habitual o caro, comparado con lo que paga la gente.'],
   'lo-que-viene': [`Lo que viene: vota las próximas funciones | ${MARCA}`, 'Seguros, comisiones del banco, la luz, el móvil… Vota lo que quieres poder comparar y lo construimos en ese orden.'],
+  indice: [`Índice Precio Pagado: lo que se paga cada mes | ${MARCA}`, 'Cada mes, lo que de verdad cuesta lo que más se busca en España, qué sube, qué baja y el precio más llamativo, con facturas reales. Suscríbete gratis.'],
   'mis-facturas': [`Tus aportaciones | ${MARCA}`, 'Las facturas que has subido, en qué punto está cada una y a cuánta gente has ayudado.'],
   subir: [`Sube tu factura | ${MARCA}`, 'Sube tu factura y ayuda a que la siguiente persona sepa si le cobran de más. La leemos por ti y nunca publicamos tus datos.'],
   'como-funciona': [`Cómo funciona | ${MARCA}`, 'Juntamos lo que la gente paga de verdad, cada precio con su fuente, para que sepas si un presupuesto es normal antes de aceptarlo.'],
@@ -30,14 +31,15 @@ function meta(sel: string, crear: () => HTMLElement, attr: string, valor: string
 // Páginas que no deben salir en Google: las privadas (tu factura, darte de baja) y las que no existen
 export function ponerCabecera(h: string, existe = true) {
   let [t, d] = FIJAS[h] ?? FIJAS['']
-  const privada = !existe || /^(mi-factura|baja)\//.test(h) || h === 'mis-facturas'
+  const privada = !existe || /^(mi-factura|baja|boletin)\//.test(h) || h === 'mis-facturas'
   if (!existe) [t, d] = [`Página no encontrada | ${MARCA}`, BASE]
   let rb = document.querySelector<HTMLMetaElement>('meta[name="robots"]')
   if (privada) { if (!rb) { rb = document.createElement('meta'); rb.name = 'robots'; document.head.appendChild(rb) } rb.content = 'noindex' } else rb?.remove()
   const sec = SECTORES.find(x => x.k === h), tr = TRABAJOS.find(x => x.k === h)
   if (sec) [t, d] = [`Precios de ${sec.nombre.toLowerCase()}: lo que paga la gente | ${MARCA}`, `Cuánto se paga de verdad en ${sec.nombre.toLowerCase()} (${sec.ejemplo.toLowerCase()}). Precios reales, cada uno con su fuente.`]
   if (tr) [t, d] = [`${tr.nombre}: cuánto se paga en el taller | ${MARCA}`, `Lo que paga la gente por ${tr.nombre.toLowerCase()} en talleres de España: precio habitual, rango y cada caso con su fuente.`]
-  if (h.includes('/') && !h.startsWith('c=')) {
+  if (/^indice\/(\d{4})-(\d{2})$/.test(h)) { const [, a, m] = /^indice\/(\d{4})-(\d{2})$/.exec(h)!; const mes = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][+m - 1]; [t, d] = [`Índice Precio Pagado de ${mes} de ${a} | ${MARCA}`, `Lo que se pagó en ${mes} de ${a}: la cesta de precios, lo más buscado y el precio del mes, con facturas reales.`] }
+  if (h.includes('/') && !h.startsWith('c=') && !h.startsWith('indice/')) {
     const [a, b] = h.split('/'), sc = SECTORES.find(x => x.k === a), op = OPCIONES.find(o => o.sector === a && o.k === b)
     if (sc && op) [t, d] = [`${op.nombre}: cuánto se paga | ${sc.nombre} | ${MARCA}`, `Lo que paga la gente por ${op.nombre.toLowerCase()}: precio habitual, rango y cada caso con su fuente.`]
   }

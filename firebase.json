@@ -22,12 +22,12 @@
             "value": "strict-origin-when-cross-origin"
           },
           {
-            "key": "X-Frame-Options",
-            "value": "SAMEORIGIN"
-          },
-          {
             "key": "Permissions-Policy",
             "value": "camera=(self), microphone=(), geolocation=(), payment=()"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "SAMEORIGIN"
           }
         ]
       },
@@ -74,6 +74,15 @@
             "value": "no-store"
           }
         ]
+      },
+      {
+        "source": "/insertar/**",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "frame-ancestors *"
+          }
+        ]
       }
     ],
     "rewrites": [
@@ -92,6 +101,13 @@
         "source": "/og/**",
         "function": {
           "functionId": "imagen",
+          "region": "europe-west1"
+        }
+      },
+      {
+        "source": "/insertar/**",
+        "function": {
+          "functionId": "insertar",
           "region": "europe-west1"
         }
       },

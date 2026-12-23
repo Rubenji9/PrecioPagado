@@ -258,3 +258,24 @@ export async function votarIdea(idea: string, quitar = false): Promise<number> {
 export async function sugerirIdea(texto: string): Promise<void> {
   await httpsCallable(getFunctions(app(), 'europe-west1'), 'sugerirIdea')({ texto })
 }
+
+// ---------- Índice Precio Pagado mensual y boletín ----------
+export type FilaCesta = { c: string; nombre: string; sector: string; med: number; p25: number; p75: number; n: number; variacion: number | null }
+export type Indice = {
+  id: string; anio: number; mes: number; etiqueta: string; titulo: string; entradilla: string; destacados: { titulo: string; texto: string }[]
+  totales: { precios: number; trabajos: number; facturas: number; nuevos: number; consultas: number }
+  cesta: FilaCesta[]
+  buscados: { c: string; nombre: string; sector: string; consultas: number; med: number; p25: number; p75: number }[]
+  extremo: { c: string; nombre: string; sector: string; min: number; max: number; med: number; n: number; veces: number } | null
+  precioMes: { c: string; nombre: string; sector: string; precio: number; med: number; p25: number; p75: number; provincia: string; tono: 'barato' | 'normal' | 'caro' } | null
+}
+export async function leerIndices(): Promise<Indice[]> {
+  const r = await getDocs(collection(getFirestore(app()), 'indices'))
+  return r.docs.map(d => d.data() as Indice & { publicado?: boolean }).filter(x => x.publicado !== false).sort((a, b) => b.id.localeCompare(a.id))
+}
+export async function suscribirBoletin(email: string): Promise<{ ok: boolean; ya?: boolean }> {
+  return (await httpsCallable<{ email: string }, { ok: boolean; ya?: boolean }>(getFunctions(app(), 'europe-west1'), 'suscribirBoletin')({ email: email.trim() })).data
+}
+export async function gestionarBoletin(clave: string, accion: 'confirmar' | 'baja'): Promise<string> {
+  return (await httpsCallable<{ clave: string; accion: string }, { estado: string }>(getFunctions(app(), 'europe-west1'), 'gestionarBoletin')({ clave, accion })).data.estado
+}

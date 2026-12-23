@@ -27,6 +27,11 @@ service cloud.firestore {
         && request.resource.data.creado == request.time;
     }
     // Votos de «Lo que viene»: los totales se leen desde la web; solo el servidor los escribe
+    // Índice mensual: público (lo escribe solo el servidor)
+    match /indices/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
     match /ideas/{id} {
       allow read: if true;
       allow write: if false;

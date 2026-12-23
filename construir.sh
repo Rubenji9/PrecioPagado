@@ -49,7 +49,7 @@ trabajos = re.findall(r"\{ k: '([a-z]+)'", d[i:j])
 import json, collections
 ref = json.load(open('functions/referencias.json'))
 fichas = [k for k, v in ref['valores'].items() if not k.startswith('talleres/') and len(v) >= 2 and (seg or not k.startswith('seguros/'))]
-rutas = [('', '1.0'), ('subir', '0.9'), ('mapa', '0.3'), ('lo-que-viene', '0.5')] + ([('seguro-dental', '0.7')] if seg else []) + [(s, '0.8') for s in sectores] + [(t, '0.7') for t in trabajos] + [(x, '0.6') for x in sorted(fichas)] + [(x, '0.2') for x in ('aviso-legal', 'privacidad', 'cookies')]
+rutas = [('', '1.0'), ('subir', '0.9'), ('mapa', '0.3'), ('lo-que-viene', '0.5'), ('indice', '0.8')] + ([('seguro-dental', '0.7')] if seg else []) + [(s, '0.8') for s in sectores] + [(t, '0.7') for t in trabajos] + [(x, '0.6') for x in sorted(fichas)] + [(x, '0.2') for x in ('aviso-legal', 'privacidad', 'cookies')]
 hoy = datetime.date.today().isoformat()
 xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITIO}/{r}</loc><lastmod>{hoy}</lastmod><priority>{p}</priority></url>\n' for r, p in rutas) + '</urlset>\n'
 open('publico/sitemap.xml', 'w').write(xml)

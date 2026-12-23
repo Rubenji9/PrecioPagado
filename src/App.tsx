@@ -17,6 +17,7 @@ import { BANCO_ACTIVO } from '@/lib/banco'
 import { SEGUROS_ACTIVO } from '@/lib/datos'
 const previa = typeof location !== 'undefined' && (location.protocol !== 'https:' || /claude|usercontent/.test(location.hostname))
 import { MiFactura } from '@/components/pp/MiFactura'
+import { Indice, BoletinEnlace } from '@/components/pp/Indice'
 import { Baja } from '@/components/pp/Baja'
 import { MapaEspana } from '@/components/pp/MapaEspana'
 import { SeguroDental } from '@/components/pp/SeguroDental'
@@ -92,13 +93,13 @@ export default function App() {
   // Título, descripción y dirección canónica de cada página (lo que ve Google y lo que sale en la pestaña)
   // ¿Existe esta dirección? Si no, página 404 (y que Google no la indexe)
   const secH = h.split('/')[0]
-  const existeH = h === '' || h === 'comprobar' || h.startsWith('c=') || !!ANCLAS[h] || TRABAJOS.some(t => t.k === h) || secH === 'talleres' || !!FUENTES[secH] || !!LEGALES[h] || ['mapa', 'seguro-dental', 'subir', 'banco', 'mis-facturas', 'lo-que-viene'].includes(h) || (h === 'ejemplo-factura' && previa) || /^(baja|mi-factura)\/[\w-]+$/.test(h)
+  const existeH = h === '' || h === 'comprobar' || h.startsWith('c=') || !!ANCLAS[h] || TRABAJOS.some(t => t.k === h) || secH === 'talleres' || !!FUENTES[secH] || !!LEGALES[h] || ['mapa', 'seguro-dental', 'subir', 'banco', 'mis-facturas', 'lo-que-viene'].includes(h) || (h === 'ejemplo-factura' && previa) || /^(baja|mi-factura)\/[\w-]+$/.test(h) || h === 'indice' || /^indice\/\d{4}-\d{2}$/.test(h) || /^boletin\/(confirmar|baja)\/[\w.]+$/.test(h)
   useEffect(() => { ponerCabecera(h, existeH); paginaVista() }, [h, existeH])
   useEffect(() => { iniciarAnalitica() }, [])
   useEffect(() => {
     if (ANCLAS[h]) irASeccion(ANCLAS[h])
     // «Comprobar» lleva al buscador principal del inicio y lo deja listo para escribir
-    if (LEGALES[h] || h === '' || h === 'mapa' || h === 'seguro-dental' || h === 'seguros' || h === 'banco' || h === 'lo-que-viene') scrollTo({ top: 0 })
+    if (LEGALES[h] || h === '' || h.startsWith('indice') || h.startsWith('boletin/') || h === 'mapa' || h === 'seguro-dental' || h === 'seguros' || h === 'banco' || h === 'lo-que-viene') scrollTo({ top: 0 })
     if (h === 'comprobar') setTimeout(() => { scrollTo({ top: 0, behavior: 'smooth' }); dispatchEvent(new Event('pp-comprobar')) }, 60)
   }, [h])
   // Enlace compartido de un resultado: se abre la portada con ese resultado
@@ -112,7 +113,7 @@ export default function App() {
     <div className="min-h-screen bg-suave">
       <Nav ruta={h} />
       <div key={datos} className="contents">
-      {!SEGUROS_ACTIVO && (h === 'seguros' || h === 'seguro-dental' || h.startsWith('seguros/') || h.startsWith('c=seguros')) ? <LoQueViene destacar="seguros" /> : h === 'seguros' ? <Seguros /> : h === 'banco' ? (BANCO_ACTIVO ? <Banco /> : <LoQueViene destacar="banco" />) : h === 'lo-que-viene' ? <LoQueViene /> : h === 'mapa' ? <MapaEspana /> : h === 'seguro-dental' ? <SeguroDental /> : h.startsWith('baja/') ? <Baja key={h} id={h.slice(5)} /> : h === 'mis-facturas' ? <MisFacturas /> : h === 'ejemplo-factura' && previa ? <EjemploFacturaReal /> : h.startsWith('mi-factura/') ? <MiFactura key={h} id={h.slice(11)} /> : trabajo ? <Trabajo key={h} k={h} /> : h === 'subir' ? <Subir /> : esSector ? <PaginaSector key={sec} k={sec} t={sub || undefined} /> : LEGALES[h] ? (() => { const L = LEGALES[h]; return <L /> })() : existeH ? <Inicio /> : <NoEncontrada />}
+      {!SEGUROS_ACTIVO && (h === 'seguros' || h === 'seguro-dental' || h.startsWith('seguros/') || h.startsWith('c=seguros')) ? <LoQueViene destacar="seguros" /> : h === 'seguros' ? <Seguros /> : h === 'banco' ? (BANCO_ACTIVO ? <Banco /> : <LoQueViene destacar="banco" />) : h === 'lo-que-viene' ? <LoQueViene /> : h === 'mapa' ? <MapaEspana /> : h === 'seguro-dental' ? <SeguroDental /> : h === 'indice' || /^indice\/\d{4}-\d{2}$/.test(h) ? <Indice key={h} id={h.slice(7) || undefined} /> : /^boletin\/(confirmar|baja)\//.test(h) ? <BoletinEnlace key={h} accion={h.split('/')[1] as 'confirmar' | 'baja'} clave={h.split('/')[2]} /> : h.startsWith('baja/') ? <Baja key={h} id={h.slice(5)} /> : h === 'mis-facturas' ? <MisFacturas /> : h === 'ejemplo-factura' && previa ? <EjemploFacturaReal /> : h.startsWith('mi-factura/') ? <MiFactura key={h} id={h.slice(11)} /> : trabajo ? <Trabajo key={h} k={h} /> : h === 'subir' ? <Subir /> : esSector ? <PaginaSector key={sec} k={sec} t={sub || undefined} /> : LEGALES[h] ? (() => { const L = LEGALES[h]; return <L /> })() : existeH ? <Inicio /> : <NoEncontrada />}
       </div>
       <Pie />
       <Compartido />

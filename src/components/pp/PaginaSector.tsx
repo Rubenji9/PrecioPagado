@@ -3,6 +3,7 @@
 // hoja que sube desde abajo en el móvil). Cada trabajo tiene su dirección: /dentistas/empaste.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { BotonInsertar } from '@/components/pp/Insertar'
 import { ArrowRight, Check, ChevronDown, ExternalLink, FileUp, Map as MapaIcono, Share2, X, CircleHelp } from 'lucide-react'
 import { fichas, resumenSector, sectoresConPagina, numero, type Ficha } from '@/lib/catalogo'
 import { FUENTES } from '@/lib/fuentes'
@@ -263,6 +264,7 @@ function Detalle({ f, enHoja }: { f: Ficha; enHoja?: boolean }) {
         <button onClick={compartir} className="pildora h-10 gap-2 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-suave">{copiado ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}{copiado ? 'Enlace copiado' : 'Compartir'}</button>
         {f.sector === 'talleres' && <button onClick={() => ir(f.k)} className="pildora h-10 gap-2 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-suave">Ver la página completa<ArrowRight className="h-4 w-4" /></button>}
         <button onClick={() => ir('subir')} className="pildora h-10 gap-2 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-suave"><FileUp className="h-4 w-4" />¿Lo has pagado? Súbelo</button>
+        {f.total >= 3 && <BotonInsertar sector={f.sector} k={f.k} nombre={f.nombre} />}
       </div>
       {res !== undefined && <Resultado a={f.a} precio={res} setPrecio={setRes} cerrar={() => setRes(undefined)} />}
     </article>

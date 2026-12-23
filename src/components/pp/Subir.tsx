@@ -10,7 +10,7 @@ import { SeguirFactura } from './Seguimiento'
 import { useBorrador, hayBorrador, borrarBorrador } from '@/lib/borrador'
 import { facturaPendiente } from '@/lib/comprobar'
 import { precioComparable } from '@/lib/fuentes'
-import { FileUp, X, Check, FileText, ArrowLeft, Plus, Trash2, Pencil, SquarePlus } from 'lucide-react'
+import { FileUp, X, Check, FileText, ArrowLeft, Plus, Trash2, Pencil, SquarePlus, Mail } from 'lucide-react'
 import { TRABAJOS, SECTORES, SEGUROS_ACTIVO, eur } from '@/lib/datos'
 import { ICONOS_SECTOR, ir } from './comun'
 import { cn } from '@/lib/utils'
@@ -366,6 +366,10 @@ export function Subir() {
                   <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={e => elegir(e.target.files?.[0] ?? null)} />
                 </label>
                 <p className="text-center text-[14.5px] text-[#6b6455]">¿No la tienes a mano? <button type="button" onClick={() => setAMano(true)} className="font-medium text-azul underline underline-offset-4">Escríbelo tú</button></p>
+                <a href="mailto:hola@preciopagado.es?subject=Mi%20factura&body=Adjunto%20mi%20factura." className="flex items-center gap-3 rounded-[18px] bg-suave px-4 py-3.5 text-left text-[14.5px] ring-1 ring-[#eadfce] hover:ring-azul/30">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white"><Mail className="h-5 w-5" /></span>
+                  <span><b className="block text-azul">¿La tienes en el correo? Reenvíala</b><span className="text-[#6b6455]">a <b>hola@preciopagado.es</b> con la factura adjunta. Te contestamos con el resultado.</span></span>
+                </a>
                 <ul className="grid gap-2 border-t border-[#efe6d8] pt-5 text-[14px] leading-snug text-[#5f594d] sm:grid-cols-3">
                   <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4f7d63]" />Tu factura nunca se publica, solo el precio de cada trabajo.</li>
                   <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4f7d63]" />Ni tu nombre, ni tu matrícula, ni el negocio.</li>

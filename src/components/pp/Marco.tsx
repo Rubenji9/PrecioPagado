@@ -235,6 +235,7 @@ export function Pie() {
             <li><a className={enl} href={correoCorreccion()}>¿Ves un error? Escríbenos</a></li>
             <li><a className={enl} href={url('precios')}>Todos los precios</a></li>
             <li><a className={enl} href={url('como-funciona')}>Cómo funciona</a></li>
+            <li><a className={enl} href={url('indice')}>Índice mensual de precios</a></li>
             {SEGUROS_ACTIVO && <li><a className={enl} href={url('seguros')}>¿Te han subido el seguro?</a></li>}
             {BANCO_ACTIVO && <li><a className={enl} href={url('banco')}>¿Cuánto te cobra tu banco?</a></li>}
             <li><a className={enl} href={url('lo-que-viene')}>Lo que viene: vota</a></li>

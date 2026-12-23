@@ -4,6 +4,7 @@
 //                en la colección pública "precios". Si algo no cuadra, lo deja en revisión.
 import { onCall, onRequest, HttpsError } from 'firebase-functions/v2/https'
 import { pintar } from './imagen.js'
+import { calcularIndice, hechosIndice, inventaNumerosIndice, herramientaIndice, promptIndice, textosBase, bloqueIndice } from './indice.js'
 import { elegirTemas, esqueleto, guionBase, herramientaGuion, promptGuion, inventaNumeros, rendimientoPorTipo, serieDe, resumenTema } from './videos.js'
 import { correo, bloquePrecio, bloquePasos, bloqueTicket, bloqueFacturas, bloqueTres, bloqueNota, eur } from './correos.js'
 import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/firestore'
@@ -1106,6 +1107,8 @@ export const limpiar = onSchedule({ schedule: 'every day 04:00', timeZone: 'Euro
   for (const d of lecturas.docs) { const c = d.data().creado?.toDate?.().getTime?.() ?? 0; if (await caduca(d.id, c)) await d.ref.delete() }
   const borrar = async q => { for (;;) { const r = await q.limit(400).get(); if (r.empty) break; const b = db.batch(); r.docs.forEach(d => b.delete(d.ref)); await b.commit(); if (r.size < 400) break } }
   await borrar(db.collection('limites').where('caduca', '<', new Date()))
+  await borrar(db.collection('boletin').where('caduca', '<', new Date()))
+  await borrar(db.collection('correos').where('caduca', '<', new Date()))
   await borrar(db.collection('avisos').where('creado', '<', new Date(ahora - 730 * DIA)))
   await borrar(db.collection('sugerencias').where('creado', '<', new Date(ahora - 365 * DIA)))
   await borrar(db.collection('alertas').where('creado', '<', new Date(ahora - 730 * DIA)))
@@ -1642,4 +1645,139 @@ export const procesarCorreo = onDocumentCreated({ document: 'correos/{id}', regi
     })).catch(err => console.warn('Sin respuesta por email', err.message))
     await fin('hecho', { facturas: ok.length, adjuntos: resultados.length })
   } catch (err) { console.error('correoEntrante', err); await fin('error', { error: String(err.message).slice(0, 200) }) }
+})
+
+// ---------- Índice Precio Pagado mensual y boletín ----------
+// El día 1 de cada mes a las 9:05 se calcula el índice del mes anterior, la IA escribe los textos, se publica
+// en /indice y se manda a quien está suscrito (con confirmación por email y baja con un clic).
+async function generarIndice(db, anio, mes) {
+  const desde = new Date(Date.UTC(anio, mes - 1, 1)), hasta = new Date(Date.UTC(anio, mes, 1))
+  const publicados = (await db.collection('precios').get()).docs.map(d => { const x = d.data(); return { sector: x.sector, clave: x.clave, precio: Number(x.precio), provincia: x.provincia || '', envio: d.id.split('_')[0], creadoMs: x.creado?.toMillis?.() ?? 0 } })
+  const busquedas = {}
+  ;(await db.collection('eventos').where('t', '>=', desde).where('t', '<', hasta).limit(30000).get()).forEach(d => { const x = d.data(); if (x.tipo === 'comprobar' && x.sector && x.k) busquedas[`${x.sector}/${x.k}`] = (busquedas[`${x.sector}/${x.k}`] ?? 0) + 1 })
+  const cfg = (await db.doc('config/indice').get()).data() || {}
+  const prevId = mes === 1 ? `${anio - 1}-12` : `${anio}-${String(mes - 1).padStart(2, '0')}`
+  const prev = (await db.doc(`indices/${prevId}`).get()).data()
+  const x = calcularIndice({ anio, mes, valores: REF.valores, publicados, busquedas, nombres: REF.nombres, sectores: REF.sectores, provincias: REF.provincias, cestaAnterior: Object.fromEntries((prev?.cesta ?? []).map(r => [r.c, r.med])), cesta: cfg.cesta })
+  if (!cfg.cesta?.length) await db.doc('config/indice').set({ cesta: x.cestaClaves }, { merge: true })
+  let textos = null
+  try {
+    await gastoIA(db)
+    const r = await new Anthropic({ apiKey: CLAVE.value() }).messages.create({ model: MODELO, max_tokens: 1200, tools: [herramientaIndice], tool_choice: { type: 'tool', name: 'indice' }, messages: [{ role: 'user', content: promptIndice(x) }] })
+    const t = r.content.find(c => c.type === 'tool_use')?.input
+    const todos = t ? [t.titulo, t.entradilla, ...(t.destacados ?? []).flatMap(d => [d.titulo, d.texto])] : []
+    if (t && t.destacados?.length === 3 && !inventaNumerosIndice(todos, x) && !tieneDatosPersonales(todos.join(' '))) textos = { titulo: String(t.titulo).slice(0, 100), entradilla: String(t.entradilla).slice(0, 300), destacados: t.destacados.map(d => ({ titulo: String(d.titulo).slice(0, 80), texto: String(d.texto).slice(0, 340) })) }
+    else console.warn('Textos del índice descartados (cifras o formato); se usan los de respaldo')
+  } catch (err) { console.warn('Sin IA para el índice:', err.message) }
+  const doc = { ...x, ...(textos || textosBase(x)), ia: !!textos, publicado: true, generado: FieldValue.serverTimestamp() }
+  delete doc.cestaClaves
+  await db.doc(`indices/${x.id}`).set(doc)
+  return { ...doc, generado: new Date().toISOString() }
+}
+
+async function enviarBoletin(db, x) {
+  const subs = (await db.collection('boletin').where('confirmado', '==', true).get()).docs
+  let enviados = 0
+  for (let i = 0; i < subs.length; i += 90) {
+    const lote = subs.slice(i, i + 90).map(d => {
+      const s = d.data(), baja = `${SITIO}/boletin/baja/${d.id}.${s.token}`
+      return { from: REMITENTE, to: [s.email], subject: `📊 ${x.titulo}`, headers: { 'List-Unsubscribe': `<${baja}>`, }, html: plantillaEmail({
+        titulo: x.titulo, previo: x.entradilla, texto: escapar(x.entradilla),
+        bloque: bloqueIndice(x) + x.destacados.map(d => `<p style="margin:18px 0 0;font-size:15px;line-height:1.55;color:#4a4538"><b style="color:#1F2A48">${escapar(d.titulo)}</b><br>${escapar(d.texto)}</p>`).join(''),
+        boton: 'Ver el índice completo', enlace: `${SITIO}/indice/${x.id}`, baja, motivo: 'Recibes este email porque te suscribiste al Índice Precio Pagado.',
+      }) }
+    })
+    if (!/^re_/.test(CORREO.value() || '')) break
+    const r = await fetch('https://api.resend.com/emails/batch', { method: 'POST', headers: { Authorization: `Bearer ${CORREO.value()}`, 'Content-Type': 'application/json' }, body: JSON.stringify(lote) })
+    if (r.ok) enviados += lote.length; else console.error('Boletín', r.status, await r.text())
+  }
+  await db.doc(`indices/${x.id}`).set({ enviados, enviado: FieldValue.serverTimestamp() }, { merge: true })
+  return enviados
+}
+
+export const indiceMensual = onSchedule({ schedule: '5 9 1 * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [CLAVE, CORREO], timeoutSeconds: 540, memory: '1GiB' }, async () => {
+  const db = getFirestore(), h = new Date(), anio = h.getMonth() === 0 ? h.getFullYear() - 1 : h.getFullYear(), mes = h.getMonth() === 0 ? 12 : h.getMonth()
+  const x = await generarIndice(db, anio, mes)
+  await enviarBoletin(db, x)
+})
+
+// Panel: generar el índice del mes en curso (para verlo antes) y, si se quiere, mandarlo a los suscriptores
+export const panelIndice = onCall({ region: REGION, secrets: [CLAVE, CORREO], timeoutSeconds: 540, memory: '1GiB', maxInstances: 1 }, async req => {
+  soloAdmin(req)
+  const db = getFirestore(), suscriptores = (await db.collection('boletin').where('confirmado', '==', true).count().get()).data().count
+  const pendientes = (await db.collection('boletin').where('confirmado', '==', false).count().get()).data().count
+  if (req.data?.accion === 'generar') {
+    const h = new Date(), x = await generarIndice(db, h.getFullYear(), h.getMonth() + 1)
+    const enviados = req.data?.enviar ? await enviarBoletin(db, x) : 0
+    return { suscriptores, pendientes, id: x.id, titulo: x.titulo, enviados }
+  }
+  const u = (await db.collection('indices').orderBy('generado', 'desc').limit(1).get()).docs[0]?.data()
+  return { suscriptores, pendientes, id: u?.id || null, titulo: u?.titulo || null, enviados: u?.enviados ?? null }
+})
+
+export const suscribirBoletin = onCall({ region: REGION, secrets: [CORREO], maxInstances: 5 }, async req => {
+  const email = String(req.data?.email || '').trim().toLowerCase()
+  if (!emailBueno(email)) throw new HttpsError('invalid-argument', 'Revisa el email')
+  const db = getFirestore()
+  await limitePorIp(db, req, 'bol', 5)
+  const h = huellaEmail(email), ya = await db.collection('boletin').where('h', '==', h).limit(1).get()
+  if (!ya.empty && ya.docs[0].data().confirmado) return { ok: true, ya: true }
+  const ref = ya.empty ? db.collection('boletin').doc() : ya.docs[0].ref, token = randomUUID().replace(/-/g, '').slice(0, 24)
+  await ref.set({ email, h, token, confirmado: false, creado: FieldValue.serverTimestamp(), caduca: new Date(Date.now() + 7 * DIA) })
+  await enviarEmail(CORREO.value(), email, 'Confirma tu suscripción al Índice Precio Pagado', plantillaEmail({
+    titulo: 'Confirma tu suscripción', previo: 'Un clic y listo: un email al mes, nada más',
+    texto: 'Cada mes te mandaremos el Índice Precio Pagado: lo que de verdad paga la gente por los servicios más buscados, qué sube, qué baja y el precio más llamativo del mes. Un email al mes y te das de baja cuando quieras.',
+    boton: 'Sí, quiero recibirlo', enlace: `${SITIO}/boletin/confirmar/${ref.id}.${token}`,
+    motivo: 'Alguien ha pedido el boletín con este email en Precio Pagado. Si no has sido tú, ignora este mensaje y no te escribiremos.',
+  }))
+  return { ok: true }
+})
+export const gestionarBoletin = onCall({ region: REGION, maxInstances: 5 }, async req => {
+  const [id, token] = String(req.data?.clave || '').split('.'), accion = req.data?.accion
+  if (!/^[A-Za-z0-9]{15,40}$/.test(id || '') || !/^[a-f0-9]{24}$/.test(token || '') || !['confirmar', 'baja'].includes(accion)) throw new HttpsError('invalid-argument', 'Enlace no válido')
+  const ref = getFirestore().doc(`boletin/${id}`), d = await ref.get()
+  if (!d.exists || d.data().token !== token) return { estado: accion === 'baja' ? 'baja' : 'caducado' }
+  if (accion === 'baja') { await ref.delete(); return { estado: 'baja' } }
+  await ref.update({ confirmado: true, confirmadoEn: FieldValue.serverTimestamp(), caduca: FieldValue.delete() })
+  return { estado: 'confirmado' }
+})
+
+// ---------- Gráfico para insertar en otras webs ----------
+// /insertar/{sector}/{trabajo}: una tarjeta ligera (HTML + SVG, sin fuentes ni scripts externos) con lo que paga
+// la gente y un enlace a la ficha. Se puede meter en un iframe desde cualquier web. ?tema=oscuro para fondo oscuro.
+export const insertar = onRequest({ region: REGION, maxInstances: 10, memory: '256MiB' }, async (req, res) => {
+  const [, , sector, k] = req.path.split('/')
+  const c = `${sector}/${k}`, nombre = sector === 'talleres' ? (REF.nombres?.talleres?.[k] || CATEGORIAS_TALLER[k]) : REF.nombres?.[sector]?.[k]
+  if (!/^[a-z_]+$/.test(sector || '') || !/^[a-z0-9_]+$/.test(k || '') || !nombre || sector === 'seguros') { res.status(404).type('html').send('<p style="font-family:sans-serif">Este gráfico no existe.</p>'); return }
+  const db = getFirestore()
+  const vs = [...(REF.valores[c] ?? []).map(v => ({ v, pg: false }))]
+  ;(await db.collection('precios').where('sector', '==', sector).where('clave', '==', k).limit(500).get()).forEach(d => { const v = Number(d.data().precio); if (v > 0) vs.push({ v, pg: true }) })
+  const o = vs.filter(x => x.v > 0).sort((a, b) => a.v - b.v), n = o.length
+  const pc = q => o[Math.min(n - 1, Math.max(0, Math.round(q * (n - 1))))]?.v ?? 0
+  const oscuro = req.query.tema === 'oscuro', sec = REF.sectores?.[sector] || sector
+  const T = oscuro ? { fondo: '#131a2e', texto: '#F6F0E6', suave: 'rgba(246,240,230,.62)', linea: 'rgba(255,255,255,.12)', punto: '#F6F0E6', caja: 'rgba(255,255,255,.06)' } : { fondo: '#FBF7F0', texto: '#1F2A48', suave: '#6b6455', linea: '#E7DDCB', punto: '#1F2A48', caja: '#ffffff' }
+  const enlace = `${SITIO}/${sector === 'talleres' ? k : `${sector}/${k}`}?utm_source=insertar&utm_medium=grafico`
+  let svg = ''
+  if (n >= 3) {
+    const lo = o[0].v * 0.9, hi = o[n - 1].v * 1.05, X = v => 16 + (v - lo) / (hi - lo || 1) * 568
+    svg = `<svg viewBox="0 0 600 96" width="100%" role="img" aria-label="Precios de ${escapar(nombre)}: de ${eur(o[0].v)} a ${eur(o[n - 1].v)}">
+      <rect x="16" y="62" width="568" height="6" rx="3" fill="${T.linea}"/>
+      <rect x="${X(pc(0.25)).toFixed(1)}" y="57" width="${Math.max(10, X(pc(0.75)) - X(pc(0.25))).toFixed(1)}" height="16" rx="8" fill="url(#g)"/>
+      <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#7fb08f"/><stop offset="1" stop-color="#F0A979"/></linearGradient></defs>
+      ${o.slice(0, 150).map((x, i) => `<circle cx="${X(x.v).toFixed(1)}" cy="${40 - (i % 3) * 13}" r="5.5" fill="${x.pg ? T.punto : 'none'}" stroke="${T.punto}" stroke-width="1.6" opacity=".85"/>`).join('')}
+      <text x="16" y="92" font-size="13" fill="${T.suave}">${eur(Math.round(o[0].v))}</text><text x="584" y="92" font-size="13" fill="${T.suave}" text-anchor="end">${eur(Math.round(o[n - 1].v))}</text>
+    </svg>`
+  }
+  const host = (() => { try { return new URL(req.get('referer') || '').hostname } catch { return '' } })()
+  if (host && !/preciopagado\.es$|localhost/.test(host)) db.doc(`inserciones/${host.replace(/[^\w.-]/g, '').slice(0, 100)}`).set({ n: FieldValue.increment(1), ultima: FieldValue.serverTimestamp(), ultimoTrabajo: c }, { merge: true }).catch(() => {})
+  res.set('Cache-Control', 'public, max-age=3600, s-maxage=21600').set('Content-Security-Policy', "frame-ancestors *; default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:").type('html').send(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapar(nombre)}: lo que paga la gente | Precio Pagado</title><meta name="robots" content="noindex">
+<style>*{box-sizing:border-box;margin:0}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:${T.fondo};color:${T.texto};padding:18px 20px}a{color:inherit}
+.c{display:flex;justify-content:space-between;align-items:center;gap:10px}.s{font-size:12.5px;color:${T.suave}}.t{font-size:19px;font-weight:700;margin-top:6px;letter-spacing:-.01em}.m{font-size:38px;font-weight:800;letter-spacing:-.03em;color:#E0874F;margin-top:8px;font-variant-numeric:tabular-nums}
+.r{font-size:14px;margin-top:2px}.p{display:inline-flex;align-items:center;gap:6px;background:${oscuro ? '#F0A979' : '#1F2A48'};color:${oscuro ? '#1F2A48' : '#fff'};text-decoration:none;font-weight:700;font-size:13.5px;padding:9px 14px;border-radius:999px;white-space:nowrap}
+.l{display:flex;align-items:center;gap:7px;text-decoration:none;font-weight:800;font-size:14px}.l img{width:20px;height:20px;border-radius:5px}</style></head><body>
+<div class="c"><a class="l" href="${SITIO}?utm_source=insertar" target="_blank" rel="noopener"><img src="/icono-192.png" alt="">precio pagado</a><span class="s">${escapar(sec)}</span></div>
+<p class="t">${escapar(nombre)}</p><p class="s" style="margin-top:2px">Lo que paga la gente de verdad</p>
+${n >= 3 ? `<p class="m">${eur(Math.round(pc(0.5)))}</p><p class="r">Lo normal. La mitad de la gente paga entre <b>${eur(Math.round(pc(0.25)))}</b> y <b>${eur(Math.round(pc(0.75)))}</b>.</p><div style="margin-top:10px">${svg}</div>` : `<p class="r" style="margin-top:10px">Aún hay pocos precios de este trabajo. Mira los que hay y añade el tuyo.</p>`}
+<div class="c" style="margin-top:10px;flex-wrap:wrap"><span class="s">${n} precios reales · ${o.filter(x => x.pg).length} facturas publicadas · ${new Date().toLocaleDateString('es-ES', { month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' })}</span><a class="p" href="${enlace}" target="_blank" rel="noopener">Comprueba tu presupuesto →</a></div>
+</body></html>`)
 })
