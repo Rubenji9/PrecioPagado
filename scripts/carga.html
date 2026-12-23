@@ -1,0 +1,30 @@
+<div id="pp-carga" aria-hidden="true"><style>
+#pp-carga{animation:ppc-fuera 0s linear 7s forwards;position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#F6F0E6;color:#1F2A48;font-family:Geist,system-ui,-apple-system,"Segoe UI",sans-serif;transition:clip-path .75s cubic-bezier(.76,0,.24,1) .05s;clip-path:inset(0 0 0 0 round 0)}
+#pp-carga::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#DCCDB4 1px,transparent 1px);background-size:22px 22px;-webkit-mask-image:radial-gradient(ellipse 60% 50% at 50% 45%,#000,transparent);mask-image:radial-gradient(ellipse 60% 50% at 50% 45%,#000,transparent);opacity:.8}
+#pp-carga .c{position:relative;display:flex;flex-direction:column;align-items:center;transition:transform .7s cubic-bezier(.76,0,.24,1),opacity .45s ease}
+#pp-carga svg.l{width:92px;height:92px;overflow:visible}
+#pp-carga .tag{transform-origin:12px 9px;animation:ppc-cae .9s cubic-bezier(.34,1.56,.64,1) both,ppc-mece 2.4s ease-in-out .9s infinite}
+#pp-carga .ok{stroke-dasharray:1;stroke-dashoffset:1;animation:ppc-traza .5s cubic-bezier(.65,0,.35,1) .55s forwards}
+#pp-carga .m{margin:18px 0 0;font-size:22px;font-weight:600;letter-spacing:-.03em;animation:ppc-sube .6s cubic-bezier(.16,1,.3,1) .25s both}
+#pp-carga .b{position:relative;width:180px;height:3px;margin-top:22px;border-radius:3px;background:#E7DCCB;overflow:hidden;animation:ppc-sube .6s cubic-bezier(.16,1,.3,1) .35s both}
+#pp-carga .b i{position:absolute;inset:0;border-radius:3px;background:#F0A979;transform-origin:left;transform:scaleX(0);animation:ppc-barra 1.4s cubic-bezier(.22,1,.36,1) .3s forwards}
+#pp-carga .t{height:22px;margin-top:14px;overflow:hidden;font-size:14px;color:#6b6455;animation:ppc-sube .6s cubic-bezier(.16,1,.3,1) .45s both}
+#pp-carga .t span{display:block;height:22px;line-height:22px;text-align:center;animation:ppc-rueda 2.4s cubic-bezier(.65,0,.35,1) .6s infinite}
+#pp-carga.sale{clip-path:inset(0 0 100% 0 round 0 0 40px 40px);pointer-events:none}
+#pp-carga.sale .c{transform:translateY(-40px) scale(.96);opacity:0}
+#pp-carga.sale .b i{transform:scaleX(1);transition:transform .3s ease}
+@keyframes ppc-fuera{to{opacity:0;visibility:hidden}}
+@keyframes ppc-cae{from{transform:translateY(-36px) rotate(-24deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes ppc-mece{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+@keyframes ppc-traza{to{stroke-dashoffset:0}}
+@keyframes ppc-sube{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes ppc-barra{0%{transform:scaleX(0)}60%{transform:scaleX(.7)}100%{transform:scaleX(.88)}}
+@keyframes ppc-rueda{0%,22%{transform:translateY(0)}33%,55%{transform:translateY(-22px)}66%,88%{transform:translateY(-44px)}100%{transform:translateY(-66px)}}
+@media (prefers-reduced-motion:reduce){#pp-carga,#pp-carga *{animation:none!important;transition:opacity .2s!important}#pp-carga .ok{stroke-dashoffset:0}#pp-carga.sale{opacity:0;clip-path:none}}
+</style><div class="c">
+<svg class="l" viewBox="0 0 40 40"><path d="M6 9 C 2 4, 9 1, 12 6" fill="none" stroke="#1F2A48" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/><g class="tag"><path d="M11 4.5 L33 4.5 Q37 4.5 37 8.5 L37 31.5 Q37 35.5 33 35.5 L11 35.5 L3.5 26.5 L3.5 13.5 Z" transform="rotate(-8 20 20)" fill="#1F2A48"/><circle cx="10.2" cy="12.4" r="2.3" fill="#F6F0E6" transform="rotate(-8 20 20)"/><path class="ok" d="M14.5 21.5 L19.5 26.5 L29 15" fill="none" stroke="#F0A979" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" pathLength="1" transform="rotate(-8 20 20)"/></g></svg>
+<p class="m">precio pagado</p>
+<div class="b"><i></i></div>
+<div class="t"><span>Leyendo facturas reales…</span><span>Comparando cada precio…</span><span>Buscando lo habitual…</span><span>Leyendo facturas reales…</span></div>
+</div></div>
+<script>(function(){var c=document.getElementById('pp-carga');try{if(sessionStorage.getItem('pp-carga')||/^\/(panel|insertar|boletin)/.test(location.pathname)){c.remove();return}sessionStorage.setItem('pp-carga','1')}catch(e){}document.documentElement.classList.add('cargando');window.__ppCarga=Date.now()})()</script>

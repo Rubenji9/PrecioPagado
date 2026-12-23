@@ -17,3 +17,13 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// Pantalla de carga (está en el HTML): se levanta cuando la web ya está pintada, con un mínimo para que se vea entera
+const carga = document.getElementById('pp-carga')
+if (carga) {
+  const t0 = (window as unknown as { __ppCarga?: number }).__ppCarga ?? Date.now()
+  setTimeout(() => {
+    carga.classList.add('sale'); document.documentElement.classList.remove('cargando')
+    setTimeout(() => carga.remove(), 900)
+  }, Math.max(150, 1600 - (Date.now() - t0)))
+}

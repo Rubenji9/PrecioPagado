@@ -24,6 +24,10 @@ og=(f'<meta property="og:type" content="website"><meta property="og:site_name" c
     f'<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Precio Pagado">')
 s=s.replace('</title>','</title>'+og,1)
 s=s.replace('<html lang="en">','<html lang="es">',1)
+# Pantalla de carga: va justo al principio del body para que se vea antes de que llegue el JavaScript
+import re as _re
+m=_re.search(r'<body[^>]*>', s)
+if m: s=s[:m.end()]+open('scripts/carga.html').read()+s[m.end():]
 if not s.lstrip().lower().startswith('<!doctype'): s='<!DOCTYPE html>'+s
 open('bundle.html','w').write(s)
 PY

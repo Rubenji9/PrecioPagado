@@ -101,20 +101,28 @@
 @keyframes pp-lee { 0% { transform: translateY(-64px); opacity: 0 } 3% { opacity: 1 } 28% { transform: translateY(330px); opacity: 1 } 31%, 100% { transform: translateY(330px); opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { .pp-demo * { animation: none !important; } }
 
-/* Portada en claro: los tonos crema y los grises cálidos de las secciones pasan a neutros */
-.portada section.bg-suave { background-color: #FAFAF9; }
-.portada :not(section).bg-suave { background-color: #F3F4F6; }
-.portada [class*="ring-[#e3d6c0]"], .portada [class*="ring-[#eadfce]"], .portada [class*="ring-[#e4d9c7]"] { --tw-ring-color: #E6E8EE; }
-.portada [class*="border-[#efe6d8]"], .portada [class*="border-[#ece2d2]"], .portada [class*="divide-[#ece2d2]"] > * , .portada [class*="border-[#e3d6c0]"] { border-color: #E9EBEF; }
-.portada [class*="text-[#6b6455]"], .portada [class*="text-[#5f594d]"] { color: #5B6172; }
-.portada [class*="text-[#8a7f6e]"] { color: #7A8091; }
-.portada .display, .portada .marca { font-family: Geist, system-ui, sans-serif; font-stretch: 100%; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
-
 /* Portada: cada bloque con su fondo (alternando blanco y gris) y una línea que lo separa del anterior */
-.portada > .bloque { border-top: 1px solid #E3E6EB; }
-.portada > .bloque.gris { background-color: #F3F4F6; }
+.portada > .bloque { border-top: 1px solid #E7DCCB; }
+.portada > .bloque.gris { background-color: #F6F0E6; }
 .portada > .bloque.blanco { background-color: #ffffff; }
 .portada > .bloque.gris section, .portada > .bloque.blanco section { background-color: transparent !important; }
 .portada > .bloque > section > div.border-t { border-top: 0; padding-top: 0; }
-.portada input::placeholder, .portada textarea::placeholder { color: #9AA0AD; }
-.portada [class*="text-[#a89d8a]"], .portada [class*="text-[#9a9283]"] { color: #8A90A0; }
+
+/* Panel de subir / buscar */
+@keyframes pp-estira { 0% { transform: scaleX(1) } 45% { transform: scaleX(1.16) scaleY(.92) } 100% { transform: scaleX(1) } }
+@keyframes pp-hormigas { to { stroke-dashoffset: -30 } }
+@keyframes pp-flota { 0%, 100% { translate: 0 0 } 50% { translate: 0 -5px } }
+.pp-pane .esc > * { transition: opacity .5s ease, transform .65s cubic-bezier(.22,1,.36,1); }
+.pp-pane[data-on="0"] .esc > * { opacity: 0; transform: translateY(14px); }
+.pp-pane[data-on="1"] .esc > *:nth-child(2) { transition-delay: .07s }
+.pp-pane[data-on="1"] .esc > *:nth-child(3) { transition-delay: .14s }
+.pp-pane[data-on="1"] .esc > *:nth-child(4) { transition-delay: .21s }
+
+/* Entrada de la portada: las palabras del titular suben una a una y el resto aparece después.
+   Mientras se ve la pantalla de carga, todo espera (html.cargando) y arranca al levantarse. */
+@keyframes pp-sube { from { opacity: 0; transform: translateY(.45em) rotate(2deg); filter: blur(6px) } to { opacity: 1; transform: none; filter: blur(0) } }
+@keyframes pp-aparece-e { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: none } }
+.pp-entrada .pp-palabra { display: inline-block; animation: pp-sube .8s cubic-bezier(.16,1,.3,1) var(--d) both; }
+.pp-entrada .pp-e { animation: pp-aparece-e .9s cubic-bezier(.16,1,.3,1) var(--d) both; }
+html.cargando .pp-entrada .pp-palabra, html.cargando .pp-entrada .pp-e { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .pp-entrada .pp-palabra, .pp-entrada .pp-e { animation: none; } }
