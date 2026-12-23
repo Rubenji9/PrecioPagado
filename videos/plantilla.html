@@ -38,7 +38,7 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--
 <body><div id="lienzo">
   <div class="fondo"><div class="mancha" id="m1" style="background:#F0A979;opacity:.2"></div><div class="mancha" id="m2" style="background:#2B3A66;opacity:.6"></div><div class="puntos"></div></div>
   <div class="barras" id="barras"></div>
-  <div class="cab"><div class="logo"><img src="img/icono-192.png" alt="">precio pagado</div><div style="font-size:30px;color:rgba(246,240,230,.6)">Precios reales</div></div>
+  <div class="cab"><div class="logo"><img src="img/icono-192.png" alt="">precio pagado</div><div id="serie" style="font-size:30px;color:rgba(246,240,230,.6)">Precios reales</div></div>
   <div id="escenas"></div>
   <div id="subs"></div>
 </div>
@@ -61,6 +61,7 @@ window.preparar = function (guion) {
   // Subtítulos en grupos de hasta 3 palabras, cortando en los signos de puntuación y en los saltos de escena
   GRUPOS = []; const P = G.palabras || []; let ini = 0
   P.forEach((p, i) => { const fin = i === P.length - 1 || /[.,;:?!…]$/.test(p.t) || i + 1 - ini >= 3 || (P[i + 1] && P[i + 1].ini - p.fin > .35); if (fin) { GRUPOS.push([ini, i + 1]); ini = i + 1 } })
+  if (G.numero) document.getElementById('serie').textContent = `¿Cuánto cuesta? #${G.numero}`
   const cont = document.getElementById('escenas'); cont.innerHTML = ''
   document.getElementById('barras').innerHTML = G.escenas.map(() => '<i><b style="width:0"></b></i>').join('')
   nodos = G.escenas.map(e => { const n = construir(e); cont.appendChild(n.el); return n })
@@ -70,7 +71,7 @@ function construir(e) {
   const o = { e }
   if (e.tipo === 'gancho') {
     const palabras = (e.texto || '').split(/\s+/).filter(Boolean)
-    o.el = $(`<div class="escena"><div class="chip" style="background:rgba(240,169,121,.16);color:var(--melo);margin-bottom:56px">● Lo que paga la gente de verdad</div><div class="disp" style="font-size:${palabras.join(' ').length > 34 ? 112 : 136}px">${palabras.map(p => `<span style="display:inline-block;margin-right:.22em">${esc(p)}</span>`).join('')}</div></div>`)
+    o.el = $(`<div class="escena"><div class="chip" style="background:rgba(240,169,121,.16);color:var(--melo);margin-bottom:56px">${G.numero ? `¿Cuánto cuesta? · Nº ${G.numero}` : '● Lo que paga la gente de verdad'}</div><div class="disp" style="font-size:${palabras.join(' ').length > 34 ? 112 : 136}px">${palabras.map(p => `<span style="display:inline-block;margin-right:.22em">${esc(p)}</span>`).join('')}</div></div>`)
     o.pal = [...o.el.querySelectorAll('.disp span')]
   }
   else if (e.tipo === 'precio') {

@@ -86,7 +86,7 @@ async function main() {
   await capturas(navegador, guion.escenas)
   const pag = await navegador.newPage({ viewport: { width: 1080, height: 1920 } })
   await pag.goto(pathToFileURL(join(AQUI, 'plantilla.html')).href)
-  await pag.evaluate(g => window.preparar(g), { escenas: guion.escenas, palabras })
+  await pag.evaluate(g => window.preparar(g), { escenas: guion.escenas, palabras, numero: guion.numero || null })
   await pag.evaluate(() => document.fonts.ready)
   await pag.waitForTimeout(400)
   if (arg('--fotos')) { // revisión rápida: unos fotogramas sueltos en vez del vídeo

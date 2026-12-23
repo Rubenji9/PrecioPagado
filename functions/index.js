@@ -4,7 +4,7 @@
 //                en la colección pública "precios". Si algo no cuadra, lo deja en revisión.
 import { onCall, onRequest, HttpsError } from 'firebase-functions/v2/https'
 import { pintar } from './imagen.js'
-import { elegirTema, esqueleto, guionBase, herramientaGuion, promptGuion, inventaNumeros } from './videos.js'
+import { elegirTema, esqueleto, guionBase, herramientaGuion, promptGuion, inventaNumeros, rendimientoPorTipo } from './videos.js'
 import { correo, bloquePrecio, bloquePasos, bloqueTicket, bloqueFacturas, bloqueTres, bloqueNota } from './correos.js'
 import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/firestore'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
@@ -1131,9 +1131,11 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   if (ya.exists && ya.data().estado === 'publicado') { res.status(204).end(); return }
   // Historial (para no repetir), precios publicados y los de las últimas 48 h
   const hist = (await db.collection('videos').orderBy('creado', 'desc').limit(80).get()).docs.map(d => d.data()).filter(h => h.clave)
+  const rendimiento = rendimientoPorTipo(hist)
+  const numero = (await db.collection('videos').where('estado', '==', 'publicado').count().get()).data().count + 1
   const pubs = (await db.collection('precios').limit(5000).get()).docs.map(d => ({ id: d.id, ...d.data() }))
   const recientes = pubs.filter(p => (p.creado?.toDate?.().getTime?.() ?? 0) > Date.now() - 2 * DIA)
-  const tema = elegirTema({ publicados: pubs, recientes, historial: hist, nombres: REF.nombres, sectores: REF.sectores, provincias: REF.provincias, ahora: new Date(), slot: turno })
+  const tema = elegirTema({ publicados: pubs, recientes, historial: hist, nombres: REF.nombres, sectores: REF.sectores, provincias: REF.provincias, ahora: new Date(), slot: turno, rendimiento })
   if (!tema) { res.status(204).end(); return }
   const e = esqueleto(tema)
   let g = null
@@ -1148,8 +1150,8 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   } catch (err) { console.warn('Sin IA para el guion:', err.message) }
   if (!g || g.escenas.some(z => z.tipo === 'lista' && !(z.items ?? []).length)) g = guionBase(tema)
   const caption = `${g.caption}\n\n${['preciopagado', ...g.hashtags.filter(h => h !== 'preciopagado')].map(h => `#${h}`).join(' ')}`
-  await db.doc(`videos/${id}`).set({ tipo: tema.tipo, clave: tema.clave, caption, estado: 'guion', ia: g !== null, creado: FieldValue.serverTimestamp() }, { merge: true })
-  res.json({ id, tipo: tema.tipo, escenas: g.escenas, caption })
+  await db.doc(`videos/${id}`).set({ tipo: tema.tipo, clave: tema.clave, caption, estado: 'guion', ia: g !== null, numero, creado: FieldValue.serverTimestamp() }, { merge: true })
+  res.json({ id, tipo: tema.tipo, escenas: g.escenas, caption, numero })
 })
 
 async function tokenInstagram(db) {
@@ -1480,4 +1482,28 @@ export const panelVideos = onCall({ region: REGION, secrets: [INSTAGRAM], timeou
   videos.sort((a, b) => ms(b.creado) - ms(a.creado))
   const suma = (lista, k) => lista.reduce((a, x) => a + (x[k] ?? 0), 0)
   return { avisos, canal, totales: { youtube: { vistas: suma(ytLista, 'vistas'), megusta: suma(ytLista, 'megusta'), n: ytLista.length }, instagram: { vistas: suma(igLista, 'vistas'), megusta: suma(igLista, 'megusta'), n: igLista.length } }, videos }
+})
+
+// Cada mañana guarda las vistas de los vídeos de los últimos 30 días: con eso aprende qué tipo de vídeo funciona
+export const medirVideos = onSchedule({ schedule: 'every day 07:10', timeZone: 'Europe/Madrid', region: REGION, secrets: [INSTAGRAM], timeoutSeconds: 300 }, async () => {
+  const db = getFirestore(), cfg = (await db.doc('config/videos').get()).data() || {}
+  const desde = new Date(Date.now() - 30 * DIA)
+  const docs = (await db.collection('videos').where('creado', '>=', desde).get()).docs.filter(d => d.data().yt || d.data().ig)
+  if (!docs.length) return
+  const yt = {}
+  const ids = docs.map(d => d.data().yt).filter(Boolean)
+  if (ids.length && cfg.youtubeApiKey) {
+    const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${ids.join(',')}&key=${encodeURIComponent(cfg.youtubeApiKey)}`).then(x => x.json()).catch(() => ({}))
+    for (const it of r.items ?? []) yt[it.id] = +it.statistics?.viewCount || 0
+  }
+  const token = await tokenInstagram(db)
+  for (const d of docs) {
+    const v = d.data(); let ig = null
+    if (v.ig && token) { const ins = await ig_(v.ig, token); ig = ins }
+    await d.ref.update({ stats: { yt: v.yt ? (yt[v.yt] ?? v.stats?.yt ?? 0) : 0, ig: ig ?? v.stats?.ig ?? 0, fecha: FieldValue.serverTimestamp() } })
+  }
+  async function ig_(id, token) {
+    const r = await ig(`/${id}/insights?metric=views`, token, {}, IG_FB).catch(() => null)
+    return r?.data?.[0]?.values?.[0]?.value ?? null
+  }
 })

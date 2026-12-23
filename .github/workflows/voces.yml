@@ -6,6 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       frase: { description: 'Frase de prueba', default: '¿Cuánto cuesta abrir una puerta? La mitad de la gente paga entre 60 y 115 euros. ¡Pero hay quien ha pagado 400! ¿Tú cuánto pagaste? Compruébalo gratis en precio pagado punto es.' }
+permissions:
+  contents: write
 jobs:
   voces:
     runs-on: ubuntu-latest
@@ -29,3 +31,9 @@ jobs:
           ls voces
       - uses: actions/upload-artifact@v4
         with: { name: voces, path: voces/*.mp3, retention-days: 7 }
+      # También se dejan en la rama «voces» del repositorio, para escucharlas sin descargar el zip
+      - name: Guardar en la rama voces
+        run: |
+          cd voces
+          git init -q -b voces && git config user.name voces && git config user.email voces@preciopagado.es
+          git add *.mp3 && git commit -qm "Prueba de voces" && git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" voces

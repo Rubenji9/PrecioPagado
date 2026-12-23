@@ -54,7 +54,7 @@ const FUNCIONES = [
 ]
 
 // Elige el tema del día. historial: [{tipo, clave, creado(ms)}] de los últimos vídeos (más reciente primero)
-export function elegirTema({ publicados, recientes, historial, nombres, sectores, provincias, ahora = new Date(), slot = 0 }) {
+export function elegirTema({ publicados, recientes, historial, nombres, sectores, provincias, ahora = new Date(), slot = 0, rendimiento = {} }) {
   const trab = porTrabajo(publicados)
   const nombre = (s, k) => nombres?.[s]?.[k] || k
   const usado = c => historial.findIndex(h => h.clave === c) // -1 si no
@@ -99,7 +99,8 @@ export function elegirTema({ publicados, recientes, historial, nombres, sectores
   if (!opciones.length) return null
   // Se prefiere el tipo que hace más que no sale; dentro, el más pesado; y se varía con el día y el turno
   const semilla = Math.floor(ahora.getTime() / 864e5) * 7 + slot
-  const nota = o => o.peso * 10 + Math.min(recienteTipo(o.tipo), 6) * 8 + ((semilla * 31 + o.clave.length * 17 + o.clave.charCodeAt(o.clave.length - 1)) % 13)
+  // Aprende de las vistas: el peso de cada tipo se multiplica por cómo le ha ido (0,5 a 2; 1 si aún no hay datos)
+  const nota = o => o.peso * 10 * (rendimiento[o.tipo] ?? 1) + Math.min(recienteTipo(o.tipo), 6) * 8 + ((semilla * 31 + o.clave.length * 17 + o.clave.charCodeAt(o.clave.length - 1)) % 13)
   return opciones.sort((a, b) => nota(b) - nota(a))[0]
 }
 
@@ -208,7 +209,7 @@ export function herramientaGuion(n) {
 export function promptGuion(t, e) {
   return `Eres guionista de Reels para Precio Pagado, una web española que enseña lo que de verdad paga la gente por servicios (talleres, dentistas, veterinarios, cerrajeros…) a partir de facturas reales, sin nombres de negocios.
 
-Escribe un Reel de 15 a 25 segundos. Español de España, con el tono de un creador de contenido de consumo: cercano, con energía y algo de chispa, como si se lo contaras a un amigo. Frases muy cortas, de 4 a 10 palabras, con ritmo; alguna pregunta directa al que mira («¿Tú cuánto pagaste?»). Nada de "¡Hola!" ni "en este vídeo". La primera frase tiene que enganchar en el primer segundo (una pregunta o un dato que sorprenda). Sin exagerar ni asustar: los datos hablan solos.
+Escribe un Reel de 12 a 20 segundos: cuanto más corto y con más ritmo, mejor. Español de España, con el tono de un creador de contenido de consumo: cercano, con energía y algo de chispa, como si se lo contaras a un amigo. Frases muy cortas, de 4 a 10 palabras, con ritmo; alguna pregunta directa al que mira («¿Tú cuánto pagaste?»). Nada de "¡Hola!" ni "en este vídeo". La primera frase tiene que enganchar en el primer segundo: empieza con la cifra más llamativa de los hechos en forma de pregunta (por ejemplo «¿115 € por abrir una puerta?»), sin nada antes. El texto en pantalla de esa primera escena lleva esa cifra. Sin exagerar ni asustar: los datos hablan solos.
 
 Reglas:
 - Usa SOLO estos hechos. No inventes cifras, porcentajes, fechas ni lugares. Si un número no está aquí, no lo pongas.
@@ -221,4 +222,21 @@ ${hechos(t).map(h => `- ${h}`).join('\n')}
 
 Escenas (en este orden; escribe voz y texto para cada una):
 ${e.map((x, i) => `${i + 1}. ${x.tipo}${x.tipo === 'rango' ? ' (barra con lo que paga la gente)' : x.tipo === 'comparar' ? ` (barras: ${(x.items || []).map(y => `${y.t} ${eurV(y.v)}`).join(', ')})` : x.tipo === 'veredicto' ? ` (veredicto: ${x.tono})` : x.tipo === 'lista' ? ' (3 puntos cortos)' : x.tipo === 'movil' ? ' (la web en un móvil)' : x.tipo === 'factura' ? ' (una factura que se tapa sola)' : ''}`).join('\n')}`
+}
+
+// Cuánto rinde cada tipo de vídeo frente a la media (vistas de YouTube + Instagram a los pocos días).
+// Hace falta un mínimo de vídeos para fiarse; se suaviza hacia 1 para que siga probando de todo.
+export function rendimientoPorTipo(videos) {
+  const con = videos.filter(v => v.stats && v.tipo && v.estado !== 'error')
+  if (con.length < 6) return {}
+  const vistas = v => (v.stats.yt ?? 0) + (v.stats.ig ?? 0)
+  const media = con.reduce((a, v) => a + vistas(v), 0) / con.length || 1
+  const por = {}
+  for (const v of con) (por[v.tipo] ??= []).push(vistas(v))
+  const r = {}
+  for (const [t, xs] of Object.entries(por)) {
+    const m = xs.reduce((a, x) => a + x, 0) / xs.length, k = 3 // con pocos vídeos de un tipo pesa más la media general
+    r[t] = Math.max(0.5, Math.min(2, (m * xs.length + media * k) / (xs.length + k) / media))
+  }
+  return r
 }
