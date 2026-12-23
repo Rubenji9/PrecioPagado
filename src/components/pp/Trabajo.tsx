@@ -119,6 +119,13 @@ export function Trabajo({ k }: { k: string }) {
               <table className="w-full text-[15px]"><thead className="text-left text-[#505a63]"><tr><th className="p-4 font-normal">Comunidad y combustible</th><th className="p-4 text-right font-normal">Precio</th><th className="hidden p-4 font-normal sm:table-cell">Fuente</th></tr></thead>
                 <tbody>{rs.map((r, i) => <tr key={i} className="border-t border-[#e2e2e7]"><td className="p-4">{r.d.replace('ITV turismo ', '').replace(' · ', ', ')}</td><td className="whitespace-nowrap p-4 text-right text-[17px] font-medium">{r.p != null ? eur(r.p) : `${fmt(r.mn!)}–${eur(r.mx!)}`}</td><td className="hidden p-4 sm:table-cell"><a className="underline decoration-[#c9c9cd] underline-offset-4" href={r.u} target="_blank" rel="noopener">{r.fu}</a></td></tr>)}</tbody></table>
             </div>
+          ) : !s && refs.length ? (
+            <div className="rounded-[20px] bg-white p-8 sm:p-10">
+              <p className="text-[15px] text-[#505a63]">Aún no tenemos facturas de este trabajo. Estudios y precios anunciados lo sitúan entre</p>
+              <p className="mt-2 text-[40px] font-medium tracking-tight">{fmt(Math.min(...refs.map(r => r.mn ?? valor(r) ?? Infinity)))}–{eur(Math.max(...refs.map(r => r.mx ?? valor(r) ?? 0)))}{h}</p>
+              <p className="mt-2 text-[15px] text-[#505a63]">Varía mucho según el coche. Mira cada referencia abajo y, si ya lo has pagado, sube tu factura: será de las primeras.</p>
+              <button className="pildora mt-6 bg-tinta text-white" onClick={() => ir('subir')}>Subir mi factura</button>
+            </div>
           ) : !s ? (
             <div className="rounded-[20px] bg-white p-10 text-center"><p className="text-[22px]">No hay precios con estos filtros</p><p className="mt-2 text-[#505a63]">Quita algún filtro o sé el primero en subir el tuyo.</p><button className="pildora mt-6 bg-tinta text-white" onClick={() => ir('subir')}>Subir mi factura</button></div>
           ) : (
@@ -129,11 +136,11 @@ export function Trabajo({ k }: { k: string }) {
           )}
           {!itv && (
             <section>
-              <h2 className="display text-[36px] sm:text-[44px]">Casos uno a uno</h2>
+              <h2 className="display text-[36px] sm:text-[44px]">{casos.length ? 'Casos uno a uno' : 'De dónde sale cada precio'}</h2>
               <div className="mt-6 space-y-3">{casos.slice(0, lim).map((r, i) => <Caso key={i} r={r} hora={t.porHora} />)}</div>
               {casos.length > lim && <button className="pildora mt-6 h-12 bg-white text-[15px] ring-1 ring-[#e2e2e7] hover:bg-[#fafafa]" onClick={() => setLim(l => l + 8)}>Ver {Math.min(8, casos.length - lim)} casos más</button>}
               {refs.length > 0 && (
-                <Accordion type="single" collapsible className="mt-6 rounded-[20px] bg-white px-6">
+                <Accordion key={casos.length ? 1 : 0} type="single" collapsible defaultValue={casos.length ? undefined : 'r'} className="mt-6 rounded-[20px] bg-white px-6">
                   <AccordionItem value="r" className="border-0"><AccordionTrigger className="text-[17px] font-medium">Estudios y precios anunciados ({refs.length})</AccordionTrigger>
                     <AccordionContent className="space-y-3">{refs.map((r, i) => <Caso key={i} r={r} hora={t.porHora} />)}</AccordionContent></AccordionItem>
                 </Accordion>

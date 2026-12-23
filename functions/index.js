@@ -44,7 +44,7 @@ const CATEGORIAS_TALLER = {
   embrague: 'Embrague', distribucion: 'Correa o cadena de distribución, bomba de agua', amortiguadores: 'Amortiguadores y suspensión',
   aire: 'Aire acondicionado', bateria: 'Batería', motor: 'Turbo, inyectores, FAP, EGR y averías de motor', diagnosis: 'Diagnosis con máquina',
   chapa: 'Chapa y pintura (paragolpes, puertas, abolladuras, pintura)', lunas: 'Lunas y cristales', direccion: 'Dirección y alineado',
-  escape: 'Escape y catalizador', electricidad: 'Luces, bombillas y electricidad', otro: 'Cualquier otra cosa',
+  escape: 'Escape y catalizador', electricidad: 'Luces, bombillas, faros y electricidad', llaves: 'Llaves y mandos (copia, programación)', otro: 'Cualquier otra cosa',
 }
 const CLAVES = [...new Set([...Object.keys(CATEGORIAS_TALLER), ...Object.values(REF.catalogo).flatMap(c => Object.keys(c)), 'otro'])]
 const TIPOS = { 'application/pdf': 'document', 'image/jpeg': 'image', 'image/png': 'image', 'image/webp': 'image', 'image/gif': 'image' }

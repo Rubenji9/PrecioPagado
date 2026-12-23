@@ -11,6 +11,10 @@ import AUT from '@/data/autoescuelas.json'
 import PEL from '@/data/peluqueria_canina.json'
 import CLI from '@/data/climatizacion.json'
 import SEG from '@/data/seguros.json'
+import ELE from '@/data/electronica.json'
+import ELD from '@/data/electrodomesticos.json'
+import TRA from '@/data/tramites.json'
+import SAL from '@/data/salud.json'
 import { SEGUROS_ACTIVO } from './datos'
 
 export type Grupo = 'pagado' | 'sin' | 'seguro' | 'docente' | 'estudio' | 'guia'
@@ -73,6 +77,9 @@ export const FUENTES: Record<string, Sector> = {
       { k: 'reforma_bano', nombre: 'Reforma completa de baño', nota: 'Varía muchísimo con los m² y la calidad de azulejos y sanitarios.', claves: ['reforma bano', 'reforma del bano', 'reformar el bano', 'reformar bano'] },
       { k: 'albanil_hora', nombre: 'Albañil o pintor por hora', nota: 'Para trabajos pequeños o por administración.', claves: ['albanil', 'hora de pintor'], porUnidad: true },
       { k: 'contenedor', nombre: 'Contenedor de escombros', nota: 'Suele incluir el permiso del ayuntamiento para ocupar la calle.', claves: ['contenedor', 'escombros'] },
+      { k: 'cinta_persiana', nombre: 'Cambiar la cinta de la persiana', nota: 'La avería más común y la más barata. Si además hay que cambiar el recogedor, sube algo.', claves: ['cinta de la persiana', 'cinta persiana', 'recogedor de persiana', 'recogecintas'] },
+      { k: 'reparar_persiana', nombre: 'Arreglar una persiana', nota: 'Persiana atascada, descolgada, lamas rotas o polea. Pregunta si cobran el desplazamiento aparte.', claves: ['persiana', 'persianas', 'persiana atascada', 'persiana descolgada', 'lamas', 'persianista', 'polea de la persiana'] },
+      { k: 'motorizar_persiana', nombre: 'Motorizar una persiana', nota: 'Motor de cinta (lo más sencillo) o tubular dentro del eje. Si hay que llevar corriente a la ventana, suma electricista.', claves: ['motorizar persiana', 'persiana electrica', 'motor de persiana', 'automatizar persiana', 'persiana motorizada'] },
     ],
   },
   hogar: {
@@ -202,6 +209,51 @@ export const FUENTES: Record<string, Sector> = {
     ],
   },
 
+  electronica: {
+    k: 'electronica', nombre: 'Móviles y ordenadores', datos: ELE as Precio[], cta: '¿Has arreglado el móvil o el ordenador hace poco?',
+    grupos: { sin: { nombre: 'Tarifa publicada', corto: 'Tarifa', texto: 'Precio que publica el fabricante o un servicio técnico para cualquier cliente.' } },
+    items: [
+      { k: 'pantalla_iphone', nombre: 'Cambiar la pantalla de un iPhone', nota: 'Apple publica sus precios fuera de garantía. Una tienda de barrio cobra menos, pero muchas veces con pantalla compatible y el iPhone avisará de que la pieza no es original.', claves: ['pantalla iphone', 'pantalla del iphone', 'cristal del iphone', 'iphone roto', 'pantalla de iphone'] },
+      { k: 'bateria_iphone', nombre: 'Cambiar la batería de un iPhone', nota: 'Si la salud de la batería baja del 80 %, compensa. Fuera de Apple suele ser más barato, con batería compatible.', claves: ['bateria iphone', 'bateria del iphone', 'bateria de iphone'] },
+      { k: 'pantalla_android', nombre: 'Cambiar la pantalla de un móvil Android', nota: 'Según OCU, original cuesta el doble que compatible. Pide presupuesto por escrito con pieza y mano de obra por separado.', claves: ['pantalla del movil', 'pantalla movil', 'pantalla rota', 'pantalla samsung', 'pantalla xiaomi', 'cristal del movil', 'pantalla de mi movil'] },
+      { k: 'bateria_android', nombre: 'Cambiar la batería de un móvil Android', nota: 'De las reparaciones más baratas en el servicio oficial: entre 60 y 80 € en muchos modelos.', claves: ['bateria del movil', 'bateria movil', 'bateria samsung', 'bateria xiaomi', 'bateria de mi movil'] },
+      { k: 'pantalla_portatil', nombre: 'Cambiar la pantalla de un portátil', nota: 'Depende del tamaño y de si es táctil u OLED. Si también hay que cambiar bisagras o carcasa, sube.', claves: ['pantalla del portatil', 'pantalla portatil', 'pantalla del ordenador', 'portatil roto'] },
+      { k: 'formatear', nombre: 'Formatear e instalar Windows', nota: 'Pregunta si incluye copia de tus archivos, drivers y programas. La licencia de Windows suele ir aparte.', claves: ['formatear', 'formateo', 'instalar windows', 'reinstalar windows', 'ordenador lento', 'quitar virus'] },
+      { k: 'limpieza_pc', nombre: 'Limpieza interna del ordenador', nota: 'Quitar polvo de ventiladores y cambiar la pasta térmica. Arregla muchos ordenadores que se calientan o hacen ruido.', claves: ['limpieza del ordenador', 'limpiar el ordenador', 'pasta termica', 'ventilador del portatil'] },
+    ],
+  },
+  electrodomesticos: {
+    k: 'electrodomesticos', nombre: 'Electrodomésticos', datos: ELD as Precio[], cta: '¿Te han arreglado la lavadora o la nevera hace poco?',
+    grupos: { sin: { nombre: 'Tarifa publicada', corto: 'Tarifa', texto: 'Tarifas que publican los servicios técnicos oficiales de las marcas.' } },
+    items: [
+      { k: 'desplazamiento', nombre: 'Desplazamiento del técnico', nota: 'Lo que cobran solo por venir. Te lo tienen que decir antes y, si aceptas el presupuesto, muchos lo descuentan.', claves: ['desplazamiento del tecnico', 'salida del tecnico', 'disposicion de servicio', 'visita del tecnico'] },
+      { k: 'mano_obra_minima', nombre: 'Mano de obra mínima o diagnóstico', nota: 'Primera fracción de trabajo que se cobra aunque el arreglo dure menos. A partir de ahí, por minutos.', claves: ['mano de obra minima', 'intervencion minima', 'diagnostico', 'presupuesto del tecnico'] },
+      { k: 'reparar_lavadora', nombre: 'Reparar la lavadora', nota: 'Regla de OCU: si el arreglo pasa de la mitad de una nueva y tiene más de 8–10 años, quizá no compense.', claves: ['lavadora', 'reparar la lavadora', 'bomba de la lavadora', 'rodamientos', 'goma de la lavadora', 'tambor'] },
+      { k: 'reparar_frigorifico', nombre: 'Reparar el frigorífico', nota: 'El compresor o una fuga de gas son lo caro. Si solo es el termostato o la junta, es bastante menos.', claves: ['frigorifico', 'nevera', 'frigo', 'congelador', 'no enfria', 'carga de gas del frigorifico'] },
+      { k: 'reparar_lavavajillas', nombre: 'Reparar el lavavajillas', nota: 'Muchas averías son filtros o bombas. Revisa el filtro antes de llamar.', claves: ['lavavajillas', 'friegaplatos'] },
+      { k: 'reparar_secadora', nombre: 'Reparar la secadora', nota: 'En bomba de calor, limpiar condensador y filtros evita muchas visitas.', claves: ['secadora'] },
+      { k: 'reparar_horno', nombre: 'Reparar el horno o la placa', nota: 'Resistencias, ventilador o placa electrónica. La inducción suele ser placa electrónica.', claves: ['horno', 'placa de induccion', 'vitroceramica', 'induccion', 'resistencia del horno'] },
+    ],
+  },
+  tramites: {
+    k: 'tramites', nombre: 'Notaría y gestoría', datos: TRA as Precio[], cta: '¿Has pasado por el notario o la gestoría hace poco?',
+    grupos: { sin: { nombre: 'Tasa o arancel oficial', corto: 'Oficial', texto: 'Tasas de la Administración y aranceles fijados por ley, iguales en toda España.' } },
+    items: [
+      { k: 'transferencia', nombre: 'Cambiar el coche de nombre', nota: 'Tasa de Tráfico fija más el ITP de tu comunidad (4–8 % del valor fiscal, no del precio pactado). La gestoría cobra aparte su trabajo.', claves: ['transferencia', 'cambio de nombre', 'cambiar el coche de nombre', 'cambio de titularidad', 'transferencia del coche', 'transferencia de vehiculo'] },
+      { k: 'gestoria_transferencia', nombre: 'Honorarios de la gestoría (transferencia)', nota: 'Solo lo que se queda la gestoría, sin tasas ni impuestos. Pide que te lo separen en la factura.', claves: ['honorarios de la gestoria', 'gestoria transferencia', 'honorarios gestoria'] },
+      { k: 'informe_dgt', nombre: 'Informe del vehículo (DGT)', nota: 'Antes de comprar un usado: dice si tiene cargas, embargos o la ITV caducada. Se pide en la sede de la DGT.', claves: ['informe dgt', 'informe del vehiculo', 'informe de trafico'] },
+      { k: 'testamento', nombre: 'Testamento ante notario', nota: 'El acto notarial más barato. El precio no depende de lo que tengas, sino de los folios y las copias.', claves: ['testamento', 'hacer testamento', 'testamento abierto'] },
+      { k: 'poder', nombre: 'Poder notarial', nota: 'El arancel es el mismo en toda España; un poder general suele ser algo más largo y cuesta un poco más.', claves: ['poder notarial', 'poder general', 'poder especial', 'apoderamiento'] },
+    ],
+  },
+  salud: {
+    k: 'salud', nombre: 'Fisio, podólogo y psicólogo', datos: SAL as Precio[], cta: '¿Has ido al fisio, al podólogo o al psicólogo hace poco?',
+    items: [
+      { k: 'fisioterapia', nombre: 'Sesión de fisioterapia', nota: 'Por sesión de 45–60 min. Los bonos de 5 o 10 sesiones salen más baratos; a domicilio, más caro.', porUnidad: true, claves: ['fisioterapia', 'fisio', 'fisioterapeuta', 'sesion de fisio', 'rehabilitacion', 'osteopata', 'osteopatia'] },
+      { k: 'podologo', nombre: 'Podólogo (visita o quiropodia)', nota: 'La quiropodia es cortar uñas y quitar callos y durezas. Plantillas o estudio de la pisada van aparte y cuestan bastante más.', claves: ['podologo', 'podologa', 'podologia', 'quiropodia', 'callos', 'una encarnada', 'uña encarnada'] },
+      { k: 'psicologo', nombre: 'Sesión de psicología', nota: 'Precio libre; la primera sesión a veces es más larga o más cara. Online suele ser algo más barata.', porUnidad: true, claves: ['psicologo', 'psicologa', 'psicologia', 'terapia', 'sesion de terapia', 'psicoterapia'] },
+    ],
+  },
 }
 if (!SEGUROS_ACTIVO) delete FUENTES.seguros
 

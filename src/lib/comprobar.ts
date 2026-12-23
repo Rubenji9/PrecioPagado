@@ -14,6 +14,8 @@ const CLAVES_TALLER: Record<string, string[]> = {
   frenos: ['freno', 'frenos', 'pastillas', 'discos de freno'], amortiguadores: ['amortiguador', 'amortiguadores', 'suspension'], aire: ['aire acondicionado', 'climatizador', 'gas del aire', 'recarga de aire'],
   neumaticos: ['neumatico', 'neumaticos', 'ruedas', 'rueda'], bateria: ['bateria'], motor: ['turbo', 'inyector', 'inyectores', 'filtro de particulas', 'fap', 'egr'],
   diagnosis: ['diagnosis', 'diagnostico', 'testigo', 'luz del motor'], hora: ['hora de taller', 'mano de obra del taller', 'precio hora taller'], itv: ['itv'],
+  lunas: ['parabrisas', 'luna del coche', 'luna delantera', 'luna trasera', 'impacto en la luna', 'cristal del coche'], chapa: ['chapa y pintura', 'pintar el paragolpes', 'pintar paragolpes', 'paragolpes', 'parachoques', 'pintar la puerta del coche', 'aleta', 'capo', 'bollo'],
+  electricidad: ['bombilla', 'bombillas', 'faro', 'faros', 'luces led del coche', 'luces del coche', 'luces led', 'reglaje de faros', 'homologar faros'], llaves: ['llave del coche', 'copia de llave', 'mando del coche', 'llave con mando', 'programar llave', 'llave de coche'],
 }
 
 export const OPCIONES: Opcion[] = [
@@ -156,6 +158,9 @@ export function analizar(op: Opcion, texto = ''): Analisis {
     if (vr) variante = { nombre: vr.nombre, usada: deVariante.length >= MIN_VARIANTE }
     valores = (variante?.usada ? deVariante : base).map(r => ({ v: valor(r)!, fuerte: PAGADO.includes(r.tr), a: anoDe(r.fe) }))
     if (op.k === 'itv') valores = REGISTROS.filter(r => r.g === 'itv' && r.p != null).map(r => ({ v: r.p!, fuerte: false, a: anoDe(r.fe) }))
+    // Trabajos nuevos sin facturas todavía: al menos el rango de estudios y precios anunciados
+    const refs = op.k === 'itv' || base.length ? [] : REGISTROS.filter(r => r.g === op.k && valor(r) != null)
+    if (refs.length) rangos = [{ g: { k: 'estudio', nombre: 'Estudios y precios anunciados', corto: 'Estudio', color: '#B58A2E', texto: 'Aún no hay facturas de este trabajo: son medias de estudios y precios que publican talleres y tiendas.' }, n: refs.length, min: Math.min(...refs.map(r => r.mn ?? valor(r)!)), max: Math.max(...refs.map(r => r.mx ?? valor(r)!)) }]
   } else {
     const s = FUENTES[op.sector], it = s.items.find(i => i.k === op.k)!
     nota = it.nota

@@ -114,6 +114,9 @@
    280.0,
    1000.0
   ],
+  "talleres/chapa": [
+   500
+  ],
   "dentistas/endodoncia": [
    200.0,
    190.0,
@@ -413,6 +416,22 @@
    30,
    20,
    40
+  ],
+  "reformas/cinta_persiana": [
+   60,
+   20,
+   80
+  ],
+  "reformas/reparar_persiana": [
+   88,
+   121,
+   100,
+   80
+  ],
+  "reformas/motorizar_persiana": [
+   200,
+   250,
+   600
   ],
   "hogar/urgencia": [
    880,
@@ -1010,6 +1029,144 @@
    1500,
    1790,
    1800
+  ],
+  "electronica/pantalla_iphone": [
+   269,
+   338.99,
+   405,
+   489,
+   365,
+   520
+  ],
+  "electronica/bateria_iphone": [
+   99,
+   109,
+   135,
+   85,
+   120
+  ],
+  "electronica/pantalla_android": [
+   60,
+   131,
+   138,
+   148,
+   160,
+   230,
+   267.74
+  ],
+  "electronica/bateria_android": [
+   63,
+   79,
+   67,
+   72.53
+  ],
+  "electronica/pantalla_portatil": [
+   120,
+   400,
+   98
+  ],
+  "electronica/formatear": [
+   40,
+   55
+  ],
+  "electronica/limpieza_pc": [
+   25,
+   45,
+   39
+  ],
+  "electrodomesticos/desplazamiento": [
+   31.91,
+   32.85,
+   31.44,
+   30.25
+  ],
+  "electrodomesticos/mano_obra_minima": [
+   29.13,
+   31.83,
+   54.45,
+   65.53
+  ],
+  "electrodomesticos/reparar_lavadora": [
+   90,
+   100,
+   120,
+   200,
+   225,
+   280,
+   245,
+   120
+  ],
+  "electrodomesticos/reparar_frigorifico": [
+   169.4,
+   254.1,
+   245,
+   150,
+   100
+  ],
+  "electrodomesticos/reparar_lavavajillas": [
+   151.25,
+   245
+  ],
+  "electrodomesticos/reparar_secadora": [
+   275
+  ],
+  "electrodomesticos/reparar_horno": [
+   120,
+   100
+  ],
+  "tramites/transferencia": [
+   55.7,
+   150,
+   350
+  ],
+  "tramites/gestoria_transferencia": [
+   80,
+   200
+  ],
+  "tramites/informe_dgt": [
+   8.67
+  ],
+  "tramites/testamento": [
+   40,
+   80,
+   30.05
+  ],
+  "tramites/poder": [
+   25,
+   50,
+   150,
+   30.05
+  ],
+  "salud/fisioterapia": [
+   35,
+   44,
+   35,
+   45,
+   80,
+   55
+  ],
+  "salud/podologo": [
+   30,
+   25,
+   30,
+   38,
+   36,
+   35,
+   50,
+   27,
+   35,
+   40,
+   30,
+   25,
+   35,
+   50
+  ],
+  "salud/psicologo": [
+   50,
+   65,
+   90,
+   36,
+   61
   ]
  },
  "subtipos": {
@@ -1060,7 +1217,29 @@
   "bateria": [
    "Batería"
   ],
-  "itv": []
+  "itv": [],
+  "lunas": [
+   "Parabrisas",
+   "Reparar un impacto"
+  ],
+  "chapa": [
+   "Paragolpes",
+   "Puerta o aleta",
+   "Varias piezas"
+  ],
+  "electricidad": [
+   "Bombillas LED homologadas",
+   "Homologar faros",
+   "Cambiar una bombilla",
+   "Reglaje de faros",
+   "Faro LED completo"
+  ],
+  "llaves": [
+   "Con mando",
+   "Con chip",
+   "Tarjeta",
+   "Manos libres"
+  ]
  },
  "catalogo": {
   "dentistas": {
@@ -1090,7 +1269,10 @@
    "plato_ducha": "Plato de ducha y grifería",
    "reforma_bano": "Reforma completa de baño",
    "albanil_hora": "Albañil o pintor por hora",
-   "contenedor": "Contenedor de escombros"
+   "contenedor": "Contenedor de escombros",
+   "cinta_persiana": "Cambiar la cinta de la persiana",
+   "reparar_persiana": "Arreglar una persiana",
+   "motorizar_persiana": "Motorizar una persiana"
   },
   "hogar": {
    "desplazamiento": "Desplazamiento o visita",
@@ -1168,6 +1350,36 @@
    "cambio_caldera": "Cambiar la caldera",
    "split_instalado": "Aire acondicionado con instalación",
    "instalacion_split": "Solo la instalación del aire"
+  },
+  "electronica": {
+   "pantalla_iphone": "Cambiar la pantalla de un iPhone",
+   "bateria_iphone": "Cambiar la batería de un iPhone",
+   "pantalla_android": "Cambiar la pantalla de un móvil Android",
+   "bateria_android": "Cambiar la batería de un móvil Android",
+   "pantalla_portatil": "Cambiar la pantalla de un portátil",
+   "formatear": "Formatear e instalar Windows",
+   "limpieza_pc": "Limpieza interna del ordenador"
+  },
+  "electrodomesticos": {
+   "desplazamiento": "Desplazamiento del técnico",
+   "mano_obra_minima": "Mano de obra mínima o diagnóstico",
+   "reparar_lavadora": "Reparar la lavadora",
+   "reparar_frigorifico": "Reparar el frigorífico",
+   "reparar_lavavajillas": "Reparar el lavavajillas",
+   "reparar_secadora": "Reparar la secadora",
+   "reparar_horno": "Reparar el horno o la placa"
+  },
+  "tramites": {
+   "transferencia": "Cambiar el coche de nombre",
+   "gestoria_transferencia": "Honorarios de la gestoría (transferencia)",
+   "informe_dgt": "Informe del vehículo (DGT)",
+   "testamento": "Testamento ante notario",
+   "poder": "Poder notarial"
+  },
+  "salud": {
+   "fisioterapia": "Sesión de fisioterapia",
+   "podologo": "Podólogo (visita o quiropodia)",
+   "psicologo": "Sesión de psicología"
   }
  },
  "nombres": {
@@ -1183,6 +1395,10 @@
    "motor": "Turbo, inyectores y FAP",
    "diagnosis": "Diagnosis",
    "hora": "Precio por hora",
+   "lunas": "Parabrisas y lunas",
+   "chapa": "Chapa y pintura",
+   "electricidad": "Luces y faros",
+   "llaves": "Llave del coche",
    "itv": "ITV"
   },
   "dentistas": {
@@ -1212,7 +1428,10 @@
    "plato_ducha": "Plato de ducha y grifería",
    "reforma_bano": "Reforma completa de baño",
    "albanil_hora": "Albañil o pintor por hora",
-   "contenedor": "Contenedor de escombros"
+   "contenedor": "Contenedor de escombros",
+   "cinta_persiana": "Cambiar la cinta de la persiana",
+   "reparar_persiana": "Arreglar una persiana",
+   "motorizar_persiana": "Motorizar una persiana"
   },
   "hogar": {
    "desplazamiento": "Desplazamiento o visita",
@@ -1290,6 +1509,36 @@
    "cambio_caldera": "Cambiar la caldera",
    "split_instalado": "Aire acondicionado con instalación",
    "instalacion_split": "Solo la instalación del aire"
+  },
+  "electronica": {
+   "pantalla_iphone": "Cambiar la pantalla de un iPhone",
+   "bateria_iphone": "Cambiar la batería de un iPhone",
+   "pantalla_android": "Cambiar la pantalla de un móvil Android",
+   "bateria_android": "Cambiar la batería de un móvil Android",
+   "pantalla_portatil": "Cambiar la pantalla de un portátil",
+   "formatear": "Formatear e instalar Windows",
+   "limpieza_pc": "Limpieza interna del ordenador"
+  },
+  "electrodomesticos": {
+   "desplazamiento": "Desplazamiento del técnico",
+   "mano_obra_minima": "Mano de obra mínima o diagnóstico",
+   "reparar_lavadora": "Reparar la lavadora",
+   "reparar_frigorifico": "Reparar el frigorífico",
+   "reparar_lavavajillas": "Reparar el lavavajillas",
+   "reparar_secadora": "Reparar la secadora",
+   "reparar_horno": "Reparar el horno o la placa"
+  },
+  "tramites": {
+   "transferencia": "Cambiar el coche de nombre",
+   "gestoria_transferencia": "Honorarios de la gestoría (transferencia)",
+   "informe_dgt": "Informe del vehículo (DGT)",
+   "testamento": "Testamento ante notario",
+   "poder": "Poder notarial"
+  },
+  "salud": {
+   "fisioterapia": "Sesión de fisioterapia",
+   "podologo": "Podólogo (visita o quiropodia)",
+   "psicologo": "Sesión de psicología"
   }
  },
  "comparables": {
@@ -1746,6 +1995,12 @@
    ],
    [
     44.17,
+    2026
+   ]
+  ],
+  "talleres/chapa": [
+   [
+    500,
     2026
    ]
   ],
@@ -3496,6 +3751,228 @@
     1800,
     2026
    ]
+  ],
+  "electronica/pantalla_iphone": [
+   [
+    269,
+    2026
+   ],
+   [
+    338.99,
+    2026
+   ],
+   [
+    405,
+    2026
+   ],
+   [
+    489,
+    2026
+   ],
+   [
+    365,
+    2026
+   ],
+   [
+    520,
+    2026
+   ]
+  ],
+  "electronica/bateria_iphone": [
+   [
+    99,
+    2026
+   ],
+   [
+    109,
+    2026
+   ],
+   [
+    135,
+    2026
+   ]
+  ],
+  "electronica/pantalla_android": [
+   [
+    160,
+    2026
+   ],
+   [
+    230,
+    2026
+   ],
+   [
+    267.74,
+    2026
+   ]
+  ],
+  "electronica/bateria_android": [
+   [
+    63,
+    2026
+   ],
+   [
+    79,
+    2026
+   ],
+   [
+    67,
+    2026
+   ],
+   [
+    72.53,
+    2026
+   ]
+  ],
+  "electronica/formatear": [
+   [
+    120,
+    2026
+   ]
+  ],
+  "electrodomesticos/desplazamiento": [
+   [
+    31.91,
+    2026
+   ],
+   [
+    32.85,
+    2026
+   ],
+   [
+    31.44,
+    2026
+   ],
+   [
+    30.25,
+    2026
+   ]
+  ],
+  "electrodomesticos/mano_obra_minima": [
+   [
+    29.13,
+    2026
+   ],
+   [
+    31.83,
+    2026
+   ],
+   [
+    54.45,
+    2026
+   ]
+  ],
+  "electrodomesticos/reparar_lavadora": [
+   [
+    245,
+    2026
+   ]
+  ],
+  "electrodomesticos/reparar_frigorifico": [
+   [
+    169.4,
+    2026
+   ],
+   [
+    254.1,
+    2026
+   ],
+   [
+    245,
+    2026
+   ]
+  ],
+  "electrodomesticos/reparar_lavavajillas": [
+   [
+    151.25,
+    2026
+   ],
+   [
+    245,
+    2026
+   ]
+  ],
+  "electrodomesticos/reparar_secadora": [
+   [
+    275,
+    2026
+   ]
+  ],
+  "tramites/transferencia": [
+   [
+    55.7,
+    2026
+   ]
+  ],
+  "tramites/informe_dgt": [
+   [
+    8.67,
+    2026
+   ]
+  ],
+  "tramites/testamento": [
+   [
+    30.05,
+    2026
+   ]
+  ],
+  "tramites/poder": [
+   [
+    30.05,
+    2026
+   ]
+  ],
+  "salud/fisioterapia": [
+   [
+    44,
+    2026
+   ]
+  ],
+  "salud/podologo": [
+   [
+    30,
+    2026
+   ],
+   [
+    25,
+    2026
+   ],
+   [
+    30,
+    2026
+   ],
+   [
+    38,
+    2026
+   ],
+   [
+    36,
+    2026
+   ],
+   [
+    35,
+    2026
+   ],
+   [
+    50,
+    2026
+   ],
+   [
+    27,
+    2026
+   ],
+   [
+    35,
+    2026
+   ],
+   [
+    40,
+    2026
+   ],
+   [
+    30,
+    2026
+   ]
   ]
  },
  "provincias": {
@@ -3719,7 +4196,11 @@
   "peluqueria_canina": "Peluquería canina",
   "mudanzas": "Mudanzas",
   "funerarias": "Funerarias",
-  "autoescuelas": "Autoescuelas"
+  "autoescuelas": "Autoescuelas",
+  "electronica": "Móviles y ordenadores",
+  "electrodomesticos": "Electrodomésticos",
+  "tramites": "Notaría y gestoría",
+  "salud": "Fisio, podólogo y psicólogo"
  },
  "porUnidad": [
   "reformas/pintura_m2",
@@ -3727,6 +4208,8 @@
   "hogar/hora",
   "mudanzas/hora",
   "mudanzas/m3",
-  "autoescuelas/practica"
+  "autoescuelas/practica",
+  "salud/fisioterapia",
+  "salud/psicologo"
  ]
 }

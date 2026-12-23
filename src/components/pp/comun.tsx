@@ -1,10 +1,10 @@
-import { Wrench, PaintRoller, Plug, Stethoscope, PawPrint, Truck, Cog, Timer, Droplet, Disc3, Activity, Snowflake, CircleDot, BatteryCharging, Gauge, ScanSearch, Clock, ClipboardCheck, KeyRound, Flower2, CarFront, Scissors, Heater, ShieldCheck } from 'lucide-react'
+import { Wrench, PaintRoller, Plug, Stethoscope, PawPrint, Truck, Cog, Timer, Droplet, Disc3, Activity, Snowflake, CircleDot, BatteryCharging, Gauge, ScanSearch, Clock, ClipboardCheck, KeyRound, Flower2, CarFront, Scissors, Heater, ShieldCheck, Smartphone, WashingMachine, Stamp, HeartPulse, Car, Sun, Key, PanelTop } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-export const ICONOS: Record<string, LucideIcon> = { embrague: Cog, distribucion: Timer, aceite: Droplet, frenos: Disc3, amortiguadores: Activity, aire: Snowflake, neumaticos: CircleDot, bateria: BatteryCharging, motor: Gauge, diagnosis: ScanSearch, hora: Clock, itv: ClipboardCheck }
+export const ICONOS: Record<string, LucideIcon> = { embrague: Cog, distribucion: Timer, aceite: Droplet, frenos: Disc3, amortiguadores: Activity, aire: Snowflake, neumaticos: CircleDot, bateria: BatteryCharging, motor: Gauge, diagnosis: ScanSearch, hora: Clock, itv: ClipboardCheck, lunas: PanelTop, chapa: Car, electricidad: Sun, llaves: Key }
 
-export const ICONOS_SECTOR: Record<string, LucideIcon> = { talleres: Wrench, reformas: PaintRoller, hogar: Plug, dentistas: Stethoscope, veterinarios: PawPrint, mudanzas: Truck, cerrajeros: KeyRound, funerarias: Flower2, autoescuelas: CarFront, peluqueria_canina: Scissors, climatizacion: Heater, seguros: ShieldCheck }
+export const ICONOS_SECTOR: Record<string, LucideIcon> = { talleres: Wrench, reformas: PaintRoller, hogar: Plug, dentistas: Stethoscope, veterinarios: PawPrint, mudanzas: Truck, cerrajeros: KeyRound, funerarias: Flower2, autoescuelas: CarFront, peluqueria_canina: Scissors, climatizacion: Heater, seguros: ShieldCheck, electronica: Smartphone, electrodomesticos: WashingMachine, tramites: Stamp, salud: HeartPulse }
 
 // Logo: una etiqueta de precio colgada de su cordel con un "pagado" (✓) dentro.
 // Al pasar por encima se balancea como una etiqueta de verdad y el ✓ se vuelve a dibujar.
