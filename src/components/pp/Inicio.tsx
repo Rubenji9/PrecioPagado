@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, ArrowLeft, Check, FileUp, Search, ShieldCheck, Mail, Camera } from 'lucide-react'
 import { AvanceIndice } from './Indice'
-import { HeroVivo } from './HeroVivo'
+import { DemoFactura } from './DemoFactura'
 import { pendienteSeguros, ASESOR_ACTIVO } from '@/lib/asesorSeguros'
 import { BANCO_ACTIVO } from '@/lib/banco'
 import { AvanceLoQueViene } from './LoQueViene'
@@ -38,7 +38,7 @@ function populares(): { op: Opcion; med: number; p25: number; p75: number; n: nu
   return orden.slice(0, 8).map(x => ({ op: x.op, med: x.s!.med, p25: x.s!.p25, p75: x.s!.p75, n: x.s!.n, valores: x.valores }))
 }
 
-function SubirAqui() {
+function SubirAqui({ alBuscar }: { alBuscar: () => void }) {
   const [arr, setArr] = useState(false), [error, setError] = useState('')
   const elegir = (f: File | null | undefined) => {
     if (!f) return
@@ -51,26 +51,20 @@ function SubirAqui() {
       <label
         onDragOver={e => { e.preventDefault(); setArr(true) }} onDragLeave={() => setArr(false)}
         onDrop={e => { e.preventDefault(); setArr(false); elegir(e.dataTransfer.files[0]) }}
-        className={cn('flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed px-5 py-9 text-center transition-colors sm:flex-row sm:gap-5 sm:py-9 sm:text-left', arr ? 'border-azul bg-white' : 'border-[#d9cbb4] bg-white/60 hover:border-azul/50 hover:bg-white')}>
-        <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-melocoton/40"><Camera className="h-7 w-7 sm:hidden" /><FileUp className="hidden h-7 w-7 sm:block" /></span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[19px] font-semibold leading-tight sm:text-[21px]"><span className="sm:hidden">Haz una foto o elige el PDF</span><span className="hidden sm:inline">Arrastra aquí tu factura o presupuesto</span></span>
-          <span className="mt-1 block text-[14.5px] text-[#6b6455]">Comparamos cada línea con lo que paga la gente y te decimos si es caro y qué hacer.</span>
+        className={cn('group flex cursor-pointer items-center gap-4 rounded-[18px] bg-white p-2.5 pl-4 ring-1 transition-[box-shadow,background-color] focus-within:ring-2 focus-within:ring-[#141A2E] sm:pl-5', arr ? 'bg-[#F3F5F9] ring-2 ring-[#141A2E]' : 'shadow-[0_12px_32px_-20px_rgba(20,26,46,.35)] ring-[#DFE2E8] hover:ring-[#B9BFCB]')}>
+        <FileUp className="h-5 w-5 shrink-0 text-[#141A2E]" />
+        <span className="min-w-0 flex-1 py-1.5">
+          <span className="block text-[15.5px] font-medium text-[#141A2E]"><span className="sm:hidden">Foto o PDF de tu factura</span><span className="hidden sm:inline">Arrastra aquí tu factura o presupuesto</span></span>
+          <span className="block text-[13px] text-[#7A8091]">PDF o foto · nunca se publica</span>
         </span>
-        <span className="pildora h-12 shrink-0 bg-azul px-6 text-[15px] text-white">Subir y comparar</span>
+        <span className="inline-flex h-12 shrink-0 items-center gap-2 rounded-[12px] bg-[#141A2E] px-4 text-[15px] font-medium text-white transition-colors group-hover:bg-black sm:px-5"><Camera className="h-4 w-4 sm:hidden" /><span className="hidden sm:inline">Subir y comparar</span><span className="sm:hidden">Subir</span></span>
         <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={e => elegir(e.target.files?.[0])} />
       </label>
       {error && <p role="alert" className="mt-2 text-[14px] font-medium text-[#b9542b]">{error}</p>}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 text-[13.5px] text-[#6b6455]">
-        <span className="flex flex-wrap gap-x-4 gap-y-1">
-          <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-[#4f7d63]" />Tu documento nunca se publica</span>
-          <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-[#4f7d63]" />Sin tu nombre ni el del negocio</span>
-        </span>
-        <button type="button" onClick={() => ir('subir')} className="font-medium text-azul underline decoration-azul/30 underline-offset-4">Escribirlo a mano</button>
-      </div>
-      <a href="mailto:hola@preciopagado.es?subject=Mi%20factura&body=Adjunto%20mi%20factura." className="mt-3 flex items-center gap-3 rounded-[16px] bg-white/70 px-4 py-3 text-[14px] text-[#5f594d] ring-1 ring-[#e3d6c0] hover:ring-azul/30">
-        <Mail className="h-5 w-5 shrink-0 text-azul" /><span><b className="text-azul">¿La tienes en el correo?</b> Reenvíala a <b className="text-azul">hola@preciopagado.es</b> y la subimos por ti. Te contestamos con el resultado.</span>
-      </a>
+      <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-[#5B6172]">
+        <a href="mailto:hola@preciopagado.es?subject=Mi%20factura&body=Adjunto%20mi%20factura." className="inline-flex items-center gap-1.5 hover:text-[#141A2E]"><Mail className="h-4 w-4" />Reenvíala a <span className="font-medium text-[#141A2E]">hola@preciopagado.es</span></a>
+        <button type="button" onClick={alBuscar} className="inline-flex items-center gap-1.5 hover:text-[#141A2E]"><Search className="h-4 w-4" />¿Sin papel? <span className="font-medium text-[#141A2E] underline decoration-[#C5CAD4] underline-offset-4">Busca un precio</span></button>
+      </p>
     </div>
   )
 }
@@ -133,43 +127,33 @@ export function Inicio() {
   const tot = totales()
   const pop = useMemo(populares, [])
   return (
-    <main className="text-azul">
-      {/* El producto, arriba del todo */}
-      <section className="relative overflow-hidden px-4 pb-12 pt-8 sm:px-8 sm:pb-20 sm:pt-16" style={{ background: 'radial-gradient(600px 460px at 100% 0%, rgba(240,169,121,.32), transparent 70%), radial-gradient(520px 420px at 0% 100%, rgba(110,158,131,.18), transparent 70%), #1F2A48' }}>
-        <div className="relative mx-auto max-w-[1040px]">
-          <HeroVivo />
-          <h1 className="display max-w-3xl xl:max-w-[640px] animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_both] text-[38px] text-[#F6F0E6] sm:text-[64px]">¿Te han cobrado de más?</h1>
-          <p className="mt-4 max-w-xl animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_.12s_both] text-[17px] leading-relaxed text-white/75 sm:text-[19px]">Sube tu factura o tu presupuesto. Comparamos cada línea con lo que ha pagado la gente de verdad y te decimos qué hacer.<span className="hidden sm:inline"> Y tus precios, sin tus datos, ayudan al siguiente.</span></p>
-
-          <div className="mt-8 animate-[entra_.9s_cubic-bezier(.16,1,.3,1)_.24s_both] rounded-[28px] bg-[#FBF7F0] p-3 shadow-[0_40px_90px_-40px_rgba(0,0,0,.6)] sm:p-5">
-            <div className={modo === 'comprobar' ? '' : 'hidden'}>
-              <button type="button" onClick={() => setModo('subir')} className="mb-3 inline-flex items-center gap-1.5 px-1 text-[14px] font-medium text-azul/70 hover:text-azul"><ArrowLeft className="h-4 w-4" />Mejor subo mi factura</button>
-              <Comprobador grande />
+    <main className="portada text-azul">
+      {/* Arriba: subir la factura (lo principal) y, al lado, una factura de ejemplo comparándose */}
+      <section className="relative overflow-hidden bg-[#FAFAF9] px-4 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-20">
+        <div aria-hidden className="pointer-events-none absolute inset-0 [background-image:radial-gradient(#DCDFE6_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_70%_60%_at_70%_30%,#000,transparent)]" />
+        <div className="relative mx-auto grid max-w-[1120px] items-center gap-12 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,.92fr)] lg:gap-16">
+          <div className="min-w-0">
+            <p className="inline-flex animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_both] items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[13px] text-[#5B6172] ring-1 ring-[#E6E8EE]"><span className="h-1.5 w-1.5 rounded-full bg-[#2E8B64]" />{numero(tot.precios)} precios reales · actualizado el {fechaActualizado()}</p>
+            <h1 className="titular mt-6 animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_.06s_both] text-[44px] text-[#141A2E] sm:text-[72px]">¿Te han cobrado de más?</h1>
+            <p className="mt-5 max-w-[30rem] animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_.12s_both] text-[17.5px] leading-relaxed text-[#5B6172] sm:text-[19px]">Sube tu factura o tu presupuesto. Comparamos cada línea con lo que ha pagado la gente y te decimos qué hacer.</p>
+            <div className="mt-8 animate-[entra_.9s_cubic-bezier(.16,1,.3,1)_.2s_both]">
+              {modo === 'comprobar' ? null : <SubirAqui alBuscar={() => setModo('comprobar')} />}
+              <div className={modo === 'comprobar' ? 'rounded-[20px] bg-white p-3 ring-1 ring-[#E6E8EE] sm:p-4' : 'hidden'}>
+                <button type="button" onClick={() => setModo('subir')} className="mb-3 inline-flex items-center gap-1.5 px-1 text-[14px] font-medium text-[#5B6172] hover:text-[#141A2E]"><ArrowLeft className="h-4 w-4" />Mejor subo mi factura</button>
+                <Comprobador grande />
+              </div>
+              {ASESOR_ACTIVO && modo === 'seguros' && <SegurosAqui />}
             </div>
-            {modo === 'subir' && <>
-              <SubirAqui />
-              <button type="button" onClick={() => setModo('comprobar')} className="mt-3 flex w-full items-center gap-3 rounded-[16px] px-4 py-3 text-left text-[14.5px] ring-1 ring-[#e3d6c0] transition-colors hover:bg-white hover:ring-azul/30">
-                <Search className="h-5 w-5 shrink-0 text-azul" /><span className="min-w-0 flex-1"><b className="font-semibold">¿No tienes el papel a mano?</b><span className="text-[#6b6455]"> Busca cuánto se paga por un trabajo.</span></span><ArrowRight className="h-4 w-4 shrink-0" />
-              </button>
-            </>}
-            {ASESOR_ACTIVO && modo === 'seguros' && <SegurosAqui />}
+            <ul className="mt-8 flex animate-[aparece_1s_ease-out_.6s_both] flex-wrap gap-x-5 gap-y-2 text-[13.5px] text-[#7A8091]">
+              {['Gratis y sin registro', 'Sin tus datos', `${numero(tot.pagados)} facturas reales`].map(x => <li key={x} className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-[#2E8B64]" />{x}</li>)}
+            </ul>
           </div>
-          {ASESOR_ACTIVO && modo !== 'seguros' && <button type="button" onClick={() => setModo('seguros')} className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-medium text-white/75 hover:text-white"><ShieldCheck className="h-4 w-4" />¿Dudas con tus seguros?</button>}
-
-          <ol className="mt-6 grid max-w-3xl animate-[aparece_1s_ease-out_.6s_both] gap-3 text-[14px] text-white/80 sm:grid-cols-3">
-            {['Sube una foto o el PDF', 'Comparamos cada línea con lo que paga la gente', 'Si quieres, tus precios ayudan a otros, sin tus datos'].map((x, i) => <li key={x} className="flex items-start gap-2.5"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-melocoton/90 text-[12.5px] font-bold text-azul">{i + 1}</span><span className="pt-0.5 leading-snug">{x}</span></li>)}
-          </ol>
-
-          <ul className="mt-5 flex animate-[aparece_1s_ease-out_.7s_both] flex-wrap gap-x-6 gap-y-2 text-[14px] text-white/70">
-            <li className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-melocoton" />Gratis y sin registro</li>
-            <li className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-melocoton" />{tot.precios} precios, {tot.pagados} pagados de verdad</li>
-            <li className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-melocoton" />Cada precio con su fuente · actualizado el {fechaActualizado()}</li>
-          </ul>
+          <DemoFactura className="mx-auto w-full max-w-[440px] animate-[entra_1s_cubic-bezier(.16,1,.3,1)_.3s_both] lg:max-w-none" />
         </div>
       </section>
 
       {/* Atajo por sector */}
-      <section id="sectores" className="scroll-mt-20 bg-suave px-4 pt-14 sm:px-8 sm:pt-20">
+      <section id="sectores" className="scroll-mt-20 bg-[#FAFAF9] px-4 pt-14 sm:px-8 sm:pt-20">
         <div className="mx-auto max-w-[1040px]">
           <IndiceSectores />
         </div>

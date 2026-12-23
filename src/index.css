@@ -55,6 +55,7 @@
   .rango-claro:focus-visible { outline: none; }
   .rango-claro:focus-visible::-webkit-slider-thumb { outline: 3px solid #F0A979; outline-offset: 2px; }
   .display { font-family: Archivo, Geist, sans-serif; font-stretch: 112%; font-weight: 700; letter-spacing: -0.03em; line-height: .98; }
+  .titular { font-family: Geist, system-ui, sans-serif; font-weight: 600; letter-spacing: -0.045em; line-height: .96; }
   .marca { font-family: Archivo, Geist, sans-serif; font-stretch: 125%; font-weight: 800; letter-spacing: -0.04em; line-height: .82; }
   .pildora { @apply inline-flex h-14 items-center justify-center rounded-full px-7 text-[17px] font-medium transition-[transform,background-color] duration-200 active:scale-[.98]; }
   .rango { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,.28); outline: none; }
@@ -93,3 +94,18 @@
 
 /* Al saltar a una sección de la portada, todas se dibujan con su alto real para caer en el sitio exacto */
 .sin-cv section { content-visibility: visible !important; }
+
+/* Portada: la factura de ejemplo que se compara sola */
+@keyframes pp-aparece { 0% { opacity: 0 } 4% { opacity: 1 } 88% { opacity: 1 } 95%, 100% { opacity: 0 } }
+@keyframes pp-sello { 0% { opacity: 0; transform: scale(.6) } 5% { opacity: 1; transform: scale(1) } 88% { opacity: 1; transform: scale(1) } 95%, 100% { opacity: 0; transform: scale(1) } }
+@keyframes pp-lee { 0% { transform: translateY(-64px); opacity: 0 } 3% { opacity: 1 } 28% { transform: translateY(330px); opacity: 1 } 31%, 100% { transform: translateY(330px); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .pp-demo * { animation: none !important; } }
+
+/* Portada en claro: los tonos crema y los grises cálidos de las secciones pasan a neutros */
+.portada section.bg-suave { background-color: #FAFAF9; }
+.portada :not(section).bg-suave { background-color: #F3F4F6; }
+.portada [class*="ring-[#e3d6c0]"], .portada [class*="ring-[#eadfce]"], .portada [class*="ring-[#e4d9c7]"] { --tw-ring-color: #E6E8EE; }
+.portada [class*="border-[#efe6d8]"], .portada [class*="border-[#ece2d2]"], .portada [class*="divide-[#ece2d2]"] > * , .portada [class*="border-[#e3d6c0]"] { border-color: #E9EBEF; }
+.portada [class*="text-[#6b6455]"], .portada [class*="text-[#5f594d]"] { color: #5B6172; }
+.portada [class*="text-[#8a7f6e]"] { color: #7A8091; }
+.portada .display, .portada .marca { font-family: Geist, system-ui, sans-serif; font-stretch: 100%; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }

@@ -79,7 +79,7 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
   return (
     <>
       <header className="sticky top-0 z-40 text-azul"
-        style={{ backgroundColor: 'rgba(246,240,230,.97)', boxShadow: '0 1px 0 rgba(31,42,72,.08)' }}>
+        style={{ backgroundColor: 'rgba(255,255,255,.86)', backdropFilter: 'saturate(1.6) blur(14px)', WebkitBackdropFilter: 'saturate(1.6) blur(14px)', boxShadow: '0 1px 0 rgba(20,26,46,.07)' }}>
         <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:px-8">
           <a href={url('')} aria-label="Precio Pagado, inicio" className="mr-3 shrink-0"><Logo claro={false} /></a>
 
@@ -206,10 +206,10 @@ export function Pie() {
       {/* Llamada a la acción */}
       <div className="mx-auto max-w-[1400px] px-5 pt-16 sm:px-8 sm:pt-20">
         <div className="flex flex-col gap-8 border-b border-white/10 pb-14 lg:flex-row lg:items-end lg:justify-between">
-          <h2 className="display max-w-2xl text-[40px] sm:text-[60px]">¿Tienes un presupuesto delante?</h2>
+          <h2 className="titular max-w-2xl text-[40px] sm:text-[60px]">¿Tienes una factura o un presupuesto delante?</h2>
           <div className="flex flex-wrap gap-3">
-            <button onClick={() => ir('comprobar')} className="pildora h-14 gap-2 bg-melocoton px-7 text-[16px] font-semibold text-azul hover:bg-[#f4b98f]"><Search className="h-5 w-5" />Comprobarlo ahora</button>
-            <button onClick={() => ir('subir')} className="pildora h-14 gap-2 px-7 text-[16px] text-white ring-1 ring-white/25 hover:bg-white/10"><FileUp className="h-5 w-5" />Subir mi factura</button>
+            <button onClick={() => ir('subir')} className="pildora h-14 gap-2 bg-white px-7 text-[16px] font-semibold text-[#141A2E] hover:bg-[#EEF0F4]"><FileUp className="h-5 w-5" />Subir y comparar</button>
+            <button onClick={() => ir('comprobar')} className="pildora h-14 gap-2 px-7 text-[16px] text-white ring-1 ring-white/25 hover:bg-white/10"><Search className="h-5 w-5" />Buscar un precio</button>
           </div>
         </div>
 

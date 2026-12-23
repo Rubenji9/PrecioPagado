@@ -12,9 +12,9 @@ import { ir } from './comun'
 import { cn } from '@/lib/utils'
 
 const PASOS: [string, string][] = [
-  ['Busca el trabajo', 'Lo que sea: un embrague, pintar una pared, un empaste, la revisión de la caldera. Mira lo que paga la gente.'],
-  ['Compara tu presupuesto', 'Escribe lo que te piden, o sube la foto del presupuesto, y te decimos si es buen precio, lo habitual o caro.'],
-  ['Sube lo que pagaste', 'Tu factura, sin tu nombre ni el del negocio, ayuda a la siguiente persona a no pagar de más.'],
+  ['Sube tu factura o presupuesto', 'Una foto o el PDF. También puedes reenviarla a hola@preciopagado.es. La leemos en unos segundos.'],
+  ['Te decimos línea a línea si es caro', 'Cada trabajo frente a lo que paga la gente de verdad: buen precio, lo habitual o caro, cuánto te desvías y qué hacer.'],
+  ['Tus precios ayudan al siguiente', 'Si quieres, publicamos solo los precios, sin tu nombre ni el del negocio. Así la próxima persona no paga de más.'],
 ]
 
 export function SeccionComoFunciona() {
