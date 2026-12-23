@@ -41,6 +41,7 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--
   <div class="cab"><div class="logo"><img src="img/icono-192.png" alt="">precio pagado</div><div id="serie" style="font-size:30px;color:rgba(246,240,230,.6)">Precios reales</div></div>
   <div id="escenas"></div>
   <div id="subs"></div>
+  <div id="flash" style="position:absolute;inset:0;background:#F6F0E6;opacity:0;pointer-events:none"></div>
 </div>
 <script>
 // ---------- utilidades ----------
@@ -161,22 +162,30 @@ window.pintar = function (t) {
     const ultima = i === G.escenas.length - 1, vis = l >= -0.01 && (l < d || ultima)
     if (!vis) { n.el.style.opacity = 0; n.el.style.visibility = 'hidden'; return }
     n.el.style.visibility = 'visible'
-    const ent = ease(l / .45), sal = i === G.escenas.length - 1 ? 0 : clamp((l - (d - .3)) / .3)
-    n.el.style.opacity = ent * (1 - sal)
-    n.el.style.transform = `translateY(${(1 - ent) * 70 - sal * 50}px) scale(${1 - sal * .03})`
+    // Entrada con golpe de cámara (zoom que se asienta y llega de un lado, alternando), zoom lento mientras dura y salida rápida
+    const ent = ease(l / .3), sal = ultima ? 0 : clamp((l - (d - .18)) / .18), lado = i % 2 ? 1 : -1
+    const zoom = 1 + (1 - ent) * .09 + clamp(l / d) * .035 - sal * .04
+    n.el.style.opacity = clamp(l / .12) * (1 - sal)
+    n.el.style.transform = `translateX(${(1 - ent) * 90 * lado - sal * 60 * lado}px) scale(${zoom})`
     animar(n, l, d)
   })
+  // Destello corto en cada cambio de escena
+  const ini = G.escenas.slice(1).map(e => e.ini).find(x => t >= x && t < x + .12)
+  document.getElementById('flash').style.opacity = ini != null ? (.16 * (1 - (t - ini) / .12)).toFixed(3) : 0
   // Subtítulos de la voz: grupos de pocas palabras; la que suena, en melocotón
   const subs = document.getElementById('subs'), P = G.palabras || []
   const k = P.findIndex(p => t >= p.ini && t < p.fin + .25)
   if (k < 0) { subs.innerHTML = ''; return }
   const [g, h] = GRUPOS.find(([a, b]) => k >= a && k < b) || [k, k + 1]
-  subs.innerHTML = P.slice(g, h).map((p, j) => `<span style="color:${g + j === k ? '#F0A979' : '#F6F0E6'};transform:scale(${g + j === k ? 1.06 : 1})">${esc(p.t)}</span>`).join(' ')
+  // El grupo entra con un pequeño salto y la palabra que suena crece
+  const pop = back(clamp((t - P[g].ini + .02) / .16))
+  subs.style.transform = `scale(${(.82 + pop * .18).toFixed(3)})`
+  subs.innerHTML = P.slice(g, h).map((p, j) => `<span style="color:${g + j === k ? '#F0A979' : '#F6F0E6'};transform:scale(${g + j === k ? 1.12 : 1})">${esc(p.t)}</span>`).join(' ')
 }
 
 function animar(n, l, d) {
   const e = n.e
-  if (e.tipo === 'gancho') n.pal.forEach((p, i) => { const a = back(clamp((l - .1 - i * .11) / .45)); p.style.opacity = clamp((l - .1 - i * .11) / .2); p.style.transform = `translateY(${(1 - a) * 60}px)` })
+  if (e.tipo === 'gancho') n.pal.forEach((p, i) => { const a = back(clamp((l - i * .045) / .28)); p.style.opacity = clamp((l + .05 - i * .045) / .12); p.style.transform = `translateY(${(1 - a) * 60}px)` })
   if (e.tipo === 'precio') {
     n.num.textContent = eur(e.valor * easeIO(clamp((l - .3) / 1.2)))
     n.ticket.style.transform = `translateY(${(1 - ease(l / .7)) * 400}px) rotate(${(1 - ease(l / .7)) * 4}deg)`

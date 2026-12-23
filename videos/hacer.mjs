@@ -18,13 +18,13 @@ const tiene = k => process.argv.includes(k)
 const URLF = process.env.PP_URL || 'https://europe-west1-preciopagado-bc090.cloudfunctions.net'
 const CLAVE = process.env.PP_CLAVE || ''
 const WEB = process.env.PP_WEB || 'https://preciopagado.es'
-const VOZ = process.env.PP_VOZ || 'es-ES-ElviraNeural'
+const VOZ = process.env.PP_VOZ || 'es-ES-AlvaroNeural'
 const FPS = 30
 const TMP = join(AQUI, 'salida'); mkdirSync(TMP, { recursive: true })
 const log = (...x) => console.log(new Date().toISOString().slice(11, 19), ...x)
 
 // Duración mínima de cada tipo de escena (s): lo que tardan sus animaciones en leerse
-const MIN = { gancho: 2.4, precio: 3.2, rango: 4.4, comparar: 3.8, veredicto: 2.2, lista: 4.2, movil: 5.5, factura: 4.4, cierre: 3.2 }
+const MIN = { gancho: 1.8, precio: 2.6, rango: 3.6, comparar: 3.2, veredicto: 1.8, lista: 3.4, movil: 4.6, factura: 3.6, cierre: 2.6 }
 
 async function pedirGuion() {
   if (arg('--guion')) return JSON.parse(readFileSync(arg('--guion'), 'utf8'))
@@ -66,11 +66,11 @@ async function main() {
 
   // 1) Voz y tiempos de cada escena
   const v = tiene('--sin-voz') ? null : voz(guion.escenas)
-  let t = 0.25
+  let t = 0.1
   const palabras = []
   guion.escenas.forEach((e, i) => {
     const habla = v?.[i]?.dur || (e.voz ? e.voz.split(/\s+/).length / 2.7 : 0)
-    e.ini = t; e.fin = t + Math.max(MIN[e.tipo] || 3, habla + 0.55)
+    e.ini = t; e.fin = t + Math.max(MIN[e.tipo] || 3, habla + 0.3)
     if (v?.[i]) { e.audio = v[i].audio; v[i].palabras.forEach(p => palabras.push({ t: p.t, ini: e.ini + 0.15 + p.ini, fin: e.ini + 0.15 + p.fin })) }
     else if (e.voz) { // sin voz: subtítulos repartidos en el tiempo de la escena
       const ws = e.voz.split(/\s+/).filter(Boolean), paso = (habla || 1) / ws.length
@@ -115,6 +115,14 @@ async function main() {
     const ins = ['-i', mudo], filtros = [], mezcla = []
     voces.forEach((x, i) => { ins.push('-i', x.ruta); filtros.push(`[${i + 1}:a]adelay=${x.ms}|${x.ms},aresample=44100[v${i}]`); mezcla.push(`[v${i}]`) })
     if (musica) { ins.push('-stream_loop', '-1', '-i', musica); const k = voces.length + 1; filtros.push(`[${k}:a]volume=${voces.length ? 0.12 : 0.5},afade=t=out:st=${(total - 1.2).toFixed(2)}:d=1.2,aresample=44100[mu]`); mezcla.push('[mu]') }
+    // Efectos: un «whoosh» en cada cambio de escena (ruido filtrado que barre, generado aquí: sin derechos)
+    const cambios = guion.escenas.slice(1).map(e => Math.max(0, Math.round((e.ini - 0.12) * 1000)))
+    if (cambios.length && !tiene('--sin-efectos')) {
+      const k = ins.filter(x => x === '-i').length
+      ins.push('-f', 'lavfi', '-t', '0.35', '-i', 'anoisesrc=c=pink:a=0.5:r=44100')
+      filtros.push(`[${k}:a]highpass=f=500,lowpass=f=5000,afade=t=in:d=0.18:curve=exp,afade=t=out:st=0.18:d=0.17,volume=0.22,asplit=${cambios.length}${cambios.map((_, i) => `[w${i}]`).join('')}`)
+      cambios.forEach((ms, i) => { filtros.push(`[w${i}]adelay=${ms}|${ms}[wd${i}]`); mezcla.push(`[wd${i}]`) })
+    }
     filtros.push(`${mezcla.join('')}amix=inputs=${mezcla.length}:normalize=0,apad[a]`)
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...ins, '-filter_complex', filtros.join(';'), '-map', '0:v', '-map', '[a]', '-t', total.toFixed(2), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', final])
   }

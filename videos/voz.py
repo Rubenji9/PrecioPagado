@@ -6,7 +6,7 @@ import edge_tts
 
 async def una(texto, ruta, voz):
     # Ritmo y tono configurables (variables PP_RITMO y PP_TONO en GitHub)
-    com = edge_tts.Communicate(texto, voz, rate=os.environ.get('PP_RITMO') or '+18%', pitch=os.environ.get('PP_TONO') or '+2Hz', boundary='WordBoundary')
+    com = edge_tts.Communicate(texto, voz, rate=os.environ.get('PP_RITMO') or '+25%', pitch=os.environ.get('PP_TONO') or '+2Hz', boundary='WordBoundary')
     palabras = []
     with open(ruta, 'wb') as f:
         async for c in com.stream():
@@ -18,7 +18,7 @@ async def una(texto, ruta, voz):
 
 async def main():
     entrada, salida = sys.argv[1], sys.argv[2]
-    voz = sys.argv[3] if len(sys.argv) > 3 else 'es-ES-ElviraNeural'
+    voz = sys.argv[3] if len(sys.argv) > 3 else 'es-ES-AlvaroNeural'
     os.makedirs(salida, exist_ok=True)
     out = []
     for e in json.load(open(entrada)):
