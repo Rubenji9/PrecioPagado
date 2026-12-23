@@ -93,6 +93,8 @@ export function Subir() {
   const presupuesto = tipoDoc === 'presupuesto'
   const enTicket = resumen && !hecho
   const manual = !resumen && (aMano || (!!fich && lectura !== 'subiendo' && lectura !== 'leyendo'))
+  // Pantalla de entrada (aún sin archivo): a dos columnas, para que quepa entera sin bajar
+  const inicio = !hecho && !fich && !aMano && !resumen && !lectura
   const faltanDatos = !f.sector || !f.provincia || !f.mes || !f.anio || !(aNumero(f.total) > 0)
   const duda = (c: string) => dudas.includes(c)
   const anillo = (c: string) => duda(c) ? 'border-[#E8A06A] ring-2 ring-[#F0A979]/40' : ''
@@ -325,12 +327,21 @@ export function Subir() {
   const primero = trabajos.find(t => TRABAJOS.some(x => x.k === t.clave))?.clave
 
   return (
-    <main className="bg-[linear-gradient(180deg,#F4EBDD_0%,#EFE3D1_100%)] text-azul">
-      <div className="mx-auto grid max-w-[720px] grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-24 pt-10 sm:px-8 lg:pt-14">
+    <main className={cn('text-azul', inicio ? 'bg-[#FCF9F4]' : 'bg-[linear-gradient(180deg,#F4EBDD_0%,#EFE3D1_100%)]')}>
+      <div className={cn('mx-auto grid grid-cols-[minmax(0,1fr)] gap-8 px-5 sm:px-8', inicio ? 'max-w-[1160px] pb-16 pt-8 lg:min-h-[calc(100vh-4rem)] lg:grid-cols-[minmax(0,.95fr)_minmax(0,1.05fr)] lg:items-center lg:gap-16 lg:py-10' : 'max-w-[720px] pb-24 pt-10 lg:pt-14')}>
         <div>
           <button onClick={() => ir('')} className="inline-flex items-center gap-1.5 text-[14px] text-azul/60 hover:text-azul"><ArrowLeft className="h-4 w-4" />Inicio</button>
-          <h1 className={cn('display mt-5', enTicket ? 'text-[34px] sm:text-[44px]' : 'text-[40px] sm:text-[52px]')}>{hecho ? 'Gracias por ayudar' : enTicket ? (presupuesto ? 'Tu presupuesto, comparado' : 'Tu factura, comparada') : 'Sube tu factura o presupuesto'}</h1>
-          <p className="mt-4 max-w-md text-[17px] leading-relaxed text-[#5f594d]">{enTicket ? 'Cada línea frente a lo que paga la gente. Debajo, cómo quedarían tus precios para ayudar a la siguiente persona.' : hecho ? (firebaseActivo ? (f.sector === 'otro' ? `Gracias. Aún no publicamos precios de ${(f.libre || 'esto').toLowerCase()}: la guardamos y, en cuanto haya unas cuantas, abrimos el sector con la tuya dentro.` : publicaSola ? 'Si todo cuadra, cada trabajo se publica en unos minutos, sin tus datos personales. Si algo no cuadra, la miramos a mano antes.' : 'La revisaremos antes de publicarla. Si todo está bien, cada trabajo se sumará a sus precios.') : 'Esta es una versión de prueba y todavía no guarda los envíos. Cuando esté activa, revisaremos tu factura y la sumaremos a los precios.') : 'Súbela y nosotros la leemos. Cada trabajo se publica como un precio aparte, para que la siguiente persona sepa si le cobran de más.'}</p>
+          <h1 className={cn('mt-5', inicio ? 'titular text-[40px] sm:text-[60px]' : 'display', !inicio && (enTicket ? 'text-[34px] sm:text-[44px]' : 'text-[40px] sm:text-[52px]'))}>{hecho ? 'Gracias por ayudar' : enTicket ? (presupuesto ? 'Tu presupuesto, comparado' : 'Tu factura, comparada') : 'Sube tu factura o presupuesto'}</h1>
+          <p className={cn('mt-4 text-[17px] leading-relaxed text-[#5f594d]', inicio ? 'max-w-lg sm:text-[18.5px]' : 'max-w-md')}>{enTicket ? 'Cada línea frente a lo que paga la gente. Debajo, cómo quedarían tus precios para ayudar a la siguiente persona.' : hecho ? (firebaseActivo ? (f.sector === 'otro' ? `Gracias. Aún no publicamos precios de ${(f.libre || 'esto').toLowerCase()}: la guardamos y, en cuanto haya unas cuantas, abrimos el sector con la tuya dentro.` : publicaSola ? 'Si todo cuadra, cada trabajo se publica en unos minutos, sin tus datos personales. Si algo no cuadra, la miramos a mano antes.' : 'La revisaremos antes de publicarla. Si todo está bien, cada trabajo se sumará a sus precios.') : 'Esta es una versión de prueba y todavía no guarda los envíos. Cuando esté activa, revisaremos tu factura y la sumaremos a los precios.') : 'La leemos en unos segundos, comparamos cada línea con lo que paga la gente y, si quieres, tus precios ayudan a la siguiente persona.'}</p>
+          {inicio && <div className="hidden lg:block">
+            <ul className="mt-8 space-y-3.5 text-[15px] leading-snug text-[#5f594d]">
+              {[['Tu factura nunca se publica', 'solo el precio de cada trabajo.'], ['Ni tu nombre, ni tu matrícula, ni el negocio', 'los quitamos antes de guardar nada.'], ['Se borra sola a los 30 días', 'y no necesitas cuenta.']].map(([t, d]) => <li key={t} className="flex gap-3"><span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#E3F2EA]"><Check className="h-3.5 w-3.5 text-[#1F6B48]" /></span><span><b className="font-semibold text-azul">{t}</b>, {d}</span></li>)}
+            </ul>
+            <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[14px]">
+              {misEnvios().length > 0 && <a href={url(`mi-factura/${misEnvios()[0].id}`)} className="font-medium text-azul underline decoration-azul/30 underline-offset-4">Ver cuánta gente usa {misEnvios().length === 1 ? 'tu factura' : `tus ${misEnvios().length} facturas`}</a>}
+              <a href={url('preguntas')} className="font-medium text-azul underline decoration-azul/30 underline-offset-4">Quién está detrás</a>
+            </div>
+          </div>}
           {retomado && !hecho && <p role="status" className="mt-4 flex max-w-md flex-wrap items-center gap-x-3 gap-y-1 rounded-[14px] bg-[#6E9E83]/15 px-4 py-2.5 text-[14.5px] text-[#2f5a43]"><Check className="h-4 w-4" />Seguimos donde lo dejaste.<button type="button" onClick={() => { borrarBorrador(); setRetomado(false); setError('') }} className="font-medium underline underline-offset-4">Empezar de nuevo</button></p>}
         </div>
 
@@ -350,7 +361,7 @@ export function Subir() {
           </div>
           {f.sector && f.sector !== 'otro' && <AnalisisFactura compacto sector={f.sector} trabajos={trabajos} precios={r.precios} presupuesto={presupuesto} nombreSector={SECTORES.find(x => x.k === f.sector)?.nombre} />}
         </>) : (
-          <form noValidate onSubmit={enviar} className={cn('min-w-0 space-y-7 self-start', !enTicket && 'rounded-[28px] bg-white p-5 shadow-[0_30px_60px_-35px_rgba(70,50,20,.35)] sm:p-9')}>
+          <form noValidate onSubmit={enviar} className={cn('min-w-0 space-y-7 self-start', inicio ? 'rounded-[30px] bg-white p-3 shadow-[0_24px_48px_-32px_rgba(31,42,72,.28)] ring-1 ring-[#E8E2D8] sm:p-5 lg:self-center' : !enTicket && 'rounded-[28px] bg-white p-5 shadow-[0_30px_60px_-35px_rgba(70,50,20,.35)] sm:p-9')}>
             {/* Paso único al principio: la factura. Lo demás aparece solo cuando hace falta */}
             {fich && enTicket ? (
               <p className="flex items-center gap-2 text-[14px] text-[#6b6455]"><FileText className="h-4 w-4" /><span className="min-w-0 truncate">{fich.name}</span><button type="button" onClick={() => { elegir(null); setAMano(false) }} className="shrink-0 font-medium text-azul underline underline-offset-4">Cambiar factura</button></p>
@@ -363,25 +374,24 @@ export function Subir() {
             ) : !aMano && (
               <div className="space-y-4">
                 <label onDragOver={e => { e.preventDefault(); setArr(true) }} onDragLeave={() => setArr(false)} onDrop={e => { e.preventDefault(); setArr(false); elegir(e.dataTransfer.files[0] ?? null) }}
-                  className={cn('flex cursor-pointer flex-col items-center gap-3 rounded-[22px] border-2 border-dashed px-5 py-10 text-center transition-colors', arr ? 'border-azul bg-suave' : 'border-[#e4d9c7] hover:border-azul/50 hover:bg-suave/50')}>
-                  <span className="grid h-16 w-16 place-items-center rounded-full bg-melocoton/40"><FileUp className="h-7 w-7" /></span>
-                  <span className="text-[19px] font-semibold"><span className="sm:hidden">Toca para elegir tu factura</span><span className="hidden sm:inline">Arrastra aquí tu factura o haz clic</span></span>
-                  <span className="max-w-sm text-[14.5px] text-[#6b6455]">Foto o PDF. La leemos y separamos cada trabajo; tú solo confirmas.</span>
-                  <span className="pildora mt-1 h-12 bg-azul px-6 text-[15px] text-white">Elegir factura</span>
+                  className={cn('group relative flex cursor-pointer flex-col items-center rounded-[22px] px-5 py-12 text-center transition-colors duration-300 sm:py-16', arr ? 'bg-[#F4E9D8]' : 'bg-[#FBF7F0] hover:bg-[#F8F1E6]')}>
+                  <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"><rect x="0" y="0" width="100%" height="100%" rx="22" fill="none" stroke={arr ? '#1F2A48' : '#D9C9AE'} strokeWidth="2" strokeDasharray="8 7" className={cn('transition-[stroke] duration-300 group-hover:stroke-[#C9B48F]', arr ? '[animation:pp-hormigas_.6s_linear_infinite]' : 'group-hover:[animation:pp-hormigas_1.4s_linear_infinite]')} /></svg>
+                  <span className={cn('relative grid h-16 w-16 place-items-center rounded-[20px] bg-white shadow-[0_10px_24px_-12px_rgba(70,50,20,.45)] ring-1 ring-[#EADBC5] transition-transform duration-300', arr && 'scale-110')}><FileUp className="h-7 w-7" /></span>
+                  <span className="relative mt-5 text-[21px] font-semibold tracking-tight sm:text-[24px]"><span className="sm:hidden">Sube tu factura o presupuesto</span><span className="hidden sm:inline">{arr ? 'Suéltala aquí' : 'Arrastra aquí tu factura o presupuesto'}</span></span>
+                  <span className="relative mt-1.5 max-w-sm text-[15px] text-[#6b6455]">PDF o foto. Leemos cada trabajo y tú solo confirmas.</span>
+                  <span className="pildora relative mt-6 h-[52px] gap-2 rounded-[14px] bg-azul px-6 text-[16px] text-white group-hover:bg-noche"><FileUp className="h-5 w-5" />Elegir archivo</span>
                   <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={e => elegir(e.target.files?.[0] ?? null)} />
                 </label>
-                <p className="text-center text-[14.5px] text-[#6b6455]">¿No la tienes a mano? <button type="button" onClick={() => setAMano(true)} className="font-medium text-azul underline underline-offset-4">Escríbelo tú</button></p>
-                <a href="mailto:hola@preciopagado.es?subject=Mi%20factura&body=Adjunto%20mi%20factura." className="flex items-center gap-3 rounded-[18px] bg-suave px-4 py-3.5 text-left text-[14.5px] ring-1 ring-[#eadfce] hover:ring-azul/30">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white"><Mail className="h-5 w-5" /></span>
-                  <span><b className="block text-azul">¿La tienes en el correo? Reenvíala</b><span className="text-[#6b6455]">a <b>hola@preciopagado.es</b> con la factura adjunta. Te contestamos con el resultado.</span></span>
-                </a>
-                <ul className="grid gap-2 border-t border-[#efe6d8] pt-5 text-[14px] leading-snug text-[#5f594d] sm:grid-cols-3">
-                  <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4f7d63]" />Tu factura nunca se publica, solo el precio de cada trabajo.</li>
-                  <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4f7d63]" />Ni tu nombre, ni tu matrícula, ni el negocio.</li>
-                  <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4f7d63]" />Se borra sola a los 30 días.</li>
-                </ul>
-                {misEnvios().length > 0 && <a href={url(`mi-factura/${misEnvios()[0].id}`)} className="block text-center text-[14px] font-medium text-azul underline decoration-azul/30 underline-offset-4">Ver cuánta gente usa {misEnvios().length === 1 ? 'tu factura' : `tus ${misEnvios().length} facturas`}</a>}
-                <a href={url('preguntas')} className="block text-center text-[14px] font-medium text-azul underline decoration-azul/30 underline-offset-4">Quién está detrás y más preguntas</a>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <a href="mailto:hola@preciopagado.es?subject=Mi%20factura&body=Adjunto%20mi%20factura." className="flex items-center gap-3 rounded-[16px] px-3.5 py-3 text-[14px] ring-1 ring-[#EFE6D8] transition-colors hover:bg-[#FBF7F0]">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#FBF1E4] text-[#9A4F1C]"><Mail className="h-4 w-4" /></span>
+                    <span className="min-w-0 leading-snug"><b className="block font-semibold">¿En el correo?</b><span className="text-[#6b6455]">Reenvíala a hola@preciopagado.es</span></span>
+                  </a>
+                  <button type="button" onClick={() => setAMano(true)} className="flex items-center gap-3 rounded-[16px] px-3.5 py-3 text-left text-[14px] ring-1 ring-[#EFE6D8] transition-colors hover:bg-[#FBF7F0]">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#EEF0F4] text-azul"><Pencil className="h-4 w-4" /></span>
+                    <span className="min-w-0 leading-snug"><b className="block font-semibold">¿No la tienes a mano?</b><span className="text-[#6b6455]">Escribe tú los precios</span></span>
+                  </button>
+                </div>
               </div>
             )}
 
@@ -501,6 +511,15 @@ export function Subir() {
             </>}
           </form>
         )}
+        {inicio && <div className="-mt-2 lg:hidden">
+            <ul className="space-y-3.5 text-[15px] leading-snug text-[#5f594d]">
+              {[['Tu factura nunca se publica', 'solo el precio de cada trabajo.'], ['Ni tu nombre, ni tu matrícula, ni el negocio', 'los quitamos antes de guardar nada.'], ['Se borra sola a los 30 días', 'y no necesitas cuenta.']].map(([t, d]) => <li key={t} className="flex gap-3"><span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#E3F2EA]"><Check className="h-3.5 w-3.5 text-[#1F6B48]" /></span><span><b className="font-semibold text-azul">{t}</b>, {d}</span></li>)}
+            </ul>
+            <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[14px]">
+              {misEnvios().length > 0 && <a href={url(`mi-factura/${misEnvios()[0].id}`)} className="font-medium text-azul underline decoration-azul/30 underline-offset-4">Ver cuánta gente usa {misEnvios().length === 1 ? 'tu factura' : `tus ${misEnvios().length} facturas`}</a>}
+              <a href={url('preguntas')} className="font-medium text-azul underline decoration-azul/30 underline-offset-4">Quién está detrás</a>
+            </div>
+        </div>}
       </div>
     </main>
   )
