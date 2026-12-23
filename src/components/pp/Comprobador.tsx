@@ -3,7 +3,8 @@ import { pendienteSeguros, ASESOR_ACTIVO } from '@/lib/asesorSeguros'
 import { SEGUROS_ACTIVO } from '@/lib/datos'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Search, X, ArrowRight, FileUp, CircleHelp, Share2, Check, LoaderCircle } from 'lucide-react'
+import { Search, X, ArrowRight, FileUp, CircleHelp, Share2, Check, LoaderCircle, Smartphone } from 'lucide-react'
+import { dibujarTarjeta } from '@/lib/tarjetaStory'
 import { eur, pendiente } from '@/lib/datos'
 import { OPCIONES, sugerir, entenderSeguro, textoPeriodo, precioEn, analizar, juzgar, cifraRara, frente, paginaDe, nombreSector, compartido, enlaceDe, type Opcion, type Analisis } from '@/lib/comprobar'
 import { medir, textoLibre } from '@/lib/medir'
@@ -82,6 +83,30 @@ export function Resultado({ a, precio, setPrecio, cerrar }: { a: Analisis; preci
       setEnlaceVisible(`${texto} ${url}`)
     }
   }
+  // Tarjeta vertical para Stories: se dibuja aquí mismo y se comparte como imagen
+  const [story, setStory] = useState<{ url: string; blob: Blob } | null>(null), [haciendo, setHaciendo] = useState(false)
+  useEffect(() => () => { if (story) URL.revokeObjectURL(story.url) }, [story])
+  const hacerStory = async () => {
+    if (!s) return
+    setHaciendo(true)
+    try {
+      const juzgable = precio != null && v && !s.pocos && !rara
+      const blob = await dibujarTarjeta({
+        sector: nombreSector(a.op.sector), trabajo: a.variante?.usada ? a.variante.nombre : a.op.nombre,
+        precio: juzgable ? precio : null, veredicto: juzgable ? (titulo === 'BUEN PRECIO' ? 'bien' : titulo === 'CARO' ? 'caro' : 'normal') : null,
+        med: s.med, p25: s.p25, p75: s.p75, min: s.min, max: s.max, n: s.n, pagados: s.pagados, valores: a.valores.map(x => x.v),
+      })
+      setStory({ url: URL.createObjectURL(blob), blob }); medir('story', { sector: a.op.sector, k: a.op.k })
+    } finally { setHaciendo(false) }
+  }
+  const compartirStory = async () => {
+    if (!story) return
+    const f = new File([story.blob], `precio-pagado-${a.op.k}.png`, { type: 'image/png' })
+    try {
+      if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: 'Precio Pagado', text: `Compruébalo tú: ${enlaceDe(a.op, precio)}` }); return }
+    } catch (e) { if ((e as Error)?.name === 'AbortError') return }
+    const l = document.createElement('a'); l.href = story.url; l.download = f.name; l.click()
+  }
   const verCasos = () => { if (a.op.sector === 'talleres') pendiente.precio = precio ? String(precio) : ''; cerrar(); ir(paginaDe(a.op)) }
   const lo = s ? Math.max(0, s.min * 0.75) : 0, hi = s ? s.max * 1.12 : 1
   return createPortal(
@@ -96,6 +121,14 @@ export function Resultado({ a, precio, setPrecio, cerrar }: { a: Analisis; preci
           <button onClick={cerrar} aria-label="Cerrar" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white ring-1 ring-[#eadfce] hover:bg-suave"><X className="h-5 w-5" /></button>
         </div>
 
+        {story && <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-4 bg-[#0d1324]/90 p-5" onClick={() => setStory(null)}>
+          <img src={story.url} alt="Tarjeta para compartir con tu resultado" className="max-h-[70svh] w-auto rounded-[22px] shadow-[0_30px_80px_-20px_rgba(0,0,0,.7)]" onClick={e => e.stopPropagation()} />
+          <div className="flex w-full max-w-[420px] gap-2" onClick={e => e.stopPropagation()}>
+            <button onClick={compartirStory} className="pildora h-12 flex-1 gap-2 bg-melocoton px-5 text-[15px] font-semibold text-azul hover:bg-[#f4b98f]"><Share2 className="h-4 w-4" />Compartir imagen</button>
+            <button onClick={() => setStory(null)} className="pildora h-12 px-5 text-[15px] text-white ring-1 ring-white/30 hover:bg-white/10">Cerrar</button>
+          </div>
+          <p className="text-[13px] text-white/60">En el móvil se abre para elegir Instagram, WhatsApp… En el ordenador, se descarga.</p>
+        </div>}
         <div className="px-3 sm:px-5">
           <div className="rounded-[24px] bg-[#131a2e] p-5 text-suave sm:p-7">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -148,6 +181,7 @@ export function Resultado({ a, precio, setPrecio, cerrar }: { a: Analisis; preci
           {(copiado || enlaceVisible) && <div role="status" className="rounded-[14px] bg-white px-4 py-3 text-[14px] ring-1 ring-[#eadfce]">{copiado || <>Copia este texto para compartirlo:<textarea readOnly value={enlaceVisible} onFocus={e => e.target.select()} className="mt-2 h-20 w-full resize-none rounded-[10px] bg-suave p-2 text-[13px] outline-none" /></>}</div>}
           <div className="flex flex-col gap-3 sm:flex-row">
             <button onClick={compartir} className="pildora h-12 gap-2 bg-melocoton px-5 text-[15px] font-semibold text-azul hover:bg-[#f4b98f]">{copiado ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}Compartir</button>
+            {s && <button onClick={hacerStory} disabled={haciendo} className="pildora h-12 gap-2 bg-white px-5 text-[15px] font-semibold ring-1 ring-azul/15 hover:bg-suave disabled:opacity-60"><Smartphone className="h-4 w-4" />{haciendo ? 'Creando…' : 'Para Stories'}</button>}
             <button onClick={verCasos} className="pildora h-12 sm:flex-1 gap-2 bg-azul px-5 text-[15px] text-white hover:bg-noche">Ver cada precio y su fuente<ArrowRight className="h-4 w-4" /></button>
             <button onClick={() => { cerrar(); ir('subir') }} className="pildora h-12 sm:flex-1 gap-2 px-5 text-[15px] ring-1 ring-azul/20 hover:bg-white"><FileUp className="h-4 w-4" />Cuando lo pagues, súbelo</button>
           </div>

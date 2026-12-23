@@ -5,7 +5,7 @@
 import { onCall, onRequest, HttpsError } from 'firebase-functions/v2/https'
 import { pintar } from './imagen.js'
 import { elegirTemas, esqueleto, guionBase, herramientaGuion, promptGuion, inventaNumeros, rendimientoPorTipo, serieDe, resumenTema } from './videos.js'
-import { correo, bloquePrecio, bloquePasos, bloqueTicket, bloqueFacturas, bloqueTres, bloqueNota } from './correos.js'
+import { correo, bloquePrecio, bloquePasos, bloqueTicket, bloqueFacturas, bloqueTres, bloqueNota, eur } from './correos.js'
 import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/firestore'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { defineSecret, defineString } from 'firebase-functions/params'
@@ -13,7 +13,7 @@ import { initializeApp } from 'firebase-admin/app'
 import { getStorage } from 'firebase-admin/storage'
 import { getFirestore, FieldValue } from 'firebase-admin/firestore'
 import Anthropic from '@anthropic-ai/sdk'
-import { createHash, randomUUID } from 'node:crypto'
+import { createHash, randomUUID, createHmac, timingSafeEqual } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
 initializeApp()
@@ -187,6 +187,11 @@ export const leerFactura = onCall({ region: REGION, secrets: [CLAVE, CORREO], ma
   const [ficheros] = await getStorage().bucket().getFiles({ prefix: `facturas/${id}/` })
   const fichero = ficheros[0]
   if (!fichero) throw new HttpsError('not-found', 'No encuentro la factura')
+  return analizarFactura(db, fichero, lectura)
+})
+
+// Lee con IA una factura ya guardada en Storage y deja la lectura en lecturas/{id}. La usan la web y el email.
+async function analizarFactura(db, fichero, lectura) {
   const [meta] = await fichero.getMetadata()
   const tipo = TIPOS[meta.contentType]
   if (!tipo) throw new HttpsError('failed-precondition', 'Formato no compatible. Sube un PDF, JPG, PNG o WEBP.')
@@ -197,7 +202,7 @@ export const leerFactura = onCall({ region: REGION, secrets: [CLAVE, CORREO], ma
   const huella = hash(bytes)
   if ((await db.doc(`huellas/${huella}`).get()).exists) throw new HttpsError('already-exists', 'Esta factura ya se ha subido antes. ¡Gracias!')
 
-  await gastoIA(getFirestore())
+  await gastoIA(db)
   const claude = new Anthropic({ apiKey: CLAVE.value() })
   const r = await claude.messages.create({
     model: MODELO,
@@ -233,7 +238,7 @@ export const leerFactura = onCall({ region: REGION, secrets: [CLAVE, CORREO], ma
   // Guardamos lo que leyó la IA: sirve para comprobar el envío y para medir aciertos
   await lectura.set({ datos, huella, modelo: MODELO, tokens: r.usage, fichero: fichero.name, creado: FieldValue.serverTimestamp() })
   return datos
-})
+}
 
 // ---------- Resumen público de precios ----------
 // Todos los precios publicados, en pocos documentos (resumen/t0, t1…). Cada visita los lee de golpe
@@ -1524,4 +1529,117 @@ export const medirVideos = onSchedule({ schedule: 'every day 07:10', timeZone: '
     const r = await ig(`/${id}/insights?metric=views`, token, {}, IG_FB).catch(() => null)
     return r?.data?.[0]?.values?.[0]?.value ?? null
   }
+})
+
+// ---------- Facturas por email ----------
+// hola@preciopagado.es (buzón de IONOS) reenvía una copia de cada correo a la dirección de recepción de Resend.
+// Resend avisa aquí (email.received). Si el correo trae una factura (PDF o foto), se lee con la misma IA que la web,
+// se crea el envío igual que desde la web (mismas reglas: se publica sola si cuadra) y se contesta con el resultado.
+// Los correos sin adjunto, los automáticos y los de proveedores se ignoran: siguen en el buzón de hola@ como siempre.
+const WEBHOOK_CORREO = defineSecret('RESEND_WEBHOOK_SECRET')
+const IGNORAR_REMITENTE = /(no-?reply|mailer-daemon|postmaster|notifica|notification|alerts?@|billing|facturacion@|newsletter|bounce)|@(.*\.)?(preciopagado\.es|ionos\.\w+|resend\.\w+|google\.com|github\.com|facebookmail\.com|instagram\.com|anthropic\.com|youtube\.com|stripe\.com|paypal\.\w+|amazon\.\w+|apple\.com)$/i
+const EXT = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
+const sinTildes = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+
+function firmaValida(req, secreto) {
+  try {
+    const id = req.get('svix-id'), ts = req.get('svix-timestamp'), firmas = String(req.get('svix-signature') || '')
+    if (!id || !ts || Math.abs(Date.now() / 1000 - Number(ts)) > 600) return false
+    const clave = Buffer.from(String(secreto).replace(/^whsec_/, ''), 'base64')
+    const esperada = createHmac('sha256', clave).update(`${id}.${ts}.${req.rawBody.toString('utf8')}`).digest()
+    return firmas.split(' ').some(f => { const b = Buffer.from(f.split(',')[1] || '', 'base64'); return b.length === esperada.length && timingSafeEqual(b, esperada) })
+  } catch { return false }
+}
+const provinciaDeTexto = t => {
+  const x = sinTildes(t); if (!x) return ''
+  for (const [c, p] of Object.entries(REF.provincias)) { const n = sinTildes(p.nombre); if (x === n || x.includes(n) || n.includes(x)) return c }
+  return ''
+}
+// Convierte lo que leyó la IA en un envío igual al que crea la web (mismo reparto de los gastos comunes)
+function envioDeLectura(l, ruta) {
+  const sector = REF.sectores[l.sector] || l.sector === 'otro' ? l.sector : 'otro'
+  const cats = sector === 'talleres' ? CATEGORIAS_TALLER : (REF.catalogo[sector] ?? {})
+  const ts = (l.trabajos ?? []).slice(0, 15).map(t => ({
+    clave: Object.keys(cats).length ? (cats[t.clave] ? t.clave : 'otro') : 'otro', subtipo: sector === 'talleres' ? (t.subtipo || '') : '',
+    nombre: String(t.nombre || cats[t.clave] || 'Trabajo').slice(0, 80), unidades: t.unidades > 0 ? t.unidades : null,
+    lineas: (t.lineas ?? []).slice(0, 30).map(x => ({ concepto: String(x.concepto || '').slice(0, 120), importe: Number(x.importe) || 0, tipo: x.tipo || 'otro' })).filter(x => x.concepto),
+  }))
+  const comunes = (l.comunes ?? []).slice(0, 20).map(c => ({ concepto: String(c.concepto || '').slice(0, 120), importe: Number(c.importe) || 0 })).filter(c => c.concepto)
+  const sub = ts.map(t => t.lineas.reduce((a, x) => a + x.importe, 0)), sumT = sub.reduce((a, x) => a + x, 0), sumC = comunes.reduce((a, c) => a + c.importe, 0)
+  const total = Number(l.total) > 0 ? Number(l.total) : sumT + sumC, factor = sumT + sumC > 0 ? total / (sumT + sumC) : 1
+  ts.forEach((t, i) => { t.precio = sumT > 0 ? Math.round((sub[i] + sumC * sub[i] / sumT) * factor * 100) / 100 : 0 })
+  const f = /^(\d{4})-(\d{2})/.exec(l.fecha || ''), hoy = new Date()
+  const anio = f && +f[1] >= 2015 && +f[1] <= hoy.getFullYear() ? +f[1] : hoy.getFullYear(), mes = f ? Math.min(12, Math.max(1, +f[2])) : hoy.getMonth() + 1
+  return {
+    sector, ...(sector === 'otro' ? { sectorLibre: String(l.sector_libre || '').slice(0, 40) } : {}), trabajos: ts.filter(t => t.precio > 0), comunes,
+    detalle: String(l.detalle || '').slice(0, 200), zona: String(l.ciudad || '').slice(0, 80), provincia: provinciaDeTexto(l.provincia) || provinciaDeTexto(l.ciudad),
+    tipoTaller: sector === 'talleres' ? String(l.tipo_negocio || '').slice(0, 20) : '', negocio: String(l.negocio || '').slice(0, 120),
+    total: Math.round(total * 100) / 100, mes, anio, ticket: String(Math.floor(1000 + Math.random() * 8999)), ia: true, fichero: ruta, origen: 'email', estado: 'pendiente',
+  }
+}
+
+// El webhook solo comprueba la firma y apunta el correo; el trabajo lo hace procesarCorreo (así Resend no espera)
+export const correoEntrante = onRequest({ region: REGION, secrets: [WEBHOOK_CORREO], maxInstances: 3 }, async (req, res) => {
+  if (req.method !== 'POST' || !firmaValida(req, WEBHOOK_CORREO.value())) { res.status(401).send('Firma no válida'); return }
+  const ev = req.body || {}
+  if (ev.type !== 'email.received' || !ev.data?.email_id) { res.json({ ok: true, ignorado: 'tipo' }); return }
+  const db = getFirestore(), emailId = String(ev.data.email_id).replace(/[^\w-]/g, '').slice(0, 80)
+  // Resend reintenta si tardamos: cada correo se procesa una sola vez
+  const marca = db.doc(`correos/${emailId}`)
+  try { await marca.create({ creado: FieldValue.serverTimestamp(), estado: 'recibido', de: String(ev.data.from || '').slice(0, 200) }) } catch { /* ya estaba */ }
+  res.json({ ok: true })
+})
+
+export const procesarCorreo = onDocumentCreated({ document: 'correos/{id}', region: REGION, secrets: [CLAVE, CORREO], timeoutSeconds: 300, memory: '1GiB', maxInstances: 3 }, async ev => {
+  const db = getFirestore(), emailId = ev.params.id, marca = db.doc(`correos/${emailId}`)
+  const fin = (estado, extra = {}) => marca.set({ estado, ...extra, caduca: new Date(Date.now() + 90 * DIA) }, { merge: true })
+  try {
+    const H = { Authorization: `Bearer ${CORREO.value()}` }
+    const m = await fetch(`https://api.resend.com/emails/receiving/${emailId}`, { headers: H }).then(r => r.json())
+    if (m.statusCode >= 400 || m.name === 'restricted_api_key') return fin('error', { error: `Resend: ${m.message || m.name}` })
+    const de = String(m.from || ev.data.data()?.de || '').match(/[^\s<>"]+@[^\s<>"]+/)?.[0]?.toLowerCase() || ''
+    const auto = /auto-?(replied|generated)/i.test(JSON.stringify(m.headers || {}).slice(0, 4000))
+    if (!emailBueno(de) || IGNORAR_REMITENTE.test(de) || auto) return fin('ignorado', { motivo: 'remitente' })
+    const adj = ((await fetch(`https://api.resend.com/emails/receiving/${emailId}/attachments`, { headers: H }).then(r => r.json())).data ?? [])
+      .filter(a => EXT[String(a.content_type || '').toLowerCase()] && Number(a.size || 0) < 10 * 1024 * 1024 && Number(a.size || 0) > 8000 && !/^(logo|image0*\d*|firma|signature)/i.test(a.filename || ''))
+      .slice(0, 3)
+    if (!adj.length) return fin('ignorado', { motivo: 'sin adjunto' })
+    // Como mucho 10 facturas por remitente y día
+    const h = huellaEmail(de), lim = db.doc(`limites/correo_${h.slice(0, 24)}_${new Date().toISOString().slice(0, 10)}`)
+    const n = await db.runTransaction(async t => { const d = await t.get(lim); const v = (d.exists ? d.data().n : 0) + adj.length; t.set(lim, { n: v, caduca: new Date(Date.now() + 2 * DIA) }); return v })
+    if (n > 10) return fin('ignorado', { motivo: 'límite' })
+    const resultados = []
+    for (const a of adj) {
+      const id = db.collection('envios').doc().id, ruta = `facturas/${id}/factura.${EXT[a.content_type.toLowerCase()]}`
+      try {
+        const bytes = Buffer.from(await (await fetch(a.download_url)).arrayBuffer())
+        const fichero = getStorage().bucket().file(ruta)
+        await fichero.save(bytes, { contentType: a.content_type.toLowerCase().replace('image/jpg', 'image/jpeg'), resumable: false })
+        const l = await analizarFactura(db, fichero, db.doc(`lecturas/${id}`))
+        const e = envioDeLectura(l, ruta)
+        if (!l.es_valido || l.banco || !e.trabajos.length) { await fichero.delete().catch(() => {}); resultados.push({ nombre: a.filename, estado: 'no' }); continue }
+        await db.doc(`envios/${id}`).set({ ...e, creado: FieldValue.serverTimestamp() })
+        await db.collection('seguimientos').doc().set({ envio: id, h, email: de, avisado: false, origen: 'email', creado: FieldValue.serverTimestamp() })
+        resultados.push({ nombre: a.filename, estado: 'ok', id, trabajos: e.trabajos.map(t => t.nombre), total: e.total })
+      } catch (err) {
+        await getStorage().bucket().file(ruta).delete({ ignoreNotFound: true }).catch(() => {})
+        resultados.push({ nombre: a.filename, estado: /ya se ha subido/.test(err.message) ? 'repetida' : 'error' })
+        console.warn('Factura por email', err.message)
+      }
+    }
+    // Respuesta: qué ha pasado con cada adjunto. El aviso de «publicada» llega después (avisarPublicada)
+    const ok = resultados.filter(r => r.estado === 'ok')
+    const filas = resultados.map(r => r.estado === 'ok'
+      ? { t: `✓ ${r.trabajos.slice(0, 3).join(', ')}`, d: `Total ${eur(r.total)}. Si todo cuadra se publica en un par de minutos; si no, la revisamos a mano.` }
+      : { t: `✕ ${r.nombre || 'Adjunto'}`, d: r.estado === 'repetida' ? 'Esta factura ya estaba subida. ¡Gracias!' : r.estado === 'no' ? 'No parece una factura o un presupuesto con precios.' : 'No hemos podido leerla. Prueba a subirla desde la web.' })
+    await enviarEmail(CORREO.value(), de, ok.length ? '✓ Hemos recibido tu factura' : 'No hemos podido usar tu archivo', plantillaEmail({
+      titulo: ok.length ? (ok.length > 1 ? `Hemos recibido ${ok.length} facturas` : 'Hemos recibido tu factura') : 'No hemos podido usar tu archivo',
+      previo: ok.length ? 'Gracias: así se sabe lo que se paga de verdad' : 'Te contamos qué ha pasado',
+      texto: ok.length ? 'La hemos leído y hemos quitado tus datos y los del negocio: solo se publican los trabajos, el precio, la provincia y el mes. Te escribimos otra vez cuando se publique.' : 'Puedes probar con una foto más clara o subirla desde la web, donde puedes corregir lo que haga falta.',
+      bloque: bloquePasos(filas),
+      boton: ok.length ? 'Ver mi factura' : 'Subirla desde la web', enlace: ok.length ? `${SITIO}/mi-factura/${ok[0].id}` : `${SITIO}/subir`,
+      motivo: 'Nos has enviado una factura a hola@preciopagado.es. Puedes enviar más cuando quieras: basta con reenviar el correo con la factura.',
+    })).catch(err => console.warn('Sin respuesta por email', err.message))
+    await fin('hecho', { facturas: ok.length, adjuntos: resultados.length })
+  } catch (err) { console.error('correoEntrante', err); await fin('error', { error: String(err.message).slice(0, 200) }) }
 })
