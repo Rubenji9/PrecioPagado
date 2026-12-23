@@ -1234,7 +1234,7 @@ export const publicarVideo = onRequest({ region: REGION, secrets: [VIDEOS, INSTA
   if (req.method !== 'POST' || !claveVideos(req)) { res.status(403).send('No autorizado'); return }
   const id = String(req.query.id || '')
   if (!/^\d{4}-\d{2}-\d{2}-\d$/.test(id)) { res.status(400).send('id no válido'); return }
-  const ytId = String(req.query.yt || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20)
+  const ytId = String(req.query.yt || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20), xId = String(req.query.x || '').replace(/\D/g, '').slice(0, 25)
   const db = getFirestore(), ref = db.doc(`videos/${id}`), v = (await ref.get()).data()
   if (!v) { res.status(404).send('No hay guion con ese id'); return }
   if (v.estado === 'publicado') { res.json({ ok: true, ya: true, permalink: v.permalink }); return }
@@ -1244,7 +1244,7 @@ export const publicarVideo = onRequest({ region: REGION, secrets: [VIDEOS, INSTA
   const bucket = getStorage().bucket(), ruta = `videos/${id}.mp4`, tok = randomUUID()
   await bucket.file(ruta).save(cuerpo, { contentType: 'video/mp4', metadata: { metadata: { firebaseStorageDownloadTokens: tok } } })
   const url = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(ruta)}?alt=media&token=${tok}`
-  await ref.update({ estado: 'subido', url, ...(ytId ? { yt: ytId } : {}) })
+  await ref.update({ estado: 'subido', url, ...(ytId ? { yt: ytId } : {}), ...(xId ? { x: xId } : {}) })
   // 2) Instagram
   const token = await tokenInstagram(db)
   if (!token) { await ref.update({ estado: 'listo' }); await avisarVideo(id, v.caption, url, ''); res.json({ ok: true, instagram: false, url }); return }
@@ -1503,7 +1503,7 @@ export const panelVideos = onCall({ region: REGION, secrets: [INSTAGRAM], timeou
     const g = igLista.find(x => x.id === v.ig) || (!v.ig && v.estado !== 'error' && cerca(igLista, usadosIg, t)) || null
     if (y) usadosYt.add(y.id); if (g) usadosIg.add(g.id)
     return { id: v.id, tipo: v.tipo, clave: v.clave, estado: v.estado, serie: v.serie || '', numero: v.numero || null, porque: v.porque || '', caption: String(v.caption || '').split('\n')[0].slice(0, 140), creado: fecha(v.creado), error: v.error || '',
-      instagram: g ? { ...g } : v.ig ? { url: v.permalink || '' } : null, youtube: y ? { ...y } : v.yt ? { url: `https://youtube.com/shorts/${v.yt}` } : null }
+      instagram: g ? { ...g } : v.ig ? { url: v.permalink || '' } : null, youtube: y ? { ...y } : v.yt ? { url: `https://youtube.com/shorts/${v.yt}` } : null, x: v.x ? `https://x.com/i/status/${v.x}` : '' }
   })
   // Lo publicado en las redes que no tiene vídeo en el sistema (pruebas, subidas a mano, ejecuciones que se pisaron)
   const sueltos = [...ytLista.filter(x => !usadosYt.has(x.id)).map(x => ({ red: 'youtube', x })), ...igLista.filter(x => !usadosIg.has(x.id)).map(x => ({ red: 'instagram', x }))]

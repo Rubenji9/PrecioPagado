@@ -401,7 +401,7 @@ function Mover({ e, ocupado, mover }: { e: Envio; ocupado: boolean; mover: (sect
 // Vídeos publicados con sus visualizaciones en YouTube e Instagram
 type Red = { url: string; vistas?: number | null; megusta?: number | null; comentarios?: number | null; alcance?: number | null }
 type Tot = { vistas: number; megusta: number; n: number }
-type Video = { serie?: string; numero?: number; porque?: string; id: string; tipo: string; clave: string; estado: string; caption: string; creado: string | null; error: string; instagram: Red | null; youtube: Red | null }
+type Video = { serie?: string; numero?: number; porque?: string; x?: string; id: string; tipo: string; clave: string; estado: string; caption: string; creado: string | null; error: string; instagram: Red | null; youtube: Red | null }
 const num = (v?: number | null) => v == null ? '—' : v.toLocaleString('es-ES')
 const TIPOS_VIDEO: Record<string, string> = { hoy: 'Factura de hoy', rango: 'Rango de precios', extremos: 'Del más barato al más caro', comparar: 'Comparación', temporada: 'De temporada', funcion: 'Función de la web', adivina: '¿Caro o barato? (serie diaria)', quiz: '¿Qué es más caro?', ranking: 'Top precios', provincia: '¿Dónde se paga más?', consejos: 'Antes de pagar', suelto: 'Pruebas o a mano' }
 const nombreTipo = (t: string) => TIPOS_VIDEO[t] || t
@@ -505,6 +505,7 @@ function VideosVista() {
                 <span className={cn('rounded-full px-3 py-1 text-[12.5px] font-semibold', v.estado === 'error' ? 'bg-[#E2774A]/15 text-[#9b3b14]' : v.estado === 'publicado' ? 'bg-[#e6f0e8] text-[#2f5d43]' : v.estado === 'suelto' ? 'bg-[#efe9f7] text-[#4b3f75]' : 'bg-[#efe5d4]')}>{({ error: 'Error', publicado: 'Publicado', guion: 'Preparándose', subido: 'Subido, sin Instagram', listo: 'Listo, sin Instagram', suelto: v.youtube ? 'Solo en YouTube' : 'Solo en Instagram' } as Record<string, string>)[v.estado] || v.estado}</span>
               </div>
             </div>
+            {v.x && <a href={v.x} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-[13.5px] font-medium underline decoration-azul/30 underline-offset-4">Ver en X<ExternalLink className="h-3.5 w-3.5" /></a>}
             {v.porque && <p className="mt-2 text-[13.5px] text-[#6b6455]"><Bot className="mr-1.5 inline h-3.5 w-3.5" />La IA lo eligió porque: {v.porque}</p>}
             {v.error && <p className="mt-2 text-[13.5px] text-[#9b3b14]">{v.error}</p>}
             <div className="mt-3 grid gap-2 sm:grid-cols-2">{([['YouTube', v.youtube, 'youtube'], ['Instagram', v.instagram, 'instagram']] as const).filter(([, , k]) => red === 'todas' || red === k).map(([n, r]) => (
