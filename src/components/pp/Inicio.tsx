@@ -52,10 +52,10 @@ function SubirAqui() {
       <div
         onDragOver={e => { e.preventDefault(); setArr(true) }} onDragLeave={() => setArr(false)}
         onDrop={e => { e.preventDefault(); setArr(false); elegir(e.dataTransfer.files[0]) }}
-        className={cn('pp-zona group relative flex flex-col items-center rounded-[22px] px-5 py-10 text-center transition-colors duration-300 sm:py-12', arr ? 'bg-[#F4E9D8]' : 'bg-[#FBF7F0] hover:bg-[#F8F1E6]')}>
+        data-forma="" className={cn('pp-zona group relative flex flex-col items-center rounded-[22px] px-5 py-10 text-center transition-colors duration-300 sm:py-12', arr ? 'bg-[#F4E9D8]' : 'bg-[#FBF7F0] hover:bg-[#F8F1E6]')}>
         {/* Borde discontinuo que «camina» al pasar por encima o al arrastrar */}
         <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"><rect x="0" y="0" width="100%" height="100%" rx="22" fill="none" stroke={arr ? '#1F2A48' : '#D9C9AE'} strokeWidth="2" strokeDasharray="8 7" className={cn('transition-[stroke] duration-300 group-hover:stroke-[#C9B48F]', arr ? '[animation:pp-hormigas_.6s_linear_infinite]' : 'group-hover:[animation:pp-hormigas_1.4s_linear_infinite]')} /></svg>
-        <span className={cn('relative grid h-16 w-16 place-items-center rounded-[20px] bg-white text-azul shadow-[0_10px_24px_-12px_rgba(70,50,20,.45)] ring-1 ring-[#EADBC5] transition-transform duration-300 [animation:pp-flota_3.2s_ease-in-out_infinite] motion-reduce:animate-none', arr && 'scale-110')}>
+        <span data-forma-icono="" className={cn('relative grid h-16 w-16 place-items-center rounded-[20px] bg-white text-azul shadow-[0_10px_24px_-12px_rgba(70,50,20,.45)] ring-1 ring-[#EADBC5] transition-transform duration-300 [animation:pp-flota_3.2s_ease-in-out_infinite] motion-reduce:animate-none', arr && 'scale-110')}>
           <FileUp className="h-7 w-7" /><span className="absolute -right-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full bg-melocoton text-[12px] font-bold text-azul ring-2 ring-white">€</span>
         </span>
         <p className="relative mt-5 text-[21px] font-semibold tracking-tight text-azul sm:text-[24px]"><span className="sm:hidden">Sube tu factura o presupuesto</span><span className="hidden sm:inline">{arr ? 'Suéltala aquí' : 'Arrastra aquí tu factura o presupuesto'}</span></p>
@@ -138,29 +138,18 @@ export function Inicio() {
   const tot = totales()
   const pop = useMemo(populares, [])
   const brecha = useMemo(() => brechas()[0], [])
-  // Las tarjetas aparecen al llegar a ellas
-  useEffect(() => {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target) } }), { threshold: .15 })
-    document.querySelectorAll('.pp-revela').forEach(el => io.observe(el))
-    return () => io.disconnect()
-  }, [])
   return (
     <main className="portada text-azul">
       {/* Arriba: lo que se viene a hacer. Fondo blanco liso: el protagonista es el panel */}
-      <section className="pp-entrada relative z-20 bg-white px-4 pb-14 pt-10 sm:px-8 sm:pb-20 sm:pt-16">
+      <section className="relative z-20 bg-white px-4 pb-14 pt-10 sm:px-8 sm:pb-20 sm:pt-16">
         <div className="relative mx-auto max-w-[920px] text-center">
-          <a href={url('precios')} onClick={e => { e.preventDefault(); document.getElementById('sectores')?.scrollIntoView({ behavior: 'smooth' }) }} className="pp-e group inline-flex items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3 text-[13px] text-[#5B6172] ring-1 ring-[#E8E2D8] transition-colors hover:ring-[#CFC6B8]" style={{ ['--d' as string]: '0ms' }}>
-            <span className="rounded-full bg-[#FBF1E4] px-2 py-0.5 text-[12px] font-semibold text-[#9A4F1C]">Nuevo</span>
-            <span className="sm:hidden">4 sectores nuevos</span><span className="hidden sm:inline">Móviles, electrodomésticos, notaría y salud</span>
-            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5" />
-          </a>
-          <h1 className="titular mx-auto mt-7 max-w-[13ch] text-[48px] text-azul sm:text-[88px]">
-            {['¿Te', 'han', 'cobrado', 'de', 'más?'].map((w, k) => <Fragment key={w}>{k > 0 && ' '}<span className="pp-palabra" style={{ ['--d' as string]: `${150 + k * 110}ms` }}>{w}</span></Fragment>)}
+          <h1 className="titular mx-auto max-w-[13ch] text-[48px] text-azul sm:text-[88px]">
+            ¿Te han cobrado de más?
           </h1>
-          <p className="pp-e mx-auto mt-6 max-w-[36rem] text-[17.5px] leading-relaxed text-[#5B6172] sm:text-[20px]" style={{ ['--d' as string]: '760ms' }}>Sube tu factura o tu presupuesto y lo comparamos, línea a línea, con lo que ha pagado la gente de verdad.</p>
+          <p className="mx-auto mt-6 max-w-[36rem] text-[17.5px] leading-relaxed text-[#5B6172] sm:text-[20px]">Sube tu factura o tu presupuesto y lo comparamos, línea a línea, con lo que ha pagado la gente de verdad.</p>
         </div>
 
-        <div className="pp-e relative mx-auto mt-10 max-w-[880px] sm:mt-12" style={{ ['--d' as string]: '920ms' }}>
+        <div className="relative mx-auto mt-10 max-w-[880px] sm:mt-12">
           <PanelAcciones vista={modo === 'comprobar' ? 'comprobar' : 'subir'} cambiar={setModo}
             subir={<SubirAqui />}
             buscar={<div className="esc p-1 sm:p-2"><Comprobador grande /></div>} />
@@ -168,7 +157,7 @@ export function Inicio() {
         </div>
 
         {/* Con qué contrastamos: cinta lenta de fuentes, como los logos de clientes en las webs de producto */}
-        <div className="pp-e relative mx-auto mt-14 max-w-[960px]" style={{ ['--d' as string]: '1100ms' }}>
+        <div className="relative mx-auto mt-14 max-w-[960px]">
           <p className="text-center text-[13px] text-[#8A90A0]">{numero(tot.precios)} precios contrastados con facturas reales y con</p>
           <div className="cinta-cont mt-4 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_15%,#000_85%,transparent)]">
             <div className="flex w-max animate-[cinta_70s_linear_infinite] gap-12 pr-12">
@@ -186,19 +175,19 @@ export function Inicio() {
             <h2 className="titular mt-3 text-[36px] text-azul sm:text-[54px]">Cada línea de tu factura, frente a lo que paga la gente</h2>
           </div>
           <div className="mt-12 grid gap-4 lg:grid-cols-6 lg:grid-rows-[auto_auto]">
-            <div className="pp-revela overflow-hidden rounded-[28px] bg-white p-6 ring-1 ring-[#EADFCF] sm:p-8 lg:col-span-3 lg:row-span-2">
+            <div className="overflow-hidden rounded-[28px] bg-white p-6 ring-1 ring-[#EADFCF] sm:p-8 lg:col-span-3 lg:row-span-2">
               <p className="text-[19px] font-semibold text-azul">Un veredicto por línea</p>
               <p className="mt-1.5 max-w-sm text-[15px] text-[#5B6172]">Buen precio, lo habitual o caro, cuánto te desvías en euros y qué hacer.</p>
               <DemoFactura className="mt-7" />
             </div>
-            <div className="pp-revela flex flex-col justify-between rounded-[28px] bg-azul p-6 text-white sm:p-8 lg:col-span-3" style={{ ['--r' as string]: '120ms' }}>
+            <div className="flex flex-col justify-between rounded-[28px] bg-azul p-6 text-white sm:p-8 lg:col-span-3">
               <p className="text-[15px] text-white/70">Por el mismo trabajo</p>
               <div className="mt-6">
                 <p className="titular text-[64px] text-melocoton sm:text-[84px]">×{(brecha?.veces ?? 6).toFixed(1).replace('.', ',')}</p>
                 <p className="mt-2 max-w-sm text-[16px] leading-snug text-white/85">Es lo que va de pagar poco a pagar mucho {brecha ? `por «${brecha.nombre.toLowerCase()}»` : 'por el mismo trabajo'}. Sin comparar, no sabes en qué lado estás.</p>
               </div>
             </div>
-            <div className="pp-revela flex flex-col justify-center rounded-[28px] bg-white p-6 ring-1 ring-[#EADFCF] sm:p-8 lg:col-span-3" style={{ ['--r' as string]: '220ms' }}>
+            <div className="flex flex-col justify-center rounded-[28px] bg-white p-6 ring-1 ring-[#EADFCF] sm:p-8 lg:col-span-3">
               <div className="grid gap-6 sm:grid-cols-2">
                 <div>
                   <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-[#FBF1E4] text-[#9A4F1C]"><EyeOff className="h-5 w-5" /></span>

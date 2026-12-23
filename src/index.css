@@ -112,11 +112,6 @@
 @keyframes pp-estira { 0% { transform: scaleX(1) } 45% { transform: scaleX(1.16) scaleY(.92) } 100% { transform: scaleX(1) } }
 @keyframes pp-hormigas { to { stroke-dashoffset: -30 } }
 @keyframes pp-flota { 0%, 100% { translate: 0 0 } 50% { translate: 0 -5px } }
-.pp-pane .esc > * { transition: opacity .7s ease, transform .9s cubic-bezier(.22,1,.36,1); }
-.pp-pane[data-on="0"] .esc > * { opacity: 0; transform: translateY(14px); }
-.pp-pane[data-on="1"] .esc > *:nth-child(2) { transition-delay: .1s }
-.pp-pane[data-on="1"] .esc > *:nth-child(3) { transition-delay: .2s }
-.pp-pane[data-on="1"] .esc > *:nth-child(4) { transition-delay: .3s }
 
 /* Entrada de la portada: las palabras del titular suben una a una y el resto aparece después.
    Mientras se ve la pantalla de carga, todo espera (html.cargando) y arranca al levantarse. */

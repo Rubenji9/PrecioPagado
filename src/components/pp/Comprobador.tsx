@@ -283,10 +283,10 @@ export function Comprobador({ grande, sector, ejemplos = true, ejemplosMovil = t
 
   return (
     <div>
-      <form onSubmit={e => { e.preventDefault(); comprobar() }} className={cn('relative rounded-[22px] bg-white ring-1 transition-shadow', foco ? 'ring-2 ring-azul shadow-[0_20px_50px_-28px_rgba(31,42,72,.55)]' : 'ring-[#e4d9c7]', grande ? 'p-2' : 'p-1.5')}>
+      <form data-forma={grande ? '' : undefined} onSubmit={e => { e.preventDefault(); comprobar() }} className={cn('relative rounded-[22px] bg-white ring-1 transition-shadow', foco ? 'ring-2 ring-azul shadow-[0_20px_50px_-28px_rgba(31,42,72,.55)]' : 'ring-[#e4d9c7]', grande ? 'p-2' : 'p-1.5')}>
         <div className={cn('flex flex-col gap-1.5', !grande && 'sm:flex-row sm:items-stretch')}>
           <label className="relative flex min-w-0 flex-1 items-center gap-3 rounded-[16px] px-3 hover:bg-[#fbf7f0]" htmlFor={`${id}q`}>
-            <Search className={cn('shrink-0 text-[#8a7f6e]', grande ? 'h-5 w-5' : 'h-4 w-4')} />
+            <Search data-forma-icono={grande ? '' : undefined} className={cn('shrink-0 text-[#8a7f6e]', grande ? 'h-5 w-5' : 'h-4 w-4')} />
             <span className="min-w-0 flex-1 py-1.5 sm:py-2">
               <span className="block text-[12px] font-semibold text-[#8a7f6e]">Trabajo o tratamiento</span>
               <input id={`${id}q`} ref={ref} data-comprobador={grande ? 'principal' : undefined} value={q} autoComplete="off" role="combobox" aria-expanded={abierto && lista.length > 0} aria-controls={`${id}l`} aria-autocomplete="list"

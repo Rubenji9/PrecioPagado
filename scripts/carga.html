@@ -26,4 +26,4 @@
 <div class="b"><i></i></div>
 <div class="t"><span>Leyendo facturas reales…</span><span>Comparando cada precio…</span><span>Buscando lo habitual…</span><span>Leyendo facturas reales…</span></div>
 </div></div>
-<script>(function(){var c=document.getElementById('pp-carga');try{if(sessionStorage.getItem('pp-carga')||/^\/(panel|insertar|boletin)/.test(location.pathname)){c.remove();return}sessionStorage.setItem('pp-carga','1')}catch(e){}document.documentElement.classList.add('cargando');window.__ppCarga=Date.now()})()</script>
+<script>(function(){var c=document.getElementById('pp-carga');if(/^\/(panel|insertar|boletin)/.test(location.pathname)){c.remove();return}document.documentElement.classList.add('cargando');window.__ppCarga=Date.now()})()</script>
