@@ -40,7 +40,7 @@ const EJEMPLO: Record<string, unknown> = {
     sugerencias: [{ texto: 'Lo que cobra un fisio a domicilio', fecha: new Date().toISOString() }, { texto: 'Precios de ortodoncia invisible', fecha: new Date(Date.now() - 2 * 864e5).toISOString() }] },
   panelDecidir: { estado: 'publicado' },
   panelVideos: { rendimiento: { extremos: 1.4, comparar: 0.8 }, totales: { youtube: { vistas: 1898, megusta: 46, n: 4 }, instagram: { vistas: 812, megusta: 23, n: 3 } }, canal: { vistas: 2310, suscriptores: 18, videos: 7 }, avisos: ['Para ver las visualizaciones de Instagram, añade el permiso instagram_manage_insights al token'], videos: [
-    { id: '2026-12-23-0', tipo: 'extremos', clave: 'talleres/embrague', estado: 'publicado', caption: 'Lo que de verdad cuesta cambiar el embrague 👇', creado: new Date().toISOString(), error: '', instagram: { url: 'https://instagram.com', megusta: 14, comentarios: 2, vistas: 812, alcance: 640 }, youtube: { url: 'https://youtube.com', vistas: 1260, megusta: 31, comentarios: 4 } },
+    { id: '2026-12-23-0', serie: '¿Qué es más caro?', numero: 4, porque: 'Sorprende y cruza dos sectores; lo último publicado eran rangos.', tipo: 'quiz', clave: 'talleres/embrague', estado: 'publicado', caption: 'Lo que de verdad cuesta cambiar el embrague 👇', creado: new Date().toISOString(), error: '', instagram: { url: 'https://instagram.com', megusta: 14, comentarios: 2, vistas: 812, alcance: 640 }, youtube: { url: 'https://youtube.com', vistas: 1260, megusta: 31, comentarios: 4 } },
     { id: '2026-12-22-1', tipo: 'comparar', clave: 'dentistas/empaste', estado: 'publicado', caption: '¿Empaste a 40 € o a 120 €? Depende de dónde vivas', creado: new Date(Date.now() - 864e5).toISOString(), error: '', instagram: { url: 'https://instagram.com', megusta: 9, comentarios: 0, vistas: null, alcance: null }, youtube: { url: 'https://youtube.com', vistas: 540, megusta: 12, comentarios: 1 } },
     { id: 'youtube-abc', tipo: 'suelto', clave: '', estado: 'suelto', caption: 'Primer vídeo de prueba #Shorts', creado: new Date(Date.now() - 2 * 864e5).toISOString(), error: '', instagram: null, youtube: { url: 'https://youtube.com', vistas: 37, megusta: 2, comentarios: 0 } },
     { id: '2026-12-22-0', tipo: 'hoy', clave: 'veterinarios/vacuna', estado: 'error', caption: 'Vacuna del perro: lo que se paga en España', creado: new Date(Date.now() - 1.2 * 864e5).toISOString(), error: 'media_publish: Fatal', instagram: null, youtube: { url: 'https://youtube.com', vistas: 98, megusta: 3, comentarios: 0 } },
@@ -399,9 +399,9 @@ function Mover({ e, ocupado, mover }: { e: Envio; ocupado: boolean; mover: (sect
 // Vídeos publicados con sus visualizaciones en YouTube e Instagram
 type Red = { url: string; vistas?: number | null; megusta?: number | null; comentarios?: number | null; alcance?: number | null }
 type Tot = { vistas: number; megusta: number; n: number }
-type Video = { id: string; tipo: string; clave: string; estado: string; caption: string; creado: string | null; error: string; instagram: Red | null; youtube: Red | null }
+type Video = { serie?: string; numero?: number; porque?: string; id: string; tipo: string; clave: string; estado: string; caption: string; creado: string | null; error: string; instagram: Red | null; youtube: Red | null }
 const num = (v?: number | null) => v == null ? '—' : v.toLocaleString('es-ES')
-const TIPOS_VIDEO: Record<string, string> = { hoy: 'Factura de hoy', rango: 'Rango de precios', extremos: 'Del más barato al más caro', comparar: 'Comparación', temporada: 'De temporada', funcion: 'Función de la web', suelto: 'Pruebas o a mano' }
+const TIPOS_VIDEO: Record<string, string> = { hoy: 'Factura de hoy', rango: 'Rango de precios', extremos: 'Del más barato al más caro', comparar: 'Comparación', temporada: 'De temporada', funcion: 'Función de la web', adivina: '¿Caro o barato? (serie diaria)', quiz: '¿Qué es más caro?', ranking: 'Top precios', provincia: '¿Dónde se paga más?', consejos: 'Antes de pagar', suelto: 'Pruebas o a mano' }
 const nombreTipo = (t: string) => TIPOS_VIDEO[t] || t
 type Plataforma = 'todas' | 'youtube' | 'instagram'
 function VideosVista() {
@@ -497,12 +497,13 @@ function VideosVista() {
           <li key={v.id} className="rounded-[20px] bg-white p-4 ring-1 ring-[#eadfce] sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0"><p className="text-[13px] text-[#8a7f6e]">{v.creado ? new Date(v.creado).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' }) : v.id} · {nombreTipo(v.tipo)}{v.clave ? ` · ${v.clave.replace(/^[a-z]+:/, '').replace(/:.*$/, '')}` : ''}</p>
-                <p className="mt-1 text-[16px] font-semibold">{v.caption || 'Sin texto'}</p></div>
+                <p className="mt-1 text-[16px] font-semibold">{v.serie && v.numero ? <span className="mr-1.5 text-[#c0702f]">{v.serie} #{v.numero} ·</span> : null}{v.caption || 'Sin texto'}</p></div>
               <div className="flex items-center gap-2">
                 {redes(v).length > 0 && <span className="text-[13.5px] font-semibold tabular-nums"><Play className="mr-1 inline h-3.5 w-3.5" />{vistasDe(v).toLocaleString('es-ES')}</span>}
                 <span className={cn('rounded-full px-3 py-1 text-[12.5px] font-semibold', v.estado === 'error' ? 'bg-[#E2774A]/15 text-[#9b3b14]' : v.estado === 'publicado' ? 'bg-[#e6f0e8] text-[#2f5d43]' : v.estado === 'suelto' ? 'bg-[#efe9f7] text-[#4b3f75]' : 'bg-[#efe5d4]')}>{({ error: 'Error', publicado: 'Publicado', guion: 'Preparándose', subido: 'Subido, sin Instagram', listo: 'Listo, sin Instagram', suelto: v.youtube ? 'Solo en YouTube' : 'Solo en Instagram' } as Record<string, string>)[v.estado] || v.estado}</span>
               </div>
             </div>
+            {v.porque && <p className="mt-2 text-[13.5px] text-[#6b6455]"><Bot className="mr-1.5 inline h-3.5 w-3.5" />La IA lo eligió porque: {v.porque}</p>}
             {v.error && <p className="mt-2 text-[13.5px] text-[#9b3b14]">{v.error}</p>}
             <div className="mt-3 grid gap-2 sm:grid-cols-2">{([['YouTube', v.youtube, 'youtube'], ['Instagram', v.instagram, 'instagram']] as const).filter(([, , k]) => red === 'todas' || red === k).map(([n, r]) => (
               <div key={n} className="flex items-center justify-between gap-3 rounded-[14px] bg-suave px-3.5 py-2.5 text-[14px]">

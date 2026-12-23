@@ -4,7 +4,7 @@
 //                en la colección pública "precios". Si algo no cuadra, lo deja en revisión.
 import { onCall, onRequest, HttpsError } from 'firebase-functions/v2/https'
 import { pintar } from './imagen.js'
-import { elegirTema, esqueleto, guionBase, herramientaGuion, promptGuion, inventaNumeros, rendimientoPorTipo } from './videos.js'
+import { elegirTemas, esqueleto, guionBase, herramientaGuion, promptGuion, inventaNumeros, rendimientoPorTipo, serieDe, resumenTema } from './videos.js'
 import { correo, bloquePrecio, bloquePasos, bloqueTicket, bloqueFacturas, bloqueTres, bloqueNota } from './correos.js'
 import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/firestore'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
@@ -1130,13 +1130,31 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   const ya = await db.doc(`videos/${id}`).get()
   if (ya.exists && ya.data().estado === 'publicado') { res.status(204).end(); return }
   // Historial (para no repetir), precios publicados y los de las últimas 48 h
-  const hist = (await db.collection('videos').orderBy('creado', 'desc').limit(80).get()).docs.map(d => d.data()).filter(h => h.clave)
+  const hist = (await db.collection('videos').orderBy('creado', 'desc').limit(250).get()).docs.map(d => d.data()).filter(h => h.clave)
   const rendimiento = rendimientoPorTipo(hist)
-  const numero = (await db.collection('videos').where('estado', '==', 'publicado').count().get()).data().count + 1
   const pubs = (await db.collection('precios').limit(5000).get()).docs.map(d => ({ id: d.id, ...d.data() }))
   const recientes = pubs.filter(p => (p.creado?.toDate?.().getTime?.() ?? 0) > Date.now() - 2 * DIA)
-  const tema = elegirTema({ publicados: pubs, recientes, historial: hist, nombres: REF.nombres, sectores: REF.sectores, provincias: REF.provincias, ahora: new Date(), slot: turno, rendimiento })
-  if (!tema) { res.status(204).end(); return }
+  const temas = elegirTemas({ publicados: pubs, recientes, historial: hist, nombres: REF.nombres, sectores: REF.sectores, provincias: REF.provincias, ahora: new Date(), slot: turno, rendimiento })
+  if (!temas.length) { res.status(204).end(); return }
+  // El primer turno es la serie diaria «¿Caro o barato?». En el resto, la IA elige entre los mejores candidatos
+  // el que crea que más va a enganchar hoy (sabiendo la fecha, lo último publicado y lo que mejor funciona)
+  let tema = temas[0], porque = ''
+  if (turno > 0 && temas.length > 1) {
+    const cand = []
+    for (const t of temas) { if (cand.length >= 8) break; if (cand.filter(c => c.tipo === t.tipo).length < 2) cand.push(t) }
+    try {
+      await gastoIA(db)
+      const hoy = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' })
+      const ult = hist.slice(0, 8).map(h => `- ${serieDe(h.tipo)}: ${String(h.caption || '').split('\n')[0].slice(0, 90)}`).join('\n')
+      const mejor = Object.entries(rendimiento).sort((a, b) => b[1] - a[1]).map(([t, v]) => `${serieDe(t)} ×${v.toFixed(1)}`).join(', ')
+      const r = await new Anthropic({ apiKey: CLAVE.value() }).messages.create({ model: MODELO, max_tokens: 300, tools: [{ name: 'elegir', description: 'Elige el tema del vídeo', input_schema: { type: 'object', required: ['indice', 'motivo'], properties: { indice: { type: 'integer' }, motivo: { type: 'string', description: 'Por qué, en una frase' } } } }], tool_choice: { type: 'tool', name: 'elegir' },
+        messages: [{ role: 'user', content: `Eres el responsable de contenido de Precio Pagado (precios reales de servicios en España) en Shorts y Reels. Hoy es ${hoy}. Elige el tema que más va a enganchar a la gente hoy: que sorprenda, que sea útil o que encaje con la fecha, y que no se parezca a lo último publicado.\n\nÚltimos vídeos:\n${ult || '(ninguno)'}\n${mejor ? `\nRendimiento por serie (más de 1 = funciona mejor que la media): ${mejor}\n` : ''}\nCandidatos:\n${cand.map((t, i) => `${i}. ${resumenTema(t)}`).join('\n')}` }] })
+      const x = r.content.find(c => c.type === 'tool_use')?.input
+      if (x && cand[x.indice]) { tema = cand[x.indice]; porque = String(x.motivo || '').slice(0, 200) }
+    } catch (err) { console.warn('Sin IA para elegir tema:', err.message) }
+  }
+  const serie = serieDe(tema.tipo)
+  const numero = (await db.collection('videos').where('serie', '==', serie).where('estado', '==', 'publicado').count().get()).data().count + 1
   const e = esqueleto(tema)
   let g = null
   try {
@@ -1150,8 +1168,8 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   } catch (err) { console.warn('Sin IA para el guion:', err.message) }
   if (!g || g.escenas.some(z => z.tipo === 'lista' && !(z.items ?? []).length)) g = guionBase(tema)
   const caption = `${g.caption}\n\n${['preciopagado', ...g.hashtags.filter(h => h !== 'preciopagado')].map(h => `#${h}`).join(' ')}`
-  await db.doc(`videos/${id}`).set({ tipo: tema.tipo, clave: tema.clave, caption, estado: 'guion', ia: g !== null, numero, creado: FieldValue.serverTimestamp() }, { merge: true })
-  res.json({ id, tipo: tema.tipo, escenas: g.escenas, caption, numero })
+  await db.doc(`videos/${id}`).set({ tipo: tema.tipo, clave: tema.clave, caption, estado: 'guion', ia: g !== null, serie, numero, porque, creado: FieldValue.serverTimestamp() }, { merge: true })
+  res.json({ id, tipo: tema.tipo, escenas: g.escenas, caption, serie, numero })
 })
 
 async function tokenInstagram(db) {
@@ -1473,7 +1491,7 @@ export const panelVideos = onCall({ region: REGION, secrets: [INSTAGRAM], timeou
     const y = ytLista.find(x => x.id === v.yt) || (!v.yt && cerca(ytLista, usadosYt, ms(v.creado))) || null
     const g = igLista.find(x => x.id === v.ig) || (!v.ig && v.estado !== 'error' && cerca(igLista, usadosIg, t)) || null
     if (y) usadosYt.add(y.id); if (g) usadosIg.add(g.id)
-    return { id: v.id, tipo: v.tipo, clave: v.clave, estado: v.estado, caption: String(v.caption || '').split('\n')[0].slice(0, 140), creado: fecha(v.creado), error: v.error || '',
+    return { id: v.id, tipo: v.tipo, clave: v.clave, estado: v.estado, serie: v.serie || '', numero: v.numero || null, porque: v.porque || '', caption: String(v.caption || '').split('\n')[0].slice(0, 140), creado: fecha(v.creado), error: v.error || '',
       instagram: g ? { ...g } : v.ig ? { url: v.permalink || '' } : null, youtube: y ? { ...y } : v.yt ? { url: `https://youtube.com/shorts/${v.yt}` } : null }
   })
   // Lo publicado en las redes que no tiene vídeo en el sistema (pruebas, subidas a mano, ejecuciones que se pisaron)

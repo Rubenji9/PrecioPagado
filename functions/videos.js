@@ -54,7 +54,14 @@ const FUNCIONES = [
 ]
 
 // Elige el tema del día. historial: [{tipo, clave, creado(ms)}] de los últimos vídeos (más reciente primero)
-export function elegirTema({ publicados, recientes, historial, nombres, sectores, provincias, ahora = new Date(), slot = 0, rendimiento = {} }) {
+export function elegirTema(o) { return elegirTemas(o)[0] ?? null }
+// Series: cada tipo de vídeo pertenece a una serie con su propio número de episodio
+export const serieDe = tipo => ({ adivina: '¿Caro o barato?', quiz: '¿Qué es más caro?', ranking: 'Top precios', provincia: '¿Dónde se paga más?', consejos: 'Antes de pagar' })[tipo] || '¿Cuánto cuesta?'
+const provinciaDe = l => { const x = String(l || '').split(',').pop().trim(); return /^(no consta|españa|)$/i.test(x) ? '' : x }
+// Generador pseudoaleatorio con semilla (cada día y turno sale una muestra distinta, pero repetible)
+const azar = semilla => () => { semilla = (semilla * 1103515245 + 12345) % 2147483648; return semilla / 2147483648 }
+
+export function elegirTemas({ publicados, recientes, historial, nombres, sectores, provincias, ahora = new Date(), slot = 0, rendimiento = {} }) {
   const trab = porTrabajo(publicados)
   const nombre = (s, k) => nombres?.[s]?.[k] || k
   const usado = c => historial.findIndex(h => h.clave === c) // -1 si no
@@ -94,15 +101,61 @@ export function elegirTema({ publicados, recientes, historial, nombres, sectores
     if (st && st.n >= 4 && usado(c) < 0) opciones.push({ tipo: 'temporada', clave: c, peso: 4, s, k, nombre: nombre(s, k), gancho, st })
   }
   // 4) Funciones de la web
-  for (const f of FUNCIONES) { const i = usado(`funcion:${f.id}`); if (i < 0 || i > 12) opciones.push({ tipo: 'funcion', clave: `funcion:${f.id}`, peso: 2, ...f }) }
+  for (const f of FUNCIONES) { const i = usado(`funcion:${f.id}`); if (i < 0 || i > 60) opciones.push({ tipo: 'funcion', clave: `funcion:${f.id}`, peso: 2, ...f }) }
 
-  if (!opciones.length) return null
+  // 5) Temas casi infinitos, siempre con cifras reales (lo usado en los últimos 80 vídeos no se repite)
+  const rnd = azar(Math.floor(ahora.getTime() / 864e5) * 13 + slot * 7 + 1)
+  const conN = [...trab].map(([c, e]) => ({ c, e, st: estad(e.vs), nombre: nombre(e.s, e.k) })).filter(x => x.st && x.st.n >= 3)
+  const sectorDe = s => sectores?.[s] || s
+  // ¿Caro o barato?: un precio real concreto (la serie diaria del primer turno)
+  const porPrecio = DATOS.map((d, i) => ({ d, i })).filter(({ d }) => { const st = estad(trab.get(`${d.s}/${d.k}`)?.vs ?? []); return st && st.n >= 5 })
+  for (let j = 0; j < 40 && porPrecio.length; j++) {
+    const { d, i } = porPrecio[Math.floor(rnd() * porPrecio.length)], c = `adivina:${d.s}/${d.k}/${i}`
+    if (usado(c) >= 0 || opciones.some(o => o.clave === c)) continue
+    opciones.push({ tipo: 'adivina', clave: c, peso: slot === 0 ? 50 : 2, s: d.s, k: d.k, nombre: nombre(d.s, d.k), precio: d.p, pagado: d.pg, lugar: lugar(d.l), anio: d.a, st: estad(trab.get(`${d.s}/${d.k}`).vs) })
+  }
+  // ¿Qué es más caro?: dos trabajos de sectores distintos
+  for (let j = 0; j < 40 && conN.length > 1; j++) {
+    const a = conN[Math.floor(rnd() * conN.length)], b = conN[Math.floor(rnd() * conN.length)]
+    if (a.e.s === b.e.s) continue
+    const [x, y] = a.st.med >= b.st.med ? [a, b] : [b, a], veces = Math.round(x.st.med / y.st.med * 10) / 10
+    const c = `quiz:${[a.c, b.c].sort().join('|')}`
+    if (veces < 1.2 || veces > 8 || usado(c) >= 0 || opciones.some(o => o.clave === c)) continue
+    opciones.push({ tipo: 'quiz', clave: c, peso: 3, a: { t: x.nombre, v: x.st.med, n: x.st.n, sector: sectorDe(x.e.s) }, b: { t: y.nombre, v: y.st.med, n: y.st.n, sector: sectorDe(y.e.s) }, veces })
+  }
+  // Top precios: lo más caro y lo más barato de cada sector
+  const porSector = new Map()
+  for (const x of conN) porSector.set(x.e.s, [...(porSector.get(x.e.s) ?? []), x])
+  for (const [sec, xs] of porSector) {
+    if (xs.length < 4) continue
+    const orden = [...xs].sort((p, q) => q.st.med - p.st.med)
+    for (const [modo, tres] of [['caros', orden.slice(0, 3)], ['baratos', orden.slice(-3).reverse()]]) {
+      const c = `ranking:${sec}:${modo}`
+      if (usado(c) < 0) opciones.push({ tipo: 'ranking', clave: c, peso: 2.5, modo, sector: sectorDe(sec), items: tres.map(x => ({ t: x.nombre, v: x.st.med, n: x.st.n })) })
+    }
+  }
+  // ¿Dónde se paga más?: el mismo trabajo en distintas provincias (con al menos 2 precios en cada una)
+  for (const x of conN) {
+    const pv = new Map()
+    DATOS.filter(d => `${d.s}/${d.k}` === x.c).forEach(d => { const pr = provinciaDe(d.l); if (pr) pv.set(pr, [...(pv.get(pr) ?? []), d.p]) })
+    const zonas = [...pv].filter(([, vs]) => vs.length >= 2).map(([t, vs]) => ({ t, v: estad(vs).med, n: vs.length })).sort((p, q) => q.v - p.v).slice(0, 3)
+    const c = `provincia:${x.c}`
+    if (zonas.length >= 2 && zonas[0].v > zonas[zonas.length - 1].v * 1.1 && usado(c) < 0) opciones.push({ tipo: 'provincia', clave: c, peso: 3, nombre: x.nombre, items: zonas, st: x.st })
+  }
+  // Antes de pagar: consejos prácticos con el rango real del trabajo
+  for (const x of conN.filter(y => y.st.n >= 5)) { const c = `consejos:${x.c}`; if (usado(c) < 0) opciones.push({ tipo: 'consejos', clave: c, peso: 1.5, s: x.e.s, k: x.e.k, nombre: x.nombre, st: x.st }) }
+  // Último recurso (no debería pasar): un precio real cualquiera aunque ya haya salido
+  if (!opciones.length && DATOS.length) { const d = DATOS[Math.floor(rnd() * DATOS.length)], st = estad(trab.get(`${d.s}/${d.k}`)?.vs ?? []); if (st) opciones.push({ tipo: 'adivina', clave: `adivina:${d.s}/${d.k}/r${Date.now()}`, peso: 1, s: d.s, k: d.k, nombre: nombre(d.s, d.k), precio: d.p, pagado: d.pg, lugar: lugar(d.l), anio: d.a, st }) }
+  if (!opciones.length) return []
   // Se prefiere el tipo que hace más que no sale; dentro, el más pesado; y se varía con el día y el turno
   const semilla = Math.floor(ahora.getTime() / 864e5) * 7 + slot
   // Aprende de las vistas: el peso de cada tipo se multiplica por cómo le ha ido (0,5 a 2; 1 si aún no hay datos)
   const nota = o => o.peso * 10 * (rendimiento[o.tipo] ?? 1) + Math.min(recienteTipo(o.tipo), 6) * 8 + ((semilla * 31 + o.clave.length * 17 + o.clave.charCodeAt(o.clave.length - 1)) % 13)
-  return opciones.sort((a, b) => nota(b) - nota(a))[0]
+  return opciones.sort((a, b) => nota(b) - nota(a))
 }
+
+// Resumen de una línea de un tema (para que la IA elija entre varios)
+export const resumenTema = t => `[${serieDe(t.tipo)}] ${hechos(t).join(' ')}`.slice(0, 400)
 
 // Esqueleto de escenas con las cifras ya puestas. La IA rellena "voz" y "texto".
 export function esqueleto(t) {
@@ -128,7 +181,31 @@ export function esqueleto(t) {
   ]
   if (t.tipo === 'comparar') return [
     { tipo: 'gancho' },
-    { tipo: 'comparar', items: [t.a, t.b], chip: `${t.a.v > t.b.v ? '+' : ''}${Math.round((t.a.v / t.b.v - 1) * 100)} %` },
+    { tipo: 'comparar', items: [t.a, t.b], chip: `+${Math.round((Math.max(t.a.v, t.b.v) / Math.min(t.a.v, t.b.v) - 1) * 100)} %` },
+    { tipo: 'lista' },
+    { tipo: 'cierre' },
+  ]
+  if (t.tipo === 'adivina') return [
+    { tipo: 'gancho' },
+    { tipo: 'precio', nombre: t.nombre, valor: t.precio, lugar: [t.lugar, t.anio].filter(Boolean).join(' · '), chip: t.pagado ? 'Pagado de verdad' : 'Presupuesto real' },
+    { tipo: 'rango', nombre: t.nombre, ...t.st, marca: t.precio },
+    { tipo: 'veredicto', tono: marca(t.precio, t.st) },
+    { tipo: 'cierre' },
+  ]
+  if (t.tipo === 'quiz') return [
+    { tipo: 'gancho' },
+    { tipo: 'comparar', items: [{ t: t.b.t, v: t.b.v }, { t: t.a.t, v: t.a.v }], chip: `×${String(t.veces).replace('.', ',')}` },
+    { tipo: 'cierre' },
+  ]
+  if (t.tipo === 'ranking' || t.tipo === 'provincia') return [
+    { tipo: 'gancho' },
+    { tipo: 'comparar', items: t.items.map(x => ({ t: x.t, v: x.v })) },
+    ...(t.st ? [{ tipo: 'rango', nombre: t.nombre, ...t.st }] : []),
+    { tipo: 'cierre' },
+  ]
+  if (t.tipo === 'consejos') return [
+    { tipo: 'gancho' },
+    { tipo: 'rango', nombre: t.nombre, ...t.st },
     { tipo: 'lista' },
     { tipo: 'cierre' },
   ]
@@ -148,8 +225,13 @@ export function hechos(t) {
   if (t.tipo === 'temporada') f.push(`Tema de temporada: ${t.gancho}.`)
   if (st) f.push(`"${t.nombre}": ${st.n} precios. La mitad de la gente paga entre ${eurV(st.p25)} y ${eurV(st.p75)}. Lo normal (mediana) son ${eurV(st.med)}. El más barato: ${eurV(st.min)}. El más caro: ${eurV(st.max)}.`)
   if (t.tipo === 'extremos') f.push(`El más caro pagó ${String(t.veces).replace('.', ',')} veces más que el más barato por lo mismo.`)
-  if (t.tipo === 'comparar') f.push(`${t.nombre}: ${t.a.t} sale de normal por ${eurV(t.a.v)} (${t.a.n} precios); ${t.b.t}, por ${eurV(t.b.v)} (${t.b.n} precios). Diferencia: ${Math.round((t.a.v / t.b.v - 1) * 100)} %.`)
+  if (t.tipo === 'comparar') f.push(`${t.nombre}: ${t.a.t} sale de normal por ${eurV(t.a.v)} (${t.a.n} precios); ${t.b.t}, por ${eurV(t.b.v)} (${t.b.n} precios). ${(t.a.v >= t.b.v ? t.a : t.b).t} cuesta un ${Math.round((Math.max(t.a.v, t.b.v) / Math.min(t.a.v, t.b.v) - 1) * 100)} % más.`)
   if (t.tipo === 'funcion') f.push(`Función de la web: ${t.titulo}. Pasos: ${t.puntos.join('; ')}.`)
+  if (t.tipo === 'adivina') { const v = t.precio <= st.p25 ? 'barato' : t.precio >= st.p75 * 1.15 ? 'caro' : 'normal'; f.push(`Serie «¿Caro o barato?»: se enseña un precio real y se pregunta al que mira si es caro o barato. ${t.pagado ? 'Alguien pagó' : 'A alguien le presupuestaron'} ${eurV(t.precio)} por "${t.nombre}"${t.lugar ? ` en ${t.lugar}` : ''}${t.anio ? ` (${t.anio})` : ''}. Respuesta: es ${v}.`) }
+  if (t.tipo === 'quiz') f.push(`Serie «¿Qué es más caro?»: pregunta al que mira qué cuesta más, "${t.a.t}" (${t.a.sector}) o "${t.b.t}" (${t.b.sector}). Respuesta: "${t.a.t}" sale de normal por ${eurV(t.a.v)} (${t.a.n} precios) y "${t.b.t}" por ${eurV(t.b.v)} (${t.b.n} precios): ${String(t.veces).replace('.', ',')} veces más.`)
+  if (t.tipo === 'ranking') f.push(`Lo ${t.modo === 'caros' ? 'más caro' : 'más barato'} en ${t.sector}, según lo que paga normalmente la gente: ${t.items.map((x, i) => `${i + 1}) "${x.t}": ${eurV(x.v)}`).join('; ')}.`)
+  if (t.tipo === 'provincia') f.push(`Lo normal por "${t.nombre}" según dónde, con los precios que tenemos: ${t.items.map(x => `${x.t}: ${eurV(x.v)} (${x.n} precios)`).join('; ')}.`)
+  if (t.tipo === 'consejos') f.push(`Escribe en la escena «lista» 3 consejos prácticos y generales, sin cifras, para no pagar de más por "${t.nombre}" (pedir desglose, comparar, preguntar qué incluye…).`)
   if (t.tipo === 'hoy') { const v = t.precio <= st.p25 ? 'barato' : t.precio >= st.p75 * 1.15 ? 'caro' : 'normal'; f.push(`Veredicto: ese precio es ${v} comparado con el resto.`) }
   return f
 }
@@ -177,14 +259,21 @@ export function guionBase(t) {
     extremos: [`Mismo trabajo, ${String(t.veces).replace('.', ',')} veces más caro`, `Por ${t.nombre?.toLowerCase()} hay quien paga ${eurV(st?.min || 0)} y quien paga ${eurV(st?.max || 0)}.`],
     comparar: [`${t.a?.t} o ${t.b?.t?.toLowerCase()}`, `${t.nombre}: ¿${t.a?.t?.toLowerCase()} o ${t.b?.t?.toLowerCase()}?`],
     funcion: [t.titulo, `${t.titulo}.`],
+    adivina: [`¿${eurV(t.precio || 0)} por ${t.nombre?.toLowerCase()}?`, `¿${eurV(t.precio || 0)} por ${t.nombre?.toLowerCase()}? ¿Caro o barato? Piénsalo.`],
+    quiz: [`¿Qué es más caro?`, `¿Qué cuesta más: ${t.a?.t?.toLowerCase()} o ${t.b?.t?.toLowerCase()}?`],
+    ranking: [`Lo ${t.modo === 'caros' ? 'más caro' : 'más barato'} en ${t.sector?.toLowerCase()}`, `Lo ${t.modo === 'caros' ? 'más caro' : 'más barato'} en ${t.sector?.toLowerCase()}, con precios reales.`],
+    provincia: [`¿Dónde se paga más?`, `¿Dónde se paga más por ${t.nombre?.toLowerCase()}?`],
+    consejos: [`Antes de pagar ${t.nombre?.toLowerCase()}`, `Antes de pagar ${t.nombre?.toLowerCase()}, mira esto.`],
   }[t.tipo]
   const voces = e.map(x => {
     if (x.tipo === 'gancho') return { voz: g[1], texto: g[0] }
-    if (x.tipo === 'precio') return { voz: 'Y lo ha pagado de verdad.', texto: t.nombre }
+    if (x.tipo === 'precio') return { voz: t.tipo === 'adivina' && !t.pagado ? 'Es un presupuesto real.' : 'Y lo ha pagado de verdad.', texto: t.nombre }
     if (x.tipo === 'rango') return { voz: `La mitad de la gente paga entre ${eurV(x.p25)} y ${eurV(x.p75)}.`, texto: 'Lo que paga la gente' }
     if (x.tipo === 'veredicto') return { voz: { barato: 'Así que le ha salido barato.', normal: 'Así que es un precio normal.', caro: 'Así que ha pagado bastante más de lo normal.' }[x.tono], texto: { barato: 'Barato', normal: 'Normal', caro: 'Caro' }[x.tono] }
+    if (x.tipo === 'comparar' && t.tipo === 'quiz') return { voz: `${t.a.t}: ${eurV(t.a.v)}. ${t.b.t}: ${eurV(t.b.v)}.`, texto: 'Lo normal en cada uno' }
+    if (x.tipo === 'comparar' && (t.tipo === 'ranking' || t.tipo === 'provincia')) return { voz: t.items.map(y => `${y.t}, ${eurV(y.v)}.`).join(' '), texto: t.tipo === 'provincia' ? 'Lo normal en cada sitio' : 'Lo normal que se paga' }
     if (x.tipo === 'comparar') return t.tipo === 'comparar' ? { voz: `${t.a.t}: ${eurV(t.a.v)}. ${t.b.t}: ${eurV(t.b.v)}.`, texto: 'Lo normal en cada uno' } : { voz: `Lo más barato, ${eurV(x.items[0].v)}. Lo más caro, ${eurV(x.items[x.items.length - 1].v)}.`, texto: 'Mismo trabajo' }
-    if (x.tipo === 'lista') return { voz: t.tipo === 'funcion' ? t.puntos.join('. ') + '.' : 'Antes de aceptar un presupuesto, compáralo.', texto: '', items: x.items || ['Pide dos presupuestos', 'Compáralo con lo que paga la gente', 'Pregunta qué incluye'] }
+    if (x.tipo === 'lista') return { voz: t.tipo === 'funcion' ? t.puntos.join('. ') + '.' : 'Antes de aceptar un presupuesto, compáralo.', texto: '', items: x.items || ['Pide el desglose por escrito', 'Compara con lo que paga la gente', 'Pregunta qué incluye'] }
     if (x.tipo === 'movil' || x.tipo === 'factura') return { voz: 'Así de fácil.', texto: '' }
     return C
   })
