@@ -6,7 +6,8 @@ import { onCall, onRequest, HttpsError } from 'firebase-functions/v2/https'
 import { pintar } from './imagen.js'
 import { calcularIndice, hechosIndice, inventaNumerosIndice, herramientaIndice, promptIndice, textosBase, bloqueIndice } from './indice.js'
 import { elegirTemas, esqueleto, guionBase, herramientaGuion, promptGuion, inventaNumeros, rendimientoPorTipo, serieDe, resumenTema, temasDe } from './videos.js'
-import { correo, bloquePrecio, bloquePasos, bloqueTicket, bloqueFacturas, bloqueTres, bloqueNota, eur } from './correos.js'
+import { correo, bloquePrecio, bloquePasos, bloqueTicket, bloqueFacturas, bloqueTres, bloqueNota, bloqueAnalisis, eur } from './correos.js'
+import { analizarTrabajos, titularAnalisis } from './analisis.js'
 import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/firestore'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { defineSecret, defineString } from 'firebase-functions/params'
@@ -1633,7 +1634,8 @@ export const procesarCorreo = onDocumentCreated({ document: 'correos/{id}', regi
         if (!l.es_valido || l.banco || !e.trabajos.length) { await fichero.delete().catch(() => {}); resultados.push({ nombre: a.filename, estado: 'no' }); continue }
         await db.doc(`envios/${id}`).set({ ...e, creado: FieldValue.serverTimestamp() })
         await db.collection('seguimientos').doc().set({ envio: id, h, email: de, avisado: false, origen: 'email', creado: FieldValue.serverTimestamp() })
-        resultados.push({ nombre: a.filename, estado: 'ok', id, trabajos: e.trabajos.map(t => t.nombre), total: e.total })
+        const presu = l.tipo_documento === 'presupuesto', analisis = e.sector === 'otro' ? [] : analizarTrabajos(REF, e.sector, e.trabajos, presu)
+        resultados.push({ nombre: a.filename, estado: 'ok', id, trabajos: e.trabajos.map(t => t.nombre), total: e.total, analisis, presu })
       } catch (err) {
         await getStorage().bucket().file(ruta).delete({ ignoreNotFound: true }).catch(() => {})
         resultados.push({ nombre: a.filename, estado: /ya se ha subido/.test(err.message) ? 'repetida' : 'error' })
@@ -1645,11 +1647,15 @@ export const procesarCorreo = onDocumentCreated({ document: 'correos/{id}', regi
     const filas = resultados.map(r => r.estado === 'ok'
       ? { t: `✓ ${r.trabajos.slice(0, 3).join(', ')}`, d: `Total ${eur(r.total)}. Si todo cuadra se publica en un par de minutos; si no, la revisamos a mano.` }
       : { t: `✕ ${r.nombre || 'Adjunto'}`, d: r.estado === 'repetida' ? 'Esta factura ya estaba subida. ¡Gracias!' : r.estado === 'no' ? 'No parece una factura o un presupuesto con precios.' : 'No hemos podido leerla. Prueba a subirla desde la web.' })
-    await enviarEmail(CORREO.value(), de, ok.length ? '✓ Hemos recibido tu factura' : 'No hemos podido usar tu archivo', plantillaEmail({
-      titulo: ok.length ? (ok.length > 1 ? `Hemos recibido ${ok.length} facturas` : 'Hemos recibido tu factura') : 'No hemos podido usar tu archivo',
+    // Lo primero del correo: la comparación de cada línea (como en la web)
+    const comparadas = ok.filter(r => r.analisis?.length)
+    const titular = comparadas.length === 1 ? titularAnalisis(comparadas[0].analisis, comparadas[0].presu) : null
+    const analisisHtml = comparadas.map(r => bloqueAnalisis(r.analisis, comparadas.length === 1 ? null : `${r.presu ? 'Presupuesto' : 'Factura'} de ${eur(r.total)}: ${titularAnalisis(r.analisis, r.presu) || 'tu comparación'}`, SITIO)).join('<div style="height:14px"></div>')
+    await enviarEmail(CORREO.value(), de, titular ? `${titular} · tu factura comparada` : ok.length ? '✓ Hemos recibido tu factura' : 'No hemos podido usar tu archivo', plantillaEmail({
+      titulo: titular || (ok.length ? (ok.length > 1 ? `Hemos recibido ${ok.length} facturas` : 'Hemos recibido tu factura') : 'No hemos podido usar tu archivo'),
       previo: ok.length ? 'Gracias: así se sabe lo que se paga de verdad' : 'Te contamos qué ha pasado',
-      texto: ok.length ? 'La hemos leído y hemos quitado tus datos y los del negocio: solo se publican los trabajos, el precio, la provincia y el mes. Te escribimos otra vez cuando se publique.' : 'Puedes probar con una foto más clara o subirla desde la web, donde puedes corregir lo que haga falta.',
-      bloque: bloquePasos(filas),
+      texto: ok.length ? (comparadas.length ? 'Aquí tienes cada línea comparada con lo que paga la gente. ' : '') + 'La hemos leído y hemos quitado tus datos y los del negocio: solo se publican los trabajos, el precio, la provincia y el mes. Te escribimos otra vez cuando se publique.' : 'Puedes probar con una foto más clara o subirla desde la web, donde puedes corregir lo que haga falta.',
+      bloque: (analisisHtml ? analisisHtml + '<div style="height:18px"></div>' : '') + bloquePasos(filas),
       boton: ok.length ? 'Ver mi factura' : 'Subirla desde la web', enlace: ok.length ? `${SITIO}/mi-factura/${ok[0].id}` : `${SITIO}/subir`,
       motivo: 'Nos has enviado una factura a hola@preciopagado.es. Puedes enviar más cuando quieras: basta con reenviar el correo con la factura.',
     })).catch(err => console.warn('Sin respuesta por email', err.message))

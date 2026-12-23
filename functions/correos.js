@@ -92,3 +92,23 @@ export function bloqueTres(items) {
 
 // Aviso destacado (fondo melocotón suave)
 export const bloqueNota = html => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FBE9D9;border-radius:16px"><tr><td style="padding:16px 20px;font-size:14.5px;line-height:1.55;color:${C.azul}">${html}</td></tr></table>`
+
+// Comparación línea a línea (respuesta a las facturas por email): veredicto, lo habitual y qué hacer
+const NIVEL_EMAIL = {
+  bien: ['Buen precio', C.verdeClaro, '#2f6b4b'], normal: ['Lo habitual', '#efe5d4', C.azul], caro: ['Caro', '#f8dcc6', '#8f4517'],
+  muy: ['Muy caro', '#f6d2c2', '#9b3b14'], pocos: ['Pocos casos', '#efe5d4', '#6b6455'], sin: ['Sin datos aún', '#efe5d4', C.gris],
+}
+export function bloqueAnalisis(filas, titular, sitio) {
+  const lineas = filas.map((f, i) => {
+    const [t, fondo, color] = NIVEL_EMAIL[f.nivel] || NIVEL_EMAIL.sin
+    const borde = i < filas.length - 1 ? `border-bottom:1px solid ${C.arena};` : ''
+    return `<tr><td style="padding:14px 0;${borde}" valign="top">
+      <div style="font-size:15.5px;font-weight:bold;color:${C.azul}">${esc(f.nombre)}</div>
+      <span style="display:inline-block;margin-top:6px;font-size:12px;font-weight:bold;padding:3px 9px;border-radius:10px;background:${fondo};color:${color}">${t}</span>
+      <div style="margin-top:7px;font-size:13.5px;line-height:1.45;color:${C.texto}">${esc(f.consejo)}${f.pagina ? ` <a href="${sitio}/${f.pagina}" style="color:${C.azul}">Ver precios</a>` : ''}</div></td>
+      <td align="right" valign="top" style="padding:14px 0 14px 12px;${borde}white-space:nowrap"><div style="font-size:19px;font-weight:bold;color:${C.azul}">${eur(Math.round(f.precio))}</div>${f.med != null ? `<div style="margin-top:4px;font-size:12px;color:${C.gris}">Lo habitual: ${eur(Math.round(f.med))}</div>` : ''}</td></tr>`
+  }).join('')
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:18px;border:1px solid ${C.arena}"><tr><td style="padding:18px 22px 6px">
+    ${titular ? `<div style="font-size:20px;line-height:1.25;font-weight:bold;color:${C.azul}">${esc(titular)}</div>` : ''}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:4px">${lineas}</table></td></tr></table>`
+}
