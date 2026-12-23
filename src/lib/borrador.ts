@@ -21,3 +21,8 @@ export function useBorrador<T>(clave: string, inicial: T | (() => T)): [T, Dispa
 // ¿Hay algo empezado? (para ofrecer "empezar de nuevo")
 export const hayBorrador = () => !!datos.get('fich') || !!datos.get('subida') || (datos.get('trabajos') as { nombre?: string; clave?: string }[] | undefined)?.some(t => t.nombre || t.clave) || false
 export function borrarBorrador() { datos.clear(); avisos.forEach(f => f()) }
+
+// ¿Hay una factura leída a medias (sin enviar)? Para ofrecer volver a ella desde cualquier página
+export function useFacturaAMedias() {
+  return useSyncExternalStore(suscribir, () => datos.get('lectura') === 'listo' && !datos.get('hecho'))
+}

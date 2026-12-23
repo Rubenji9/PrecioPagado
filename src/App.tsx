@@ -1,3 +1,4 @@
+import { VolverFactura } from '@/components/pp/VolverFactura'
 import { useEffect, useState } from 'react'
 import { TRABAJOS } from '@/lib/datos'
 import { Nav, Pie } from '@/components/pp/Marco'
@@ -116,6 +117,7 @@ export default function App() {
       {!SEGUROS_ACTIVO && (h === 'seguros' || h === 'seguro-dental' || h.startsWith('seguros/') || h.startsWith('c=seguros')) ? <LoQueViene destacar="seguros" /> : h === 'seguros' ? <Seguros /> : h === 'banco' ? (BANCO_ACTIVO ? <Banco /> : <LoQueViene destacar="banco" />) : h === 'lo-que-viene' ? <LoQueViene /> : h === 'mapa' ? <MapaEspana /> : h === 'seguro-dental' ? <SeguroDental /> : h === 'indice' || /^indice\/\d{4}-\d{2}$/.test(h) ? <Indice key={h} id={h.slice(7) || undefined} /> : /^boletin\/(confirmar|baja)\//.test(h) ? <BoletinEnlace key={h} accion={h.split('/')[1] as 'confirmar' | 'baja'} clave={h.split('/')[2]} /> : h.startsWith('baja/') ? <Baja key={h} id={h.slice(5)} /> : h === 'mis-facturas' ? <MisFacturas /> : h === 'ejemplo-factura' && previa ? <EjemploFacturaReal /> : h.startsWith('mi-factura/') ? <MiFactura key={h} id={h.slice(11)} /> : trabajo ? <Trabajo key={h} k={h} /> : h === 'subir' ? <Subir /> : esSector ? <PaginaSector key={sec} k={sec} t={sub || undefined} /> : LEGALES[h] ? (() => { const L = LEGALES[h]; return <L /> })() : existeH ? <Inicio /> : <NoEncontrada />}
       </div>
       <Pie />
+      <VolverFactura ruta={h} />
       <Compartido />
       <InstruccionesApp />
       <AvisoApp />

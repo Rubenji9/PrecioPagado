@@ -11,7 +11,7 @@ import { AnalisisFactura } from './AnalisisFactura'
 import { useBorrador, hayBorrador, borrarBorrador } from '@/lib/borrador'
 import { facturaPendiente } from '@/lib/comprobar'
 import { precioComparable } from '@/lib/fuentes'
-import { FileUp, X, Check, FileText, ArrowLeft, Plus, Trash2, Pencil, SquarePlus, Mail, EyeOff } from 'lucide-react'
+import { FileUp, X, Check, FileText, ArrowLeft, Plus, Trash2, Pencil, SquarePlus, Mail, EyeOff, Undo2, RotateCcw } from 'lucide-react'
 import { TRABAJOS, SECTORES, SEGUROS_ACTIVO, eur } from '@/lib/datos'
 import { ICONOS_SECTOR, ir } from './comun'
 import { cn } from '@/lib/utils'
@@ -55,6 +55,10 @@ export function Subir() {
   const [comunes, setComunes] = useBorrador<ComunF[]>('comunes', [])
   const [negocio, setNegocio] = useBorrador('negocio', '')
   const [tipoDoc, setTipoDoc] = useBorrador('tipoDoc', '')
+  // Lo que leyó la IA (para «volver a lo leído») y los cambios hechos a mano (para «deshacer»)
+  type Foto = { f: Record<string, string>; trabajos: TrabajoF[]; comunes: ComunF[] }
+  const [leido, setLeido] = useBorrador<Foto | null>('leido', null)
+  const [historial, setHistorial] = useBorrador<Foto[]>('historial', [])
   const [subida, setSubida] = useBorrador<{ id: string; ruta: string } | null>('subida', null)
   const [lectura, setLectura] = useBorrador<'' | 'subiendo' | 'leyendo' | 'listo' | 'error' | 'novalido' | 'repetida'>('lectura', '')
   const [revision, setRevision] = useBorrador('revision', { abierta: false, comentario: '' })
@@ -137,15 +141,33 @@ export function Subir() {
     setTrabajos(ts.length ? ts : [trabajoVacio()])
     setComunes((l.comunes ?? []).slice(0, 20).map(c => ({ concepto: c.concepto, importe: aTexto(c.importe) })))
     setDudas(l.dudas ?? [])
+    setHistorial([])
     setObjetivos(l.total > 0 ? { lineas: [...(l.trabajos ?? []).flatMap(t => t.lineas ?? []), ...(l.comunes ?? [])].filter(x => x.importe > 0).map(x => ({ concepto: x.concepto, importe: x.importe })), total: l.total, base: l.base, fecha: l.fecha } : null)
   }
+
+  // Tras aplicar la lectura, se guarda tal cual para poder volver a ella
+  const pendienteLeido = useRef(false)
+  useEffect(() => { if (pendienteLeido.current && lectura === 'listo') { pendienteLeido.current = false; setLeido({ f, trabajos, comunes }) } }, [lectura, f, trabajos, comunes]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Cada cambio a mano guarda el estado anterior (como mucho 30 pasos)
+  const ultimo = useRef<Foto | null>(null), deshaciendo = useRef(false), ultimaVez = useRef(0)
+  useEffect(() => {
+    const ahora = { f, trabajos, comunes }
+    // Mientras se escribe seguido (menos de 1 s entre cambios) cuenta como un solo paso
+    if (lectura === 'listo' && ultimo.current && !deshaciendo.current && !pendienteLeido.current && leido && Date.now() - ultimaVez.current > 1000) { const antes = ultimo.current; setHistorial(h => [...h.slice(-29), antes]) }
+    if (!deshaciendo.current) ultimaVez.current = Date.now()
+    deshaciendo.current = false; ultimo.current = ahora
+  }, [f, trabajos, comunes]) // eslint-disable-line react-hooks/exhaustive-deps
+  const volverA = (x: Foto) => { deshaciendo.current = true; setF(x.f); setTrabajos(x.trabajos); setComunes(x.comunes); setEditando(null) }
+  const deshacer = () => { const x = historial[historial.length - 1]; if (!x) return; setHistorial(h => h.slice(0, -1)); volverA(x) }
+  const restaurar = () => { if (!leido) return; setHistorial(h => [...h.slice(-29), { f, trabajos, comunes }]); volverA(leido) }
+  const cambiado = !!leido && (JSON.stringify(leido.trabajos) !== JSON.stringify(trabajos) || JSON.stringify(leido.comunes) !== JSON.stringify(comunes) || JSON.stringify(leido.f) !== JSON.stringify(f))
 
   const elegir = async (archivo: File | null) => {
     const turno = ++turnoLectura // si mientras se lee llega otra factura, el resultado de la anterior se descarta
     setSeguro(null); setAntesSeguro('')
     // Factura nueva: se empieza de cero (aunque antes se estuviera rellenando a mano o se acabara otra)
     setAMano(false); setDetalle(false); setHecho(false); setOk(false); setEnvioId(''); setRevision({ abierta: false, comentario: '' }); setPublicaSola(true)
-    setError(''); setSubida(null); setLectura(''); setDudas([]); setObjetivos(null); setEditando(null)
+    setError(''); setSubida(null); setLectura(''); setDudas([]); setObjetivos(null); setEditando(null); setLeido(null); setHistorial([])
     setF({ sector: '', libre: '', coche: '', ciudad: '', provincia: '', taller: '', total: '', mes: '', anio: '' }); setTrabajos([trabajoVacio()]); setComunes([]); setNegocio('')
     if (!archivo) { setFichero(null); return }
     const malo = validarFichero(archivo)
@@ -163,7 +185,7 @@ export function Subir() {
       if (l.banco) { if (BANCO_ACTIVO) { pendienteBanco.cuenta = cuentaDeLectura(l.banco); ir('banco') } else ir('lo-que-viene'); return }
       if (!SEGUROS_ACTIVO && l.seguro?.prima_nueva && !(l.trabajos ?? []).length) { ir('lo-que-viene'); return }
       if (!l.es_valido) { setLectura('novalido'); return }
-      aplicar(l); setLectura('listo')
+      pendienteLeido.current = true; aplicar(l); setLectura('listo')
     } catch (e) { if (turno === turnoLectura) setLectura((e as { code?: string })?.code === 'functions/already-exists' ? 'repetida' : 'error') }
   }
   // Si se eligió la factura en la portada, se empieza a leer nada más llegar
@@ -436,6 +458,11 @@ export function Subir() {
                     </div>
                     <span className="shrink-0 rounded-full bg-[#F4EFE7] px-2.5 py-1 text-[12px] tabular-nums text-[#8a7f6e]" style={MONO}>Nº {n}</span>
                   </div>
+                  {(historial.length > 0 || cambiado) && <div role="group" aria-label="Deshacer cambios" className="mt-4 flex flex-wrap items-center gap-2 animate-[entra_.4s_cubic-bezier(.16,1,.3,1)_both]">
+                    <button type="button" onClick={deshacer} disabled={!historial.length} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13.5px] font-medium ring-1 ring-[#E1D7C7] hover:ring-azul/40 disabled:opacity-40"><Undo2 className="h-4 w-4" />Deshacer</button>
+                    {cambiado && <button type="button" onClick={restaurar} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13.5px] font-medium ring-1 ring-[#E1D7C7] hover:ring-azul/40"><RotateCcw className="h-4 w-4" />Volver a lo que leímos</button>}
+                    {cambiado && <span className="text-[12.5px] text-[#8a7f6e]">Has cambiado algo respecto a la factura</span>}
+                  </div>}
 
                   <div className={cn('mt-6 rounded-[20px] bg-[#FBF8F3] p-4 ring-1 ring-[#EFE6D8] sm:p-5', imprimir && 'pp-ticket')}>
                     <dl className="grid grid-cols-3 gap-3 text-[13px]">
