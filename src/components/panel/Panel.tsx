@@ -39,9 +39,10 @@ const EJEMPLO: Record<string, unknown> = {
     ideas: { luz: 534, seguros: 412, reclamar: 341, banco: 287, sectores: 263, movil: 198, comunidad: 156, sello: 122 },
     sugerencias: [{ texto: 'Lo que cobra un fisio a domicilio', fecha: new Date().toISOString() }, { texto: 'Precios de ortodoncia invisible', fecha: new Date(Date.now() - 2 * 864e5).toISOString() }] },
   panelDecidir: { estado: 'publicado' },
-  panelVideos: { canal: { vistas: 2310, suscriptores: 18, videos: 7 }, avisos: ['Para ver las visualizaciones de Instagram, añade el permiso instagram_manage_insights al token'], videos: [
+  panelVideos: { totales: { youtube: { vistas: 1898, megusta: 46, n: 4 }, instagram: { vistas: 812, megusta: 23, n: 3 } }, canal: { vistas: 2310, suscriptores: 18, videos: 7 }, avisos: ['Para ver las visualizaciones de Instagram, añade el permiso instagram_manage_insights al token'], videos: [
     { id: '2026-12-23-0', tipo: 'extremos', clave: 'talleres/embrague', estado: 'publicado', caption: 'Lo que de verdad cuesta cambiar el embrague 👇', creado: new Date().toISOString(), error: '', instagram: { url: 'https://instagram.com', megusta: 14, comentarios: 2, vistas: 812, alcance: 640 }, youtube: { url: 'https://youtube.com', vistas: 1260, megusta: 31, comentarios: 4 } },
     { id: '2026-12-22-1', tipo: 'comparar', clave: 'dentistas/empaste', estado: 'publicado', caption: '¿Empaste a 40 € o a 120 €? Depende de dónde vivas', creado: new Date(Date.now() - 864e5).toISOString(), error: '', instagram: { url: 'https://instagram.com', megusta: 9, comentarios: 0, vistas: null, alcance: null }, youtube: { url: 'https://youtube.com', vistas: 540, megusta: 12, comentarios: 1 } },
+    { id: 'youtube-abc', tipo: 'suelto', clave: '', estado: 'suelto', caption: 'Primer vídeo de prueba #Shorts', creado: new Date(Date.now() - 2 * 864e5).toISOString(), error: '', instagram: null, youtube: { url: 'https://youtube.com', vistas: 37, megusta: 2, comentarios: 0 } },
     { id: '2026-12-22-0', tipo: 'hoy', clave: 'veterinarios/vacuna', estado: 'error', caption: 'Vacuna del perro: lo que se paga en España', creado: new Date(Date.now() - 1.2 * 864e5).toISOString(), error: 'media_publish: Fatal', instagram: null, youtube: { url: 'https://youtube.com', vistas: 98, megusta: 3, comentarios: 0 } },
   ] },
   panelAgente: { modo: 'propone', pausa: false, ultima: null, pasadas: [
@@ -397,13 +398,14 @@ function Mover({ e, ocupado, mover }: { e: Envio; ocupado: boolean; mover: (sect
 
 // Vídeos publicados con sus visualizaciones en YouTube e Instagram
 type Red = { url: string; vistas?: number | null; megusta?: number | null; comentarios?: number | null; alcance?: number | null }
+type Tot = { vistas: number; megusta: number; n: number }
 type Video = { id: string; tipo: string; clave: string; estado: string; caption: string; creado: string | null; error: string; instagram: Red | null; youtube: Red | null }
 const num = (v?: number | null) => v == null ? '—' : v.toLocaleString('es-ES')
 function VideosVista() {
-  const [d, setD] = useState<{ avisos: string[]; canal?: { vistas: number; suscriptores: number; videos: number } | null; videos: Video[] } | null>(null), [error, setError] = useState('')
-  const cargar = useCallback(() => { setError(''); setD(null); fn<object, { avisos: string[]; canal?: { vistas: number; suscriptores: number; videos: number } | null; videos: Video[] }>('panelVideos')({}).then(setD).catch(e => setError(errorTexto(e))) }, [])
+  const [d, setD] = useState<{ avisos: string[]; canal?: { vistas: number; suscriptores: number; videos: number } | null; totales?: { youtube: Tot; instagram: Tot }; videos: Video[] } | null>(null), [error, setError] = useState('')
+  const cargar = useCallback(() => { setError(''); setD(null); fn<object, { avisos: string[]; canal?: { vistas: number; suscriptores: number; videos: number } | null; totales?: { youtube: Tot; instagram: Tot }; videos: Video[] }>('panelVideos')({}).then(setD).catch(e => setError(errorTexto(e))) }, [])
   useEffect(cargar, [cargar])
-  const suma = (r: 'youtube' | 'instagram', k: 'vistas' | 'megusta') => d?.videos.reduce((a, v) => a + (v[r]?.[k] ?? 0), 0) ?? 0
+  const suma = (r: 'youtube' | 'instagram', k: 'vistas' | 'megusta') => d?.totales?.[r]?.[k] ?? d?.videos.reduce((a, v) => a + (v[r]?.[k] ?? 0), 0) ?? 0
   return (
     <section>
       <div className="flex items-end justify-between gap-4">
@@ -415,8 +417,8 @@ function VideosVista() {
       {d && <>
         <ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">{([
           d.canal ? ['Canal de YouTube', d.canal.vistas, `vistas en total · ${d.canal.suscriptores.toLocaleString('es-ES')} suscriptores · ${d.canal.videos} vídeos`] : ['Vistas en YouTube', suma('youtube', 'vistas'), `${suma('youtube', 'megusta').toLocaleString('es-ES')} me gusta`],
-          ['Vistas en Instagram', suma('instagram', 'vistas'), `${suma('instagram', 'megusta').toLocaleString('es-ES')} me gusta`],
-          ['Vídeos', d.videos.length, 'los últimos 40'],
+          ['Vistas en Instagram', suma('instagram', 'vistas'), `${suma('instagram', 'megusta').toLocaleString('es-ES')} me gusta en ${d.totales?.instagram.n ?? 0} reels`],
+          ['Vídeos publicados', d.videos.filter(v => v.youtube || v.instagram).length, d.totales ? `${d.totales.youtube.n} en YouTube · ${d.totales.instagram.n} en Instagram` : 'publicados'],
           ['Con error', d.videos.filter(v => v.estado === 'error').length, 'no llegaron a publicarse'],
         ] as const).map(([t, v, x]) => (
           <li key={t} className="rounded-[20px] bg-[#131a2e] p-4 text-suave sm:p-5">
@@ -429,9 +431,9 @@ function VideosVista() {
         <ul className="mt-6 space-y-3">{d.videos.map(v => (
           <li key={v.id} className="rounded-[20px] bg-white p-4 ring-1 ring-[#eadfce] sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="min-w-0"><p className="text-[13px] text-[#8a7f6e]">{v.creado ? new Date(v.creado).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' }) : v.id} · {v.tipo} · {v.clave}</p>
+              <div className="min-w-0"><p className="text-[13px] text-[#8a7f6e]">{v.creado ? new Date(v.creado).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' }) : v.id}{v.estado === 'suelto' ? ' · subido a mano o en una prueba' : ` · ${v.tipo} · ${v.clave}`}</p>
                 <p className="mt-1 text-[16px] font-semibold">{v.caption || 'Sin texto'}</p></div>
-              <span className={cn('rounded-full px-3 py-1 text-[12.5px] font-semibold', v.estado === 'error' ? 'bg-[#E2774A]/15 text-[#9b3b14]' : v.estado === 'publicado' ? 'bg-[#e6f0e8] text-[#2f5d43]' : 'bg-[#efe5d4]')}>{({ error: 'Error', publicado: 'Publicado', guion: 'Preparándose', subido: 'Subido, sin Instagram', listo: 'Listo, sin Instagram' } as Record<string, string>)[v.estado] || v.estado}</span>
+              <span className={cn('rounded-full px-3 py-1 text-[12.5px] font-semibold', v.estado === 'error' ? 'bg-[#E2774A]/15 text-[#9b3b14]' : v.estado === 'publicado' ? 'bg-[#e6f0e8] text-[#2f5d43]' : v.estado === 'suelto' ? 'bg-[#efe9f7] text-[#4b3f75]' : 'bg-[#efe5d4]')}>{({ error: 'Error', publicado: 'Publicado', guion: 'Preparándose', subido: 'Subido, sin Instagram', listo: 'Listo, sin Instagram', suelto: v.youtube ? 'Solo en YouTube' : 'Solo en Instagram' } as Record<string, string>)[v.estado] || v.estado}</span>
             </div>
             {v.error && <p className="mt-2 text-[13.5px] text-[#9b3b14]">{v.error}</p>}
             <div className="mt-3 grid gap-2 sm:grid-cols-2">{([['YouTube', v.youtube], ['Instagram', v.instagram]] as const).map(([n, r]) => (

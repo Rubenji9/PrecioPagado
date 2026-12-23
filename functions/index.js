@@ -1429,33 +1429,55 @@ export const panelAgente = onCall({ region: REGION, secrets: [CLAVE, CORREO], ti
 export const panelVideos = onCall({ region: REGION, secrets: [INSTAGRAM], timeoutSeconds: 120, maxInstances: 2 }, async req => {
   soloAdmin(req)
   const db = getFirestore()
-  const docs = (await db.collection('videos').orderBy('creado', 'desc').limit(40).get()).docs.map(d => ({ id: d.id, ...d.data() }))
+  const docs = (await db.collection('videos').orderBy('creado', 'desc').limit(60).get()).docs.map(d => ({ id: d.id, ...d.data() }))
   const cfg = (await db.doc('config/videos').get()).data() || {}
-  const yt = {}, igs = {}, avisos = []
-  const ids = docs.map(v => v.yt).filter(Boolean)
-  if (ids.length && cfg.youtubeApiKey) {
-    const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${ids.join(',')}&key=${encodeURIComponent(cfg.youtubeApiKey)}`).then(x => x.json()).catch(() => ({}))
-    if (r.error) avisos.push(`YouTube: ${r.error.message}`)
-    for (const it of r.items ?? []) yt[it.id] = { vistas: +it.statistics?.viewCount || 0, megusta: +it.statistics?.likeCount || 0, comentarios: +it.statistics?.commentCount || 0 }
-  }
-  let canal = null
+  const avisos = [], ms = t => (t?.toMillis ? t.toMillis() : t ? Date.parse(t) : 0)
+  // YouTube: todo lo subido al canal (lista de subidas), también lo que se subió a mano o en pruebas
+  let canal = null, ytLista = []
   if (cfg.youtubeApiKey) {
-    const c = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=statistics&forHandle=PrecioPagado&key=${encodeURIComponent(cfg.youtubeApiKey)}`).then(x => x.json()).catch(() => ({}))
-    const st = c.items?.[0]?.statistics
+    const k = encodeURIComponent(cfg.youtubeApiKey), G = 'https://www.googleapis.com/youtube/v3'
+    const c = await fetch(`${G}/channels?part=statistics,contentDetails&forHandle=PrecioPagado&key=${k}`).then(x => x.json()).catch(() => ({}))
+    if (c.error) avisos.push(`YouTube: ${c.error.message}`)
+    const ch = c.items?.[0], st = ch?.statistics
     if (st) canal = { vistas: +st.viewCount || 0, suscriptores: +st.subscriberCount || 0, videos: +st.videoCount || 0 }
-  }
-  if (!cfg.youtubeApiKey) avisos.push('Para ver las visitas de YouTube, pon una clave de API en Firestore: config/videos.youtubeApiKey')
+    const subidas = ch?.contentDetails?.relatedPlaylists?.uploads
+    if (subidas) {
+      const pl = await fetch(`${G}/playlistItems?part=contentDetails&maxResults=50&playlistId=${subidas}&key=${k}`).then(x => x.json()).catch(() => ({}))
+      const ids = (pl.items ?? []).map(x => x.contentDetails?.videoId).filter(Boolean)
+      if (ids.length) {
+        const v = await fetch(`${G}/videos?part=statistics,snippet,status&id=${ids.join(',')}&key=${k}`).then(x => x.json()).catch(() => ({}))
+        ytLista = (v.items ?? []).map(it => ({ id: it.id, titulo: it.snippet?.title || '', fecha: it.snippet?.publishedAt || null, url: `https://youtube.com/shorts/${it.id}`,
+          vistas: +it.statistics?.viewCount || 0, megusta: +it.statistics?.likeCount || 0, comentarios: +it.statistics?.commentCount || 0 }))
+      }
+    }
+  } else avisos.push('Para ver las visitas de YouTube, pon una clave de API en Firestore: config/videos.youtubeApiKey')
+  // Instagram: todos los Reels de la cuenta
+  let igLista = []
   const token = await tokenInstagram(db)
-  if (token) await Promise.all(docs.filter(v => v.ig).map(async v => {
-    const b = await ig(`/${v.ig}?fields=like_count,comments_count`, token, {}, IG_FB).catch(() => null)
-    const ins = await ig(`/${v.ig}/insights?metric=views,reach`, token, {}, IG_FB).catch(() => null)
-    const m = Object.fromEntries((ins?.data ?? []).map(x => [x.name, x.values?.[0]?.value ?? 0]))
-    igs[v.ig] = { megusta: b?.like_count ?? null, comentarios: b?.comments_count ?? null, vistas: m.views ?? null, alcance: m.reach ?? null }
-  }))
-  if (docs.some(v => v.ig) && Object.values(igs).every(x => x.vistas == null)) avisos.push('Para ver las visualizaciones de Instagram, añade el permiso instagram_manage_insights al token')
-  return {
-    avisos, canal,
-    videos: docs.map(v => ({ id: v.id, tipo: v.tipo, clave: v.clave, estado: v.estado, caption: String(v.caption || '').split('\n')[0].slice(0, 140), creado: fecha(v.creado), error: v.error || '',
-      instagram: v.ig ? { url: v.permalink || '', ...(igs[v.ig] || {}) } : null, youtube: v.yt ? { url: `https://youtube.com/shorts/${v.yt}`, ...(yt[v.yt] || {}) } : null })),
+  if (token && cfg.instagramId) {
+    const r = await ig(`/${cfg.instagramId}/media?fields=id,caption,permalink,timestamp,like_count,comments_count,media_product_type&limit=50`, token, {}, IG_FB).catch(e => { avisos.push(`Instagram: ${e.message}`); return null })
+    igLista = await Promise.all((r?.data ?? []).map(async m => {
+      const ins = await ig(`/${m.id}/insights?metric=views,reach`, token, {}, IG_FB).catch(() => null)
+      const x = Object.fromEntries((ins?.data ?? []).map(y => [y.name, y.values?.[0]?.value ?? 0]))
+      return { id: m.id, titulo: String(m.caption || '').split('\n')[0], fecha: m.timestamp || null, url: m.permalink || '', megusta: m.like_count ?? null, comentarios: m.comments_count ?? null, vistas: x.views ?? null, alcance: x.reach ?? null }
+    }))
+    if (igLista.length && igLista.every(x => x.vistas == null)) avisos.push('Para ver las visualizaciones de Instagram, añade el permiso instagram_manage_insights al token')
   }
+  // Se junta cada vídeo del sistema con su publicación en cada red: por id guardado o, si no lo hay, por hora (±40 min)
+  const usadosYt = new Set(), usadosIg = new Set()
+  const cerca = (lista, usados, t) => { if (!t) return null; let mejor = null, d = 40 * 60e3; for (const x of lista) { const e = Math.abs(Date.parse(x.fecha) - t); if (!usados.has(x.id) && e < d) { d = e; mejor = x } } return mejor }
+  const videos = docs.map(v => {
+    const t = ms(v.publicado) || ms(v.creado)
+    const y = ytLista.find(x => x.id === v.yt) || (!v.yt && cerca(ytLista, usadosYt, ms(v.creado))) || null
+    const g = igLista.find(x => x.id === v.ig) || (!v.ig && v.estado !== 'error' && cerca(igLista, usadosIg, t)) || null
+    if (y) usadosYt.add(y.id); if (g) usadosIg.add(g.id)
+    return { id: v.id, tipo: v.tipo, clave: v.clave, estado: v.estado, caption: String(v.caption || '').split('\n')[0].slice(0, 140), creado: fecha(v.creado), error: v.error || '',
+      instagram: g ? { ...g } : v.ig ? { url: v.permalink || '' } : null, youtube: y ? { ...y } : v.yt ? { url: `https://youtube.com/shorts/${v.yt}` } : null }
+  })
+  // Lo publicado en las redes que no tiene vídeo en el sistema (pruebas, subidas a mano, ejecuciones que se pisaron)
+  const sueltos = [...ytLista.filter(x => !usadosYt.has(x.id)).map(x => ({ red: 'youtube', x })), ...igLista.filter(x => !usadosIg.has(x.id)).map(x => ({ red: 'instagram', x }))]
+  for (const { red, x } of sueltos) videos.push({ id: `${red}-${x.id}`, tipo: 'suelto', clave: '', estado: 'suelto', caption: x.titulo.slice(0, 140), creado: x.fecha, error: '', instagram: red === 'instagram' ? x : null, youtube: red === 'youtube' ? x : null })
+  videos.sort((a, b) => ms(b.creado) - ms(a.creado))
+  const suma = (lista, k) => lista.reduce((a, x) => a + (x[k] ?? 0), 0)
+  return { avisos, canal, totales: { youtube: { vistas: suma(ytLista, 'vistas'), megusta: suma(ytLista, 'megusta'), n: ytLista.length }, instagram: { vistas: suma(igLista, 'vistas'), megusta: suma(igLista, 'megusta'), n: igLista.length } }, videos }
 })
