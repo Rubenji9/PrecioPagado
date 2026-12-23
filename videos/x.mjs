@@ -53,7 +53,9 @@ export async function publicarX(ruta, texto) {
 
 // Texto del post: el gancho y la primera frase del caption, sin enlaces (cuestan 13 veces más) y con 2 o 3 hashtags
 export function textoX(guion) {
-  const cuerpo = String(guion.caption || '').replace(/\n\n#.*$/s, '').replace(/https?:\/\/\S+|\b\S+\.(es|com)\b/gi, '').replace(/\(enlace en el perfil\)/gi, '').replace(/\s+/g, ' ').trim()
+  // Fuera las frases que llevan la web o el enlace: en X irían como enlace y cuestan más (ya lo dice el pie)
+  const frases = String(guion.caption || '').replace(/\n\n#.*$/s, '').replace(/\s+/g, ' ').trim().match(/[^.!?…]+[.!?…]*/g) ?? []
+  const cuerpo = frases.filter(f => !/preciopagado|precio pagado punto|https?:|\.(es|com)\b|enlace en el perfil/i.test(f)).join('').trim()
   const tags = [...String(guion.caption || '').matchAll(/#([\p{L}\d]+)/gu)].map(m => m[1]).filter(t => t !== 'preciopagado').slice(0, 2)
   const pie = `\n\nCompara tu presupuesto gratis: enlace en el perfil.\n#PrecioPagado ${tags.map(t => '#' + t).join(' ')}`.trimEnd()
   const max = 280 - pie.length
