@@ -11,7 +11,7 @@ import { AnalisisFactura } from './AnalisisFactura'
 import { useBorrador, hayBorrador, borrarBorrador } from '@/lib/borrador'
 import { facturaPendiente } from '@/lib/comprobar'
 import { precioComparable } from '@/lib/fuentes'
-import { FileUp, X, Check, FileText, ArrowLeft, Plus, Trash2, Pencil, SquarePlus, Mail } from 'lucide-react'
+import { FileUp, X, Check, FileText, ArrowLeft, Plus, Trash2, Pencil, SquarePlus, Mail, EyeOff } from 'lucide-react'
 import { TRABAJOS, SECTORES, SEGUROS_ACTIVO, eur } from '@/lib/datos'
 import { ICONOS_SECTOR, ir } from './comun'
 import { cn } from '@/lib/utils'
@@ -66,7 +66,7 @@ export function Subir() {
   const [aMano, setAMano] = useBorrador('aMano', false), [detalle, setDetalle] = useBorrador('detalle', false)
   const [editando, setEditando] = useState<number | 'datos' | 'gastos' | null>(null)
   const antes = useRef(lectura), [imprimir, setImprimir] = useState(false), impresora = useRef<HTMLDivElement>(null), analisis = useRef<HTMLElement>(null), resultados = useRef<HTMLDivElement>(null)
-  useEffect(() => { if (imprimir) setTimeout(() => (resultados.current ?? impresora.current)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60) }, [imprimir])
+  useEffect(() => { if (!imprimir) return; setTimeout(() => (resultados.current ?? impresora.current)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); const t = setTimeout(() => setImprimir(false), 3200); return () => clearTimeout(t) }, [imprimir])
   useEffect(() => { if (antes.current === 'leyendo' && lectura === 'listo' && !matchMedia('(prefers-reduced-motion: reduce)').matches) setImprimir(true); antes.current = lectura }, [lectura])
   const [arr, setArr] = useState(false), [error, setError] = useState(''), [enviando, setEnviando] = useState(false)
   const [retomado, setRetomado] = useState(() => hayBorrador() && !hecho)
@@ -414,68 +414,73 @@ export function Subir() {
 
             {/* Leída por la IA. En PC, todo a la vista: la factura tal como la guardamos, el ticket que se imprime
                 (cómo se publicaría, editable, con el botón) y la comparación de cada línea */}
-            {resumen && <div ref={resultados} className="grid scroll-mt-24 items-start gap-6 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)]">
-              <div className="min-w-0 space-y-4 lg:sticky lg:top-24">
-                {vista ? <FacturaReal fichero={fich} src={vista} objetivos={objetivos} /> : <FotoTapada fichero={fich} src={vista} />}
+            {/* Leída por la IA. Arriba, lado a lado y a la misma altura: la factura tal como la guardamos y la comparación.
+                Debajo, a lo ancho: cómo se publicarían los precios (se pueden corregir) y el botón de publicar */}
+            {resumen && <div ref={resultados} className="scroll-mt-24 space-y-6">
+              <div className="grid items-stretch gap-6 lg:grid-cols-2">
+                <div className="min-w-0 [&>section]:h-full">
+                  {vista ? <FacturaReal fichero={fich} src={vista} objetivos={objetivos} /> : <FotoTapada fichero={fich} src={vista} />}
+                </div>
+                <div className="min-w-0 [&>section]:h-full">
+                  {f.sector && f.sector !== 'otro' && <AnalisisFactura ref={analisis} sector={f.sector} trabajos={trabajos} precios={r.precios} presupuesto={presupuesto} nombreSector={SECTORES.find(x => x.k === f.sector)?.nombre} />}
+                </div>
               </div>
-              <div className="min-w-0">
-                <div ref={impresora} className="scroll-mt-24">
-                  <div className={cn('relative z-10 flex h-14 items-center justify-between rounded-[18px] bg-[#131a2e] px-5 shadow-[0_16px_30px_-16px_rgba(10,15,30,.7)]', imprimir && 'animate-[traqueteo_.16s_linear_14]')}>
-                    <span className="flex items-center gap-2 text-[12px] tracking-[0.16em] text-melocoton" style={MONO}><span className={cn('h-2 w-2 rounded-full', imprimir ? 'animate-[respira_.6s_ease-in-out_infinite] bg-melocoton' : 'bg-[#7FB596] shadow-[0_0_8px_#7FB596]')} />{imprimir ? 'IMPRIMIENDO' : 'LISTO'}</span>
-                    <span className="text-[12px] tracking-[0.16em] text-white/40" style={MONO}>Nº {n}</span>
-                    <span aria-hidden className="absolute inset-x-5 bottom-2 h-1.5 rounded-full bg-black/70" />
-                  </div>
-                  <div className={cn('mx-3 -mt-3 grid sm:mx-5', imprimir && 'animate-[despliega_2.6s_cubic-bezier(.25,.6,.3,1)_.15s_both]')} onAnimationEnd={e => { if (e.target === e.currentTarget) setImprimir(false) }}>
-                    <div className="min-h-0 overflow-hidden">
-                      <div className="bg-[#fffdf8] px-5 pb-5 pt-7 text-[#2a2f3f] shadow-[0_24px_40px_-28px_rgba(70,50,20,.55)] sm:px-7" style={MONO}>
-                        <p className="text-center text-[15px] font-bold tracking-[0.12em] text-azul">PRECIO PAGADO</p>
-                        <p className="mt-1 text-center text-[11.5px] tracking-[0.1em] text-[#8a7f6e]">ASÍ SE PUBLICARÁ</p>
-                        <Raya />
-                        <FilaT k="FECHA" v={f.mes && f.anio ? `${MESES[+f.mes].slice(0, 3).toUpperCase()} ${f.anio}` : null} />
-                        <FilaT k="SECTOR" v={(f.sector === 'otro' ? f.libre || 'OTRA COSA' : SECTORES.find(x => x.k === f.sector)?.nombre)?.toUpperCase() ?? null} />
-                        <FilaT k="ZONA" v={f.provincia ? nombreProvincia(f.provincia).toUpperCase() : null} />
-                        <button type="button" onClick={() => setEditando(editando === 'datos' ? null : 'datos')} className="mt-1 text-[12px] font-medium text-azul underline decoration-azul/30 underline-offset-4" style={{ fontFamily: 'inherit' }}>{editando === 'datos' || faltanDatos ? 'Rellenar o cambiar los datos' : 'Cambiar fecha, sector o zona'}</button>
-                        {(editando === 'datos' || faltanDatos) && <div className="mt-3 rounded-[14px] bg-suave/70 p-3 font-sans">{editorDatos(true)}</div>}
-                        <Raya />
-                        <p className="text-[11.5px] tracking-[0.08em] text-[#8a7f6e]">{trabajos.length === 1 ? '1 PRECIO' : `${trabajos.length} PRECIOS, CADA UNO POR SEPARADO`}</p>
-                        <ul className="mt-2 space-y-1">
-                          {trabajos.map((t, i) => { const mal = !!raros[i] || !(r.precios[i] > 0) || (cats.length > 0 && !cats.some(c => c[0] === t.clave)); const abierto = editando === i; return (
-                            <li key={i} className={cn(imprimir && 'animate-[entra_.4s_ease-out_both]')} style={imprimir ? { animationDelay: `${0.9 + i * 0.28}s` } : undefined}>
-                              <button type="button" onClick={() => setEditando(abierto ? null : i)} aria-expanded={abierto} className={cn('group -mx-2 flex w-[calc(100%+1rem)] items-baseline gap-2 rounded-[8px] px-2 py-1.5 text-left text-[14px] hover:bg-[#f4ecdf]', abierto && 'bg-[#f4ecdf]')} style={{ fontFamily: 'inherit' }}>
-                                <span className="min-w-0 uppercase [overflow-wrap:anywhere]">{titulo(t, f.sector) || `Trabajo ${i + 1}`}{mal && <span className="ml-2 rounded bg-melocoton/40 px-1.5 text-[11px] text-[#9a4f1c]">REVISAR</span>}</span>
-                                <span aria-hidden className="mb-1 min-w-4 flex-1 border-b-2 border-dotted border-[#d8ccb6]" />
-                                <span className="shrink-0 font-bold tabular-nums">{r.precios[i] > 0 ? euros(r.precios[i]) : '—'}</span>
-                                <Pencil aria-hidden className="h-3.5 w-3.5 shrink-0 self-center text-[#b3a893] transition-transform group-hover:rotate-[-12deg] group-hover:text-azul" />
-                              </button>
-                              {abierto && <div className="my-2 font-sans">{editorTrabajo(t, i)}</div>}
-                            </li>) })}
-                          {comunes.length > 0 && <li>
-                            <button type="button" onClick={() => setEditando(editando === 'gastos' ? null : 'gastos')} className="group -mx-2 flex w-[calc(100%+1rem)] items-baseline gap-2 rounded-[8px] px-2 py-1.5 text-left text-[12.5px] text-[#8a7f6e] hover:bg-[#f4ecdf]" style={{ fontFamily: 'inherit' }}>
-                              <span>GASTOS GENERALES (YA REPARTIDOS)</span><span aria-hidden className="mb-1 flex-1 border-b-2 border-dotted border-[#e4d9c7]" /><span className="tabular-nums">{euros(comunes.reduce((a, c) => a + (aNumero(c.importe) || 0), 0))}</span><Pencil aria-hidden className="h-3.5 w-3.5 self-center" />
-                            </button>
-                            {editando === 'gastos' && <div className="my-2 font-sans">{editorGastos()}</div>}
-                          </li>}
-                        </ul>
-                        <button type="button" onClick={() => { setTrabajos(x => [...x, trabajoVacio()]); setEditando(trabajos.length) }} className="mt-2 text-[12px] font-medium text-azul underline decoration-azul/30 underline-offset-4" style={{ fontFamily: 'inherit' }}>+ Falta un trabajo</button>
-                        <Raya />
-                        <FilaT k="NOMBRE" v="BORRADO" tenue /><FilaT k="DNI" v="BORRADO" tenue /><FilaT k={taller ? 'MATRÍCULA' : 'DIRECCIÓN'} v="BORRADO" tenue /><FilaT k="NEGOCIO" v="NO SE PUBLICA" tenue />
-                        <Raya />
-                        <div className="flex items-baseline justify-between gap-3"><span className="text-[17px] font-bold tracking-[0.06em] text-azul">TOTAL</span><span className="text-[22px] font-bold tabular-nums text-azul">{aNumero(f.total) > 0 ? euros(aNumero(f.total)) : '—'}</span></div>
-                        {(Math.abs(r.descuadre) > 1 || r.raro) && <p className="mt-2 font-sans text-[13px] text-[#9a4f1c]">Los trabajos y el total no cuadran: toca el precio que no esté bien o cambia el total.</p>}
-                        <p className="mt-5 text-center text-[11.5px] tracking-[0.12em] text-[#8a7f6e]">GRACIAS POR AYUDAR</p>
-                      </div>
-                      <div aria-hidden className="h-2" style={{ background: dientes(true) }} />
+
+              <section ref={impresora} className="grid overflow-hidden rounded-[28px] bg-white ring-1 ring-[#EADFCF] shadow-[0_24px_48px_-36px_rgba(31,42,72,.3)] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+                {/* El ticket: así se publicarían */}
+                <div className="p-5 sm:p-8">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <h2 className="titular text-[26px] sm:text-[30px]">Así se publicarían tus precios</h2>
+                      <p className="mt-1.5 text-[15px] text-[#6b6455]">Cada trabajo por separado y sin tus datos. Toca uno si hay que corregirlo.</p>
                     </div>
+                    <span className="shrink-0 rounded-full bg-[#F4EFE7] px-2.5 py-1 text-[12px] tabular-nums text-[#8a7f6e]" style={MONO}>Nº {n}</span>
+                  </div>
+
+                  <div className={cn('mt-6 rounded-[20px] bg-[#FBF8F3] p-4 ring-1 ring-[#EFE6D8] sm:p-5', imprimir && 'pp-ticket')}>
+                    <dl className="grid grid-cols-3 gap-3 text-[13px]">
+                      {([['Fecha', f.mes && f.anio ? `${MESES[+f.mes].charAt(0).toUpperCase()}${MESES[+f.mes].slice(1)} ${f.anio}` : null], ['Sector', f.sector === 'otro' ? f.libre || 'Otra cosa' : SECTORES.find(x => x.k === f.sector)?.nombre ?? null], ['Zona', f.provincia ? nombreProvincia(f.provincia) : null]] as const).map(([k, v]) => (
+                        <div key={k} className="pp-fila min-w-0" style={{ ['--i' as string]: (['Fecha', 'Sector', 'Zona'] as string[]).indexOf(k) }}><dt className="text-[#8a7f6e]">{k}</dt><dd className={cn('mt-0.5 truncate text-[14.5px] font-medium', !v && 'text-[#b4552a]')}>{v ?? 'Falta'}</dd></div>))}
+                    </dl>
+                    <button type="button" onClick={() => setEditando(editando === 'datos' ? null : 'datos')} style={{ ['--i' as string]: 3 }} className="pp-fila mt-2 text-[13px] font-medium text-azul underline decoration-azul/30 underline-offset-4">{editando === 'datos' || faltanDatos ? 'Rellenar o cambiar los datos' : 'Cambiar fecha, sector o zona'}</button>
+                    {(editando === 'datos' || faltanDatos) && <div className="mt-3 rounded-[14px] bg-white p-3 ring-1 ring-[#EFE6D8]">{editorDatos(true)}</div>}
+
+                    <ul className="mt-4 divide-y divide-[#EFE6D8] border-y border-[#EFE6D8]">
+                      {trabajos.map((t, i) => { const mal = !!raros[i] || !(r.precios[i] > 0) || (cats.length > 0 && !cats.some(c => c[0] === t.clave)); const abierto = editando === i; return (
+                        <li key={i} className="pp-fila" style={{ ['--i' as string]: 4 + i }}>
+                          <button type="button" onClick={() => setEditando(abierto ? null : i)} aria-expanded={abierto} className="group flex w-full items-center gap-3 py-3 text-left">
+                            <span className="min-w-0 flex-1 text-[15px] font-medium [overflow-wrap:anywhere]">{titulo(t, f.sector) || `Trabajo ${i + 1}`}{mal && <span className="ml-2 rounded-full bg-melocoton/35 px-2 py-0.5 align-middle text-[11.5px] font-semibold text-[#9a4f1c]">Revisar</span>}</span>
+                            <span className="shrink-0 text-[15.5px] font-semibold tabular-nums">{r.precios[i] > 0 ? euros(r.precios[i]) : '—'}</span>
+                            <Pencil aria-hidden className="h-4 w-4 shrink-0 text-[#c4b8a3] transition-colors group-hover:text-azul" />
+                          </button>
+                          {abierto && <div className="pb-4">{editorTrabajo(t, i)}</div>}
+                        </li>) })}
+                      {comunes.length > 0 && <li className="pp-fila" style={{ ['--i' as string]: 4 + trabajos.length }}>
+                        <button type="button" onClick={() => setEditando(editando === 'gastos' ? null : 'gastos')} className="group flex w-full items-center gap-3 py-3 text-left text-[14px] text-[#8a7f6e]">
+                          <span className="flex-1">Gastos generales (ya repartidos)</span><span className="tabular-nums">{euros(comunes.reduce((a, c) => a + (aNumero(c.importe) || 0), 0))}</span><Pencil aria-hidden className="h-4 w-4 text-[#c4b8a3] group-hover:text-azul" />
+                        </button>
+                        {editando === 'gastos' && <div className="pb-4">{editorGastos()}</div>}
+                      </li>}
+                    </ul>
+                    <div className="pp-fila mt-3 flex items-center justify-between gap-3" style={{ ['--i' as string]: 5 + trabajos.length }}>
+                      <button type="button" onClick={() => { setTrabajos(x => [...x, trabajoVacio()]); setEditando(trabajos.length) }} className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-azul"><Plus className="h-4 w-4" />Falta un trabajo</button>
+                      <span className="flex items-baseline gap-3"><span className="text-[14px] text-[#6b6455]">Total</span><span className="text-[24px] font-semibold tabular-nums tracking-tight">{aNumero(f.total) > 0 ? euros(aNumero(f.total)) : '—'}</span></span>
+                    </div>
+                    {(Math.abs(r.descuadre) > 1 || r.raro) && <p className="mt-2 text-[13px] text-[#9a4f1c]">Los trabajos y el total no cuadran: toca el precio que no esté bien o cambia el total.</p>}
+                    <p style={{ ['--i' as string]: 6 + trabajos.length }} className="pp-fila mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-dashed border-[#E2D6C3] pt-3 text-[12.5px] text-[#8a7f6e]">
+                      {['Nombre', 'DNI', taller ? 'Matrícula' : 'Dirección', 'Negocio'].map(x => <span key={x} className="inline-flex items-center gap-1.5"><EyeOff className="h-3.5 w-3.5" />{x}: no se publica</span>)}
+                    </p>
                   </div>
                 </div>
-                <div className={cn(imprimir && 'animate-[aparece_.6s_ease-out_2.4s_both]')}>
-                  {cierre('Publicar mis precios')}
-                  <button type="button" onClick={() => { borrarBorrador(); ir('') }} className="mt-4 w-full text-center text-[14px] text-[#8a7f6e] underline decoration-[#d9ccb6] underline-offset-4 hover:text-azul">Solo quería comparar, no publicar nada</button>
+
+                {/* Publicar */}
+                <div className="flex flex-col justify-center border-t border-[#EFE6D8] bg-[#FCF9F4] p-5 sm:p-8 lg:border-l lg:border-t-0">
+                  <p className="text-[18px] font-semibold">Ayuda a la siguiente persona</p>
+                  <p className="mt-1.5 text-[14.5px] leading-relaxed text-[#6b6455]">Con cada factura, la comparación es más fiable para todos.</p>
+                  <div className="mt-2 [&>div]:border-0 [&>div]:pt-4">{cierre('Publicar mis precios')}</div>
+                  <button type="button" onClick={() => { borrarBorrador(); ir('') }} className="mt-4 text-center text-[14px] text-[#8a7f6e] underline decoration-[#d9ccb6] underline-offset-4 hover:text-azul">Solo quería comparar, no publicar nada</button>
                 </div>
-              </div>
-              <div className="min-w-0 lg:col-span-2 xl:sticky xl:top-24 xl:col-span-1">
-                {f.sector && f.sector !== 'otro' && <AnalisisFactura ref={analisis} sector={f.sector} trabajos={trabajos} precios={r.precios} presupuesto={presupuesto} nombreSector={SECTORES.find(x => x.k === f.sector)?.nombre} />}
-              </div>
+              </section>
             </div>}
 
             {/* Sin factura o si no se ha podido leer: lo mínimo */}
