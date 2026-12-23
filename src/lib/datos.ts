@@ -86,5 +86,18 @@ const TODOS_SECTORES: Sector[] = [
   { k: 'salud', nombre: 'Fisio, podólogo y psicólogo', ejemplo: 'Sesión de fisio, quiropodia…', pagina: true, claves: ['fisio', 'fisioterapia', 'fisioterapeuta', 'podologo', 'podologia', 'quiropodia', 'psicologo', 'psicologa', 'terapia', 'osteopata'] },
 ]
 export const SECTORES = TODOS_SECTORES.filter(s => SEGUROS_ACTIVO || s.k !== 'seguros')
+// Sectores agrupados para menús y pie: así crecen sin que la lista se haga eterna.
+// Un sector nuevo que no esté en ningún grupo cae solo en «Trámites y más».
+const GRUPOS: { k: string; nombre: string; sectores: string[] }[] = [
+  { k: 'casa', nombre: 'Casa', sectores: ['reformas', 'hogar', 'cerrajeros', 'climatizacion', 'electrodomesticos', 'mudanzas'] },
+  { k: 'coche', nombre: 'Coche', sectores: ['talleres', 'autoescuelas'] },
+  { k: 'salud', nombre: 'Salud', sectores: ['dentistas', 'salud'] },
+  { k: 'mascotas', nombre: 'Mascotas', sectores: ['veterinarios', 'peluqueria_canina'] },
+  { k: 'otros', nombre: 'Trámites y más', sectores: ['tramites', 'electronica', 'funerarias', 'seguros'] },
+]
+export function gruposSector() {
+  const usados = new Set(GRUPOS.flatMap(g => g.sectores))
+  return GRUPOS.map(g => ({ ...g, sectores: [...g.sectores, ...(g.k === 'otros' ? SECTORES.filter(x => !usados.has(x.k)).map(x => x.k) : [])].map(k => SECTORES.find(x => x.k === k)).filter((x): x is Sector => !!x) })).filter(g => g.sectores.length)
+}
 // precio que el buscador de la portada deja preparado para el comprobador de un trabajo
 export const pendiente = { precio: '' }

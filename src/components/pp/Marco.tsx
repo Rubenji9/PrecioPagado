@@ -12,7 +12,7 @@ import { Logo, ir, ICONOS_SECTOR } from './comun'
 import { esApp } from '@/lib/app'
 import { pedirInstalar, IconoApp } from './InstalarApp'
 import { LED_FUENTE } from './Led'
-import { SECTORES, SEGUROS_ACTIVO } from '@/lib/datos'
+import { SECTORES, SEGUROS_ACTIVO, gruposSector } from '@/lib/datos'
 import { totales, todos } from '@/lib/todo'
 import { cn } from '@/lib/utils'
 import { misEnvios } from '@/lib/firebase'
@@ -133,14 +133,16 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
             <IconoApp className="h-12 w-12 shrink-0" /><span className="min-w-0 flex-1"><b className="block text-[16px]">Instalar la app</b><span className="text-[13px] text-white/70">Gratis. Y comparte presupuestos desde WhatsApp</span></span><Download className="h-5 w-5 shrink-0 text-melocoton" />
           </button>}
           <p className="mt-8 text-[13px] font-semibold text-[#8a7f6e]">Sectores</p>
-          <ul className="mt-3 grid grid-cols-2 gap-2.5">
-            {SECTORES.map((sec, i) => { const I = ICONOS_SECTOR[sec.k], n = todos().filter(x => x.sector === sec.k).length; return (
-              <li key={sec.k} className="animate-[entra_.45s_cubic-bezier(.16,1,.3,1)_both]" style={{ animationDelay: `${280 + i * 40}ms` }}>
-                <button type="button" onClick={() => ir(sec.k)} className="flex w-full flex-col gap-3 rounded-[16px] bg-white p-3.5 text-left ring-1 ring-[#eadfce]">
-                  <I className="h-5 w-5" /><span><span className="block text-[14.5px] font-semibold leading-tight">{sec.nombre}</span><span className="text-[12.5px] text-[#8a7f6e]">{n} precios</span></span>
-                </button>
-              </li>) })}
-          </ul>
+          <div className="mt-3 space-y-4">
+            {gruposSector().map((g, i) => (
+              <div key={g.k} className="animate-[entra_.45s_cubic-bezier(.16,1,.3,1)_both]" style={{ animationDelay: `${280 + i * 60}ms` }}>
+                <p className="text-[12.5px] text-[#8a7f6e]">{g.nombre}</p>
+                <div className="mt-1.5 flex flex-wrap gap-2">
+                  {g.sectores.map(sec => { const I = ICONOS_SECTOR[sec.k]; return (
+                    <button key={sec.k} type="button" onClick={() => ir(sec.k)} className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-3.5 text-[14px] font-medium ring-1 ring-[#eadfce]">{I && <I className="h-4 w-4 text-[#8a7f6e]" />}{sec.nombre}</button>) })}
+                </div>
+              </div>))}
+          </div>
 
           <a href={`mailto:${TITULAR.email}`} className="mt-8 inline-flex items-center gap-2 text-[14.5px] text-[#5f594d]"><Mail className="h-4 w-4" />{TITULAR.email}</a>
         </>}
@@ -149,23 +151,28 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
   )
 }
 
-// Desplegable de "Precios": pequeño, una fila por sector con cuántos precios tiene, y dos atajos abajo.
-// Se monta solo al abrirlo, así que no cuesta nada mientras está cerrado.
+// Desplegable de "Precios": los sectores agrupados (Casa, Coche, Salud…) en columnas que se reparten solas,
+// así caben muchos más sin que crezca hacia abajo. Se monta solo al abrirlo.
 function MenuPrecios() {
-  const filas = useMemo(() => SECTORES.map(sec => ({ sec, n: todos().filter(x => x.sector === sec.k).length })), [])
+  const grupos = useMemo(gruposSector, [])
   return (
     <div id="menu-precios" className="absolute left-0 top-full z-50 pt-2">
-      <div className="w-[500px] animate-[entra_.25s_cubic-bezier(.16,1,.3,1)_both] rounded-[20px] bg-white p-2 shadow-[0_24px_50px_-20px_rgba(31,42,72,.35)] ring-1 ring-[#e8dcc8]">
-        <ul className="grid grid-cols-2 gap-0.5">
-          {filas.map(({ sec, n }) => { const I = ICONOS_SECTOR[sec.k]; return (
-            <li key={sec.k}><a href={url(sec.k)} className="group flex items-center gap-2.5 rounded-[12px] px-2.5 py-2 hover:bg-suave">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-suave group-hover:bg-white"><I className="h-4 w-4" /></span>
-              <span className="min-w-0"><span className="block text-[14px] font-semibold leading-tight">{sec.nombre}</span><span className="text-[12px] text-[#8a7f6e]">{n} precios</span></span>
-            </a></li>) })}
-        </ul>
-        <div className="mt-1 grid grid-cols-2 gap-1 border-t border-[#efe6d8] pt-2">
-          <a href={url('precios')} className="flex items-center gap-2 rounded-[12px] px-3 py-2.5 text-[14px] font-medium hover:bg-suave"><List className="h-4 w-4" />Todos los precios</a>
-          <a href={url('lo-que-viene')} className="flex items-center gap-2 rounded-[12px] px-3 py-2.5 text-[14px] font-medium hover:bg-suave"><Sparkles className="h-4 w-4 text-melocoton" />Lo que viene</a>
+      <div className="w-[640px] animate-[entra_.25s_cubic-bezier(.16,1,.3,1)_both] rounded-[20px] bg-white p-5 shadow-[0_24px_50px_-20px_rgba(31,42,72,.35)] ring-1 ring-[#e8dcc8]">
+        <div className="columns-3 gap-6">
+          {grupos.map(g => (
+            <div key={g.k} className="mb-5 break-inside-avoid">
+              <p className="px-2 text-[12.5px] font-medium text-[#8a7f6e]">{g.nombre}</p>
+              <ul className="mt-1.5">
+                {g.sectores.map(sec => { const I = ICONOS_SECTOR[sec.k]; return (
+                  <li key={sec.k}><a href={url(sec.k)} className="group flex items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-[14px] font-medium hover:bg-[#FBF7F0]">
+                    {I && <I className="h-4 w-4 shrink-0 text-[#a3977f] transition-colors group-hover:text-azul" />}<span className="min-w-0 leading-snug">{sec.nombre}</span>
+                  </a></li>) })}
+              </ul>
+            </div>))}
+        </div>
+        <div className="flex items-center justify-between gap-2 border-t border-[#efe6d8] pt-3">
+          <a href={url('precios')} className="inline-flex items-center gap-2 rounded-[10px] px-2 py-1.5 text-[14px] font-semibold hover:bg-[#FBF7F0]"><List className="h-4 w-4" />Todos los precios<span className="font-normal text-[#8a7f6e]">· {SECTORES.length} sectores</span></a>
+          <a href={url('lo-que-viene')} className="inline-flex items-center gap-2 rounded-[10px] px-2 py-1.5 text-[14px] font-medium hover:bg-[#FBF7F0]"><Sparkles className="h-4 w-4 text-melocoton" />Lo que viene</a>
         </div>
       </div>
     </div>
@@ -173,6 +180,7 @@ function MenuPrecios() {
 }
 
 export function Pie() {
+  const masUsados = useMemo(() => [...SECTORES].map(s => ({ ...s, n: todos().filter(x => x.sector === s.k).length })).sort((a, b) => b.n - a.n).slice(0, 7), [])
   const t = totales()
   const provincias = useMemo(() => new Set(todos().filter(x => x.prov).map(x => x.prov)).size, [])
   const marca = useRef<HTMLDivElement>(null), [ver, setVer] = useState(false)
@@ -226,7 +234,7 @@ export function Pie() {
         <div className="grid grid-cols-2 gap-10 py-12 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div className="col-span-2 md:col-span-1">
             <Logo grande />
-            <p className="mt-5 max-w-xs text-[15px] leading-relaxed text-white/65">Lo que de verdad paga la gente en talleres, dentistas, veterinarios, reformas, fontanería, cerrajeros, mudanzas, funerarias, autoescuelas, calderas, y peluquería canina. Cada precio, con su fuente.</p>
+            <p className="mt-5 max-w-xs text-[15px] leading-relaxed text-white/65">Lo que de verdad paga la gente por arreglar el coche, reformar la casa, ir al dentista o al veterinario y mucho más. Cada precio, con su fuente.</p>
             <a href={`mailto:${TITULAR.email}`} className="mt-6 inline-flex items-center gap-2 text-[14.5px] text-white/80 underline decoration-white/25 underline-offset-4 hover:text-white"><Mail className="h-4 w-4" />{TITULAR.email}</a>
           </div>
           <nav aria-label="Producto"><p className={titulo}>Producto</p><ul className={col}>
@@ -245,7 +253,8 @@ export function Pie() {
             <li><button type="button" className={cn(enl, 'inline-flex items-center gap-2 text-melocoton')} onClick={() => void pedirInstalar()}><Download className="h-4 w-4" />Instalar la app</button></li>
           </ul></nav>
           <nav aria-label="Sectores"><p className={titulo}>Sectores</p><ul className={col}>
-            {SECTORES.map(x => { const I = ICONOS_SECTOR[x.k]; return <li key={x.k}><button className={cn(enl, 'group inline-flex items-start gap-2 text-left')} onClick={() => ir(x.k)}><I className="mt-0.5 h-4 w-4 shrink-0 opacity-50 transition-opacity group-hover:opacity-100" />{x.nombre}</button></li> })}
+            {masUsados.map(x => <li key={x.k}><button className={enl} onClick={() => ir(x.k)}>{x.nombre}</button></li>)}
+            <li><a className={cn(enl, 'inline-flex items-center gap-1.5 font-medium text-white')} href={url('precios')}>Ver los {SECTORES.length} sectores<ArrowRight className="h-4 w-4" /></a></li>
           </ul></nav>
           <nav aria-label="Legal"><p className={titulo}>Legal</p><ul className={col}>
             <li><a className={enl} href={url('aviso-legal')}>Aviso legal</a></li><li><a className={enl} href={url('privacidad')}>Privacidad</a></li><li><a className={enl} href={url('cookies')}>Cookies</a></li>
