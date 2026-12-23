@@ -1615,7 +1615,7 @@ export const procesarCorreo = onDocumentCreated({ document: 'correos/{id}', regi
     const auto = /auto-?(replied|generated)/i.test(JSON.stringify(m.headers || {}).slice(0, 4000))
     if (!emailBueno(de) || IGNORAR_REMITENTE.test(de) || auto) return fin('ignorado', { motivo: 'remitente' })
     const adj = ((await fetch(`https://api.resend.com/emails/receiving/${emailId}/attachments`, { headers: H }).then(r => r.json())).data ?? [])
-      .filter(a => EXT[String(a.content_type || '').toLowerCase()] && Number(a.size || 0) < 10 * 1024 * 1024 && Number(a.size || 0) > 8000 && !/^(logo|image0*\d*|firma|signature)/i.test(a.filename || ''))
+      .filter(a => EXT[String(a.content_type || '').toLowerCase()] && Number(a.size || 0) < 10 * 1024 * 1024 && (String(a.content_type).toLowerCase() === 'application/pdf' || Number(a.size || 0) > 8000) && !/^(logo|image0*\d*|firma|signature)/i.test(a.filename || ''))
       .slice(0, 3)
     if (!adj.length) return fin('ignorado', { motivo: 'sin adjunto' })
     // Como mucho 10 facturas por remitente y día

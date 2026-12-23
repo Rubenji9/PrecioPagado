@@ -6,6 +6,12 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.units import mm
 sal = pathlib.Path(__file__).resolve().parent.parent / 'pruebas/facturas'; sal.mkdir(parents=True, exist_ok=True)
 F = [
+  ('dentista_mixta', 'CLÍNICA DENTAL EJEMPLO', 'B00000005 · C/ Inventada 12, Madrid', 'CD-2026-3310', '16/12/2026',
+   [('Limpieza dental (tartrectomía)', 1, 50.00), ('Empaste composite pieza 36', 1, 95.00), ('Endodoncia unirradicular pieza 12', 1, 190.00)], 'Servicio sanitario exento de IVA (art. 20.1.3º LIVA)'),
+  ('taller_presupuesto', 'TALLER DEMO FRENOS S.L.', 'B00000006 · Polígono Ficticio 8, Getafe (Madrid)', 'PRESUPUESTO P-0921', '21/12/2026',
+   [('Pastillas de freno delanteras', 1, 95.00), ('Discos de freno delanteros (par)', 1, 140.00), ('Mano de obra frenos (1,5 h)', 1.5, 62.00), ('Aceite 5W30 (5 L) y filtro de aceite', 1, 98.00), ('Filtro de aire y de habitáculo', 1, 42.00), ('Mano de obra revisión (0,6 h)', 0.6, 62.00)], 'PRESUPUESTO válido 15 días · Vehículo: Renault Mégane 2016 · 0000-ZZZ'),
+  ('veterinario', 'CLÍNICA VETERINARIA MUESTRA', 'B00000007 · Av. Supuesta 5, Valencia', 'V-2026-1452', '19/12/2026',
+   [('Vacuna polivalente perro', 1, 37.19), ('Consulta general', 1, 33.06), ('Microchip e inscripción en registro', 1, 37.19)], 'Paciente: perro mestizo, 3 años'),
   ('movil_pantalla', 'REPARAMÓVIL EJEMPLO S.L.', 'B00000001 · C/ Inventada 1, Valencia', 'F-2026-0412', '18/12/2026',
    [('Sustitución pantalla iPhone 14 (pantalla compatible)', 1, 149.59), ('Mano de obra', 1, 24.79)], 'Garantía de la reparación: 3 meses'),
   ('coche_led', 'TALLER DEMO MOTOR S.L.', 'B00000002 · Polígono Ficticio 4, Zaragoza', 'A-2026/1187', '11/12/2026',
@@ -22,8 +28,8 @@ for nombre, emp, dir_, num, fecha, lineas, pie in F:
     c = canvas.Canvas(str(sal / f'{nombre}.pdf'), pagesize=A4); W, H = A4
     c.setFont('Helvetica-Bold', 16); c.drawString(20*mm, H-25*mm, emp)
     c.setFont('Helvetica', 9); c.drawString(20*mm, H-31*mm, 'NIF ' + dir_)
-    c.setFont('Helvetica-Bold', 12); c.drawString(140*mm, H-25*mm, 'FACTURA')
-    c.setFont('Helvetica', 9); c.drawString(140*mm, H-31*mm, f'Nº {num}'); c.drawString(140*mm, H-36*mm, f'Fecha {fecha}')
+    c.setFont('Helvetica-Bold', 12); c.drawString(140*mm, H-25*mm, 'PRESUPUESTO' if num.startswith('PRESUPUESTO') else 'FACTURA')
+    c.setFont('Helvetica', 9); c.drawString(140*mm, H-31*mm, f'Nº {num.replace("PRESUPUESTO ", "")}'); c.drawString(140*mm, H-36*mm, f'Fecha {fecha}')
     c.drawString(20*mm, H-48*mm, 'Cliente: Cliente de Prueba · NIF 00000000T')
     y = H-62*mm; c.setFont('Helvetica-Bold', 9)
     for x, t in [(20, 'Concepto'), (125, 'Cant.'), (145, 'Precio'), (172, 'Importe')]: c.drawString(x*mm, y, t)
