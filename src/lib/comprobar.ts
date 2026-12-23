@@ -129,7 +129,7 @@ export type Analisis = {
   op: Opcion; n: number; s: Resumen | null; valores: { v: number; fuerte: boolean; a: number | null }[]
   rangos: Rango[]; nota: string; preguntas: string[]; porHora: boolean
   // Años de los precios que cuentan para "lo habitual" y cuántos más antiguos se dejan fuera
-  periodo: { desde: number | null; hasta: number | null; fuera: number; anos: number | null }
+  periodo: { desde: number | null; hasta: number | null; fuera: number; fueraPagados: number; anos: number | null }
   // Variante pedida en el texto: si se usó para comparar o si había pocos datos y se compara con todo
   variante: { nombre: string; usada: boolean } | null
 }
@@ -167,7 +167,7 @@ export function analizar(op: Opcion, texto = ''): Analisis {
   const todosV = valores, rec = recientes(valores)
   valores = rec.usados
   const v = valores.map(x => x.v), anos = valores.map(x => x.a).filter((x): x is number => x != null)
-  const periodo = { desde: anos.length ? Math.min(...anos) : null, hasta: anos.length ? Math.max(...anos) : null, fuera: todosV.length - valores.length, anos: rec.anos }
+  const periodo = { desde: anos.length ? Math.min(...anos) : null, hasta: anos.length ? Math.max(...anos) : null, fuera: todosV.length - valores.length, fueraPagados: todosV.filter(x => x.fuerte).length - valores.filter(x => x.fuerte).length, anos: rec.anos }
   const s: Resumen | null = v.length ? { n: v.length, pagados: valores.filter(x => x.fuerte).length, min: Math.min(...v), max: Math.max(...v), med: cuantil(v, 0.5), p25: cuantil(v, 0.25), p75: cuantil(v, 0.75), pocos: v.length < 5, valores: v } : null
   return { op, n: v.length, s, valores, rangos, nota, preguntas, porHora, periodo, variante }
 }
@@ -205,9 +205,11 @@ export const facturaPendiente: { f: File | null } = { f: null }
 
 // "de 2022 a 2025 (sin contar 7 más antiguos)"
 export function textoPeriodo(a: Analisis) {
-  const { desde, hasta, fuera, anos } = a.periodo
+  const { desde, hasta, fuera, fueraPagados, anos } = a.periodo
   if (!desde) return ''
   const r = desde === hasta ? `de ${desde}` : `de ${desde} a ${hasta}`
-  return fuera > 0 && anos ? `${r} (sin contar ${fuera} de antes de ${AHORA - anos + 1}, para que pese lo reciente)` : r
+  // Se dice cuántos pagados quedan fuera para que cuadre con la ficha del trabajo, que los cuenta todos
+  const pag = fueraPagados > 0 ? `, ${fueraPagados === fuera ? (fuera === 1 ? 'pagado' : 'todos pagados') : `${fueraPagados} de ellos ${fueraPagados === 1 ? 'pagado' : 'pagados'}`}` : ''
+  return fuera > 0 && anos ? `${r} (sin contar ${fuera} de antes de ${AHORA - anos + 1}${pag}, para que pese lo reciente)` : r
 }
 export const anoCorte = (a: Analisis) => a.periodo.anos ? AHORA - a.periodo.anos + 1 : null
