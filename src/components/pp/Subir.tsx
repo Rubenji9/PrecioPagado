@@ -4,6 +4,7 @@ import { analizarRenovacion } from '@/lib/renovacion'
 import { ResultadoRenovacion } from './Renovacion'
 import { useEffect, useRef, useState } from 'react'
 import { FotoTapada, FacturaReal } from './Confianza'
+import { ResultadoFactura } from './ResultadoFactura'
 import { useVistaFactura } from '@/lib/vistaFactura'
 import type { Objetivos } from '@/lib/zonasFactura'
 import { SeguirFactura } from './Seguimiento'
@@ -11,7 +12,7 @@ import { AnalisisFactura } from './AnalisisFactura'
 import { useBorrador, hayBorrador, borrarBorrador } from '@/lib/borrador'
 import { facturaPendiente } from '@/lib/comprobar'
 import { precioComparable } from '@/lib/fuentes'
-import { FileUp, X, Check, FileText, ArrowLeft, Plus, Trash2, Pencil, SquarePlus, Mail, EyeOff, Undo2, RotateCcw } from 'lucide-react'
+import { FileUp, X, Check, FileText, ArrowLeft, Plus, Trash2, Pencil, SquarePlus, Mail } from 'lucide-react'
 import { TRABAJOS, SECTORES, SEGUROS_ACTIVO, eur } from '@/lib/datos'
 import { ICONOS_SECTOR, ir } from './comun'
 import { cn } from '@/lib/utils'
@@ -27,7 +28,6 @@ let turnoLectura = 0
 const TALLERES = [['independiente', 'Independiente'], ['oficial', 'Oficial de la marca'], ['cadena', 'Cadena'], ['nose', 'No lo sé']]
 const TIPO_LINEA: [TipoLinea, string][] = [['pieza', 'Pieza'], ['mano_obra', 'Mano obra'], ['otro', 'Otro']]
 const EJEMPLO: Record<string, string> = { otro: 'Clases de conducir (pack de 10)', cerrajeros: 'Abrir la puerta de casa', funerarias: 'Servicio de incineración', autoescuelas: 'Bono de 10 clases prácticas', peluqueria_canina: 'Baño y corte de un perro mediano', climatizacion: 'Revisión de la caldera', seguros: 'Recibo anual del seguro del coche', talleres: 'Cambio de aceite y filtro', reformas: 'Pintar la pared del baño', hogar: 'Arreglar una fuga bajo el fregadero', dentistas: 'Empaste', veterinarios: 'Castración de un gato', mudanzas: 'Mudanza de un piso de 2 habitaciones', electronica: 'Cambiar la pantalla del móvil', electrodomesticos: 'Reparar la lavadora', tramites: 'Cambiar el coche de nombre en la gestoría', salud: 'Sesión de fisioterapia' }
-const MONO = { fontFamily: '"JetBrains Mono", ui-monospace, monospace' }
 const dientes = (abajo?: boolean) => `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='${abajo ? 'M0 0 L8 8 L16 0 Z' : 'M0 8 L8 0 L16 8 Z'}' fill='%23fffdf8'/%3E%3C/svg%3E")`
 
 const campo = 'h-12 w-full rounded-[14px] border border-[#e4d9c7] bg-white px-4 text-[16px] outline-none transition-colors placeholder:text-[#a89d8a] focus:border-azul focus:ring-2 focus:ring-azul/15'
@@ -69,7 +69,7 @@ export function Subir() {
   const vista = useVistaFactura(fich)
   const [aMano, setAMano] = useBorrador('aMano', false), [detalle, setDetalle] = useBorrador('detalle', false)
   const [editando, setEditando] = useState<number | 'datos' | 'gastos' | null>(null)
-  const antes = useRef(lectura), [imprimir, setImprimir] = useState(false), impresora = useRef<HTMLDivElement>(null), analisis = useRef<HTMLElement>(null), resultados = useRef<HTMLDivElement>(null)
+  const antes = useRef(lectura), [imprimir, setImprimir] = useState(false), impresora = useRef<HTMLDivElement>(null), resultados = useRef<HTMLDivElement>(null)
   useEffect(() => { if (!imprimir) return; setTimeout(() => (resultados.current ?? impresora.current)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); const t = setTimeout(() => setImprimir(false), 3200); return () => clearTimeout(t) }, [imprimir])
   useEffect(() => { if (antes.current === 'leyendo' && lectura === 'listo' && !matchMedia('(prefers-reduced-motion: reduce)').matches) setImprimir(true); antes.current = lectura }, [lectura])
   const [arr, setArr] = useState(false), [error, setError] = useState(''), [enviando, setEnviando] = useState(false)
@@ -304,7 +304,7 @@ export function Subir() {
                 <span className={cn('mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-[6px] ring-1 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-azul', ok ? 'bg-azul ring-azul' : 'bg-white ring-[#cbbfa9]')}>{ok && <Check className="h-3.5 w-3.5 text-white" />}</span>
                 <span>He leído la <a href={url('privacidad')} target="_blank" className="font-medium underline underline-offset-4" onClick={e => e.stopPropagation()}>política de privacidad</a> y acepto que {fich ? 'se lea mi factura y ' : ''}se publique el precio de cada trabajo{fich ? ' con su desglose' : ''}, sin mis datos personales.</span>
               </label>
-              <p className="-mt-2 rounded-[12px] bg-suave px-4 py-3 text-[12.5px] leading-snug text-[#6b6455]">Responsable: Precio Pagado ({TITULAR.email}). Finalidad: publicar precios sin datos personales. La factura la lee una IA (Anthropic) y se guarda en Firebase (Google) y se borra a los 30 días. Puedes acceder, corregir o borrar tus datos escribiendo al email de la <a href={url('privacidad')} target="_blank" className="underline underline-offset-2">política de privacidad</a>.</p>
+              <details className="-mt-2 text-[12.5px] leading-snug text-[#6b6455]"><summary className="cursor-pointer select-none text-[13px] text-[#8a7f6e] underline decoration-[#d9ccb6] underline-offset-4">Información básica sobre tus datos</summary><p className="mt-2 rounded-[12px] bg-suave px-4 py-3">Responsable: Precio Pagado ({TITULAR.email}). Finalidad: publicar precios sin datos personales. La factura la lee una IA (Anthropic) y se guarda en Firebase (Google) y se borra a los 30 días. Puedes acceder, corregir o borrar tus datos escribiendo al email de la <a href={url('privacidad')} target="_blank" className="underline underline-offset-2">política de privacidad</a>.</p></details>
               {revision.abierta ? (
                 <div className="space-y-3 rounded-[16px] bg-suave p-4">
                   <p className="text-[14.5px] font-semibold">Enviar para revisión</p>
@@ -353,8 +353,8 @@ export function Subir() {
       <div className={cn('mx-auto grid grid-cols-[minmax(0,1fr)] gap-8 px-5 sm:px-8', inicio ? 'max-w-[1160px] pb-16 pt-8 lg:min-h-[calc(100vh-4rem)] lg:grid-cols-[minmax(0,.95fr)_minmax(0,1.05fr)] lg:items-center lg:gap-16 lg:py-10' : enTicket ? 'max-w-[1440px] gap-6 pb-20 pt-6 lg:pt-8' : 'max-w-[720px] pb-24 pt-10 lg:pt-14')}>
         <div>
           <button onClick={() => ir('')} className="inline-flex items-center gap-1.5 text-[14px] text-azul/60 hover:text-azul"><ArrowLeft className="h-4 w-4" />Inicio</button>
-          <h1 className={cn('mt-5', inicio ? 'titular text-[40px] sm:text-[60px]' : enTicket ? 'titular mt-3 text-[32px] sm:text-[42px]' : 'display text-[40px] sm:text-[52px]')}>{hecho ? 'Gracias por ayudar' : enTicket ? (presupuesto ? 'Tu presupuesto, comparado' : 'Tu factura, comparada') : 'Sube tu factura o presupuesto'}</h1>
-          <p className={cn('mt-3 text-[17px] leading-relaxed text-[#5f594d]', inicio ? 'max-w-lg sm:text-[18.5px]' : enTicket ? 'max-w-3xl text-[16px]' : 'max-w-md')}>{enTicket ? 'Tu factura tal como la guardamos, cómo quedarían tus precios si los publicas y cada línea frente a lo que paga la gente.' : hecho ? (firebaseActivo ? (f.sector === 'otro' ? `Gracias. Aún no publicamos precios de ${(f.libre || 'esto').toLowerCase()}: la guardamos y, en cuanto haya unas cuantas, abrimos el sector con la tuya dentro.` : publicaSola ? 'Si todo cuadra, cada trabajo se publica en unos minutos, sin tus datos personales. Si algo no cuadra, la miramos a mano antes.' : 'La revisaremos antes de publicarla. Si todo está bien, cada trabajo se sumará a sus precios.') : 'Esta es una versión de prueba y todavía no guarda los envíos. Cuando esté activa, revisaremos tu factura y la sumaremos a los precios.') : 'La leemos en unos segundos, comparamos cada línea con lo que paga la gente y, si quieres, tus precios ayudan a la siguiente persona.'}</p>
+          {!enTicket && <><h1 className={cn('mt-5', inicio ? 'titular text-[40px] sm:text-[60px]' : enTicket ? 'titular mt-3 text-[32px] sm:text-[42px]' : 'display text-[40px] sm:text-[52px]')}>{hecho ? 'Gracias por ayudar' : enTicket ? (presupuesto ? 'Tu presupuesto, comparado' : 'Tu factura, comparada') : 'Sube tu factura o presupuesto'}</h1>
+          <p className={cn('mt-3 text-[17px] leading-relaxed text-[#5f594d]', inicio ? 'max-w-lg sm:text-[18.5px]' : enTicket ? 'max-w-3xl text-[16px]' : 'max-w-md')}>{enTicket ? 'Tu factura tal como la guardamos, cómo quedarían tus precios si los publicas y cada línea frente a lo que paga la gente.' : hecho ? (firebaseActivo ? (f.sector === 'otro' ? `Gracias. Aún no publicamos precios de ${(f.libre || 'esto').toLowerCase()}: la guardamos y, en cuanto haya unas cuantas, abrimos el sector con la tuya dentro.` : publicaSola ? 'Si todo cuadra, cada trabajo se publica en unos minutos, sin tus datos personales. Si algo no cuadra, la miramos a mano antes.' : 'La revisaremos antes de publicarla. Si todo está bien, cada trabajo se sumará a sus precios.') : 'Esta es una versión de prueba y todavía no guarda los envíos. Cuando esté activa, revisaremos tu factura y la sumaremos a los precios.') : 'La leemos en unos segundos, comparamos cada línea con lo que paga la gente y, si quieres, tus precios ayudan a la siguiente persona.'}</p></>}
           {inicio && <div className="hidden lg:block">
             <ul className="mt-8 space-y-3.5 text-[15px] leading-snug text-[#5f594d]">
               {[['Tu factura nunca se publica', 'solo el precio de cada trabajo.'], ['Ni tu nombre, ni tu matrícula, ni el negocio', 'los quitamos antes de guardar nada.'], ['Se borra sola a los 30 días', 'y no necesitas cuenta.']].map(([t, d]) => <li key={t} className="flex gap-3"><span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#E3F2EA]"><Check className="h-3.5 w-3.5 text-[#1F6B48]" /></span><span><b className="font-semibold text-azul">{t}</b>, {d}</span></li>)}
@@ -385,9 +385,7 @@ export function Subir() {
         </>) : (
           <form noValidate onSubmit={enviar} className={cn('min-w-0 space-y-7 self-start', inicio ? 'rounded-[30px] bg-white p-3 shadow-[0_24px_48px_-32px_rgba(31,42,72,.28)] ring-1 ring-[#E8E2D8] sm:p-5 lg:self-center' : !enTicket && 'rounded-[28px] bg-white p-5 shadow-[0_30px_60px_-35px_rgba(70,50,20,.35)] sm:p-9')}>
             {/* Paso único al principio: la factura. Lo demás aparece solo cuando hace falta */}
-            {fich && enTicket ? (
-              <p className="flex items-center gap-2 text-[14px] text-[#6b6455]"><FileText className="h-4 w-4" /><span className="min-w-0 truncate">{fich.name}</span><button type="button" onClick={() => { elegir(null); setAMano(false) }} className="shrink-0 font-medium text-azul underline underline-offset-4">Cambiar factura</button></p>
-            ) : fich ? (
+            {fich && enTicket ? null : fich ? (
               <div className="flex items-center gap-3 rounded-[16px] bg-suave p-3">
                 <span className="grid h-12 w-12 place-items-center rounded-[12px] bg-white"><FileText className="h-5 w-5" /></span>
                 <span className="min-w-0 flex-1"><span className="block truncate text-[15px] font-medium">{fich.name}</span><span className="text-[13px] text-[#8a7f6e]">{(fich.size / 1024 / 1024).toFixed(1).replace('.', ',')} MB</span></span>
@@ -434,81 +432,26 @@ export function Subir() {
               {renov && <p className="px-1 text-[14px] text-[#6b6455]">Debajo puedes sumar tu precio a los datos, sin tu nombre ni el de la aseguradora. Así la siguiente persona sabrá si le cobran de más.</p>}
             </div>}
 
-            {/* Leída por la IA. En PC, todo a la vista: la factura tal como la guardamos, el ticket que se imprime
-                (cómo se publicaría, editable, con el botón) y la comparación de cada línea */}
-            {/* Leída por la IA. Arriba, lado a lado y a la misma altura: la factura tal como la guardamos y la comparación.
-                Debajo, a lo ancho: cómo se publicarían los precios (se pueden corregir) y el botón de publicar */}
-            {resumen && <div ref={resultados} className="scroll-mt-24 space-y-6">
-              <div className="grid items-stretch gap-6 lg:grid-cols-2">
-                <div className="min-w-0 [&>section]:h-full">
-                  {vista ? <FacturaReal fichero={fich} src={vista} objetivos={objetivos} /> : <FotoTapada fichero={fich} src={vista} />}
-                </div>
-                <div className="min-w-0 [&>section]:h-full">
-                  {f.sector && f.sector !== 'otro' && <AnalisisFactura ref={analisis} sector={f.sector} trabajos={trabajos} precios={r.precios} presupuesto={presupuesto} nombreSector={SECTORES.find(x => x.k === f.sector)?.nombre} />}
-                </div>
-              </div>
-
-              <section ref={impresora} className="grid overflow-hidden rounded-[28px] bg-white ring-1 ring-[#EADFCF] shadow-[0_24px_48px_-36px_rgba(31,42,72,.3)] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-                {/* El ticket: así se publicarían */}
-                <div className="p-5 sm:p-8">
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <h2 className="titular text-[26px] sm:text-[30px]">Así se publicarían tus precios</h2>
-                      <p className="mt-1.5 text-[15px] text-[#6b6455]">Cada trabajo por separado y sin tus datos. Toca uno si hay que corregirlo.</p>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-[#F4EFE7] px-2.5 py-1 text-[12px] tabular-nums text-[#8a7f6e]" style={MONO}>Nº {n}</span>
-                  </div>
-                  {(historial.length > 0 || cambiado) && <div role="group" aria-label="Deshacer cambios" className="mt-4 flex flex-wrap items-center gap-2 animate-[entra_.4s_cubic-bezier(.16,1,.3,1)_both]">
-                    <button type="button" onClick={deshacer} disabled={!historial.length} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13.5px] font-medium ring-1 ring-[#E1D7C7] hover:ring-azul/40 disabled:opacity-40"><Undo2 className="h-4 w-4" />Deshacer</button>
-                    {cambiado && <button type="button" onClick={restaurar} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13.5px] font-medium ring-1 ring-[#E1D7C7] hover:ring-azul/40"><RotateCcw className="h-4 w-4" />Volver a lo que leímos</button>}
-                    {cambiado && <span className="text-[12.5px] text-[#8a7f6e]">Has cambiado algo respecto a la factura</span>}
-                  </div>}
-
-                  <div className={cn('mt-6 rounded-[20px] bg-[#FBF8F3] p-4 ring-1 ring-[#EFE6D8] sm:p-5', imprimir && 'pp-ticket')}>
-                    <dl className="grid grid-cols-3 gap-3 text-[13px]">
-                      {([['Fecha', f.mes && f.anio ? `${MESES[+f.mes].charAt(0).toUpperCase()}${MESES[+f.mes].slice(1)} ${f.anio}` : null], ['Sector', f.sector === 'otro' ? f.libre || 'Otra cosa' : SECTORES.find(x => x.k === f.sector)?.nombre ?? null], ['Zona', f.provincia ? nombreProvincia(f.provincia) : null]] as const).map(([k, v]) => (
-                        <div key={k} className="pp-fila min-w-0" style={{ ['--i' as string]: (['Fecha', 'Sector', 'Zona'] as string[]).indexOf(k) }}><dt className="text-[#8a7f6e]">{k}</dt><dd className={cn('mt-0.5 truncate text-[14.5px] font-medium', !v && 'text-[#b4552a]')}>{v ?? 'Falta'}</dd></div>))}
-                    </dl>
-                    <button type="button" onClick={() => setEditando(editando === 'datos' ? null : 'datos')} style={{ ['--i' as string]: 3 }} className="pp-fila mt-2 text-[13px] font-medium text-azul underline decoration-azul/30 underline-offset-4">{editando === 'datos' || faltanDatos ? 'Rellenar o cambiar los datos' : 'Cambiar fecha, sector o zona'}</button>
-                    {(editando === 'datos' || faltanDatos) && <div className="mt-3 rounded-[14px] bg-white p-3 ring-1 ring-[#EFE6D8]">{editorDatos(true)}</div>}
-
-                    <ul className="mt-4 divide-y divide-[#EFE6D8] border-y border-[#EFE6D8]">
-                      {trabajos.map((t, i) => { const mal = !!raros[i] || !(r.precios[i] > 0) || (cats.length > 0 && !cats.some(c => c[0] === t.clave)); const abierto = editando === i; return (
-                        <li key={i} className="pp-fila" style={{ ['--i' as string]: 4 + i }}>
-                          <button type="button" onClick={() => setEditando(abierto ? null : i)} aria-expanded={abierto} className="group flex w-full items-center gap-3 py-3 text-left">
-                            <span className="min-w-0 flex-1 text-[15px] font-medium [overflow-wrap:anywhere]">{titulo(t, f.sector) || `Trabajo ${i + 1}`}{mal && <span className="ml-2 rounded-full bg-melocoton/35 px-2 py-0.5 align-middle text-[11.5px] font-semibold text-[#9a4f1c]">Revisar</span>}</span>
-                            <span className="shrink-0 text-[15.5px] font-semibold tabular-nums">{r.precios[i] > 0 ? euros(r.precios[i]) : '—'}</span>
-                            <Pencil aria-hidden className="h-4 w-4 shrink-0 text-[#c4b8a3] transition-colors group-hover:text-azul" />
-                          </button>
-                          {abierto && <div className="pb-4">{editorTrabajo(t, i)}</div>}
-                        </li>) })}
-                      {comunes.length > 0 && <li className="pp-fila" style={{ ['--i' as string]: 4 + trabajos.length }}>
-                        <button type="button" onClick={() => setEditando(editando === 'gastos' ? null : 'gastos')} className="group flex w-full items-center gap-3 py-3 text-left text-[14px] text-[#8a7f6e]">
-                          <span className="flex-1">Gastos generales (ya repartidos)</span><span className="tabular-nums">{euros(comunes.reduce((a, c) => a + (aNumero(c.importe) || 0), 0))}</span><Pencil aria-hidden className="h-4 w-4 text-[#c4b8a3] group-hover:text-azul" />
-                        </button>
-                        {editando === 'gastos' && <div className="pb-4">{editorGastos()}</div>}
-                      </li>}
-                    </ul>
-                    <div className="pp-fila mt-3 flex items-center justify-between gap-3" style={{ ['--i' as string]: 5 + trabajos.length }}>
-                      <button type="button" onClick={() => { setTrabajos(x => [...x, trabajoVacio()]); setEditando(trabajos.length) }} className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-azul"><Plus className="h-4 w-4" />Falta un trabajo</button>
-                      <span className="flex items-baseline gap-3"><span className="text-[14px] text-[#6b6455]">Total</span><span className="text-[24px] font-semibold tabular-nums tracking-tight">{aNumero(f.total) > 0 ? euros(aNumero(f.total)) : '—'}</span></span>
-                    </div>
-                    {(Math.abs(r.descuadre) > 1 || r.raro) && <p className="mt-2 text-[13px] text-[#9a4f1c]">Los trabajos y el total no cuadran: toca el precio que no esté bien o cambia el total.</p>}
-                    <p style={{ ['--i' as string]: 6 + trabajos.length }} className="pp-fila mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-dashed border-[#E2D6C3] pt-3 text-[12.5px] text-[#8a7f6e]">
-                      {['Nombre', 'DNI', taller ? 'Matrícula' : 'Dirección', 'Negocio'].map(x => <span key={x} className="inline-flex items-center gap-1.5"><EyeOff className="h-3.5 w-3.5" />{x}: no se publica</span>)}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Publicar */}
-                <div className="flex flex-col justify-center border-t border-[#EFE6D8] bg-[#FCF9F4] p-5 sm:p-8 lg:border-l lg:border-t-0">
-                  <p className="text-[18px] font-semibold">Ayuda a la siguiente persona</p>
-                  <p className="mt-1.5 text-[14.5px] leading-relaxed text-[#6b6455]">Con cada factura, la comparación es más fiable para todos.</p>
-                  <div className="mt-2 [&>div]:border-0 [&>div]:pt-4">{cierre('Publicar mis precios')}</div>
-                  <button type="button" onClick={() => { borrarBorrador(); ir('') }} className="mt-4 text-center text-[14px] text-[#8a7f6e] underline decoration-[#d9ccb6] underline-offset-4 hover:text-azul">Solo quería comparar, no publicar nada</button>
-                </div>
-              </section>
-            </div>}
+            {/* Leída por la IA: resumen y documento, la tabla de líneas (comparar y corregir en un solo sitio) y publicar */}
+            {resumen && <div ref={resultados} className="scroll-mt-24"><div ref={impresora}>
+              <ResultadoFactura
+                animar={imprimir}
+                sector={f.sector} nombreSector={f.sector === 'otro' ? f.libre || 'Otra cosa' : SECTORES.find(x => x.k === f.sector)?.nombre} presupuesto={presupuesto}
+                archivo={fich?.name} onCambiarArchivo={() => { elegir(null); setAMano(false) }}
+                trabajos={trabajos} precios={r.precios} total={aNumero(f.total)}
+                mal={trabajos.map((t, i) => !!raros[i] || !(r.precios[i] > 0) || (cats.length > 0 && !cats.some(c => c[0] === t.clave)))}
+                meta={[['Fecha', f.mes && f.anio ? `${MESES[+f.mes].charAt(0).toUpperCase()}${MESES[+f.mes].slice(1)} ${f.anio}` : null], ['Sector', f.sector === 'otro' ? f.libre || 'Otra cosa' : SECTORES.find(x => x.k === f.sector)?.nombre ?? null], ['Zona', f.provincia ? nombreProvincia(f.provincia) : null]]}
+                faltanDatos={faltanDatos} editando={editando} setEditando={setEditando}
+                editorTrabajo={i => editorTrabajo(trabajos[i], i)} editorDatos={() => editorDatos(true)}
+                onAnadir={() => { setTrabajos(x => [...x, trabajoVacio()]); setEditando(trabajos.length) }}
+                gastos={comunes.length ? { total: comunes.reduce((a, c) => a + (aNumero(c.importe) || 0), 0), editor: editorGastos } : undefined}
+                descuadre={Math.abs(r.descuadre) > 1 || r.raro}
+                deshacer={{ puede: historial.length > 0, cambiado, deshacer, restaurar }}
+                documento={vista ? <FacturaReal fichero={fich} src={vista} objetivos={objetivos} /> : <FotoTapada fichero={fich} src={vista} />}
+                publicar={cierre('Publicar mis precios')}
+                soloComparar={() => { borrarBorrador(); ir('') }}
+              />
+            </div></div>}
 
             {/* Sin factura o si no se ha podido leer: lo mínimo */}
             {manual && <>
