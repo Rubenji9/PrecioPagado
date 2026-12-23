@@ -1,9 +1,10 @@
 // Panel privado: cola de revisión (publicar o rechazar facturas) y cifras de la medición anónima.
 // Se entra con Google; el servidor solo responde a los emails de ADMIN_EMAILS.
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut, type User } from 'firebase/auth'
 import { getFunctions, httpsCallable } from 'firebase/functions'
-import { ExternalLink, Check, X, RefreshCw, LogOut, Inbox, BarChart3, TriangleAlert, SquarePlus, Search, MessageSquarePlus, FileText, Clapperboard, Bot, Play } from 'lucide-react'
+import { ExternalLink, Check, X, RefreshCw, LogOut, Inbox, BarChart3, TriangleAlert, SquarePlus, Search, MessageSquarePlus, FileText, Clapperboard, Bot, Play, Music2 } from 'lucide-react'
 import { appFirebase } from '@/lib/firebase'
 import { Logo } from '../pp/comun'
 import { LED_FUENTE } from '../pp/Led'
@@ -39,6 +40,10 @@ const EJEMPLO: Record<string, unknown> = {
     ideas: { luz: 534, seguros: 412, reclamar: 341, banco: 287, sectores: 263, movil: 198, comunidad: 156, sello: 122 },
     sugerencias: [{ texto: 'Lo que cobra un fisio a domicilio', fecha: new Date().toISOString() }, { texto: 'Precios de ortodoncia invisible', fecha: new Date(Date.now() - 2 * 864e5).toISOString() }] },
   panelDecidir: { estado: 'publicado' },
+  panelTikTok: { conectado: true, scope: 'user.info.basic,video.upload,video.publish', creador: { creator_nickname: 'Precio Pagado', creator_username: 'preciopagado', creator_avatar_url: '/icono-192.png', privacy_level_options: ['PUBLIC_TO_EVERYONE', 'MUTUAL_FOLLOW_FRIENDS', 'SELF_ONLY'], comment_disabled: false, duet_disabled: false, stitch_disabled: true, max_video_post_duration_sec: 600 }, videos: [
+    { id: '2026-12-23-3', url: '', caption: '¿Empaste a 40 € o a 120 €? Depende de dónde vivas. Compara tu presupuesto gratis (enlace en el perfil).\n\n#preciopagado #dentista #ahorro', serie: '¿Qué es más caro?', numero: 2, creado: new Date().toISOString(), tiktok: null },
+    { id: '2026-12-23-0', url: '', caption: '¿Te dejas las llaves dentro en Navidad? La mitad paga entre 60 € y 115 €.', serie: '¿Caro o barato?', numero: 1, creado: new Date(Date.now() - 36e5 * 5).toISOString(), tiktok: { modo: 'borrador' } },
+  ] },
   panelIndice: { suscriptores: 12, pendientes: 3, id: '2026-12', titulo: 'Abrir una puerta en Navidad: de 35 € a 400 € por lo mismo', enviados: null },
   panelVideos: { rendimiento: { extremos: 1.4, comparar: 0.8 }, totales: { youtube: { vistas: 1898, megusta: 46, n: 4 }, instagram: { vistas: 812, megusta: 23, n: 3 } }, canal: { vistas: 2310, suscriptores: 18, videos: 7 }, avisos: ['Para ver las visualizaciones de Instagram, añade el permiso instagram_manage_insights al token'], videos: [
     { id: '2026-12-23-0', serie: '¿Qué es más caro?', numero: 4, porque: 'Sorprende y cruza dos sectores; lo último publicado eran rangos.', tipo: 'quiz', clave: 'talleres/embrague', estado: 'publicado', caption: 'Lo que de verdad cuesta cambiar el embrague 👇', creado: new Date().toISOString(), error: '', instagram: { url: 'https://instagram.com', megusta: 14, comentarios: 2, vistas: 812, alcance: 640 }, youtube: { url: 'https://youtube.com', vistas: 1260, megusta: 31, comentarios: 4 } },
@@ -74,7 +79,7 @@ const errorTexto = (e: unknown) => {
 export function Panel() {
   const [usuario, setUsuario] = useState<User | null | undefined>(undefined)
   const [fallo, setFallo] = useState('')
-  const [pestana, setPestana] = useState<'revision' | 'cifras' | 'sectores' | 'videos' | 'agente'>('revision')
+  const [pestana, setPestana] = useState<'revision' | 'cifras' | 'sectores' | 'videos' | 'agente' | 'tiktok'>(() => /tiktok=/.test(location.search) ? 'tiktok' : 'revision')
   useEffect(() => DEMO ? setUsuario({ email: 'demo@ejemplo.com' } as User) : onAuthStateChanged(getAuth(appFirebase()), setUsuario), [])
   if (usuario === undefined) return <div className="min-h-screen bg-suave" />
   if (!usuario) return (
@@ -94,14 +99,14 @@ export function Panel() {
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-5">
           <a href="/" aria-label="Ir a la web"><span className="sm:hidden"><Logo claro={false} texto={0} /></span><span className="hidden sm:inline"><Logo claro={false} /></span></a>
           <nav role="tablist" className="ml-auto flex sm:ml-4 gap-0.5 sm:gap-1 rounded-full bg-azul/[.06] p-1">
-            {([['revision', Inbox, 'Revisión'], ['agente', Bot, 'Agente'], ['cifras', BarChart3, 'Cifras'], ['videos', Clapperboard, 'Vídeos'], ['sectores', SquarePlus, 'Sectores']] as const).map(([k, I, t]) => (
+            {([['revision', Inbox, 'Revisión'], ['agente', Bot, 'Agente'], ['cifras', BarChart3, 'Cifras'], ['videos', Clapperboard, 'Vídeos'], ['tiktok', Music2, 'TikTok'], ['sectores', SquarePlus, 'Sectores']] as const).map(([k, I, t]) => (
               <button key={k} role="tab" aria-label={t} aria-selected={pestana === k} onClick={() => setPestana(k)} className={cn('inline-flex h-9 items-center gap-2 rounded-full px-3 text-[14px] font-medium lg:px-4', pestana === k ? 'bg-azul text-white' : 'hover:bg-white')}><I className="h-4 w-4" /><span className="hidden sm:inline">{t}</span></button>))}
           </nav>
           <span className="ml-auto hidden max-w-[30vw] truncate text-[13px] text-[#8a7f6e] sm:block">{usuario.email}</span>
           <button onClick={() => signOut(getAuth(appFirebase()))} aria-label="Salir" className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-azul/20 hover:bg-white"><LogOut className="h-4 w-4" /></button>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-5 py-8">{pestana === 'revision' ? <Revision /> : pestana === 'cifras' ? <CifrasVista /> : pestana === 'videos' ? <VideosVista /> : pestana === 'agente' ? <AgenteVista /> : <SectoresVista />}</main>
+      <main className="mx-auto max-w-6xl px-5 py-8">{pestana === 'revision' ? <Revision /> : pestana === 'cifras' ? <CifrasVista /> : pestana === 'videos' ? <VideosVista /> : pestana === 'agente' ? <AgenteVista /> : pestana === 'tiktok' ? <TikTokVista /> : <SectoresVista />}</main>
     </div>
   )
 }
@@ -582,4 +587,117 @@ function IndicePanel() {
       </>}
     </div>
   )
+}
+
+// TikTok: conectar la cuenta y publicar cada vídeo con la pantalla que exige TikTok (Content Posting API)
+type Creador = { creator_nickname?: string; creator_username?: string; creator_avatar_url?: string; privacy_level_options?: string[]; comment_disabled?: boolean; duet_disabled?: boolean; stitch_disabled?: boolean; max_video_post_duration_sec?: number; error?: string }
+type VideoTT = { id: string; url: string; caption: string; serie: string; numero: number | null; creado: string | null; tiktok: { modo: string; publish_id?: string } | null }
+type EstadoTT = { conectado: boolean; scope?: string; creador?: Creador; videos?: VideoTT[] }
+const PRIVACIDAD: Record<string, string> = { PUBLIC_TO_EVERYONE: 'Todo el mundo', MUTUAL_FOLLOW_FRIENDS: 'Amigos (os seguís mutuamente)', FOLLOWER_OF_CREATOR: 'Seguidores', SELF_ONLY: 'Solo yo' }
+function TikTokVista() {
+  const [d, setD] = useState<EstadoTT | null>(null), [error, setError] = useState(''), [ocupado, setOcupado] = useState(''), [aviso, setAviso] = useState('')
+  const [form, setForm] = useState<VideoTT | null>(null)
+  const llamar = (datos: object) => fn<object, EstadoTT & { url?: string; publish_id?: string; modo?: string; estado?: string; motivo?: string }>('panelTikTok')(datos)
+  const cargar = useCallback(() => { setError(''); llamar({ accion: 'estado' }).then(setD).catch(e => setError(errorTexto(e))) }, [])
+  useEffect(() => {
+    cargar()
+    const q = new URLSearchParams(location.search).get('tiktok')
+    if (q) { setAviso(q === 'ok' ? 'Cuenta de TikTok conectada.' : 'No se pudo conectar TikTok. Inténtalo otra vez.'); history.replaceState(null, '', location.pathname) }
+  }, [cargar])
+  const conectar = async () => { setOcupado('conectar'); try { const r = await llamar({ accion: 'conectar' }); if (r.url) location.href = r.url } catch (e) { setError(errorTexto(e)); setOcupado('') } }
+  const borrador = async (v: VideoTT) => { setOcupado(v.id); setError(''); try { await llamar({ accion: 'borrador', id: v.id }); setAviso('Enviado a TikTok. Abre la app: te llegará una notificación para terminar y publicar el vídeo.'); cargar() } catch (e) { setError(errorTexto(e)) } finally { setOcupado('') } }
+  const c = d?.creador
+  return (
+    <section>
+      <div className="flex items-end justify-between gap-4">
+        <div><h1 className="display text-[34px]">TikTok</h1><p className="mt-1 max-w-2xl text-[15px] text-[#6b6455]">Publica en TikTok los vídeos del día o mándalos como borrador para terminarlos en la app (añadir un sonido en tendencia y publicar).</p></div>
+        {d?.conectado && <button onClick={cargar} className="pildora h-10 gap-2 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-white"><RefreshCw className="h-4 w-4" />Actualizar</button>}
+      </div>
+      {aviso && <p role="status" className="mt-5 rounded-[14px] bg-[#e6f0e8] px-4 py-3 text-[14.5px] text-[#2f5d43]">{aviso}</p>}
+      {error && <p role="alert" className="mt-5 rounded-[14px] bg-[#E2774A]/10 px-4 py-3 text-[14.5px] text-[#9b3b14]">{error}</p>}
+      {!d && !error && <div className="mt-6 h-40 animate-pulse rounded-[22px] bg-white/70" />}
+      {d && !d.conectado && <div className="mt-6 rounded-[22px] bg-white p-6 ring-1 ring-[#eadfce]">
+        <p className="text-[17px] font-semibold">Conecta la cuenta de TikTok de Precio Pagado</p>
+        <p className="mt-1 text-[14.5px] text-[#6b6455]">Te llevará a TikTok para dar permiso. Solo se usa para publicar los vídeos que elijas aquí.</p>
+        <button onClick={conectar} disabled={ocupado === 'conectar'} className="pildora mt-4 h-12 gap-2 bg-azul px-6 text-[15px] text-white hover:bg-noche disabled:opacity-60"><Music2 className="h-4 w-4" />{ocupado === 'conectar' ? 'Abriendo TikTok…' : 'Conectar TikTok'}</button>
+      </div>}
+      {d?.conectado && <>
+        <div className="mt-6 flex flex-wrap items-center gap-4 rounded-[22px] bg-white p-5 ring-1 ring-[#eadfce]">
+          {c?.creator_avatar_url && <img src={c.creator_avatar_url} alt="" className="h-14 w-14 rounded-full object-cover" />}
+          <div className="min-w-0 flex-1"><p className="text-[17px] font-semibold">{c?.creator_nickname || 'Cuenta conectada'}</p><p className="text-[14px] text-[#6b6455]">{c?.creator_username ? `@${c.creator_username}` : ''}{c?.error ? ` · ${c.error}` : ''}</p></div>
+          <button onClick={async () => { await llamar({ accion: 'desconectar' }); cargar() }} className="pildora h-10 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-suave">Desconectar</button>
+        </div>
+        <ul className="mt-5 grid gap-4 md:grid-cols-2">{(d.videos ?? []).map(v => (
+          <li key={v.id} className="flex gap-4 rounded-[22px] bg-white p-4 ring-1 ring-[#eadfce]">
+            <video src={v.url || undefined} className="aspect-[9/16] w-[110px] shrink-0 rounded-[14px] bg-[#131a2e] object-cover" controls muted playsInline preload="metadata" />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <p className="text-[12.5px] text-[#8a7f6e]">{v.creado ? new Date(v.creado).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' }) : v.id}{v.serie ? ` · ${v.serie}${v.numero ? ` #${v.numero}` : ''}` : ''}</p>
+              <p className="mt-1 line-clamp-3 text-[14.5px] font-medium">{v.caption.split('\n')[0]}</p>
+              {v.tiktok && <p className="mt-2 text-[13px] font-semibold text-[#2f5d43]">{v.tiktok.modo === 'borrador' ? '✓ Enviado como borrador' : '✓ Publicado en TikTok'}</p>}
+              <div className="mt-auto flex flex-wrap gap-2 pt-3">
+                <button onClick={() => setForm(v)} className="pildora h-10 gap-2 bg-azul px-4 text-[14px] text-white hover:bg-noche">Publicar en TikTok</button>
+                <button onClick={() => borrador(v)} disabled={ocupado === v.id} className="pildora h-10 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-suave disabled:opacity-60">{ocupado === v.id ? 'Enviando…' : 'Enviar como borrador'}</button>
+              </div>
+            </div>
+          </li>))}</ul>
+        {(d.videos ?? []).length === 0 && <p className="mt-5 rounded-[20px] bg-white p-6 text-[14.5px] text-[#6b6455]">No hay vídeos de los últimos 7 días.</p>}
+      </>}
+      {form && c && <PublicarTikTok v={form} c={c} cerrar={() => setForm(null)} listo={(m: string) => { setForm(null); setAviso(m); cargar() }} llamar={llamar} />}
+    </section>
+  )
+}
+
+// La pantalla de publicar que pide TikTok: cuenta, título editable, privacidad sin valor por defecto,
+// interacciones apagadas de inicio, aviso de contenido comercial y consentimiento antes de enviar nada
+function PublicarTikTok({ v, c, cerrar, listo, llamar }: { v: VideoTT; c: Creador; cerrar: () => void; listo: (m: string) => void; llamar: (d: object) => Promise<{ publish_id?: string }> }) {
+  const [titulo, setTitulo] = useState(v.caption), [priv, setPriv] = useState(''), [com, setCom] = useState(false), [duo, setDuo] = useState(false), [sti, setSti] = useState(false)
+  const [comercial, setComercial] = useState(false), [tuMarca, setTuMarca] = useState(false), [deMarca, setDeMarca] = useState(false), [acepta, setAcepta] = useState(false)
+  const [dur, setDur] = useState(0), [enviando, setEnviando] = useState(false), [error, setError] = useState('')
+  const opciones = (c.privacy_level_options ?? []).filter(o => !(deMarca && o === 'SELF_ONLY'))
+  const largo = !!c.max_video_post_duration_sec && dur > c.max_video_post_duration_sec
+  const falta = !priv ? 'Elige quién puede ver el vídeo.' : comercial && !tuMarca && !deMarca ? 'Indica si es tu marca, contenido de marca o ambos.' : !acepta ? 'Acepta la confirmación para publicar.' : largo ? 'El vídeo es más largo de lo que permite tu cuenta.' : ''
+  const publicar = async () => {
+    if (falta) { setError(falta); return }
+    setEnviando(true); setError('')
+    try { await llamar({ accion: 'publicar', id: v.id, titulo, privacidad: priv, comentarios: com, duo, stitch: sti, tuMarca, contenidoMarca: deMarca, acepta }); listo('Enviado a TikTok. Puede tardar unos minutos en procesarse y aparecer en tu perfil.') }
+    catch (e) { setError(errorTexto(e)) } finally { setEnviando(false) }
+  }
+  const check = (txt: string, v2: boolean, set: (x: boolean) => void, off?: boolean) => (
+    <label className={cn('flex items-center gap-2.5 text-[14.5px]', off && 'opacity-50')}><input type="checkbox" checked={v2} disabled={off} onChange={e => set(e.target.checked)} className="h-5 w-5 accent-[#1F2A48]" />{txt}{off && <span className="text-[12.5px] text-[#8a7f6e]">(desactivado en tu cuenta)</span>}</label>)
+  return createPortal(
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-[#1F2A48]/55 sm:items-center sm:p-6" onClick={cerrar}>
+      <div role="dialog" aria-modal="true" aria-label="Publicar en TikTok" onClick={e => e.stopPropagation()} className="max-h-[94svh] w-full max-w-[760px] overflow-y-auto rounded-t-[28px] bg-[#FBF7F0] p-5 text-azul sm:rounded-[28px] sm:p-7">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">{c.creator_avatar_url && <img src={c.creator_avatar_url} alt="" className="h-11 w-11 rounded-full object-cover" />}<div><h2 className="text-[22px] font-semibold leading-tight">Publicar en TikTok</h2><p className="text-[14px] text-[#6b6455]">Se publicará en <b>{c.creator_nickname}</b>{c.creator_username ? ` (@${c.creator_username})` : ''}</p></div></div>
+          <button onClick={cerrar} aria-label="Cerrar" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white ring-1 ring-[#eadfce]"><X className="h-5 w-5" /></button>
+        </div>
+        <div className="mt-5 grid gap-5 sm:grid-cols-[170px_1fr]">
+          <video src={v.url || undefined} onLoadedMetadata={e => setDur(e.currentTarget.duration)} className="aspect-[9/16] w-full rounded-[16px] bg-[#131a2e] object-cover" controls muted playsInline />
+          <div className="space-y-4">
+            <label className="block text-[14px] font-semibold">Título<textarea value={titulo} onChange={e => setTitulo(e.target.value.slice(0, 2200))} rows={4} className="mt-1.5 w-full rounded-[14px] bg-white p-3 text-[14.5px] font-normal ring-1 ring-[#eadfce] outline-none focus:ring-2 focus:ring-azul" /></label>
+            <label className="block text-[14px] font-semibold">¿Quién puede verlo?
+              <select value={priv} onChange={e => setPriv(e.target.value)} className="mt-1.5 h-11 w-full rounded-[12px] bg-white px-3 text-[14.5px] font-normal ring-1 ring-[#eadfce] outline-none focus:ring-2 focus:ring-azul">
+                <option value="" disabled>Elige una opción</option>
+                {opciones.map(o => <option key={o} value={o}>{PRIVACIDAD[o] || o}</option>)}
+              </select></label>
+            <fieldset><legend className="text-[14px] font-semibold">Permitir a los usuarios</legend>
+              <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">{check('Comentar', com, setCom, c.comment_disabled)}{check('Dúo', duo, setDuo, c.duet_disabled)}{check('Stitch', sti, setSti, c.stitch_disabled)}</div></fieldset>
+            <fieldset className="rounded-[14px] bg-white p-3.5 ring-1 ring-[#eadfce]">
+              <label className="flex items-center justify-between gap-3 text-[14.5px] font-semibold">Revelar contenido comercial<input type="checkbox" role="switch" checked={comercial} onChange={e => { setComercial(e.target.checked); if (!e.target.checked) { setTuMarca(false); setDeMarca(false) } }} className="h-5 w-5 accent-[#1F2A48]" /></label>
+              <p className="mt-1 text-[13px] text-[#6b6455]">Indica si el vídeo promociona una marca, un producto o un servicio.</p>
+              {comercial && <div className="mt-3 space-y-2">
+                {check('Tu marca: promocionas tu propio negocio', tuMarca, setTuMarca)}
+                {check('Contenido de marca: colaboración pagada con otra marca', deMarca, v2 => { setDeMarca(v2); if (v2 && priv === 'SELF_ONLY') setPriv('') })}
+                {(tuMarca || deMarca) && <p className="text-[13px] text-[#6b6455]">Tu vídeo se etiquetará como «{deMarca ? 'Colaboración pagada' : 'Contenido promocional'}».</p>}
+              </div>}
+            </fieldset>
+            <label className="flex items-start gap-2.5 text-[14px]"><input type="checkbox" checked={acepta} onChange={e => setAcepta(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#1F2A48]" />
+              <span>Al publicar, aceptas la <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noreferrer" className="underline">Confirmación de uso de música</a> de TikTok{deMarca && <> y su <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noreferrer" className="underline">Política de contenido de marca</a></>}.</span></label>
+            <p className="text-[12.5px] text-[#8a7f6e]">El vídeo se marca como generado con IA. Después de publicar, puede tardar unos minutos en procesarse y aparecer en tu perfil.</p>
+            {error && <p role="alert" className="rounded-[12px] bg-[#E2774A]/10 px-3 py-2 text-[14px] text-[#9b3b14]">{error}</p>}
+            <button onClick={publicar} disabled={enviando} className="pildora h-12 w-full gap-2 bg-azul px-6 text-[15px] font-semibold text-white hover:bg-noche disabled:opacity-60">{enviando ? 'Publicando…' : 'Publicar'}</button>
+          </div>
+        </div>
+      </div>
+    </div>, document.body)
 }

@@ -1814,3 +1814,88 @@ export const lanzarReel2 = onSchedule({ schedule: '23 17 * * *', timeZone: 'Euro
 export const lanzarReel3 = onSchedule({ schedule: '13 10 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(3))
 export const lanzarReel4 = onSchedule({ schedule: '41 15 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(4))
 export const lanzarReel5 = onSchedule({ schedule: '19 22 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(5))
+
+// ---------- TikTok (Content Posting API) ----------
+// Desde el panel: conectar la cuenta (Login Kit), ver sus datos y publicar o mandar como borrador cada vídeo,
+// con la pantalla que exige TikTok (privacidad elegida a mano, interacciones, aviso comercial y consentimiento).
+const TIKTOK_KEY = defineSecret('TIKTOK_CLIENT_KEY'), TIKTOK_SECRET = defineSecret('TIKTOK_CLIENT_SECRET')
+const TT = 'https://open.tiktokapis.com/v2'
+const VUELTA_TIKTOK = 'https://europe-west1-preciopagado-bc090.cloudfunctions.net/tiktokVuelta'
+async function tokenTikTok(db) {
+  const ref = db.doc('privado/tiktok'), d = (await ref.get()).data()
+  if (!d?.refresh_token) return null
+  if (d.access_token && d.caduca > Date.now() + 60e3) return d
+  const r = await fetch(`${TT}/oauth/token/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_key: TIKTOK_KEY.value(), client_secret: TIKTOK_SECRET.value(), grant_type: 'refresh_token', refresh_token: d.refresh_token }) }).then(x => x.json())
+  if (!r.access_token) throw new HttpsError('failed-precondition', `TikTok: hay que volver a conectar la cuenta (${r.error_description || r.error || 'sin token'})`)
+  const nuevo = { access_token: r.access_token, refresh_token: r.refresh_token || d.refresh_token, open_id: r.open_id || d.open_id, caduca: Date.now() + (r.expires_in || 86400) * 1000, scope: r.scope || d.scope }
+  await ref.set(nuevo, { merge: true }); return nuevo
+}
+const ttPost = async (ruta, token, cuerpo) => {
+  const r = await fetch(`${TT}${ruta}`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify(cuerpo ?? {}) }).then(x => x.json())
+  if (r.error?.code && r.error.code !== 'ok') throw new HttpsError('failed-precondition', `TikTok: ${r.error.message || r.error.code} (${r.error.code})`)
+  return r.data
+}
+// Sube el mp4 del vídeo (de Storage) a la dirección que da TikTok, en un solo trozo
+async function subirATikTok(upload_url, bytes) {
+  const r = await fetch(upload_url, { method: 'PUT', headers: { 'Content-Type': 'video/mp4', 'Content-Length': String(bytes.length), 'Content-Range': `bytes 0-${bytes.length - 1}/${bytes.length}` }, body: bytes })
+  if (!r.ok) throw new HttpsError('internal', `TikTok no aceptó el vídeo (${r.status})`)
+}
+
+export const tiktokVuelta = onRequest({ region: REGION, secrets: [TIKTOK_KEY, TIKTOK_SECRET], maxInstances: 2 }, async (req, res) => {
+  const db = getFirestore(), est = (await db.doc('privado/tiktok_estado').get()).data()
+  if (!req.query.code || !est?.state || req.query.state !== est.state || Date.now() - est.creado > 15 * 60e3) { res.redirect(`${SITIO}/panel?tiktok=error`); return }
+  const r = await fetch(`${TT}/oauth/token/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_key: TIKTOK_KEY.value(), client_secret: TIKTOK_SECRET.value(), code: String(req.query.code), grant_type: 'authorization_code', redirect_uri: VUELTA_TIKTOK }) }).then(x => x.json())
+  await db.doc('privado/tiktok_estado').delete()
+  if (!r.access_token) { console.error('TikTok token', r); res.redirect(`${SITIO}/panel?tiktok=error`); return }
+  await db.doc('privado/tiktok').set({ access_token: r.access_token, refresh_token: r.refresh_token, open_id: r.open_id, scope: r.scope, caduca: Date.now() + (r.expires_in || 86400) * 1000, conectado: FieldValue.serverTimestamp() })
+  res.redirect(`${SITIO}/panel?tiktok=ok`)
+})
+
+export const panelTikTok = onCall({ region: REGION, secrets: [TIKTOK_KEY, TIKTOK_SECRET], timeoutSeconds: 120, memory: '512MiB', maxInstances: 2 }, async req => {
+  soloAdmin(req)
+  const db = getFirestore(), accion = req.data?.accion || 'estado'
+  if (accion === 'conectar') {
+    const state = randomUUID()
+    await db.doc('privado/tiktok_estado').set({ state, creado: Date.now() })
+    return { url: `https://www.tiktok.com/v2/auth/authorize/?${new URLSearchParams({ client_key: TIKTOK_KEY.value(), scope: 'user.info.basic,video.upload,video.publish', response_type: 'code', redirect_uri: VUELTA_TIKTOK, state })}` }
+  }
+  if (accion === 'desconectar') { await db.doc('privado/tiktok').delete(); return { conectado: false } }
+  const tok = await tokenTikTok(db)
+  if (!tok) return { conectado: false }
+  if (accion === 'estado') {
+    const creador = await ttPost('/post/publish/creator_info/query/', tok.access_token).catch(e => ({ error: e.message }))
+    const videos = (await db.collection('videos').orderBy('creado', 'desc').limit(12).get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(v => v.url && v.estado !== 'error')
+      .map(v => ({ id: v.id, url: v.url, caption: String(v.caption || '').slice(0, 2000), serie: v.serie || '', numero: v.numero || null, creado: fecha(v.creado), tiktok: v.tiktok || null }))
+    return { conectado: true, scope: tok.scope || '', creador, videos }
+  }
+  const id = String(req.data?.id || '')
+  if (!/^[\w-]{5,40}$/.test(id)) throw new HttpsError('invalid-argument', 'Vídeo no válido')
+  const ref = db.doc(`videos/${id}`), v = (await ref.get()).data()
+  if (!v?.url) throw new HttpsError('not-found', 'Ese vídeo ya no está disponible (se guardan 7 días)')
+  const bytes = Buffer.from(await (await fetch(v.url)).arrayBuffer())
+  const fuente = { source: 'FILE_UPLOAD', video_size: bytes.length, chunk_size: bytes.length, total_chunk_count: 1 }
+  if (accion === 'borrador') {
+    const d = await ttPost('/post/publish/inbox/video/init/', tok.access_token, { source_info: fuente })
+    await subirATikTok(d.upload_url, bytes)
+    await ref.set({ tiktok: { modo: 'borrador', publish_id: d.publish_id, fecha: FieldValue.serverTimestamp() } }, { merge: true })
+    return { publish_id: d.publish_id, modo: 'borrador' }
+  }
+  if (accion === 'publicar') {
+    const p = req.data || {}
+    const PRIV = ['PUBLIC_TO_EVERYONE', 'MUTUAL_FOLLOW_FRIENDS', 'FOLLOWER_OF_CREATOR', 'SELF_ONLY']
+    if (!PRIV.includes(p.privacidad)) throw new HttpsError('invalid-argument', 'Elige quién puede ver el vídeo')
+    if (p.acepta !== true) throw new HttpsError('invalid-argument', 'Hay que aceptar la confirmación de uso de música de TikTok')
+    const d = await ttPost('/post/publish/video/init/', tok.access_token, {
+      post_info: { title: String(p.titulo || '').slice(0, 2200), privacy_level: p.privacidad, disable_comment: !p.comentarios, disable_duet: !p.duo, disable_stitch: !p.stitch, brand_content_toggle: !!p.contenidoMarca, brand_organic_toggle: !!p.tuMarca, is_aigc: true },
+      source_info: fuente,
+    })
+    await subirATikTok(d.upload_url, bytes)
+    await ref.set({ tiktok: { modo: 'publicado', publish_id: d.publish_id, privacidad: p.privacidad, fecha: FieldValue.serverTimestamp() } }, { merge: true })
+    return { publish_id: d.publish_id, modo: 'publicado' }
+  }
+  if (accion === 'comprobar') {
+    const d = await ttPost('/post/publish/status/fetch/', tok.access_token, { publish_id: String(req.data?.publish_id || '') })
+    return { estado: d.status, motivo: d.fail_reason || '' }
+  }
+  throw new HttpsError('invalid-argument', 'Acción desconocida')
+})
