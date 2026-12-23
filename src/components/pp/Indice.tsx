@@ -39,10 +39,10 @@ const EJEMPLO: TIndice = {
   precioMes: { c: 'cerrajeros/apertura', nombre: 'Abrir una puerta', sector: 'Cerrajeros', precio: 250, med: 85, p25: 75, p75: 150, provincia: 'Barcelona', tono: 'caro' },
 }
 
-const Variacion = ({ v }: { v: number | null }) => v == null
-  ? <span className="rounded-full bg-white/10 px-2.5 py-1 text-[12px] text-white/60">Nuevo</span>
-  : v === 0 ? <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[12px] text-white/70"><Equal className="h-3 w-3" />Igual</span>
-  : <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-semibold', v > 0 ? 'bg-[#E2774A]/20 text-[#ffb18c]' : 'bg-[#4f9a72]/25 text-[#a8e3c1]')}>{v > 0 ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}{String(Math.abs(v)).replace('.', ',')} %</span>
+const Variacion = ({ v, claro }: { v: number | null; claro?: boolean }) => v == null
+  ? <span className={claro ? 'rounded-full bg-[#F1EBE1] px-2.5 py-1 text-[12px] font-medium text-[#6b6455]' : 'rounded-full bg-white/10 px-2.5 py-1 text-[12px] text-white/60'}>Nuevo</span>
+  : v === 0 ? <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px]', claro ? 'bg-[#F1EBE1] text-[#6b6455]' : 'bg-white/10 text-white/70')}><Equal className="h-3 w-3" />Igual</span>
+  : <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-semibold', v > 0 ? (claro ? 'bg-[#FBE3D6] text-[#9b3b14]' : 'bg-[#E2774A]/20 text-[#ffb18c]') : (claro ? 'bg-[#E3F2EA] text-[#1F6B48]' : 'bg-[#4f9a72]/25 text-[#a8e3c1]'))}>{v > 0 ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}{String(Math.abs(v)).replace('.', ',')} %</span>
 
 export function Boletin({ oscuro = false, origen = 'indice' }: { oscuro?: boolean; origen?: string }) {
   const [email, setEmail] = useState(''), [estado, setEstado] = useState<'' | 'enviando' | 'ok' | 'ya' | 'error'>('')
@@ -96,30 +96,29 @@ export function Indice({ id }: { id?: string }) {
   return (
     <main className="text-azul">
       {/* Portada */}
-      <section className="bg-[#131a2e] text-suave">
+      <section className="border-b border-[#EFE7DA] bg-white text-azul">
         <div className="relative mx-auto max-w-6xl overflow-hidden px-5 pb-12 pt-12 sm:pb-16 sm:pt-16">
-          <div aria-hidden className="pointer-events-none absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-melocoton/15 blur-3xl" />
           <div className="relative flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full bg-melocoton/15 px-3.5 py-1.5 text-[13px] font-semibold text-melocoton"><Sparkles className="h-4 w-4" />Índice Precio Pagado</span>
-            {lista.length > 1 && <label className="ml-auto text-[13px] text-white/60">Mes <select value={x.id} onChange={e => ir(`indice/${e.target.value}`)} className="ml-1 h-9 rounded-full bg-white/10 px-3 text-[13.5px] text-white outline-none ring-1 ring-white/15">{lista.map(i => <option key={i.id} value={i.id} className="text-azul">{i.etiqueta}</option>)}</select></label>}
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#FBF1E4] px-3.5 py-1.5 text-[13px] font-semibold text-[#9A4F1C]"><Sparkles className="h-4 w-4" />Índice Precio Pagado</span>
+            {lista.length > 1 && <label className="ml-auto text-[13px] text-[#6b6455]">Mes <select value={x.id} onChange={e => ir(`indice/${e.target.value}`)} className="ml-1 h-9 rounded-full bg-white px-3 text-[13.5px] text-azul outline-none ring-1 ring-[#E8E2D8]">{lista.map(i => <option key={i.id} value={i.id} className="text-azul">{i.etiqueta}</option>)}</select></label>}
           </div>
-          <p className="relative mt-6 text-[15px] text-white/60">{x.etiqueta.charAt(0).toUpperCase() + x.etiqueta.slice(1)}</p>
-          <h1 className="display relative mt-2 max-w-4xl text-[38px] leading-[1.02] sm:text-[64px]">{x.titulo}</h1>
-          <p className="relative mt-5 max-w-2xl text-[17px] leading-relaxed text-white/75 sm:text-[19px]">{x.entradilla}</p>
+          <p className="relative mt-6 text-[15px] text-[#6b6455]">{x.etiqueta.charAt(0).toUpperCase() + x.etiqueta.slice(1)}</p>
+          <h1 className="titular relative mt-2 max-w-4xl text-[40px] sm:text-[68px]">{x.titulo}</h1>
+          <p className="relative mt-5 max-w-2xl text-[17px] leading-relaxed text-[#5B6172] sm:text-[19px]">{x.entradilla}</p>
           <ul className="relative mt-9 grid grid-cols-2 gap-3 lg:grid-cols-4">{([
             ['Precios reales', x.totales.precios, 'en la web, con su fuente'],
             ['Facturas nuevas', x.totales.facturas, `${x.totales.nuevos} precios este mes`],
             ['Comprobaciones', x.totales.consultas, 'presupuestos comparados'],
             ['Trabajos', x.totales.trabajos, 'con precios para comparar'],
           ] as const).map(([t, v, d], i) => (
-            <li key={t} className="animate-[aparece_.5s_ease-out_both] rounded-[22px] bg-white/[.06] p-4 ring-1 ring-white/10 sm:p-5" style={{ animationDelay: `${i * 80}ms` }}>
-              <p className="text-[13px] text-white/60">{t}</p>
-              <p className="mt-2 text-[38px] leading-none text-melocoton sm:text-[46px]" style={LED_FUENTE}>{v.toLocaleString('es-ES')}</p>
-              <p className="mt-2 text-[12.5px] text-white/45">{d}</p>
+            <li key={t} className="animate-[aparece_.5s_ease-out_both] rounded-[22px] bg-[#FBF8F3] p-4 ring-1 ring-[#EFE7DA] sm:p-5" style={{ animationDelay: `${i * 80}ms` }}>
+              <p className="text-[13px] text-[#6b6455]">{t}</p>
+              <p className="mt-2 text-[38px] leading-none text-azul sm:text-[46px]" style={LED_FUENTE}>{v.toLocaleString('es-ES')}</p>
+              <p className="mt-2 text-[12.5px] text-[#8a7f6e]">{d}</p>
             </li>))}</ul>
           <div className="relative mt-6 flex flex-wrap gap-2">
-            <button onClick={compartir} className="pildora h-11 gap-2 bg-melocoton px-5 text-[14.5px] font-semibold text-azul hover:bg-[#f4b98f]">{copiado ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}{copiado ? 'Enlace copiado' : 'Compartir el índice'}</button>
-            <button type="button" onClick={irASuscribirse} className="pildora h-11 gap-2 px-5 text-[14.5px] text-white ring-1 ring-white/25 hover:bg-white/10"><Mail className="h-4 w-4" />Recibirlo cada mes</button>
+            <button onClick={compartir} className="pildora h-11 gap-2 rounded-[12px] bg-azul px-5 text-[14.5px] font-medium text-white hover:bg-noche">{copiado ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}{copiado ? 'Enlace copiado' : 'Compartir el índice'}</button>
+            <button type="button" onClick={irASuscribirse} className="pildora h-11 gap-2 rounded-[12px] px-5 text-[14.5px] text-azul ring-1 ring-[#E1D7C7] hover:bg-[#FBF8F3]"><Mail className="h-4 w-4" />Recibirlo cada mes</button>
           </div>
         </div>
       </section>
@@ -137,18 +136,18 @@ export function Indice({ id }: { id?: string }) {
         </section>
 
         {/* Cesta */}
-        <section aria-labelledby="cesta" className="mt-12 rounded-[32px] bg-[#131a2e] p-5 text-suave sm:p-8">
+        <section aria-labelledby="cesta" className="mt-12 rounded-[32px] bg-white p-5 ring-1 ring-[#EFE7DA] sm:p-8">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <div><h2 id="cesta" className="display text-[30px] sm:text-[38px]">La cesta</h2><p className="mt-1 max-w-xl text-[15px] text-white/65">Un trabajo de cada sector: lo normal que se paga (la mitad de la gente paga entre las dos cifras) y cómo ha cambiado desde el mes anterior.</p></div>
+            <div><h2 id="cesta" className="titular text-[30px] sm:text-[40px]">La cesta</h2><p className="mt-2 max-w-xl text-[15px] text-[#5B6172]">Un trabajo de cada sector: lo normal que se paga (la mitad de la gente paga entre las dos cifras) y cómo ha cambiado desde el mes anterior.</p></div>
           </div>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{x.cesta.map((r, i) => {
             const I = ICONOS_SECTOR[r.c.split('/')[0]]
             return (
-              <li key={r.c}><a href={url(r.c)} className="group block h-full animate-[aparece_.5s_ease-out_both] rounded-[22px] bg-white/[.05] p-5 ring-1 ring-white/10 transition hover:bg-white/[.09]" style={{ animationDelay: `${i * 50}ms` }}>
-                <div className="flex items-center justify-between gap-2"><span className="inline-flex min-w-0 items-center gap-1.5 text-[12.5px] text-white/55">{I && <I className="h-3.5 w-3.5 shrink-0" />}<span className="truncate">{r.sector}</span></span><Variacion v={r.variacion} /></div>
+              <li key={r.c}><a href={url(r.c)} className="group block h-full animate-[aparece_.5s_ease-out_both] rounded-[22px] bg-[#FBF8F3] p-5 ring-1 ring-[#EFE7DA] transition hover:bg-white hover:shadow-[0_16px_32px_-24px_rgba(31,42,72,.35)]" style={{ animationDelay: `${i * 50}ms` }}>
+                <div className="flex items-center justify-between gap-2"><span className="inline-flex min-w-0 items-center gap-1.5 text-[12.5px] text-[#8a7f6e]">{I && <I className="h-3.5 w-3.5 shrink-0" />}<span className="truncate">{r.sector}</span></span><Variacion v={r.variacion} claro /></div>
                 <p className="mt-2 text-[17px] font-semibold leading-snug">{r.nombre}</p>
-                <p className="mt-3 text-[40px] leading-none text-melocoton" style={LED_FUENTE}>{eur(r.med)}</p>
-                <p className="mt-3 text-[13px] text-white/55">Entre {eur(r.p25)} y {eur(r.p75)} · {r.n} precios</p>
+                <p className="mt-3 text-[40px] leading-none text-azul" style={LED_FUENTE}>{eur(r.med)}</p>
+                <p className="mt-3 text-[13px] text-[#6b6455]">Entre {eur(r.p25)} y {eur(r.p75)} · {r.n} precios</p>
               </a></li>)
           })}</ul>
         </section>
