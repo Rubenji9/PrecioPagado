@@ -9,6 +9,7 @@ import { ir, url } from '@/lib/ruta'
 import { medir } from '@/lib/medir'
 import { cn } from '@/lib/utils'
 
+const irASuscribirse = () => document.getElementById('suscribirse')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 const local = typeof location !== 'undefined' && /^(localhost|127\.)/.test(location.hostname)
 // Datos de ejemplo para ver el diseño en local (en la web real se leen de Firestore)
 const EJEMPLO: TIndice = {
@@ -118,7 +119,7 @@ export function Indice({ id }: { id?: string }) {
             </li>))}</ul>
           <div className="relative mt-6 flex flex-wrap gap-2">
             <button onClick={compartir} className="pildora h-11 gap-2 bg-melocoton px-5 text-[14.5px] font-semibold text-azul hover:bg-[#f4b98f]">{copiado ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}{copiado ? 'Enlace copiado' : 'Compartir el índice'}</button>
-            <a href="#suscribirse" className="pildora h-11 gap-2 px-5 text-[14.5px] text-white ring-1 ring-white/25 hover:bg-white/10"><Mail className="h-4 w-4" />Recibirlo cada mes</a>
+            <button type="button" onClick={irASuscribirse} className="pildora h-11 gap-2 px-5 text-[14.5px] text-white ring-1 ring-white/25 hover:bg-white/10"><Mail className="h-4 w-4" />Recibirlo cada mes</button>
           </div>
         </div>
       </section>
@@ -225,7 +226,7 @@ export function AvanceIndice() {
             <p className="mt-3 max-w-xl text-[15.5px] leading-relaxed text-white/70">{x ? x.entradilla : 'El día 1 de cada mes publicamos lo que de verdad cuesta lo que más se busca, qué sube, qué baja y el precio más llamativo, con facturas reales.'}</p>
             <div className="mt-6 flex flex-wrap gap-2">
               <a href={url(x ? `indice/${x.id}` : 'indice')} className="pildora h-12 gap-2 bg-melocoton px-6 text-[15px] font-semibold text-azul hover:bg-[#f4b98f]">{x ? 'Ver el índice' : 'Saber más'}<ArrowRight className="h-4 w-4" /></a>
-              <a href={`${url('indice')}#suscribirse`} className="pildora h-12 gap-2 px-6 text-[15px] text-white ring-1 ring-white/25 hover:bg-white/10"><Mail className="h-4 w-4" />Recibirlo cada mes</a>
+              <button type="button" onClick={() => { ir('indice'); setTimeout(irASuscribirse, 700) }} className="pildora h-12 gap-2 px-6 text-[15px] text-white ring-1 ring-white/25 hover:bg-white/10"><Mail className="h-4 w-4" />Recibirlo cada mes</button>
             </div>
           </div>
           {x && x.cesta.length > 0 && <ul className="grid gap-2.5">{x.cesta.slice(0, 3).map(r => (

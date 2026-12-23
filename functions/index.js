@@ -156,7 +156,7 @@ async function gastoIA(db) {
   if (n > TOPE_IA_DIARIO) throw new HttpsError('resource-exhausted', 'Hoy hemos llegado al límite de lecturas automáticas. Prueba mañana o rellénalo a mano.')
 }
 async function avisarGasto(db, ref, n) {
-  const a = ADMINS.value().split(',').map(x => x.trim()).filter(Boolean)[0] || 'rubenaradillamacias@gmail.com'
+  const a = ADMINS.value().split(',').map(x => x.trim()).filter(Boolean)[0]
   if (!a) return
   await enviarEmail(CORREO.value(), a, 'Precio Pagado: la IA va por el 80 % del tope de hoy', plantillaEmail({
     titulo: 'La IA va por el 80 % del tope diario',
@@ -595,15 +595,15 @@ export const seguirFactura = onCall({ region: REGION, secrets: [CORREO], maxInst
   const h = huellaEmail(email)
   const ya = await db.collection('seguimientos').where('envio', '==', id).where('h', '==', h).limit(1).get()
   const ref = ya.empty ? db.collection('seguimientos').doc() : ya.docs[0].ref
-  const publicada = e.data().estado === 'publicado'
+  const publicada = e.data().estado === 'publicado', enRevision = e.data().estado === 'revision'
   // Si ya está publicada no hace falta guardar el email: solo la huella
   await ref.set({ envio: id, h, ...(publicada ? { email: FieldValue.delete() } : { email }), avisado: publicada, creado: FieldValue.serverTimestamp() }, { merge: true })
   await enviarEmail(CORREO.value(), email, 'Tu factura en Precio Pagado', plantillaEmail({
     titulo: publicada ? 'Tu factura ya está publicada' : 'Te avisaremos cuando se publique',
-    previo: publicada ? 'Tus precios ya ayudan a otros' : 'Hay algo que queremos mirar antes de publicarla',
-    bloque: bloquePasos([{ t: 'Recibida', d: 'Hemos leído tu factura y quitado tus datos.' }, { t: 'Revisión', d: 'Algo no cuadraba del todo y la miramos a mano. Uno o dos días.' }, { t: 'Publicada', d: 'Tus precios salen en la web, sin tu nombre ni el del negocio.' }, { t: 'Ayudando a otros', d: 'Verás cuánta gente compara con tus precios.' }], publicada ? 3 : 1),
+    previo: publicada ? 'Tus precios ya ayudan a otros' : enRevision ? 'Hay algo que queremos mirar antes de publicarla' : 'En unos minutos estará publicada',
+    bloque: bloquePasos([{ t: 'Recibida', d: 'Hemos leído tu factura y quitado tus datos.' }, { t: 'Revisión', d: enRevision ? 'Algo no cuadraba del todo y la miramos a mano. Uno o dos días.' : 'Comprobamos que todo cuadra. Suele tardar unos minutos.' }, { t: 'Publicada', d: 'Tus precios salen en la web, sin tu nombre ni el del negocio.' }, { t: 'Ayudando a otros', d: 'Verás cuánta gente compara con tus precios.' }], publicada ? 3 : 1),
     motivo: publicada ? 'Lo pediste desde Precio Pagado.' : 'Te escribiremos una vez más, cuando se publique.',
-    texto: `Guarda este email: el botón te lleva a tu factura desde cualquier móvil u ordenador, para ver cuánta gente ha usado tus precios. ${publicada ? '' : 'Hay algo que no cuadraba del todo y la estamos revisando a mano, como todas; cuando se publique te escribimos una vez más. '}Si algún día cambias de móvil, en la web puedes pedir que te mandemos los enlaces a todas tus facturas.`,
+    texto: `Guarda este email: el botón te lleva a tu factura desde cualquier móvil u ordenador, para ver cuánta gente ha usado tus precios. ${publicada ? '' : enRevision ? 'Hay algo que no cuadraba del todo y la estamos revisando a mano; cuando se publique te escribimos una vez más. ' : 'Cuando se publique te escribimos una vez más. '}Si algún día cambias de móvil, en la web puedes pedir que te mandemos los enlaces a todas tus facturas.`,
     boton: 'Ver mi factura', enlace: `${SITIO}/mi-factura/${id}`, baja: `${SITIO}/baja/${ref.id}`,
   }))
   return { ok: true }
@@ -681,8 +681,8 @@ export const avisarPublicada = onDocumentUpdated({ document: 'envios/{id}', regi
 const ADMINS = defineString('ADMIN_EMAILS', { description: 'Emails de Google que pueden entrar al panel, separados por comas' })
 function soloAdmin(req) {
   const t = req.auth?.token
-  // El email del titular va fijo en el código: así el panel no se pierde si el deploy no lee ADMIN_EMAILS
-  const lista = ['rubenaradillamacias@gmail.com', ...ADMINS.value().split(',')].map(x => x.trim().toLowerCase()).filter(Boolean)
+  // Los emails con acceso vienen de ADMIN_EMAILS (functions/.env.preciopagado-bc090, que va en el repositorio)
+  const lista = ADMINS.value().split(',').map(x => x.trim().toLowerCase()).filter(Boolean)
   if (!t?.email) throw new HttpsError('unauthenticated', 'No hay sesión: vuelve a entrar con Google')
   if (!lista.includes(t.email.toLowerCase())) throw new HttpsError('permission-denied', `La cuenta ${t.email} no tiene acceso al panel`)
 }
@@ -930,6 +930,9 @@ const PERFIL = {
 }
 const cachePerfil = new Map()
 export const entenderPerfil = onCall({ region: REGION, secrets: [CLAVE, CORREO], maxInstances: 5, timeoutSeconds: 25 }, async req => {
+  // Seguros está aparcado (sale en «Lo que viene»): no se gasta IA en algo que la web no enseña
+  throw new HttpsError('failed-precondition', 'El asesor de seguros aún no está disponible')
+  // eslint-disable-next-line no-unreachable
   const texto = String(req.data?.texto || '').replace(/\s+/g, ' ').trim().slice(0, 600)
   if (texto.length < 8) throw new HttpsError('invalid-argument', 'Texto vacío')
   if (cachePerfil.has(texto)) return cachePerfil.get(texto)
@@ -1001,6 +1004,9 @@ async function extraerComisiones(claude, tipo, datos) {
   }
 }
 export const leerComisiones = onCall({ region: REGION, secrets: [CLAVE, CORREO], maxInstances: 5, timeoutSeconds: 60, memory: '512MiB' }, async req => {
+  // El banco está aparcado (sale en «Lo que viene»): no se gasta IA en algo que la web no enseña
+  throw new HttpsError('failed-precondition', 'El análisis del banco aún no está disponible')
+  // eslint-disable-next-line no-unreachable
   const tipo = String(req.data?.tipo || ''), datos = String(req.data?.datos || '')
   if (!TIPOS[tipo]) throw new HttpsError('invalid-argument', 'Formato no compatible')
   if (datos.length < 200 || datos.length > 8.4e6 || !/^[A-Za-z0-9+/=]+$/.test(datos.slice(0, 2000))) throw new HttpsError('invalid-argument', 'Archivo no válido')
@@ -1289,7 +1295,7 @@ export const publicarVideo = onRequest({ region: REGION, secrets: [VIDEOS, INSTA
 
 // Cada vídeo llega por email a quien administra: enlace para descargarlo y el texto listo para copiar (YouTube, TikTok…)
 async function avisarVideo(id, caption, url, permalink) {
-  const a = ADMINS.value().split(',').map(x => x.trim()).filter(Boolean)[0] || 'rubenaradillamacias@gmail.com'
+  const a = ADMINS.value().split(',').map(x => x.trim()).filter(Boolean)[0]
   if (!a) return
   const texto = escapar(caption).replace(/\n/g, '<br>')
   await enviarEmail(CORREO.value(), a, `Reel del ${id.slice(8, 10)}/${id.slice(5, 7)} listo`, plantillaEmail({
@@ -1425,7 +1431,7 @@ async function ejecutarAgente(db, origen = 'programado') {
 
 async function resumenAgente(reg) {
   if (!reg || reg.pausa || (!reg.revisadas && !reg.marcadas)) return
-  const a = ADMINS.value().split(',').map(x => x.trim()).filter(Boolean)[0] || 'rubenaradillamacias@gmail.com'
+  const a = ADMINS.value().split(',').map(x => x.trim()).filter(Boolean)[0]
   if (!a) return
   const etiqueta = { aprobar: 'Publicar', rechazar: 'Rechazar', dudar: 'Dudas', retirada: 'Retirada', marcada: 'Para mirar' }
   const filas = reg.detalle.slice(0, 30).map(x => `<tr><td style="padding:8px 0;border-bottom:1px solid #EADBC5;font-size:14px"><b>${etiqueta[x.decision] || x.decision}</b>${x.aplicado ? ' ✓ hecho' : ''}${x.confianza != null ? ` · ${Math.round(x.confianza * 100)} %` : ''}<br><span style="color:#6b6455">${escapar(x.motivo || '')}</span></td></tr>`).join('')

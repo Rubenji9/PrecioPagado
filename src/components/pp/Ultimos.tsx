@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 const fecha = (fe: string) => { const [a, m] = fe.split('-'); return m ? `${MESES[+m - 1]} ${a}` : a }
-const lugar = (l: string) => l && !['No consta', 'España'].includes(l) ? l.split(/[,(]/)[0].trim() : ''
+export const lugar = (l: string) => l && !['No consta', 'España'].includes(l) ? l.split(/[,(]/)[0].trim() : ''
 
 // Qué es cada precio, dicho para cualquiera
 function clase(x: Punto): { t: string; c: string } | null {
@@ -22,9 +22,9 @@ function clase(x: Punto): { t: string; c: string } | null {
   return null // guías, estudios y seguros no entran: no son lo que alguien paga
 }
 
-type Fila = Punto & { clase: { t: string; c: string }; habitual: number | null }
+export type Fila = Punto & { clase: { t: string; c: string }; habitual: number | null }
 
-function ultimos(cuantos = 6): { filas: Fila[]; nuevos: number; sectores: number } {
+export function ultimos(cuantos = 6): { filas: Fila[]; nuevos: number; sectores: number } {
   const hab = new Map<string, number | null>()
   const habitual = (x: Punto) => {
     const id = `${x.sector}/${x.k}`

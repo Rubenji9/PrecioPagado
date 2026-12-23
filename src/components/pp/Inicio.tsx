@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, Check, FileUp, Search, ShieldCheck, Mail } from 'lucide-react'
 import { AvanceIndice } from './Indice'
+import { HeroVivo } from './HeroVivo'
 import { pendienteSeguros, ASESOR_ACTIVO } from '@/lib/asesorSeguros'
 import { BANCO_ACTIVO } from '@/lib/banco'
 import { AvanceLoQueViene } from './LoQueViene'
@@ -142,8 +143,9 @@ export function Inicio() {
     <main className="text-azul">
       {/* El producto, arriba del todo */}
       <section className="relative overflow-hidden px-4 pb-12 pt-8 sm:px-8 sm:pb-20 sm:pt-16" style={{ background: 'radial-gradient(600px 460px at 100% 0%, rgba(240,169,121,.32), transparent 70%), radial-gradient(520px 420px at 0% 100%, rgba(110,158,131,.18), transparent 70%), #1F2A48' }}>
-        <div className="mx-auto max-w-[1040px]">
-          <h1 className="display max-w-3xl animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_both] text-[38px] text-[#F6F0E6] sm:text-[64px]">¿Te están cobrando de más?</h1>
+        <div className="relative mx-auto max-w-[1040px]">
+          <HeroVivo />
+          <h1 className="display max-w-3xl xl:max-w-[640px] animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_both] text-[38px] text-[#F6F0E6] sm:text-[64px]">¿Te están cobrando de más?</h1>
           <p className="mt-4 max-w-xl animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_.12s_both] text-[17px] leading-relaxed text-white/75 sm:text-[19px]">Compara tu presupuesto con lo que ha pagado la gente de verdad.<span className="hidden sm:inline"> Y cuando pagues, sube tu factura para que el siguiente no pague de más.</span></p>
 
           <div role="tablist" aria-label="Qué quieres hacer" className="mt-8 flex animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_.24s_both] gap-1 rounded-full bg-white/10 p-1 sm:inline-flex">
