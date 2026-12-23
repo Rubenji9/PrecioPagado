@@ -39,7 +39,7 @@ const EJEMPLO: Record<string, unknown> = {
     ideas: { luz: 534, seguros: 412, reclamar: 341, banco: 287, sectores: 263, movil: 198, comunidad: 156, sello: 122 },
     sugerencias: [{ texto: 'Lo que cobra un fisio a domicilio', fecha: new Date().toISOString() }, { texto: 'Precios de ortodoncia invisible', fecha: new Date(Date.now() - 2 * 864e5).toISOString() }] },
   panelDecidir: { estado: 'publicado' },
-  panelVideos: { totales: { youtube: { vistas: 1898, megusta: 46, n: 4 }, instagram: { vistas: 812, megusta: 23, n: 3 } }, canal: { vistas: 2310, suscriptores: 18, videos: 7 }, avisos: ['Para ver las visualizaciones de Instagram, añade el permiso instagram_manage_insights al token'], videos: [
+  panelVideos: { rendimiento: { extremos: 1.4, comparar: 0.8 }, totales: { youtube: { vistas: 1898, megusta: 46, n: 4 }, instagram: { vistas: 812, megusta: 23, n: 3 } }, canal: { vistas: 2310, suscriptores: 18, videos: 7 }, avisos: ['Para ver las visualizaciones de Instagram, añade el permiso instagram_manage_insights al token'], videos: [
     { id: '2026-12-23-0', tipo: 'extremos', clave: 'talleres/embrague', estado: 'publicado', caption: 'Lo que de verdad cuesta cambiar el embrague 👇', creado: new Date().toISOString(), error: '', instagram: { url: 'https://instagram.com', megusta: 14, comentarios: 2, vistas: 812, alcance: 640 }, youtube: { url: 'https://youtube.com', vistas: 1260, megusta: 31, comentarios: 4 } },
     { id: '2026-12-22-1', tipo: 'comparar', clave: 'dentistas/empaste', estado: 'publicado', caption: '¿Empaste a 40 € o a 120 €? Depende de dónde vivas', creado: new Date(Date.now() - 864e5).toISOString(), error: '', instagram: { url: 'https://instagram.com', megusta: 9, comentarios: 0, vistas: null, alcance: null }, youtube: { url: 'https://youtube.com', vistas: 540, megusta: 12, comentarios: 1 } },
     { id: 'youtube-abc', tipo: 'suelto', clave: '', estado: 'suelto', caption: 'Primer vídeo de prueba #Shorts', creado: new Date(Date.now() - 2 * 864e5).toISOString(), error: '', instagram: null, youtube: { url: 'https://youtube.com', vistas: 37, megusta: 2, comentarios: 0 } },
@@ -401,42 +401,110 @@ type Red = { url: string; vistas?: number | null; megusta?: number | null; comen
 type Tot = { vistas: number; megusta: number; n: number }
 type Video = { id: string; tipo: string; clave: string; estado: string; caption: string; creado: string | null; error: string; instagram: Red | null; youtube: Red | null }
 const num = (v?: number | null) => v == null ? '—' : v.toLocaleString('es-ES')
+const TIPOS_VIDEO: Record<string, string> = { hoy: 'Factura de hoy', rango: 'Rango de precios', extremos: 'Del más barato al más caro', comparar: 'Comparación', temporada: 'De temporada', funcion: 'Función de la web', suelto: 'Pruebas o a mano' }
+const nombreTipo = (t: string) => TIPOS_VIDEO[t] || t
+type Plataforma = 'todas' | 'youtube' | 'instagram'
 function VideosVista() {
-  const [d, setD] = useState<{ avisos: string[]; canal?: { vistas: number; suscriptores: number; videos: number } | null; totales?: { youtube: Tot; instagram: Tot }; videos: Video[] } | null>(null), [error, setError] = useState('')
-  const cargar = useCallback(() => { setError(''); setD(null); fn<object, { avisos: string[]; canal?: { vistas: number; suscriptores: number; videos: number } | null; totales?: { youtube: Tot; instagram: Tot }; videos: Video[] }>('panelVideos')({}).then(setD).catch(e => setError(errorTexto(e))) }, [])
+  type Datos = { avisos: string[]; canal?: { vistas: number; suscriptores: number; videos: number } | null; rendimiento?: Record<string, number>; totales?: { youtube: Tot; instagram: Tot }; videos: Video[] }
+  const [d, setD] = useState<Datos | null>(null), [error, setError] = useState('')
+  const [red, setRed] = useState<Plataforma>('todas'), [tipo, setTipo] = useState('todos'), [dias, setDias] = useState(30), [orden, setOrden] = useState<'recientes' | 'vistas'>('recientes')
+  const cargar = useCallback(() => { setError(''); setD(null); fn<object, Datos>('panelVideos')({}).then(setD).catch(e => setError(errorTexto(e))) }, [])
   useEffect(cargar, [cargar])
-  const suma = (r: 'youtube' | 'instagram', k: 'vistas' | 'megusta') => d?.totales?.[r]?.[k] ?? d?.videos.reduce((a, v) => a + (v[r]?.[k] ?? 0), 0) ?? 0
+  const redes = (v: Video) => (red === 'todas' ? [v.youtube, v.instagram] : [v[red]]).filter((r): r is Red => !!r)
+  const vistasDe = (v: Video) => redes(v).reduce((a, r) => a + (r.vistas ?? 0), 0)
+  const lista = useMemo(() => {
+    if (!d) return []
+    const desde = dias ? Date.now() - dias * 864e5 : 0
+    return d.videos
+      .filter(v => (tipo === 'todos' || v.tipo === tipo) && (!v.creado || Date.parse(v.creado) >= desde) && (red === 'todas' || v[red] || v.estado === 'error'))
+      .sort((a, b) => orden === 'vistas' ? vistasDe(b) - vistasDe(a) : Date.parse(b.creado || '0') - Date.parse(a.creado || '0'))
+  }, [d, red, tipo, dias, orden]) // eslint-disable-line react-hooks/exhaustive-deps
+  const publicados = lista.filter(v => redes(v).length)
+  const vistas = publicados.reduce((a, v) => a + vistasDe(v), 0)
+  const megusta = publicados.reduce((a, v) => a + redes(v).reduce((x, r) => x + (r.megusta ?? 0), 0), 0)
+  const coment = publicados.reduce((a, v) => a + redes(v).reduce((x, r) => x + (r.comentarios ?? 0), 0), 0)
+  // Vistas por día, separadas por red
+  const nDias = Math.min(dias || 30, 30)
+  const porDia = Array.from({ length: nDias }, (_, k) => { const f = new Date(Date.now() - (nDias - 1 - k) * 864e5); return { f, yt: 0, ig: 0 } })
+  for (const v of publicados) {
+    if (!v.creado) continue
+    const k = nDias - 1 - Math.floor((new Date().setHours(23, 59, 59) - Date.parse(v.creado)) / 864e5)
+    if (k < 0 || k >= nDias) continue
+    if (red !== 'instagram') porDia[k].yt += v.youtube?.vistas ?? 0
+    if (red !== 'youtube') porDia[k].ig += v.instagram?.vistas ?? 0
+  }
+  const maxDia = Math.max(1, ...porDia.map(x => x.yt + x.ig))
+  // Media de vistas por tipo de vídeo
+  const grupos = new Map<string, number[]>()
+  for (const v of publicados) grupos.set(v.tipo, [...(grupos.get(v.tipo) ?? []), vistasDe(v)])
+  const porTipo = [...grupos].map(([t, xs]) => ({ t, n: xs.length, media: Math.round(xs.reduce((a, x) => a + x, 0) / xs.length) })).sort((a, b) => b.media - a.media)
+  const maxTipo = Math.max(1, ...porTipo.map(x => x.media))
+  const mejor = porTipo.filter(x => x.t !== 'suelto' && x.n >= 2)[0]
+  const tiposHay = d ? [...new Set(d.videos.map(v => v.tipo))] : []
+  const pastilla = (activo: boolean) => cn('h-9 rounded-full px-3.5 text-[13.5px] font-medium', activo ? 'bg-azul text-white' : 'bg-white ring-1 ring-[#eadfce] hover:ring-azul/30')
+  const selector = 'h-9 rounded-full bg-white px-3 text-[13.5px] ring-1 ring-[#eadfce] outline-none focus:ring-2 focus:ring-melocoton'
   return (
     <section>
       <div className="flex items-end justify-between gap-4">
-        <div><h1 className="display text-[34px]">Vídeos</h1><p className="mt-1 text-[15px] text-[#6b6455]">Los Shorts y Reels que se publican solos cada día, con sus visualizaciones.</p></div>
+        <div><h1 className="display text-[34px]">Vídeos</h1><p className="mt-1 text-[15px] text-[#6b6455]">Lo publicado en YouTube e Instagram y qué funciona mejor.</p></div>
         <button onClick={cargar} className="pildora h-10 gap-2 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-white"><RefreshCw className="h-4 w-4" />Actualizar</button>
       </div>
       {error && <p role="alert" className="mt-6 rounded-[14px] bg-[#E2774A]/10 px-4 py-3 text-[14.5px] text-[#9b3b14]">{error}</p>}
       {!d && !error && <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map(i => <div key={i} className="h-28 animate-pulse rounded-[20px] bg-white/70" />)}</div>}
       {d && <>
-        <ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">{([
-          d.canal ? ['Canal de YouTube', d.canal.vistas, `vistas en total · ${d.canal.suscriptores.toLocaleString('es-ES')} suscriptores · ${d.canal.videos} vídeos`] : ['Vistas en YouTube', suma('youtube', 'vistas'), `${suma('youtube', 'megusta').toLocaleString('es-ES')} me gusta`],
-          ['Vistas en Instagram', suma('instagram', 'vistas'), `${suma('instagram', 'megusta').toLocaleString('es-ES')} me gusta en ${d.totales?.instagram.n ?? 0} reels`],
-          ['Vídeos publicados', d.videos.filter(v => v.youtube || v.instagram).length, d.totales ? `${d.totales.youtube.n} en YouTube · ${d.totales.instagram.n} en Instagram` : 'publicados'],
-          ['Con error', d.videos.filter(v => v.estado === 'error').length, 'no llegaron a publicarse'],
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          <div role="group" aria-label="Plataforma" className="flex gap-1.5">{([['todas', 'Todas'], ['youtube', 'YouTube'], ['instagram', 'Instagram']] as const).map(([k, t]) => <button key={k} aria-pressed={red === k} onClick={() => setRed(k)} className={pastilla(red === k)}>{t}</button>)}</div>
+          <select aria-label="Tipo de vídeo" value={tipo} onChange={e => setTipo(e.target.value)} className={selector}><option value="todos">Todos los tipos</option>{tiposHay.map(t => <option key={t} value={t}>{nombreTipo(t)}</option>)}</select>
+          <select aria-label="Periodo" value={dias} onChange={e => setDias(+e.target.value)} className={selector}><option value={7}>Últimos 7 días</option><option value={30}>Últimos 30 días</option><option value={0}>Desde el principio</option></select>
+          <select aria-label="Orden" value={orden} onChange={e => setOrden(e.target.value as 'recientes' | 'vistas')} className={selector}><option value="recientes">Más recientes</option><option value="vistas">Más vistos</option></select>
+        </div>
+        <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">{([
+          ['Vistas', vistas, red === 'instagram' ? 'en Instagram' : red === 'youtube' ? 'en YouTube' : 'YouTube + Instagram'],
+          ['Media por vídeo', publicados.length ? Math.round(vistas / publicados.length) : 0, `${publicados.length} ${publicados.length === 1 ? 'vídeo publicado' : 'vídeos publicados'}`],
+          ['Interacción', vistas ? Math.round((megusta + coment) / vistas * 1000) / 10 : 0, `% · ${megusta} me gusta · ${coment} comentarios`],
+          ['Suscriptores', d.canal?.suscriptores ?? 0, `en YouTube · ${lista.filter(v => v.estado === 'error').length} con error`],
         ] as const).map(([t, v, x]) => (
           <li key={t} className="rounded-[20px] bg-[#131a2e] p-4 text-suave sm:p-5">
             <p className="text-[13px] text-white/60">{t}</p>
             <p className="mt-2 text-[40px] leading-none text-melocoton" style={LED_FUENTE}>{v.toLocaleString('es-ES')}</p>
             <p className="mt-2 text-[12.5px] text-white/50">{x}</p>
           </li>))}</ul>
+        {mejor && <p className="mt-3 rounded-[14px] bg-[#e6f0e8] px-4 py-3 text-[14.5px] text-[#2f5d43]"><b>Lo que mejor funciona:</b> {nombreTipo(mejor.t).toLowerCase()}, con {mejor.media.toLocaleString('es-ES')} vistas de media en {mejor.n} vídeos.{d.rendimiento?.[mejor.t] ? ` El sistema ya le da ${d.rendimiento[mejor.t] >= 1 ? 'más' : 'menos'} peso al elegir tema.` : ' El sistema empieza a ajustar los temas a partir de 6 vídeos medidos.'}</p>}
         {d.avisos.map(a => <p key={a} className="mt-3 rounded-[14px] bg-[#fbf3e6] px-4 py-3 text-[14px]"><TriangleAlert className="mr-2 inline h-4 w-4 text-[#c0702f]" />{a}</p>)}
-        {d.videos.length === 0 && <p className="mt-6 rounded-[22px] bg-white p-8 text-center text-[15px] text-[#6b6455]">Aún no se ha publicado ningún vídeo.</p>}
-        <ul className="mt-6 space-y-3">{d.videos.map(v => (
+        <div className="mt-4 grid gap-3 lg:grid-cols-2">
+          <div className="rounded-[20px] bg-white p-5 ring-1 ring-[#eadfce]">
+            <div className="flex items-center justify-between gap-2"><h2 className="text-[15px] font-semibold">Vistas según el día de publicación</h2>
+              <p className="flex gap-3 text-[12.5px] text-[#6b6455]">{red !== 'instagram' && <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-azul" />YouTube</span>}{red !== 'youtube' && <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-melocoton" />Instagram</span>}</p></div>
+            <div className="mt-4 flex h-40 items-end gap-[3px]" role="img" aria-label="Vistas por día de publicación">{porDia.map((x, k) => (
+              <div key={k} className="flex h-full flex-1 flex-col justify-end" title={`${x.f.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}: ${x.yt + x.ig} vistas`}>
+                {x.ig > 0 && <div className="rounded-t-[3px] bg-melocoton" style={{ height: `${x.ig / maxDia * 100}%` }} />}
+                {x.yt > 0 && <div className={cn('bg-azul', !x.ig && 'rounded-t-[3px]')} style={{ height: `${x.yt / maxDia * 100}%` }} />}
+                {!x.yt && !x.ig && <div className="h-[2px] bg-[#eadfce]" />}
+              </div>))}</div>
+            <div className="mt-2 flex justify-between text-[12px] text-[#8a7f6e]"><span>{porDia[0].f.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</span><span>hoy</span></div>
+          </div>
+          <div className="rounded-[20px] bg-white p-5 ring-1 ring-[#eadfce]">
+            <h2 className="text-[15px] font-semibold">Media de vistas por tipo de vídeo</h2>
+            {porTipo.length === 0 ? <p className="mt-4 text-[14px] text-[#6b6455]">Sin vídeos en este filtro.</p> : <ul className="mt-4 space-y-3">{porTipo.map(x => (
+              <li key={x.t}>
+                <div className="flex justify-between gap-2 text-[13.5px]"><span>{nombreTipo(x.t)} <span className="text-[#8a7f6e]">· {x.n} {x.n === 1 ? 'vídeo' : 'vídeos'}{d.rendimiento?.[x.t] ? ` · peso ×${d.rendimiento[x.t].toFixed(1).replace('.', ',')}` : ''}</span></span><b className="tabular-nums">{x.media.toLocaleString('es-ES')}</b></div>
+                <div className="mt-1 h-2.5 rounded-full bg-suave"><div className="h-full rounded-full bg-azul" style={{ width: `${Math.max(2, x.media / maxTipo * 100)}%` }} /></div>
+              </li>))}</ul>}
+          </div>
+        </div>
+        {lista.length === 0 && <p className="mt-6 rounded-[22px] bg-white p-8 text-center text-[15px] text-[#6b6455]">No hay vídeos con estos filtros.</p>}
+        <ul className="mt-6 space-y-3">{lista.map(v => (
           <li key={v.id} className="rounded-[20px] bg-white p-4 ring-1 ring-[#eadfce] sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="min-w-0"><p className="text-[13px] text-[#8a7f6e]">{v.creado ? new Date(v.creado).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' }) : v.id}{v.estado === 'suelto' ? ' · subido a mano o en una prueba' : ` · ${v.tipo} · ${v.clave}`}</p>
+              <div className="min-w-0"><p className="text-[13px] text-[#8a7f6e]">{v.creado ? new Date(v.creado).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' }) : v.id} · {nombreTipo(v.tipo)}{v.clave ? ` · ${v.clave.replace(/^[a-z]+:/, '').replace(/:.*$/, '')}` : ''}</p>
                 <p className="mt-1 text-[16px] font-semibold">{v.caption || 'Sin texto'}</p></div>
-              <span className={cn('rounded-full px-3 py-1 text-[12.5px] font-semibold', v.estado === 'error' ? 'bg-[#E2774A]/15 text-[#9b3b14]' : v.estado === 'publicado' ? 'bg-[#e6f0e8] text-[#2f5d43]' : v.estado === 'suelto' ? 'bg-[#efe9f7] text-[#4b3f75]' : 'bg-[#efe5d4]')}>{({ error: 'Error', publicado: 'Publicado', guion: 'Preparándose', subido: 'Subido, sin Instagram', listo: 'Listo, sin Instagram', suelto: v.youtube ? 'Solo en YouTube' : 'Solo en Instagram' } as Record<string, string>)[v.estado] || v.estado}</span>
+              <div className="flex items-center gap-2">
+                {redes(v).length > 0 && <span className="text-[13.5px] font-semibold tabular-nums"><Play className="mr-1 inline h-3.5 w-3.5" />{vistasDe(v).toLocaleString('es-ES')}</span>}
+                <span className={cn('rounded-full px-3 py-1 text-[12.5px] font-semibold', v.estado === 'error' ? 'bg-[#E2774A]/15 text-[#9b3b14]' : v.estado === 'publicado' ? 'bg-[#e6f0e8] text-[#2f5d43]' : v.estado === 'suelto' ? 'bg-[#efe9f7] text-[#4b3f75]' : 'bg-[#efe5d4]')}>{({ error: 'Error', publicado: 'Publicado', guion: 'Preparándose', subido: 'Subido, sin Instagram', listo: 'Listo, sin Instagram', suelto: v.youtube ? 'Solo en YouTube' : 'Solo en Instagram' } as Record<string, string>)[v.estado] || v.estado}</span>
+              </div>
             </div>
             {v.error && <p className="mt-2 text-[13.5px] text-[#9b3b14]">{v.error}</p>}
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">{([['YouTube', v.youtube], ['Instagram', v.instagram]] as const).map(([n, r]) => (
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">{([['YouTube', v.youtube, 'youtube'], ['Instagram', v.instagram, 'instagram']] as const).filter(([, , k]) => red === 'todas' || red === k).map(([n, r]) => (
               <div key={n} className="flex items-center justify-between gap-3 rounded-[14px] bg-suave px-3.5 py-2.5 text-[14px]">
                 <span className="font-semibold">{n}</span>
                 {r ? <span className="flex items-center gap-3 tabular-nums"><span title="Visualizaciones"><Play className="mr-1 inline h-3.5 w-3.5" />{num(r.vistas)}</span><span title="Me gusta">♥ {num(r.megusta)}</span><span title="Comentarios">💬 {num(r.comentarios)}</span>{r.url && <a href={r.url} target="_blank" rel="noreferrer" aria-label={`Abrir en ${n}`} className="hover:text-[#c0702f]"><ExternalLink className="h-4 w-4" /></a>}</span> : <span className="text-[#9a9283]">No subido</span>}

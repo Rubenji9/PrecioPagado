@@ -1481,7 +1481,7 @@ export const panelVideos = onCall({ region: REGION, secrets: [INSTAGRAM], timeou
   for (const { red, x } of sueltos) videos.push({ id: `${red}-${x.id}`, tipo: 'suelto', clave: '', estado: 'suelto', caption: x.titulo.slice(0, 140), creado: x.fecha, error: '', instagram: red === 'instagram' ? x : null, youtube: red === 'youtube' ? x : null })
   videos.sort((a, b) => ms(b.creado) - ms(a.creado))
   const suma = (lista, k) => lista.reduce((a, x) => a + (x[k] ?? 0), 0)
-  return { avisos, canal, totales: { youtube: { vistas: suma(ytLista, 'vistas'), megusta: suma(ytLista, 'megusta'), n: ytLista.length }, instagram: { vistas: suma(igLista, 'vistas'), megusta: suma(igLista, 'megusta'), n: igLista.length } }, videos }
+  return { avisos, canal, rendimiento: rendimientoPorTipo(docs), totales: { youtube: { vistas: suma(ytLista, 'vistas'), megusta: suma(ytLista, 'megusta'), n: ytLista.length }, instagram: { vistas: suma(igLista, 'vistas'), megusta: suma(igLista, 'megusta'), n: igLista.length } }, videos }
 })
 
 // Cada mañana guarda las vistas de los vídeos de los últimos 30 días: con eso aprende qué tipo de vídeo funciona
