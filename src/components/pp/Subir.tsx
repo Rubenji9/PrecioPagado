@@ -7,6 +7,7 @@ import { FotoTapada, FacturaReal } from './Confianza'
 import { useVistaFactura } from '@/lib/vistaFactura'
 import type { Objetivos } from '@/lib/zonasFactura'
 import { SeguirFactura } from './Seguimiento'
+import { AnalisisFactura } from './AnalisisFactura'
 import { useBorrador, hayBorrador, borrarBorrador } from '@/lib/borrador'
 import { facturaPendiente } from '@/lib/comprobar'
 import { precioComparable } from '@/lib/fuentes'
@@ -53,6 +54,7 @@ export function Subir() {
   const [trabajos, setTrabajos] = useBorrador<TrabajoF[]>('trabajos', () => [trabajoVacio()])
   const [comunes, setComunes] = useBorrador<ComunF[]>('comunes', [])
   const [negocio, setNegocio] = useBorrador('negocio', '')
+  const [tipoDoc, setTipoDoc] = useBorrador('tipoDoc', '')
   const [subida, setSubida] = useBorrador<{ id: string; ruta: string } | null>('subida', null)
   const [lectura, setLectura] = useBorrador<'' | 'subiendo' | 'leyendo' | 'listo' | 'error' | 'novalido' | 'repetida'>('lectura', '')
   const [revision, setRevision] = useBorrador('revision', { abierta: false, comentario: '' })
@@ -63,8 +65,8 @@ export function Subir() {
   const vista = useVistaFactura(fich)
   const [aMano, setAMano] = useBorrador('aMano', false), [detalle, setDetalle] = useBorrador('detalle', false)
   const [editando, setEditando] = useState<number | 'datos' | 'gastos' | null>(null)
-  const antes = useRef(lectura), [imprimir, setImprimir] = useState(false), impresora = useRef<HTMLDivElement>(null)
-  useEffect(() => { if (imprimir) setTimeout(() => impresora.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60) }, [imprimir])
+  const antes = useRef(lectura), [imprimir, setImprimir] = useState(false), impresora = useRef<HTMLDivElement>(null), analisis = useRef<HTMLElement>(null)
+  useEffect(() => { if (imprimir) setTimeout(() => (analisis.current ?? impresora.current)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60) }, [imprimir])
   useEffect(() => { if (antes.current === 'leyendo' && lectura === 'listo' && !matchMedia('(prefers-reduced-motion: reduce)').matches) setImprimir(true); antes.current = lectura }, [lectura])
   const [arr, setArr] = useState(false), [error, setError] = useState(''), [enviando, setEnviando] = useState(false)
   const [retomado, setRetomado] = useState(() => hayBorrador() && !hecho)
@@ -88,6 +90,7 @@ export function Subir() {
 
   // Qué se enseña: con la factura leída, un resumen para confirmar; sin factura (o si no se pudo leer), lo mínimo
   const resumen = lectura === 'listo'
+  const presupuesto = tipoDoc === 'presupuesto'
   const enTicket = resumen && !hecho
   const manual = !resumen && (aMano || (!!fich && lectura !== 'subiendo' && lectura !== 'leyendo'))
   const faltanDatos = !f.sector || !f.provincia || !f.mes || !f.anio || !(aNumero(f.total) > 0)
@@ -120,6 +123,7 @@ export function Subir() {
       anio: fecha && anios.includes(fecha[1]) ? fecha[1] : x.anio,
     }))
     setNegocio(l.negocio ?? '')
+    setTipoDoc(l.tipo_documento ?? '')
     const ts = (l.trabajos ?? []).slice(0, 15).map(t => ({
       clave: categorias(sector).length ? (categorias(sector).some(c => c[0] === t.clave) ? t.clave : 'otro') : '',
       subtipo: t.subtipo ?? '',
@@ -325,12 +329,12 @@ export function Subir() {
       <div className="mx-auto grid max-w-[720px] grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-24 pt-10 sm:px-8 lg:pt-14">
         <div>
           <button onClick={() => ir('')} className="inline-flex items-center gap-1.5 text-[14px] text-azul/60 hover:text-azul"><ArrowLeft className="h-4 w-4" />Inicio</button>
-          <h1 className={cn('display mt-5', enTicket ? 'text-[34px] sm:text-[44px]' : 'text-[40px] sm:text-[52px]')}>{hecho ? 'Gracias por ayudar' : enTicket ? 'Revisa tu ticket' : 'Sube lo que pagaste'}</h1>
-          <p className="mt-4 max-w-md text-[17px] leading-relaxed text-[#5f594d]">{enTicket ? 'Así se publicará: cada trabajo como un precio aparte y sin tus datos. Si algo no está bien, tócalo y corrígelo.' : hecho ? (firebaseActivo ? (f.sector === 'otro' ? `Gracias. Aún no publicamos precios de ${(f.libre || 'esto').toLowerCase()}: la guardamos y, en cuanto haya unas cuantas, abrimos el sector con la tuya dentro.` : publicaSola ? 'Si todo cuadra, cada trabajo se publica en unos minutos, sin tus datos personales. Si algo no cuadra, la miramos a mano antes.' : 'La revisaremos antes de publicarla. Si todo está bien, cada trabajo se sumará a sus precios.') : 'Esta es una versión de prueba y todavía no guarda los envíos. Cuando esté activa, revisaremos tu factura y la sumaremos a los precios.') : 'Súbela y nosotros la leemos. Cada trabajo se publica como un precio aparte, para que la siguiente persona sepa si le cobran de más.'}</p>
+          <h1 className={cn('display mt-5', enTicket ? 'text-[34px] sm:text-[44px]' : 'text-[40px] sm:text-[52px]')}>{hecho ? 'Gracias por ayudar' : enTicket ? (presupuesto ? 'Tu presupuesto, comparado' : 'Tu factura, comparada') : 'Sube tu factura o presupuesto'}</h1>
+          <p className="mt-4 max-w-md text-[17px] leading-relaxed text-[#5f594d]">{enTicket ? 'Cada línea frente a lo que paga la gente. Debajo, cómo quedarían tus precios para ayudar a la siguiente persona.' : hecho ? (firebaseActivo ? (f.sector === 'otro' ? `Gracias. Aún no publicamos precios de ${(f.libre || 'esto').toLowerCase()}: la guardamos y, en cuanto haya unas cuantas, abrimos el sector con la tuya dentro.` : publicaSola ? 'Si todo cuadra, cada trabajo se publica en unos minutos, sin tus datos personales. Si algo no cuadra, la miramos a mano antes.' : 'La revisaremos antes de publicarla. Si todo está bien, cada trabajo se sumará a sus precios.') : 'Esta es una versión de prueba y todavía no guarda los envíos. Cuando esté activa, revisaremos tu factura y la sumaremos a los precios.') : 'Súbela y nosotros la leemos. Cada trabajo se publica como un precio aparte, para que la siguiente persona sepa si le cobran de más.'}</p>
           {retomado && !hecho && <p role="status" className="mt-4 flex max-w-md flex-wrap items-center gap-x-3 gap-y-1 rounded-[14px] bg-[#6E9E83]/15 px-4 py-2.5 text-[14.5px] text-[#2f5a43]"><Check className="h-4 w-4" />Seguimos donde lo dejaste.<button type="button" onClick={() => { borrarBorrador(); setRetomado(false); setError('') }} className="font-medium underline underline-offset-4">Empezar de nuevo</button></p>}
         </div>
 
-        {hecho ? (
+        {hecho ? (<>
           <div className="self-center rounded-[28px] bg-white p-8 text-center shadow-[0_30px_60px_-35px_rgba(70,50,20,.35)] sm:p-12">
             <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#6E9E83]/15"><Check className="h-7 w-7 text-[#4f7d63]" /></span>
             <h2 className="mt-5 text-[26px] font-semibold">Factura enviada</h2>
@@ -344,7 +348,8 @@ export function Subir() {
               <button onClick={() => ir('')} className="pildora h-12 px-6 text-[15px] ring-1 ring-azul/20 hover:bg-suave">Volver al inicio</button>
             </div>
           </div>
-        ) : (
+          {f.sector && f.sector !== 'otro' && <AnalisisFactura compacto sector={f.sector} trabajos={trabajos} precios={r.precios} presupuesto={presupuesto} nombreSector={SECTORES.find(x => x.k === f.sector)?.nombre} />}
+        </>) : (
           <form noValidate onSubmit={enviar} className={cn('min-w-0 space-y-7 self-start', !enTicket && 'rounded-[28px] bg-white p-5 shadow-[0_30px_60px_-35px_rgba(70,50,20,.35)] sm:p-9')}>
             {/* Paso único al principio: la factura. Lo demás aparece solo cuando hace falta */}
             {fich && enTicket ? (
@@ -399,6 +404,12 @@ export function Subir() {
 
             {/* Leída por la IA: sale impreso el ticket tal y como se publicará, y cada línea se puede tocar para corregirla */}
             {resumen && <>
+              {f.sector && f.sector !== 'otro' && <AnalisisFactura ref={analisis} sector={f.sector} trabajos={trabajos} precios={r.precios} presupuesto={presupuesto} nombreSector={SECTORES.find(x => x.k === f.sector)?.nombre} />}
+              <div className="rounded-[22px] bg-[#1F2A48] p-5 text-white sm:p-6">
+                <p className="text-[18px] font-semibold">Ahora, ayuda a la siguiente persona</p>
+                <p className="mt-1.5 text-[14.5px] leading-relaxed text-white/75">Publicamos solo los precios de cada trabajo, la provincia y el mes. Ni tu nombre, ni tu DNI, ni el negocio. Revisa el ticket de abajo y envíalo: con cada factura, la comparación es más fiable para todos.</p>
+                <button type="button" onClick={() => { borrarBorrador(); ir('') }} className="mt-3 text-[13.5px] text-white/60 underline decoration-white/30 underline-offset-4 hover:text-white">Solo quería comparar, no publicar nada</button>
+              </div>
               {vista && <FacturaReal fichero={fich} src={vista} objetivos={objetivos} />}
               <FotoTapada fichero={fich} src={vista} />
               <div ref={impresora} className="scroll-mt-24">

@@ -1,7 +1,7 @@
-// Portada: el propio producto. Arriba, las dos cosas que se pueden hacer (comprobar un presupuesto
-// o subir una factura); debajo, atajos para empezar y lo justo para fiarse.
+// Portada: lo primero es subir la factura o el presupuesto. Lo leemos, comparamos cada línea con lo que
+// paga la gente y, si quiere, sus precios alimentan la base. Buscar un precio sin papel queda en segundo plano.
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, Check, FileUp, Search, ShieldCheck, Mail } from 'lucide-react'
+import { ArrowRight, ArrowLeft, Check, FileUp, Search, ShieldCheck, Mail, Camera } from 'lucide-react'
 import { AvanceIndice } from './Indice'
 import { HeroVivo } from './HeroVivo'
 import { pendienteSeguros, ASESOR_ACTIVO } from '@/lib/asesorSeguros'
@@ -15,7 +15,6 @@ import { totales, nombreSector } from '@/lib/todo'
 import { OPCIONES, analizar, abrirResultado, facturaPendiente, type Opcion } from '@/lib/comprobar'
 import { validarFichero } from '@/lib/firebase'
 import { Comprobador } from './Comprobador'
-import { BotonPresupuesto } from './RevisarPresupuesto'
 import { CurvaLed } from './Curva'
 import { Ultimos } from './Ultimos'
 import { numero } from '@/lib/catalogo'
@@ -52,22 +51,22 @@ function SubirAqui() {
       <label
         onDragOver={e => { e.preventDefault(); setArr(true) }} onDragLeave={() => setArr(false)}
         onDrop={e => { e.preventDefault(); setArr(false); elegir(e.dataTransfer.files[0]) }}
-        className={cn('flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed px-5 py-8 text-center transition-colors sm:flex-row sm:gap-5 sm:py-7 sm:text-left', arr ? 'border-azul bg-white' : 'border-[#d9cbb4] bg-white/60 hover:border-azul/50 hover:bg-white')}>
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-melocoton/40"><FileUp className="h-6 w-6" /></span>
+        className={cn('flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed px-5 py-9 text-center transition-colors sm:flex-row sm:gap-5 sm:py-9 sm:text-left', arr ? 'border-azul bg-white' : 'border-[#d9cbb4] bg-white/60 hover:border-azul/50 hover:bg-white')}>
+        <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-melocoton/40"><Camera className="h-7 w-7 sm:hidden" /><FileUp className="hidden h-7 w-7 sm:block" /></span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[18px] font-semibold leading-tight"><span className="sm:hidden">Toca para elegir tu documento</span><span className="hidden sm:inline">Arrastra aquí tu factura o documento</span></span>
-          <span className="mt-1 block text-[14.5px] text-[#6b6455]">Factura o presupuesto. Foto o PDF: lo leemos y te decimos qué hacer.</span>
+          <span className="block text-[19px] font-semibold leading-tight sm:text-[21px]"><span className="sm:hidden">Haz una foto o elige el PDF</span><span className="hidden sm:inline">Arrastra aquí tu factura o presupuesto</span></span>
+          <span className="mt-1 block text-[14.5px] text-[#6b6455]">Comparamos cada línea con lo que paga la gente y te decimos si es caro y qué hacer.</span>
         </span>
-        <span className="pildora h-12 shrink-0 bg-azul px-6 text-[15px] text-white">Elegir archivo</span>
+        <span className="pildora h-12 shrink-0 bg-azul px-6 text-[15px] text-white">Subir y comparar</span>
         <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={e => elegir(e.target.files?.[0])} />
       </label>
       {error && <p role="alert" className="mt-2 text-[14px] font-medium text-[#b9542b]">{error}</p>}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 text-[13.5px] text-[#6b6455]">
         <span className="flex flex-wrap gap-x-4 gap-y-1">
-          <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-[#4f7d63]" />Tu factura nunca se publica</span>
+          <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-[#4f7d63]" />Tu documento nunca se publica</span>
           <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-[#4f7d63]" />Sin tu nombre ni el del negocio</span>
         </span>
-        <button type="button" onClick={() => ir('subir')} className="font-medium text-azul underline decoration-azul/30 underline-offset-4">Prefiero escribirlo a mano</button>
+        <button type="button" onClick={() => ir('subir')} className="font-medium text-azul underline decoration-azul/30 underline-offset-4">Escribirlo a mano</button>
       </div>
       <a href="mailto:hola@preciopagado.es?subject=Mi%20factura&body=Adjunto%20mi%20factura." className="mt-3 flex items-center gap-3 rounded-[16px] bg-white/70 px-4 py-3 text-[14px] text-[#5f594d] ring-1 ring-[#e3d6c0] hover:ring-azul/30">
         <Mail className="h-5 w-5 shrink-0 text-azul" /><span><b className="text-azul">¿La tienes en el correo?</b> Reenvíala a <b className="text-azul">hola@preciopagado.es</b> y la subimos por ti. Te contestamos con el resultado.</span>
@@ -129,40 +128,39 @@ function SegurosAqui() {
 }
 
 export function Inicio() {
-  const [modo, setModo] = useState<Modo>('comprobar')
-  useEffect(() => { const f = () => setModo('comprobar'); addEventListener('pp-comprobar', f); return () => removeEventListener('pp-comprobar', f) }, [])
+  const [modo, setModo] = useState<Modo>('subir')
+  useEffect(() => { const f = () => setModo('comprobar'); addEventListener('pp-comprobar', f); addEventListener('pp-abrir', f); return () => { removeEventListener('pp-comprobar', f); removeEventListener('pp-abrir', f) } }, [])
   const tot = totales()
   const pop = useMemo(populares, [])
-  const pestana = (m: Modo, I: typeof Search, t: React.ReactNode) => (
-    <button role="tab" aria-selected={modo === m} aria-controls={`panel-${m}`} id={`tab-${m}`} onClick={() => setModo(m)}
-      className={cn('flex h-12 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[14.5px] font-semibold sm:gap-2 sm:text-[15px] transition-colors sm:flex-none sm:px-6', modo === m ? 'bg-[#FBF7F0] text-azul' : 'text-white/80 hover:bg-white/10 hover:text-white')}>
-      <I className="h-[18px] w-[18px] shrink-0" />{t}
-    </button>
-  )
   return (
     <main className="text-azul">
       {/* El producto, arriba del todo */}
       <section className="relative overflow-hidden px-4 pb-12 pt-8 sm:px-8 sm:pb-20 sm:pt-16" style={{ background: 'radial-gradient(600px 460px at 100% 0%, rgba(240,169,121,.32), transparent 70%), radial-gradient(520px 420px at 0% 100%, rgba(110,158,131,.18), transparent 70%), #1F2A48' }}>
         <div className="relative mx-auto max-w-[1040px]">
           <HeroVivo />
-          <h1 className="display max-w-3xl xl:max-w-[640px] animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_both] text-[38px] text-[#F6F0E6] sm:text-[64px]">¿Te están cobrando de más?</h1>
-          <p className="mt-4 max-w-xl animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_.12s_both] text-[17px] leading-relaxed text-white/75 sm:text-[19px]">Compara tu presupuesto con lo que ha pagado la gente de verdad.<span className="hidden sm:inline"> Y cuando pagues, sube tu factura para que el siguiente no pague de más.</span></p>
+          <h1 className="display max-w-3xl xl:max-w-[640px] animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_both] text-[38px] text-[#F6F0E6] sm:text-[64px]">¿Te han cobrado de más?</h1>
+          <p className="mt-4 max-w-xl animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_.12s_both] text-[17px] leading-relaxed text-white/75 sm:text-[19px]">Sube tu factura o tu presupuesto. Comparamos cada línea con lo que ha pagado la gente de verdad y te decimos qué hacer.<span className="hidden sm:inline"> Y tus precios, sin tus datos, ayudan al siguiente.</span></p>
 
-          <div role="tablist" aria-label="Qué quieres hacer" className="mt-8 flex animate-[entra_.8s_cubic-bezier(.16,1,.3,1)_.24s_both] gap-1 rounded-full bg-white/10 p-1 sm:inline-flex">
-            {pestana('comprobar', Search, <><span className="sm:hidden">Comprobar</span><span className="hidden sm:inline">Comprobar un presupuesto</span></>)}
-            {pestana('subir', FileUp, <><span className="sm:hidden">Subir</span><span className="hidden sm:inline">Subir mi factura</span></>)}
-            {ASESOR_ACTIVO && pestana('seguros', ShieldCheck, 'Seguros')}
-          </div>
-          <div id={`panel-${modo}`} role="tabpanel" aria-labelledby={`tab-${modo}`} className="mt-3 animate-[entra_.9s_cubic-bezier(.16,1,.3,1)_.32s_both] rounded-[28px] bg-[#FBF7F0] p-3 shadow-[0_40px_90px_-40px_rgba(0,0,0,.6)] sm:p-5">
+          <div className="mt-8 animate-[entra_.9s_cubic-bezier(.16,1,.3,1)_.24s_both] rounded-[28px] bg-[#FBF7F0] p-3 shadow-[0_40px_90px_-40px_rgba(0,0,0,.6)] sm:p-5">
             <div className={modo === 'comprobar' ? '' : 'hidden'}>
+              <button type="button" onClick={() => setModo('subir')} className="mb-3 inline-flex items-center gap-1.5 px-1 text-[14px] font-medium text-azul/70 hover:text-azul"><ArrowLeft className="h-4 w-4" />Mejor subo mi factura</button>
               <Comprobador grande />
-              <BotonPresupuesto className="mt-3" />
             </div>
-            {modo === 'subir' && <SubirAqui />}
+            {modo === 'subir' && <>
+              <SubirAqui />
+              <button type="button" onClick={() => setModo('comprobar')} className="mt-3 flex w-full items-center gap-3 rounded-[16px] px-4 py-3 text-left text-[14.5px] ring-1 ring-[#e3d6c0] transition-colors hover:bg-white hover:ring-azul/30">
+                <Search className="h-5 w-5 shrink-0 text-azul" /><span className="min-w-0 flex-1"><b className="font-semibold">¿No tienes el papel a mano?</b><span className="text-[#6b6455]"> Busca cuánto se paga por un trabajo.</span></span><ArrowRight className="h-4 w-4 shrink-0" />
+              </button>
+            </>}
             {ASESOR_ACTIVO && modo === 'seguros' && <SegurosAqui />}
           </div>
+          {ASESOR_ACTIVO && modo !== 'seguros' && <button type="button" onClick={() => setModo('seguros')} className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-medium text-white/75 hover:text-white"><ShieldCheck className="h-4 w-4" />¿Dudas con tus seguros?</button>}
 
-          <ul className="mt-6 flex animate-[aparece_1s_ease-out_.7s_both] flex-wrap gap-x-6 gap-y-2 text-[14px] text-white/70">
+          <ol className="mt-6 grid max-w-3xl animate-[aparece_1s_ease-out_.6s_both] gap-3 text-[14px] text-white/80 sm:grid-cols-3">
+            {['Sube una foto o el PDF', 'Comparamos cada línea con lo que paga la gente', 'Si quieres, tus precios ayudan a otros, sin tus datos'].map((x, i) => <li key={x} className="flex items-start gap-2.5"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-melocoton/90 text-[12.5px] font-bold text-azul">{i + 1}</span><span className="pt-0.5 leading-snug">{x}</span></li>)}
+          </ol>
+
+          <ul className="mt-5 flex animate-[aparece_1s_ease-out_.7s_both] flex-wrap gap-x-6 gap-y-2 text-[14px] text-white/70">
             <li className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-melocoton" />Gratis y sin registro</li>
             <li className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-melocoton" />{tot.precios} precios, {tot.pagados} pagados de verdad</li>
             <li className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-melocoton" />Cada precio con su fuente · actualizado el {fechaActualizado()}</li>
