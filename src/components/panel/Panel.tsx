@@ -39,6 +39,7 @@ const EJEMPLO: Record<string, unknown> = {
     ideas: { luz: 534, seguros: 412, reclamar: 341, banco: 287, sectores: 263, movil: 198, comunidad: 156, sello: 122 },
     sugerencias: [{ texto: 'Lo que cobra un fisio a domicilio', fecha: new Date().toISOString() }, { texto: 'Precios de ortodoncia invisible', fecha: new Date(Date.now() - 2 * 864e5).toISOString() }] },
   panelDecidir: { estado: 'publicado' },
+  panelIndice: { suscriptores: 12, pendientes: 3, id: '2026-12', titulo: 'Abrir una puerta en Navidad: de 35 € a 400 € por lo mismo', enviados: null },
   panelVideos: { rendimiento: { extremos: 1.4, comparar: 0.8 }, totales: { youtube: { vistas: 1898, megusta: 46, n: 4 }, instagram: { vistas: 812, megusta: 23, n: 3 } }, canal: { vistas: 2310, suscriptores: 18, videos: 7 }, avisos: ['Para ver las visualizaciones de Instagram, añade el permiso instagram_manage_insights al token'], videos: [
     { id: '2026-12-23-0', serie: '¿Qué es más caro?', numero: 4, porque: 'Sorprende y cruza dos sectores; lo último publicado eran rangos.', tipo: 'quiz', clave: 'talleres/embrague', estado: 'publicado', caption: 'Lo que de verdad cuesta cambiar el embrague 👇', creado: new Date().toISOString(), error: '', instagram: { url: 'https://instagram.com', megusta: 14, comentarios: 2, vistas: 812, alcance: 640 }, youtube: { url: 'https://youtube.com', vistas: 1260, megusta: 31, comentarios: 4 } },
     { id: '2026-12-22-1', tipo: 'comparar', clave: 'dentistas/empaste', estado: 'publicado', caption: '¿Empaste a 40 € o a 120 €? Depende de dónde vivas', creado: new Date(Date.now() - 864e5).toISOString(), error: '', instagram: { url: 'https://instagram.com', megusta: 9, comentarios: 0, vistas: null, alcance: null }, youtube: { url: 'https://youtube.com', vistas: 540, megusta: 12, comentarios: 1 } },
@@ -274,6 +275,7 @@ function CifrasVista() {
         {c.recortado && <p className="mt-4 text-[13px] text-[#8a7f6e]">Hay más de 20.000 eventos en el periodo: las cifras por día y las listas cuentan los más recientes.</p>}
       </>}
       <BloqueGA dias={dias} />
+      <IndicePanel />
     </section>
   )
 }
@@ -553,5 +555,30 @@ function AgenteVista() {
           </li>))}</ul>
       </>}
     </section>
+  )
+}
+
+// Índice mensual: se publica y se envía solo el día 1; aquí se puede generar antes para verlo o mandarlo a mano
+function IndicePanel() {
+  type E = { suscriptores: number; pendientes: number; id: string | null; titulo: string | null; enviados: number | null }
+  const [d, setD] = useState<E | null>(null), [ocupado, setOcupado] = useState(''), [seguro, setSeguro] = useState(false), [error, setError] = useState('')
+  const llamar = (datos: object, que = '') => { setOcupado(que); setError(''); fn<object, E>('panelIndice')(datos).then(setD).catch(e => setError(errorTexto(e))).finally(() => { setOcupado(''); setSeguro(false) }) }
+  useEffect(() => { llamar({}) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="mt-8 rounded-[22px] bg-white p-5 ring-1 ring-[#eadfce] sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div><h2 className="text-[18px] font-semibold">Índice mensual y boletín</h2><p className="mt-1 text-[14px] text-[#6b6455]">Se publica en /indice y se manda solo el día 1 a las 9:05 con los datos del mes anterior.</p></div>
+        <a href="/indice" target="_blank" rel="noreferrer" className="pildora h-10 gap-2 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-suave">Ver el índice<ExternalLink className="h-4 w-4" /></a>
+      </div>
+      {error && <p role="alert" className="mt-3 rounded-[12px] bg-[#E2774A]/10 px-3 py-2 text-[14px] text-[#9b3b14]">{error}</p>}
+      {d && <>
+        <p className="mt-4 text-[15px]"><b>{d.suscriptores}</b> suscriptores confirmados · {d.pendientes} sin confirmar</p>
+        <p className="mt-1 text-[14px] text-[#6b6455]">{d.id ? <>Último: <b className="text-azul">{d.titulo}</b> ({d.id}){d.enviados != null ? ` · enviado a ${d.enviados}` : ' · sin enviar'}</> : 'Aún no se ha generado ninguno.'}</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button disabled={!!ocupado} onClick={() => llamar({ accion: 'generar' }, 'generar')} className="pildora h-11 gap-2 bg-azul px-5 text-[14.5px] text-white hover:bg-noche disabled:opacity-60">{ocupado === 'generar' ? 'Generando… (un minuto)' : 'Generar el de este mes (sin enviar)'}</button>
+          <button disabled={!!ocupado} onClick={() => seguro ? llamar({ accion: 'generar', enviar: true }, 'enviar') : setSeguro(true)} className={cn('pildora h-11 gap-2 px-5 text-[14.5px] disabled:opacity-60', seguro ? 'bg-[#E2774A] text-white' : 'ring-1 ring-azul/20 hover:bg-suave')}>{ocupado === 'enviar' ? 'Enviando…' : seguro ? `Sí, enviarlo a ${d.suscriptores}` : 'Generar y enviar a los suscriptores'}</button>
+        </div>
+      </>}
+    </div>
   )
 }
