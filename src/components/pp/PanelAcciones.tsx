@@ -36,7 +36,7 @@ export function PanelAcciones({ vista, cambiar, subir, buscar }: { vista: Vista;
   const i = vista === 'subir' ? 0 : 1
   return (
     <div className="pp-panel">
-      <div role="tablist" aria-label="Qué quieres hacer" className="relative mx-auto mb-3 grid max-w-[580px] grid-cols-2 overflow-hidden rounded-[18px] bg-white p-1 shadow-[0_10px_30px_-22px_rgba(31,42,72,.5)] ring-1 ring-[#E7DCCB]">
+      <div role="tablist" aria-label="Qué quieres hacer" className="relative mx-auto mb-3 grid max-w-[580px] grid-cols-2 overflow-hidden rounded-[18px] bg-white p-1 ring-1 ring-[#E8E2D8]">
         {/* La píldora: se desliza con un pequeño rebote y se estira a mitad de camino */}
         <span aria-hidden className="pointer-events-none absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] transition-transform duration-[780ms] [transition-timing-function:cubic-bezier(.34,1.12,.5,1)] motion-reduce:transition-none" style={{ transform: `translateX(${i * 100}%)` }}>
           <span key={tirón} className="block h-full w-full rounded-[14px] bg-azul shadow-[0_8px_18px_-8px_rgba(31,42,72,.7)] [animation:pp-estira_.78s_cubic-bezier(.3,.7,.4,1)] motion-reduce:animate-none" style={{ transformOrigin: i ? 'right center' : 'left center' }} />
@@ -48,7 +48,7 @@ export function PanelAcciones({ vista, cambiar, subir, buscar }: { vista: Vista;
           </button>))}
       </div>
 
-      <div className="rounded-[30px] bg-white p-3 shadow-[0_1px_0_rgba(31,42,72,.04),0_40px_80px_-40px_rgba(70,50,20,.35)] ring-1 ring-[#E7DCCB] sm:p-5">
+      <div className="rounded-[30px] bg-white p-3 shadow-[0_24px_48px_-32px_rgba(31,42,72,.28)] ring-1 ring-[#E8E2D8] sm:p-5">
         <div ref={caja} className={cn('relative transition-[height] duration-[780ms] [transition-timing-function:cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none', moviendo && 'overflow-hidden')} style={alto != null ? { height: alto } : undefined}>
           {PESTANAS.map(([v], k) => {
             const on = vista === v

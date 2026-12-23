@@ -146,18 +146,10 @@ export function Inicio() {
   }, [])
   return (
     <main className="portada text-azul">
-      {/* Arriba: lo que se viene a hacer. Fondo blanco con una aurora cálida que se mueve muy despacio */}
+      {/* Arriba: lo que se viene a hacer. Fondo blanco liso: el protagonista es el panel */}
       <section className="pp-entrada relative z-20 bg-white px-4 pb-14 pt-10 sm:px-8 sm:pb-20 sm:pt-16">
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="pp-aurora absolute left-1/2 top-[-260px] h-[620px] w-[1100px] -translate-x-1/2">
-            <span className="absolute left-[8%] top-[10%] h-[420px] w-[520px] rounded-full bg-[#F7D9BF] opacity-70 blur-[90px]" />
-            <span className="absolute right-[6%] top-[0%] h-[380px] w-[460px] rounded-full bg-[#F6EAD7] opacity-90 blur-[90px]" />
-            <span className="absolute left-[38%] top-[34%] h-[300px] w-[380px] rounded-full bg-[#DCEBE1] opacity-70 blur-[90px]" />
-          </div>
-          <div className="absolute inset-0 [background-image:linear-gradient(#1F2A480A_1px,transparent_1px),linear-gradient(90deg,#1F2A480A_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_70%_55%_at_50%_0%,#000_30%,transparent_80%)]" />
-        </div>
         <div className="relative mx-auto max-w-[920px] text-center">
-          <a href={url('precios')} onClick={e => { e.preventDefault(); document.getElementById('sectores')?.scrollIntoView({ behavior: 'smooth' }) }} className="pp-e group inline-flex items-center gap-2 rounded-full bg-white/80 py-1 pl-1 pr-3 text-[13px] text-[#5B6172] shadow-[0_4px_14px_-8px_rgba(31,42,72,.25)] ring-1 ring-[#EADFCF] backdrop-blur transition-shadow hover:shadow-[0_8px_20px_-10px_rgba(31,42,72,.35)]" style={{ ['--d' as string]: '0ms' }}>
+          <a href={url('precios')} onClick={e => { e.preventDefault(); document.getElementById('sectores')?.scrollIntoView({ behavior: 'smooth' }) }} className="pp-e group inline-flex items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3 text-[13px] text-[#5B6172] ring-1 ring-[#E8E2D8] transition-colors hover:ring-[#CFC6B8]" style={{ ['--d' as string]: '0ms' }}>
             <span className="rounded-full bg-[#FBF1E4] px-2 py-0.5 text-[12px] font-semibold text-[#9A4F1C]">Nuevo</span>
             <span className="sm:hidden">4 sectores nuevos</span><span className="hidden sm:inline">Móviles, electrodomésticos, notaría y salud</span>
             <ArrowRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5" />
@@ -248,7 +240,7 @@ export function Inicio() {
                 <button onClick={() => { scrollTo({ top: 0, behavior: 'smooth' }); setModo('comprobar'); abrirResultado(x.op) }} className="group flex h-full w-full flex-col rounded-[22px] bg-[#131a2e] p-5 text-left text-suave transition-transform hover:-translate-y-0.5">
                   <span className="flex items-center gap-2 text-[12.5px] text-white/60"><I className="h-3.5 w-3.5" />{nombreSector(x.op.sector)}</span>
                   <span className="mt-2 text-[17px] font-semibold leading-snug">{x.op.nombre}</span>
-                  <span className="mt-4 text-[34px] leading-none text-melocoton" style={{ ...LED_FUENTE, textShadow: '0 0 18px rgba(240,169,121,.45)' }}>{eur(Math.round(x.med))}</span>
+                  <span className="mt-4 text-[34px] leading-none text-melocoton" style={LED_FUENTE}>{eur(Math.round(x.med))}</span>
                   <span className="pointer-events-none mt-3 block h-[46px]"><CurvaLed mini puntos={x.valores} lo={Math.min(...x.valores.map(p => p.v)) * 0.8} hi={Math.max(...x.valores.map(p => p.v)) * 1.1} p25={x.p25} p75={x.p75} alto={46} /></span>
                   <span className="mt-2 text-[13px] text-white/60">Entre {numero(Math.round(x.p25))} y {eur(Math.round(x.p75))} · {x.n} precios</span>
                   <span className="mt-auto inline-flex items-center gap-1 pt-4 text-[13.5px] font-medium text-white/80 group-hover:text-white">Comprobar el mío<ArrowRight className="h-3.5 w-3.5" /></span>

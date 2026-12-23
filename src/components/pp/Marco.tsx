@@ -202,7 +202,7 @@ export function Pie() {
   const enl = 'text-white/65 transition-colors hover:text-white'
   const titulo = 'mb-4 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-melocoton'
   return (
-    <footer className="relative overflow-hidden text-suave" style={{ background: 'radial-gradient(520px 420px at 0% 0%, rgba(240,169,121,.14), transparent 70%), #131a2e' }}>
+    <footer className="relative overflow-hidden text-suave" style={{ background: '#131a2e' }}>
       {/* Llamada a la acción */}
       <div className="mx-auto max-w-[1400px] px-5 pt-16 sm:px-8 sm:pt-20">
         <div className="flex flex-col gap-8 border-b border-white/10 pb-14 lg:flex-row lg:items-end lg:justify-between">
@@ -218,7 +218,7 @@ export function Pie() {
           {[[t.precios, 'precios con su fuente'], [t.pagados, 'pagados de verdad'], [t.sectores, 'sectores'], [provincias, 'provincias con datos']].map(([v, l]) => (
             <div key={l as string}>
               <dt className="sr-only">{l as string}</dt>
-              <dd><Contador v={v as number} className="block text-[44px] leading-none text-melocoton sm:text-[56px]" style={{ ...LED_FUENTE, textShadow: '0 0 24px rgba(240,169,121,.45)' }} /><span className="mt-2 block text-[14px] text-white/60">{l as string}</span></dd>
+              <dd><Contador v={v as number} className="block text-[44px] leading-none text-melocoton sm:text-[56px]" style={LED_FUENTE} /><span className="mt-2 block text-[14px] text-white/60">{l as string}</span></dd>
             </div>))}
         </dl>
 

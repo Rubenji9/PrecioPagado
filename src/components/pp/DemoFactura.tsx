@@ -35,7 +35,7 @@ export function DemoFactura({ className }: { className?: string }) {
               </div>
             </li>
           ))}
-          <span className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-transparent via-[#F0A979]/25 to-transparent [animation:pp-lee_13s_linear_infinite_backwards] motion-reduce:hidden" style={{ animationDelay: '.8s' }} />
+          <span className="pointer-events-none absolute inset-x-5 top-0 h-px bg-azul/30 [animation:pp-lee_13s_linear_infinite_backwards] motion-reduce:hidden" style={{ animationDelay: '.8s' }} />
         </ul>
         <div className="flex items-center justify-between gap-3 bg-[#141A2E] px-5 py-4 text-white [animation:pp-aparece_13s_ease-out_infinite_backwards] motion-reduce:animate-none" style={{ animationDelay: '5.2s' }}>
           <span className="text-[14px] text-white/70">En total</span>
