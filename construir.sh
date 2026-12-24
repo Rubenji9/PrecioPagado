@@ -32,7 +32,7 @@ if not s.lstrip().lower().startswith('<!doctype'): s='<!DOCTYPE html>'+s
 open('bundle.html','w').write(s)
 PY
 echo bundle ok
-mkdir -p publico && cp bundle.html publico/index.html && cp public/og.jpg public/municipios.json public/manifest.webmanifest public/sw.js public/icono-*.png public/apple-touch-icon.png public/*.webp public/dominio.txt publico/ && mkdir -p publico/pdfjs && cp public/pdfjs/* publico/pdfjs/ && rm -rf publico/ocr && cp -r public/ocr publico/ocr
+mkdir -p publico && cp bundle.html publico/index.html && cp public/og.jpg public/municipios.json public/manifest.webmanifest public/sw.js public/icono-*.png public/apple-touch-icon.png public/*.webp public/dominio.txt publico/ && (cp public/tiktok*.txt publico/ 2>/dev/null || true) && mkdir -p publico/pdfjs && cp public/pdfjs/* publico/pdfjs/ && rm -rf publico/ocr && cp -r public/ocr publico/ocr
 # Panel privado (página aparte para no cargar el inicio de sesión en la web pública)
 rm -rf dist-panel && pnpm exec parcel build panel.html --dist-dir dist-panel --no-source-maps >> bundle.log 2>&1 && pnpm exec html-inline dist-panel/panel.html > publico/panel.html && python3 -c "
 p='publico/panel.html'; s=open(p).read()
