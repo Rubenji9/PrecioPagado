@@ -1832,7 +1832,7 @@ async function tokenTikTok(db) {
   const ref = db.doc('privado/tiktok'), d = (await ref.get()).data()
   if (!d?.refresh_token) return null
   if (d.access_token && d.caduca > Date.now() + 60e3) return d
-  const r = await fetch(`${TT}/oauth/token/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_key: TIKTOK_KEY.value(), client_secret: TIKTOK_SECRET.value(), grant_type: 'refresh_token', refresh_token: d.refresh_token }) }).then(x => x.json())
+  const r = await fetch(`${TT}/oauth/token/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_key: TIKTOK_KEY.value().trim(), client_secret: TIKTOK_SECRET.value().trim(), grant_type: 'refresh_token', refresh_token: d.refresh_token }) }).then(x => x.json())
   if (!r.access_token) throw new HttpsError('failed-precondition', `TikTok: hay que volver a conectar la cuenta (${r.error_description || r.error || 'sin token'})`)
   const nuevo = { access_token: r.access_token, refresh_token: r.refresh_token || d.refresh_token, open_id: r.open_id || d.open_id, caduca: Date.now() + (r.expires_in || 86400) * 1000, scope: r.scope || d.scope }
   await ref.set(nuevo, { merge: true }); return nuevo
@@ -1851,7 +1851,7 @@ async function subirATikTok(upload_url, bytes) {
 export const tiktokVuelta = onRequest({ region: REGION, secrets: [TIKTOK_KEY, TIKTOK_SECRET], maxInstances: 2 }, async (req, res) => {
   const db = getFirestore(), est = (await db.doc('privado/tiktok_estado').get()).data()
   if (!req.query.code || !est?.state || req.query.state !== est.state || Date.now() - est.creado > 15 * 60e3) { res.redirect(`${SITIO}/panel?tiktok=error`); return }
-  const r = await fetch(`${TT}/oauth/token/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_key: TIKTOK_KEY.value(), client_secret: TIKTOK_SECRET.value(), code: String(req.query.code), grant_type: 'authorization_code', redirect_uri: VUELTA_TIKTOK }) }).then(x => x.json())
+  const r = await fetch(`${TT}/oauth/token/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_key: TIKTOK_KEY.value().trim(), client_secret: TIKTOK_SECRET.value().trim(), code: String(req.query.code), grant_type: 'authorization_code', redirect_uri: VUELTA_TIKTOK }) }).then(x => x.json())
   await db.doc('privado/tiktok_estado').delete()
   if (!r.access_token) { console.error('TikTok token', r); res.redirect(`${SITIO}/panel?tiktok=error`); return }
   await db.doc('privado/tiktok').set({ access_token: r.access_token, refresh_token: r.refresh_token, open_id: r.open_id, scope: r.scope, caduca: Date.now() + (r.expires_in || 86400) * 1000, conectado: FieldValue.serverTimestamp() })
@@ -1864,7 +1864,7 @@ export const panelTikTok = onCall({ region: REGION, secrets: [TIKTOK_KEY, TIKTOK
   if (accion === 'conectar') {
     const state = randomUUID()
     await db.doc('privado/tiktok_estado').set({ state, creado: Date.now() })
-    return { url: `https://www.tiktok.com/v2/auth/authorize/?${new URLSearchParams({ client_key: TIKTOK_KEY.value(), scope: 'user.info.basic,video.upload,video.publish', response_type: 'code', redirect_uri: VUELTA_TIKTOK, state })}` }
+    return { url: `https://www.tiktok.com/v2/auth/authorize/?${new URLSearchParams({ client_key: TIKTOK_KEY.value().trim(), scope: 'user.info.basic,video.upload,video.publish', response_type: 'code', redirect_uri: VUELTA_TIKTOK, state })}` }
   }
   if (accion === 'desconectar') { await db.doc('privado/tiktok').delete(); return { conectado: false } }
   const tok = await tokenTikTok(db)
