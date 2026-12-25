@@ -106,8 +106,8 @@ let SFX = []
 const suena = (t, s, vol = 1) => SFX.push({ t: +t.toFixed(3), s, vol })
 
 // Cifra que rueda como un marcador: cada dígito es una tira 0-9 (tres vueltas) que baja hasta su número
-function odo(valor, { pre = '', suf = ' €', size = 200 } = {}) {
-  const txt = pre + fmt(valor) + suf
+function odo(valor, { pre = '', suf = ' €', size = 200, dec = 0 } = {}) {
+  const txt = pre + (dec ? Number(valor).toFixed(dec).replace('.', ',') : fmt(valor)) + suf
   let i = 0
   const html = [...txt].map(ch => /\d/.test(ch)
     ? `<span class="col" data-d="${ch}" data-k="${i++}"><span class="tira">${Array.from({ length: 30 }, (_, k) => `<span>${k % 10}</span>`).join('')}</span></span>`
@@ -125,7 +125,7 @@ function rodar(el, l, ini = 0, dura = 1.1) {
 // Texto cinético: las palabras entre *asteriscos* llevan rotulador melocotón
 function cinetico(texto, size) {
   // Trozos entre *asteriscos* (pueden ser varias palabras): cada palabra lleva su rotulador
-  const partes = String(texto || '').replace(/\*([.,;:?!…]+)/g, '$1*').split(/(\*[^*]+\*)/).filter(Boolean)
+  const partes = String(texto || '').replace(/\*([.,;:?!…]+)/g, '$1*').replace(/([¿¡]+)\*/g, '*$1').split(/(\*[^*]+\*)/).filter(Boolean)
   const ws = partes.flatMap(p => { const m = /^\*([^*]+)\*$/.exec(p); return (m ? m[1] : p).split(/\s+/).filter(Boolean).map(w => ({ w, m: !!m })) })
   return `<div class="k-txt" style="font-size:${size}px">${ws.map(x => x.m ? `<span class="w m"><span class="hl"></span>${esc(x.w)}</span>` : `<span class="w">${esc(x.w)}</span>`).join('')}</div>`
 }
@@ -133,7 +133,11 @@ function moverCinetico(o, l, paso = 0.085, desde = -0.12) {
   o.ws.forEach((w, i) => { const t0 = desde + i * paso, a = back(clamp((l - t0) / 0.26)); w.style.opacity = clamp((l - t0) / 0.08); w.style.transform = `translateY(${(1 - a) * 50}px) scale(${1.35 - a * 0.35}) rotate(${(1 - a) * (i % 2 ? 4 : -4)}deg)` })
   o.hls.forEach((h, i) => { h.style.transform = `scaleX(${ease(clamp((l - (o.tHl ?? 0.45) - i * 0.12) / 0.3))})` })
 }
-const tam = (txt, base) => { const n = String(txt || '').replace(/\*/g, '').length; return n > 46 ? base * 0.72 : n > 34 ? base * 0.84 : n > 22 ? base * 0.94 : base }
+const tam = (txt, base) => {
+  const t = String(txt || '').replace(/\*/g, ''), n = t.length, larga = Math.max(...t.split(/\s+/).map(w => w.length), 1)
+  const porLargo = n > 46 ? base * 0.72 : n > 34 ? base * 0.84 : n > 22 ? base * 0.94 : base
+  return Math.min(porLargo, 900 / (larga * 0.62)) // que la palabra más larga quepa en una línea
+}
 
 const V2 = {
   // Gancho: la pregunta o la frase que para el dedo. Ya se ve algo desde el primer fotograma.
@@ -187,7 +191,7 @@ const V2 = {
     hacer(e) {
       const el = $(`<div class="v2e" style="align-items:center;text-align:center">
         ${e.arriba ? `<div data-a style="font-size:52px;font-weight:700;margin-bottom:34px;line-height:1.15">${esc(e.arriba)}</div>` : ''}
-        <div data-o>${odo(e.valor, { pre: e.pre || '', suf: e.suf ?? ' €', size: e.size || ((e.pre || '').length + fmt(e.valor).length > 5 ? 230 : 270) })}</div>
+        <div data-o>${odo(e.valor, { pre: e.pre || '', suf: e.suf ?? ' €', dec: e.dec || 0, size: e.size || ((e.pre || '').length + fmt(e.valor).length > 5 ? 230 : 270) })}</div>
         ${e.abajo ? `<div data-b style="font-size:46px;font-weight:600;margin-top:40px;opacity:.8;line-height:1.2">${esc(e.abajo)}</div>` : ''}
         ${e.nota ? `<div data-n style="margin-top:40px;font-size:34px;font-weight:600;padding:12px 26px;border-radius:99px;background:color-mix(in srgb, var(--tinta) 14%, transparent)">${esc(e.nota)}</div>` : ''}
       </div>`)
@@ -225,7 +229,7 @@ const V2 = {
             <div style="width:0;height:0;margin:0 auto;border:20px solid transparent;border-top-color:var(--tinta)"></div></div>
         </div>
         <div style="display:flex;justify-content:space-between;margin-top:22px;font-size:38px;font-weight:700"><span>${fmt(vs[0])} €</span><span>${fmt(vs[vs.length - 1])} €</span></div>
-        <div style="margin-top:46px;font-size:42px;font-weight:700"><span data-cnt>0</span> precios reales · la mitad paga entre ${fmt(e.p25)} y ${fmt(e.p75)} €</div>
+        <div style="margin-top:46px;font-size:42px;font-weight:700;line-height:1.2"><span data-cnt>0</span> precios reales<br><span style="opacity:.75;font-weight:600">La mitad paga entre ${fmt(e.p25)} y ${fmt(e.p75)} €</span></div>
       </div>`)
       return { el, ps: [...el.querySelectorAll('[data-p]')], banda: el.querySelector('[data-banda]'), pin: el.querySelector('[data-pin]'), cnt: el.querySelector('[data-cnt]'), n: vs.length }
     },
@@ -235,7 +239,7 @@ const V2 = {
       const p = V2.nube.paso(o.e), fin = 0.3 + o.n * p
       let caidos = 0
       o.ps.forEach(d => { const t0 = 0.3 + (+d.dataset.p) * p, k = clamp((l - t0) / 0.32); if (k >= 1) caidos++; const y = k < 1 ? -(1 - k * k) * 520 : 0, rebote = k >= 1 ? Math.max(0, Math.sin(clamp((l - t0 - 0.32) / 0.18) * Math.PI)) * 14 : 0; d.style.opacity = clamp((l - t0) / 0.05); d.style.transform = `translateY(${y - rebote}px)` })
-      o.cnt.textContent = caidos
+      o.cnt.textContent = o.e.n && o.n ? Math.round(caidos / o.n * o.e.n) : caidos
       o.banda.style.transform = `scaleY(${ease(clamp((l - fin - 0.1) / 0.5))})`
       const a = back(clamp((l - fin - 0.45) / 0.45)); o.pin.style.opacity = clamp((l - fin - 0.45) / 0.15); o.pin.style.marginBottom = `${(1 - a) * 120}px`
     },
@@ -335,6 +339,17 @@ const V2 = {
       const g = back(clamp((l - 4.2) / 0.35)); o.g.style.opacity = clamp((l - 4.2) / 0.06); o.g.style.transform = `rotate(${-12 + (1 - g) * -30}deg) scale(${2.3 - g * 1.3})`
     },
   },
+  // Tres puntos (consejos o pasos), que entran uno a uno como tarjetas
+  puntos: {
+    min: 3.6,
+    hacer(e) {
+      const el = $(`<div class="v2e">${e.texto ? `<div style="font-size:56px;font-weight:800;line-height:1.08;margin-bottom:54px">${esc(e.texto)}</div>` : ''}
+        ${(e.items || []).slice(0, 3).map((t, i) => `<div data-i class="carta" style="margin-bottom:34px;padding:34px 40px"><div class="letra" style="background:#F0A979">${i + 1}</div><div style="font-size:54px;font-weight:700;line-height:1.12">${esc(t)}</div></div>`).join('')}</div>`)
+      return { el, is: [...el.querySelectorAll('[data-i]')] }
+    },
+    sonidos(e) { (e.items || []).slice(0, 3).forEach((_, i) => suena(e.ini + 0.3 + i * 0.55, 'pop', 0.7)) },
+    mover(o, l) { o.is.forEach((it, i) => { const a = back(clamp((l - 0.3 - i * 0.55) / 0.45)); it.style.opacity = clamp((l - 0.3 - i * 0.55) / 0.1); it.style.transform = `translateX(${(1 - a) * (i % 2 ? 300 : -300)}px) rotate(${(1 - a) * (i % 2 ? 4 : -4)}deg)` }) },
+  },
   // Cierre: invita a comentar (lo que más empuja el vídeo) y deja la web
   cta: {
     min: 3.2,
@@ -359,7 +374,7 @@ const V2 = {
   },
 }
 // Fondo de cada escena en estilo 2 (si la escena no lo dice)
-const FONDO_DEF = { pregunta: 'crema', opciones: 'noche', cifra: 'melo', nube: 'noche', presupuesto: 'noche', sello: 'rojo', escalera: 'crema', duelo: 'crema', cta: 'crema' }
+const FONDO_DEF = { pregunta: 'crema', opciones: 'noche', cifra: 'melo', nube: 'noche', presupuesto: 'noche', sello: 'rojo', escalera: 'crema', duelo: 'crema', cta: 'crema', puntos: 'noche', factura: 'noche', movil: 'noche' }
 
 // ---------- construcción de las escenas ----------
 let G, nodos = []
@@ -472,9 +487,9 @@ window.pintar = function (t) {
   m2.style.transform = `translate(${380 + Math.cos(t * .3) * 150}px, ${1100 + Math.sin(t * .22) * 160}px)`
   const barras = [...document.querySelectorAll('#barras b')]
   G.escenas.forEach((e, i) => {
-    const n = nodos[i], d = e.fin - e.ini, l = t - e.ini + (V && i === 0 ? 0.35 : 0) // estilo 2: el gancho ya se ve en el primer fotograma
+    const n = nodos[i], d = e.fin - e.ini, l = t - e.ini, la = l + (V && i === 0 ? 0.35 : 0) // estilo 2: el gancho ya se ve compuesto en el primer fotograma
     barras[i].style.width = `${clamp(l / d) * 100}%`
-    const ultima = i === G.escenas.length - 1, vis = l >= -0.01 && (l < d || ultima)
+    const ultima = i === G.escenas.length - 1, vis = (l >= -0.01 || (V && i === 0)) && (l < d || ultima)
     if (!vis) { n.el.style.opacity = 0; n.el.style.visibility = 'hidden'; return }
     n.el.style.visibility = 'visible'
     // Entrada con golpe de cámara (zoom que se asienta y llega de un lado, alternando), zoom lento mientras dura y salida rápida
@@ -483,8 +498,8 @@ window.pintar = function (t) {
     if (V) { // estilo 2: golpe de zoom al entrar y salida rápida hacia delante
       const golpe = 1 + (1 - ease(l / .22)) * .07 + sal * .06
       n.el.style.opacity = (i === 0 ? 1 : clamp(l / .06)) * (1 - sal)
-      n.el.style.transform = `scale(${golpe})`
-      if (n.v2) V2[e.tipo].mover(n, l, d); else animar(n, l, d)
+      n.el.style.transform = `scale(${i === 0 ? 1 + sal * .06 : golpe})`
+      if (n.v2) V2[e.tipo].mover(n, la, d); else animar(n, la, d)
       return
     }
     n.el.style.opacity = clamp(l / .12) * (1 - sal)

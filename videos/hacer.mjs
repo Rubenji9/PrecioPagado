@@ -27,7 +27,7 @@ const log = (...x) => console.log(new Date().toISOString().slice(11, 19), ...x)
 // Duración mínima de cada tipo de escena (s): lo que tardan sus animaciones en leerse
 const MIN = { gancho: 1.8, precio: 2.6, rango: 3.6, comparar: 3.2, veredicto: 1.8, lista: 3.4, movil: 4.6, factura: 3.6, cierre: 2.6,
   // estilo 2
-  pregunta: 2.2, opciones: 5.4, cifra: 2.6, nube: 4.6, presupuesto: 4.8, sello: 1.8, duelo: 5.2, cta: 3.2 }
+  pregunta: 2.2, opciones: 5.4, cifra: 2.6, nube: 4.6, presupuesto: 4.8, sello: 1.8, duelo: 5.2, cta: 3.2, puntos: 3.6 }
 const minDe = e => e.tipo === 'escalera' ? 0.5 + (e.items?.length || 3) * 0.75 + 1.3 : (MIN[e.tipo] || 3)
 
 async function pedirGuion() {
@@ -113,8 +113,9 @@ async function main() {
   const efectos = await pag.evaluate(() => window.sonidos ? window.sonidos() : [])
   await pag.evaluate(() => document.fonts.ready)
   await pag.waitForTimeout(400)
-  if (arg('--fotos')) { // revisión rápida: unos fotogramas sueltos en vez del vídeo
-    for (const x of arg('--fotos').split(',').map(Number)) { await pag.evaluate(v => window.pintar(v), x); await pag.screenshot({ path: join(TMP, `${id}-${x}.jpg`), type: 'jpeg', quality: 80 }) }
+  if (arg('--fotos') || tiene('--revision')) { // revisión rápida: unos fotogramas sueltos en vez del vídeo (--revision: uno por escena, ya animada)
+    const ts = tiene('--revision') ? guion.escenas.map(e => +(e.ini + (e.fin - e.ini) * 0.82).toFixed(2)) : arg('--fotos').split(',').map(Number)
+    for (const x of ts) { await pag.evaluate(v => window.pintar(v), x); await pag.screenshot({ path: join(TMP, `${id}-${x}.jpg`), type: 'jpeg', quality: 80 }) }
     await navegador.close(); log('Fotos en', TMP); return
   }
   const mudo = join(TMP, `${id}-mudo.mp4`)
@@ -170,7 +171,7 @@ async function main() {
   // YouTube Shorts (si están los permisos del canal)
   if (youtubeListo() && !tiene('--sin-youtube')) {
     try {
-      const gancho = (guion.escenas.find(e => e.tipo === 'gancho')?.texto || String(guion.caption || '').split(/[.?!]\s/)[0] || 'Precio Pagado').trim()
+      const gancho = (guion.escenas.find(e => e.tipo === 'gancho' || e.tipo === 'pregunta')?.texto || String(guion.caption || '').split(/[.?!]\s/)[0] || 'Precio Pagado').replace(/\*/g, '').trim()
       const cuerpo = String(guion.caption || '').replace(/\n\n#.*$/s, '').trim()
       const tags = [...String(guion.caption || '').matchAll(/#([\p{L}\d]+)/gu)].map(m => m[1])
       const yt = await subirYoutube(final, { titulo: `${gancho.slice(0, 85)} #Shorts`, descripcion: `${cuerpo}\n\n👉 Comprueba tu presupuesto gratis: https://preciopagado.es\n\n${tags.map(t => '#' + t).join(' ')}`, etiquetas: [...tags, 'precios', 'ahorro'] })
@@ -184,8 +185,10 @@ async function main() {
   }
   if (!CLAVE) { log('Sin PP_CLAVE: no se publica en Instagram.'); if (fallos) process.exit(1); return }
   // Portada: el momento con la cifra ya animada (ticket, barra, comparación o veredicto)
-  const ep = guion.escenas.find(e => ['precio', 'rango', 'comparar', 'veredicto', 'factura'].includes(e.tipo))
-  const portada = ep ? Math.round(Math.min(ep.fin - 0.3, ep.ini + 2.2) * 1000) : 1500
+  // (estilo 2: la cifra ya girada, el sello estampado, el duelo resuelto o el presupuesto marcado)
+  const PORTADA = { cifra: 2.0, sello: 1.0, duelo: 4.8, presupuesto: 3.8, opciones: 4.4, escalera: 3.5 }
+  const ep = guion.escenas.find(e => PORTADA[e.tipo] != null) || guion.escenas.find(e => ['precio', 'rango', 'comparar', 'veredicto', 'factura'].includes(e.tipo))
+  const portada = ep ? Math.round(Math.min(ep.fin - 0.3, ep.ini + (PORTADA[ep.tipo] ?? 2.2)) * 1000) : 1500
   const r = await fetch(`${URLF}/publicarVideo?id=${encodeURIComponent(id)}&portada=${portada}${ytId ? `&yt=${ytId}` : ''}${xId ? `&x=${xId}` : ''}`, { method: 'POST', headers: { 'x-clave': CLAVE, 'Content-Type': 'video/mp4' }, body: readFileSync(final) })
   const txt = await r.text()
   if (!r.ok) { fallos++; console.error(`publicarVideo ${r.status}: ${txt}`) } else log('Publicado:', txt)

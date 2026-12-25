@@ -5,7 +5,7 @@
 import { onCall, onRequest, HttpsError } from 'firebase-functions/v2/https'
 import { pintar } from './imagen.js'
 import { calcularIndice, hechosIndice, inventaNumerosIndice, herramientaIndice, promptIndice, textosBase, bloqueIndice } from './indice.js'
-import { elegirTemas, esqueleto, guionBase, herramientaGuion, promptGuion, inventaNumeros, rendimientoPorTipo, serieDe, resumenTema, temasDe } from './videos.js'
+import { elegirTemas, esqueleto, guionBase, herramientaGuion, promptGuion, inventaNumeros, rendimientoPorTipo, serieDe, resumenTema, temasDe, TEXTO_IA, mejoresGanchos } from './videos.js'
 import { correo, bloquePrecio, bloquePasos, bloqueTicket, bloqueFacturas, bloqueTres, bloqueNota, bloqueAnalisis, eur } from './correos.js'
 import { analizarTrabajos, titularAnalisis } from './analisis.js'
 import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/firestore'
@@ -1174,21 +1174,22 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   const serie = serieDe(tema.tipo)
   const numero = (await db.collection('videos').where('serie', '==', serie).where('estado', '==', 'publicado').count().get()).data().count + 1
   const e = esqueleto(tema)
-  let g = null
+  let g = null, porIA = false
   try {
     await gastoIA(db)
-    const r = await new Anthropic({ apiKey: CLAVE.value() }).messages.create({ model: MODELO, max_tokens: 1500, tools: [herramientaGuion(e.length)], tool_choice: { type: 'tool', name: 'guion' }, messages: [{ role: 'user', content: promptGuion(tema, e) }] })
+    const r = await new Anthropic({ apiKey: CLAVE.value() }).messages.create({ model: MODELO, max_tokens: 1500, tools: [herramientaGuion(e.length)], tool_choice: { type: 'tool', name: 'guion' }, messages: [{ role: 'user', content: promptGuion(tema, e, mejoresGanchos(hist)) }] })
     const x = r.content.find(c => c.type === 'tool_use')?.input
     const textos = x ? [...x.escenas.flatMap(z => [z.voz, z.texto, ...(z.items ?? [])]), x.caption] : []
     if (x && x.escenas?.length === e.length && x.escenas.every(z => z.voz && z.voz.split(/\s+/).length <= 30) && !inventaNumeros(textos, tema) && !tieneDatosPersonales(textos.join(' ')))
-      g = { escenas: e.map((z, i) => ({ ...z, voz: x.escenas[i].voz, texto: (x.escenas[i].texto || '').slice(0, 60), ...(z.tipo === 'lista' && !z.items ? { items: (x.escenas[i].items ?? []).slice(0, 3).map(t => String(t).slice(0, 40)) } : {}) })), caption: String(x.caption || '').slice(0, 1800), hashtags: (x.hashtags ?? []).map(h => String(h).replace(/[^a-záéíóúñü0-9]/gi, '').toLowerCase()).filter(Boolean).slice(0, 6) }
+      g = { escenas: e.map((z, i) => ({ ...z, voz: x.escenas[i].voz, ...(TEXTO_IA.has(z.tipo) ? { texto: (x.escenas[i].texto || '').slice(0, 70) } : {}), ...(['lista', 'puntos'].includes(z.tipo) && !z.items ? { items: (x.escenas[i].items ?? []).slice(0, 3).map(t => String(t).slice(0, 40)) } : {}) })), caption: String(x.caption || '').slice(0, 1800), hashtags: (x.hashtags ?? []).map(h => String(h).replace(/[^a-záéíóúñü0-9]/gi, '').toLowerCase()).filter(Boolean).slice(0, 6) }, porIA = true
     else console.warn('Guion de la IA descartado (formato o cifras); se usa el de respaldo', tema.clave)
   } catch (err) { console.warn('Sin IA para el guion:', err.message) }
-  if (!g || g.escenas.some(z => z.tipo === 'lista' && !(z.items ?? []).length)) g = guionBase(tema)
+  if (!g || g.escenas.some(z => (['lista', 'puntos'].includes(z.tipo) && !(z.items ?? []).length) || (TEXTO_IA.has(z.tipo) && z.tipo !== 'opciones' && !String(z.texto || '').trim()))) { g = guionBase(tema); porIA = false }
+  const gancho = String(g.escenas.find(z => z.tipo === 'pregunta')?.texto || '').replace(/\*/g, '')
   const caption = `${g.caption}\n\n${['preciopagado', ...g.hashtags.filter(h => h !== 'preciopagado')].map(h => `#${h}`).join(' ')}`
   const sobre = temasDe(tema)
-  await db.doc(`videos/${id}`).set({ tipo: tema.tipo, clave: tema.clave, temas: sobre.trabajos, sectores: sobre.sectores, caption, estado: 'guion', ia: g !== null, serie, numero, porque, creado: FieldValue.serverTimestamp() }, { merge: true })
-  res.json({ id, tipo: tema.tipo, escenas: g.escenas, caption, serie, numero })
+  await db.doc(`videos/${id}`).set({ tipo: tema.tipo, clave: tema.clave, temas: sobre.trabajos, sectores: sobre.sectores, caption, gancho, estilo: 2, estado: 'guion', ia: porIA, serie, numero, porque, creado: FieldValue.serverTimestamp() }, { merge: true })
+  res.json({ id, tipo: tema.tipo, estilo: 2, escenas: g.escenas, caption, serie, numero })
 })
 
 async function tokenInstagram(db) {

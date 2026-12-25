@@ -4,6 +4,7 @@ Cada día, a su hora, GitHub ejecuta `hacer.mjs` (el flujo está en `.github/wor
 
 1. Pide al servidor (`guionVideo`) el guion del día. El servidor elige el tema sin repetir: un precio publicado en las últimas 48 h, cuánto cuesta un trabajo, de lo más barato a lo más caro, una comparación (oficial frente a independiente, universitaria frente a privada…), algo de temporada o una función de la web. Calcula las cifras y la IA escribe el texto. Si la IA se inventa una cifra, se usa un guion de respaldo.
 2. Pone la voz (Edge TTS, gratis), monta las escenas con `plantilla.html` y saca el vídeo 1080×1920.
+   Desde diciembre de 2026 todos los vídeos usan el **estilo 2** (`estilo: 2` en el guion): fondos lisos que cambian por escena, gancho cinético, juego con cuenta atrás, cifras que giran, nube de precios reales, presupuesto marcado, escalera, duelo y cierre que invita a comentar, con efectos de sonido sintetizados. Con `--revision` saca una foto por escena para revisar el diseño.
 3. Lo manda a `publicarVideo`, que lo deja en Firebase Storage (se borra a los 7 días) y lo publica en Instagram como Reel.
 
 ## Cuántos al día
@@ -33,3 +34,7 @@ Si pones `.mp3` libres de derechos en `musica/`, suenan bajitos debajo de la voz
 ## Voz
 
 Por defecto, `es-ES-ElviraNeural`. Para cambiarla, crea en GitHub la variable `PP_VOZ` (por ejemplo `es-ES-AlvaroNeural`) y añádela en el `env` del paso «Hacer y publicar el reel».
+
+## Aprender de lo que funciona
+
+Cada vídeo guarda su gancho y su estilo. El servidor da más peso a los tipos de vídeo con más vistas (en cuanto hay 6 vídeos del estilo 2, solo cuentan esos) y le pasa a la IA los ganchos de los vídeos con más vistas para que escriba en esa línea.
