@@ -8,13 +8,13 @@ const BASE = '¿Te han dado un presupuesto? Compáralo con lo que otras personas
 const FIJAS: Record<string, [string, string]> = {
   '': [`¿Te están cobrando de más? | ${MARCA}`, BASE],
   comprobar: [`Comprobar un presupuesto | ${MARCA}`, 'Escribe qué te van a hacer y cuánto te piden y te decimos si es buen precio, lo habitual o caro, comparado con lo que paga la gente.'],
-  'lo-que-viene': [`Lo que viene: vota las próximas funciones | ${MARCA}`, 'Seguros, comisiones del banco, la luz, el móvil… Vota lo que quieres poder comparar y lo construimos en ese orden.'],
+  'lo-que-viene': [`Lo que viene: vota las próximas funciones | ${MARCA}`, 'Tus seguros según tu vida, comisiones del banco, la luz, presupuestos en tu zona… Vota lo que quieres y lo construimos en ese orden.'],
   indice: [`Índice Precio Pagado: lo que se paga cada mes | ${MARCA}`, 'Cada mes, lo que de verdad cuesta lo que más se busca en España, qué sube, qué baja y el precio más llamativo, con facturas reales. Suscríbete gratis.'],
   'mis-facturas': [`Tus aportaciones | ${MARCA}`, 'Las facturas que has subido, en qué punto está cada una y a cuánta gente has ayudado.'],
   subir: [`Sube tu factura | ${MARCA}`, 'Sube tu factura y ayuda a que la siguiente persona sepa si le cobran de más. La leemos por ti y nunca publicamos tus datos.'],
   'como-funciona': [`Cómo funciona | ${MARCA}`, 'Juntamos lo que la gente paga de verdad, cada precio con su fuente, para que sepas si un presupuesto es normal antes de aceptarlo.'],
   'que-hacemos': [`Cómo funciona | ${MARCA}`, 'Juntamos lo que la gente paga de verdad en talleres, dentistas, veterinarios, reformas, fontanería, cerrajeros, mudanzas, funerarias, autoescuelas, calderas y peluquería canina, cada precio con su fuente.'],
-  mapa: [`Dónde se paga más: el mapa de precios de España | ${MARCA}`, 'Cuánto cuesta la ITV y otros trabajos en cada comunidad y provincia, con lo que paga la gente y cada precio con su fuente.'],
+  mapa: [`Mapa de precios: lo que se paga cerca de ti | ${MARCA}`, 'Lo normal en tu zona para talleres, dentistas, veterinarios y más, comparado con el resto de España. Cada zona junta precios de al menos 3 negocios y cada precio lleva su fuente.'],
   banco: [`¿Cuánto te cobra tu banco? Comisiones y cuentas sin comisiones | ${MARCA}`, 'Sube el Estado de comisiones que te manda tu banco cada enero y te decimos cuánto pagas, qué te puedes ahorrar y qué cuentas sin comisiones puedes abrir.'],
   seguros: [`¿Te han subido el seguro? Renovación y precios de seguros | ${MARCA}`, 'Mira si la subida de tu renovación es normal y lo que cuesta cada seguro (coche, hogar, salud, vida, decesos), con su fuente. Sin vender seguros.'],
   'seguro-dental': [`¿Te compensa un seguro dental? Calculadora | ${MARCA}`, 'Marca los tratamientos que vas a necesitar y compara lo que pagarías sin seguro con Línea Directa, DKV y Sanitas: cuota del año más el precio de cada tratamiento.'],
@@ -42,6 +42,10 @@ export function ponerCabecera(h: string, existe = true) {
   if (h.includes('/') && !h.startsWith('c=') && !h.startsWith('indice/')) {
     const [a, b] = h.split('/'), sc = SECTORES.find(x => x.k === a), op = OPCIONES.find(o => o.sector === a && o.k === b)
     if (sc && op) [t, d] = [`${op.nombre}: cuánto se paga | ${sc.nombre} | ${MARCA}`, `Lo que paga la gente por ${op.nombre.toLowerCase()}: precio habitual, rango y cada caso con su fuente.`]
+  }
+  if (h.startsWith('mapa/')) {
+    const [, a, b] = h.split('/'), op = a === 'talleres' ? TRABAJOS.find(x => x.k === b) : OPCIONES.find(o => o.sector === a && o.k === b)
+    if (op) [t, d] = [`${op.nombre} por zonas: mapa de precios | ${MARCA}`, `Cuánto se paga por ${op.nombre.toLowerCase()} en cada zona de España, comparado con lo normal. Cada zona junta precios de al menos 3 negocios.`]
   }
   if (h.startsWith('c=')) { const e = leerEnlace(h); if (e) [t, d] = [`${e.op.nombre}: ¿es buen precio? | ${MARCA}`, `Comprueba si lo que te piden por ${e.op.nombre.toLowerCase()} es buen precio, lo habitual o caro.`] }
   document.title = t

@@ -22,7 +22,7 @@ type Cifras = { dias: number; eventos: number; recortado: boolean; visitas: numb
   porDia: { dia: string; visitas: number; comprobar: number; subidas: number; productos?: number }[]; origen: { k: string; v: number }[]; buscados: { k: string; v: number; nombre: string }[]
   totales: { enRevision: number; publicados: number; alertas: number; avisos: number; precios: number }
   ideas?: Record<string, number>; sugerencias?: { texto: string; fecha: string }[] }
-const NOMBRE_IDEA: Record<string, string> = { seguros: 'Seguros', banco: 'Comisiones del banco', luz: 'Luz y gas', movil: 'Móvil y fibra', comunidad: 'Comunidad de vecinos', reclamar: 'Reclamar un cobro', sello: 'Sello Precio justo', sectores: 'Más sectores' }
+const NOMBRE_IDEA: Record<string, string> = { seguros: 'Seguros', banco: 'Comisiones del banco', luz: 'Luz y gas', movil: 'Móvil y fibra', comunidad: 'Comunidad de vecinos', reclamar: 'Reclamar un cobro', sello: 'Negocios que dan la cara', presupuesto: 'Pide presupuesto en tu zona', sectores: 'Más sectores' }
 type Pedido = { k: string; texto: string; busquedas: number; sugerencias: number; facturas: number; puntos: number; ultimo: string; ejemplos: { nombre: string; precio: number | null; provincia: string }[] }
 
 // En pruebas y vistas previas (sin servidor) el panel enseña datos de ejemplo

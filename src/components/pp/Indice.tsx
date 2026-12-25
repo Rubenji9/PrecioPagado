@@ -217,9 +217,8 @@ export function AvanceIndice() {
   return (
     <section aria-labelledby="avance-indice" className="bg-suave px-4 pt-14 sm:px-8 sm:pt-20">
       <div className="relative mx-auto max-w-[1040px] overflow-hidden rounded-[28px] bg-[#131a2e] p-6 text-suave sm:p-9">
-        <div aria-hidden className="pointer-events-none absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full bg-melocoton/15 blur-3xl" />
-        <div className="relative grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-center">
-          <div>
+        <div className="relative grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center">
+          <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full bg-melocoton/15 px-3.5 py-1.5 text-[13px] font-semibold text-melocoton"><Sparkles className="h-4 w-4" />Índice Precio Pagado{x ? ` · ${x.etiqueta}` : ''}</span>
             <h2 id="avance-indice" className="display mt-4 text-[30px] leading-[1.03] sm:text-[42px]">{x ? x.titulo : 'Lo que pagamos, cada mes'}</h2>
             <p className="mt-3 max-w-xl text-[15.5px] leading-relaxed text-white/70">{x ? x.entradilla : 'El día 1 de cada mes publicamos lo que de verdad cuesta lo que más se busca, qué sube, qué baja y el precio más llamativo, con facturas reales.'}</p>
@@ -228,7 +227,7 @@ export function AvanceIndice() {
               <button type="button" onClick={() => { ir('indice'); setTimeout(irASuscribirse, 700) }} className="pildora h-12 gap-2 px-6 text-[15px] text-white ring-1 ring-white/25 hover:bg-white/10"><Mail className="h-4 w-4" />Recibirlo cada mes</button>
             </div>
           </div>
-          {x && x.cesta.length > 0 && <ul className="grid gap-2.5">{x.cesta.slice(0, 3).map(r => (
+          {x && x.cesta.length > 0 && <ul className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5">{x.cesta.slice(0, 3).map(r => (
             <li key={r.c} className="flex items-center justify-between gap-3 rounded-[18px] bg-white/[.06] px-4 py-3.5 ring-1 ring-white/10">
               <span className="min-w-0"><span className="block text-[12px] text-white/50">{r.sector}</span><span className="block truncate text-[15.5px] font-semibold">{r.nombre}</span></span>
               <span className="flex shrink-0 items-center gap-2"><span className="text-[26px] text-melocoton" style={LED_FUENTE}>{eur(r.med)}</span><Variacion v={r.variacion} /></span>

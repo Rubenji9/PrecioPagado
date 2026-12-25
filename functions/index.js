@@ -616,7 +616,7 @@ const ESTADO_TXT = { publicado: 'publicada', revision: 'en revisión', rechazado
 
 // ---------- Lo que viene: votar ideas ----------
 // Un voto por persona (IP con huella, sin guardarla en claro) e idea. Los totales están en ideas/{id}, que se lee desde la web.
-const IDEAS = ['seguros', 'banco', 'luz', 'movil', 'comunidad', 'reclamar', 'sello', 'sectores']
+const IDEAS = ['seguros', 'banco', 'luz', 'movil', 'comunidad', 'reclamar', 'sello', 'presupuesto', 'sectores']
 export const votarIdea = onCall({ region: REGION, maxInstances: 5 }, async req => {
   const idea = String(req.data?.idea || ''), quitar = req.data?.quitar === true
   if (!IDEAS.includes(idea)) throw new HttpsError('invalid-argument', 'Idea desconocida')

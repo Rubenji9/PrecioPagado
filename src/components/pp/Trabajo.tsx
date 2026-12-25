@@ -49,7 +49,6 @@ function Comprobar({ rs, hora }: { rs: Registro[]; hora?: boolean }) {
   const casos = rs.filter(r => CUENTA.includes(r.tr) && valor(r) != null)
   return (
     <section className="relative overflow-hidden rounded-[28px] bg-[#131a2e] p-7 text-suave sm:p-10">
-      <div aria-hidden className="pointer-events-none absolute -right-28 -top-28 h-96 w-96 rounded-full transition-opacity duration-500" style={{ background: `radial-gradient(closest-side, ${color}, transparent)`, opacity: ok ? 0.2 : 0.08 }} />
       <div className="relative grid gap-6 md:grid-cols-[auto_1fr] md:items-end">
         <label className="flex h-20 items-center gap-3 rounded-full bg-white/10 px-7 ring-1 ring-white/20 focus-within:ring-2 focus-within:ring-suave md:w-80">
           <span className="sr-only">Lo que te piden</span>

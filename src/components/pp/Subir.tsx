@@ -28,7 +28,6 @@ let turnoLectura = 0
 const TALLERES = [['independiente', 'Independiente'], ['oficial', 'Oficial de la marca'], ['cadena', 'Cadena'], ['nose', 'No lo sé']]
 const TIPO_LINEA: [TipoLinea, string][] = [['pieza', 'Pieza'], ['mano_obra', 'Mano obra'], ['otro', 'Otro']]
 const EJEMPLO: Record<string, string> = { otro: 'Clases de conducir (pack de 10)', cerrajeros: 'Abrir la puerta de casa', funerarias: 'Servicio de incineración', autoescuelas: 'Bono de 10 clases prácticas', peluqueria_canina: 'Baño y corte de un perro mediano', climatizacion: 'Revisión de la caldera', seguros: 'Recibo anual del seguro del coche', talleres: 'Cambio de aceite y filtro', reformas: 'Pintar la pared del baño', hogar: 'Arreglar una fuga bajo el fregadero', dentistas: 'Empaste', veterinarios: 'Castración de un gato', mudanzas: 'Mudanza de un piso de 2 habitaciones', electronica: 'Cambiar la pantalla del móvil', electrodomesticos: 'Reparar la lavadora', tramites: 'Cambiar el coche de nombre en la gestoría', salud: 'Sesión de fisioterapia' }
-const dientes = (abajo?: boolean) => `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='${abajo ? 'M0 0 L8 8 L16 0 Z' : 'M0 8 L8 0 L16 8 Z'}' fill='%23fffdf8'/%3E%3C/svg%3E")`
 
 const campo = 'h-12 w-full rounded-[14px] border border-[#e4d9c7] bg-white px-4 text-[16px] outline-none transition-colors placeholder:text-[#a89d8a] focus:border-azul focus:ring-2 focus:ring-azul/15'
 const chip = (on: boolean) => cn('inline-flex h-10 items-center gap-2 rounded-full px-4 text-[14px] font-medium ring-1 transition-colors', on ? 'bg-azul text-white ring-azul' : 'bg-white ring-[#e4d9c7] hover:ring-azul/40')
@@ -38,15 +37,6 @@ const solo = (v: string) => v.replace(/[^\d.,-]/g, '')
 const titulo = (t: TrabajoF, sector: string) => t.nombre.trim() || (categorias(sector).find(c => c[0] === t.clave)?.[1] ?? '')
 
 // Piezas del ticket impreso
-const Raya = () => <div aria-hidden className="my-4 border-t-2 border-dashed border-[#e2d6c1]" />
-function FilaT({ k, v, tenue }: { k: string; v: string | null; tenue?: boolean }) {
-  return (
-    <p className={cn('flex items-baseline gap-2 py-0.5 text-[13px]', tenue && 'text-[#9a9283]')}>
-      <span className="shrink-0">{k}</span><span aria-hidden className="mb-1 flex-1 border-b-2 border-dotted border-[#e4d9c7]" />
-      {v ? <span className="min-w-0 truncate text-right">{v}</span> : <span className="rounded bg-melocoton/40 px-1.5 text-[#9a4f1c]">FALTA</span>}
-    </p>
-  )
-}
 
 
 export function Subir() {

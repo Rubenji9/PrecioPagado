@@ -1,7 +1,7 @@
 // Portada: lo primero es subir la factura o el presupuesto. Lo leemos, comparamos cada línea con lo que
 // paga la gente y, si quiere, sus precios alimentan la base. Buscar un precio sin papel queda en segundo plano.
 import { Fragment, useEffect, useMemo, useState } from 'react'
-import { ArrowRight, ArrowLeft, Check, FileUp, Search, ShieldCheck, Mail, Camera, EyeOff, Sparkles } from 'lucide-react'
+import { ArrowRight, FileUp, ShieldCheck, Mail, Camera, EyeOff, Sparkles } from 'lucide-react'
 import { AvanceIndice } from './Indice'
 import { DemoFactura } from './DemoFactura'
 import { PanelAcciones } from './PanelAcciones'
@@ -19,7 +19,7 @@ import { Comprobador } from './Comprobador'
 import { CurvaLed } from './Curva'
 import { Ultimos } from './Ultimos'
 import { numero } from '@/lib/catalogo'
-import { EjemploFactura, fechaActualizado } from './Confianza'
+import { EjemploFactura } from './Confianza'
 import { url } from '@/lib/ruta'
 import { LED_FUENTE } from './Led'
 import { ICONOS_SECTOR, ir } from './comun'
@@ -296,7 +296,7 @@ function SeccionZonas() {
         <button type="button" onClick={() => ver('')} aria-label="Abrir el mapa de precios" className="group relative overflow-hidden rounded-[28px] bg-[#FCF9F4] p-5 text-left ring-1 ring-[#EADFCF] transition-shadow hover:shadow-[0_30px_70px_-40px_rgba(31,42,72,.5)] sm:p-7">
           <div className="flex items-center justify-between gap-3"><span className="text-[14px] font-medium text-azul">{t.nombre}, por zonas</span><span className="text-[13px] text-[#8a7f6e] group-hover:text-azul">Ver el mapa →</span></div>
           <MiniMapaZonas sector={t.sector} k={t.k} className="mt-4 h-auto w-full" />
-          <div className="mt-3 flex items-center gap-2 text-[12.5px] text-[#6b6455]"><span className="h-2.5 w-24 rounded-full bg-[linear-gradient(90deg,#2E8B64,#E7D9BF,#D2553A)]" />Más barato · como en España · más caro</div>
+          <div className="mt-3 flex items-center gap-2 text-[12.5px] text-[#6b6455]">Más barato<span className="h-2.5 w-24 rounded-full bg-[linear-gradient(90deg,#2E8B64,#E7D9BF,#D2553A)]" />Más caro que en España</div>
         </button>
       </div>
     </section>

@@ -2,7 +2,7 @@
 // distintos: se ve cuánto se paga cerca de ti sin señalar a nadie. Arriba se elige el trabajo y tu municipio;
 // el mapa y la ficha de la zona van a la par (misma altura, sin columnas que se queden quietas); debajo, todas las zonas.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, Search, MapPin, ShieldCheck, Plus, Minus, RotateCcw, ArrowRight, FileUp, X, Users, Layers, LocateFixed } from 'lucide-react'
+import { ChevronDown, Search, MapPin, ShieldCheck, Plus, Minus, RotateCcw, ArrowRight, FileUp, X, Users, Layers, LocateFixed, ExternalLink } from 'lucide-react'
 import MAPA from '@/data/mapa.json'
 import { trabajosConLugar } from '@/lib/zonas'
 import { preciosPorZona, zonaDeMunicipio, municipios, NIVEL, queEs, MINIMO, type Celda } from '@/lib/zonasPrecios'
@@ -97,7 +97,6 @@ export function MapaPrecios({ ruta = 'mapa' }: { ruta?: string }) {
     elegir(r.celda)
   }
   const escala = vista.vb[2] / VB[2]
-  const negociosZonas = celdas.length
 
   return (
     <main className="bg-white">
@@ -125,7 +124,7 @@ export function MapaPrecios({ ruta = 'mapa' }: { ruta?: string }) {
 
       {/* Mapa + ficha */}
       <section className="bg-[#FCF9F4]">
-        <div ref={caja} className="mx-auto grid max-w-[1320px] scroll-mt-20 items-stretch gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+        <div ref={caja} className="mx-auto grid max-w-[1320px] scroll-mt-20 grid-cols-[minmax(0,1fr)] items-stretch gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
           <div className="relative overflow-hidden rounded-[26px] bg-white ring-1 ring-[#EADFCF]">
             <div className="flex items-center justify-between gap-3 border-b border-[#F0E8DC] px-5 py-3.5">
               <p className="min-w-0 truncate text-[14px] font-medium">{trab?.nombre} <span className="font-normal text-[#8a7f6e]">· {trab?.sectorNombre}</span></p>
@@ -163,7 +162,7 @@ export function MapaPrecios({ ruta = 'mapa' }: { ruta?: string }) {
             </div>
             {/* Leyenda */}
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-[#F0E8DC] px-5 py-3 text-[12.5px] text-[#6b6455]">
-              <span className="flex items-center gap-2"><span className="h-2.5 w-28 rounded-full" style={{ background: `linear-gradient(90deg, ${BARATO}, ${NEUTRO}, ${CARO})` }} />Más barato · como en España · más caro</span>
+              <span className="flex items-center gap-2 whitespace-nowrap">Más barato<span className="h-2.5 w-14 shrink-0 rounded-full sm:w-24" style={{ background: `linear-gradient(90deg, ${BARATO}, ${NEUTRO}, ${CARO})` }} />Más caro que en España</span>
               <span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-[#2E8B64]" />Cada zona, al menos {MINIMO} negocios</span>
             </div>
           </div>
@@ -189,14 +188,15 @@ export function MapaPrecios({ ruta = 'mapa' }: { ruta?: string }) {
                 <li key={c.zona.id}>
                   <button type="button" onClick={() => elegir(c, true)} className={cn('grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 px-6 py-3.5 text-left hover:bg-[#FCFAF6] md:grid-cols-[minmax(0,1.6fr)_120px_110px_minmax(160px,1fr)_120px]', sel === c.zona.id && 'bg-[#FBF7F0]')}>
                     <span className="min-w-0"><span className="flex items-center gap-2 text-[15px] font-medium"><span className="h-3 w-3 shrink-0 rounded-full" style={{ background: colorRatio(c.ratio) }} /><span className="truncate">{c.zona.nombre}</span></span><span className="ml-5 block text-[12.5px] text-[#8a7f6e]">{NIVEL[c.zona.nivel]}</span></span>
-                    <span className="text-right text-[16px] font-semibold tabular-nums">{eur(c.med)}</span>
-                    <span className="hidden text-right text-[14px] tabular-nums text-[#6b6455] md:block">{c.n}</span>
+                    <span className="text-right"><span className={cn('block text-[16px] font-semibold tabular-nums', c.n < MINIMO && 'text-[#6b6455]')}>{eur(c.med)}</span>{c.n < MINIMO && <span className="block text-[11.5px] text-[#a79c89] md:hidden">{c.n === 1 ? '1 precio' : `${c.n} precios`}, orientativo</span>}</span>
+                    <span className="hidden text-right text-[14px] tabular-nums text-[#6b6455] md:block">{c.n}{c.n < MINIMO && <span className="block text-[11.5px] text-[#a79c89]">orientativo</span>}</span>
                     <span className="col-span-2 md:col-span-1"><Comparativa r={c.ratio} /></span>
                     <span className="hidden items-center justify-end gap-1 text-[13.5px] font-medium text-azul md:flex">Ver en el mapa<ArrowRight className="h-3.5 w-3.5" /></span>
                   </button>
                 </li>))}
             </ul>
           </div>
+          {celdas.some(c => c.n < MINIMO) && <p className="mt-3 text-[13px] text-[#8a7f6e]">Las zonas con menos de {MINIMO} precios de este trabajo salen como orientativas: cada factura nueva las afina.</p>}
         </div>
       </section>}
 
@@ -269,7 +269,7 @@ function FichaZona({ c, nacional, trabajo, onCerrar }: { c: Celda; nacional: num
       <ul className="mt-2 divide-y divide-[#F0E8DC]">
         {ultimos.map((p, i) => (
           <li key={i} className="flex items-baseline justify-between gap-3 py-2.5">
-            <span className="min-w-0"><span className="block truncate text-[14px]">{p.d || p.trabajo}</span><span className="text-[12px] text-[#8a7f6e]">{p.tipo}{p.fe ? ` · ${p.fe.slice(0, 4)}` : ''}</span></span>
+            <span className="min-w-0"><span className="block truncate text-[14px]">{p.d || p.trabajo}</span><span className="block text-[12px] text-[#8a7f6e]">{p.tipo}{p.fe ? ` · ${p.fe.slice(0, 4)}` : ''}{' · '}{p.u ? <a href={p.u} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 underline decoration-[#8a7f6e]/40 underline-offset-2 hover:text-azul">{p.fu || 'Fuente'}<ExternalLink className="h-3 w-3" /></a> : <span>{p.fu || 'Factura subida a Precio Pagado'}</span>}</span></span>
             <span className="shrink-0 text-[15.5px] font-semibold tabular-nums">{eur(p.p)}</span>
           </li>))}
       </ul>
@@ -282,7 +282,8 @@ function FichaZona({ c, nacional, trabajo, onCerrar }: { c: Celda; nacional: num
 }
 
 function Resumen({ celdas, nacional, trabajo, onElegir, cargando }: { celdas: Celda[]; nacional: number; trabajo: string; onElegir: (c: Celda) => void; cargando: boolean }) {
-  const orden = [...celdas].filter(c => c.n >= 2).sort((a, b) => a.ratio - b.ratio)
+  const varios = celdas.filter(c => c.n >= 2), pocos = varios.length < 2
+  const orden = [...(pocos ? celdas : varios)].sort((a, b) => a.ratio - b.ratio)
   const baratas = orden.slice(0, 3), caras = orden.slice(-3).reverse().filter(c => !baratas.includes(c))
   return (
     <div className="flex h-full flex-col p-6 sm:p-7">
@@ -292,7 +293,7 @@ function Resumen({ celdas, nacional, trabajo, onElegir, cargando }: { celdas: Ce
       {cargando ? <div className="mt-8 space-y-3">{[0, 1, 2].map(i => <div key={i} className="h-14 animate-pulse rounded-[14px] bg-[#F6F0E6]" />)}</div> : <>
         {[['Donde menos se paga', baratas], ['Donde más se paga', caras]].map(([t, cs]) => (cs as Celda[]).length > 0 && (
           <div key={t as string} className="mt-6">
-            <h3 className="text-[13px] font-medium text-[#8a7f6e]">{t as string}</h3>
+            <h3 className="text-[13px] font-medium text-[#8a7f6e]">{t as string}{pocos && ' (con pocos precios aún)'}</h3>
             <ul className="mt-2 space-y-2">
               {(cs as Celda[]).map(c => (
                 <li key={c.zona.id}><button type="button" onClick={() => onElegir(c)} className="flex w-full items-center justify-between gap-3 rounded-[14px] bg-[#FCFAF6] px-4 py-3 text-left ring-1 ring-[#F0E8DC] hover:ring-azul/30">

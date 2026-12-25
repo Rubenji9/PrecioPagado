@@ -8,16 +8,17 @@ import { firebaseActivo, leerVotos, votarIdea, sugerirIdea, guardarAviso } from 
 
 type Idea = { id: string; titulo: string; texto: string; ejemplo: string; estado?: string; icono: typeof Check }
 const IDEAS: Idea[] = [
-  { id: 'seguros', icono: ShieldCheck, titulo: 'Seguros: qué necesitas y cuánto pagan otros', texto: 'Nos cuentas tu situación y te decimos qué seguros necesitas de verdad, y con los recibos de la gente, cuánto paga cada uno con su compañía.', ejemplo: 'Hogar con hipoteca: el del banco 486 €, la mitad paga menos de 300 €.', estado: 'Casi listo' },
+  { id: 'seguros', icono: ShieldCheck, titulo: 'Tus seguros, según tu vida', texto: 'Nos cuentas cómo vives (casa, hijos, coche, trabajo, mascotas) y qué tienes contratado. Te decimos qué seguros necesitas, cuáles te sobran o se repiten y dónde podrías pagar menos.', ejemplo: 'Pareja con hipoteca y un hijo: el de vida del banco y el de la tarjeta cubren lo mismo, y el de hogar está por encima de lo que suele pagarse.', estado: 'En marcha' },
   { id: 'banco', icono: Landmark, titulo: 'Lo que te cobra tu banco', texto: 'Subes el documento de comisiones que manda el banco cada enero. Te decimos cuáles se pueden quitar, cuáles reclamar y cómo hacerlo en tu banco.', ejemplo: 'Mantenimiento 240 € y tarjeta 36 €: las dos se pueden quitar.', estado: 'Casi listo' },
   { id: 'luz', icono: Lightbulb, titulo: 'Tu factura de la luz y el gas', texto: 'Con tu consumo y tu potencia, cuánto pagan otras casas parecidas y si tu tarifa tiene sentido.', ejemplo: 'Piso de 3 personas en Sevilla: la mitad paga menos de 68 € al mes.' },
   { id: 'movil', icono: Smartphone, titulo: 'Móvil y fibra', texto: 'Qué paga la gente por lo mismo que tienes tú, y cuánto te bajan si llamas para darte de baja.', ejemplo: 'Fibra 600 Mb + 2 líneas: de 38 € a 55 € al mes.' },
   { id: 'comunidad', icono: Building2, titulo: 'Comunidad de vecinos', texto: 'Cuotas, derramas y lo que cobra el administrador de fincas en edificios como el tuyo.', ejemplo: 'Administrador para 24 viviendas: entre 90 € y 160 € al mes.' },
   { id: 'reclamar', icono: FileWarning, titulo: 'Reclamar un cobro', texto: 'Si te han cobrado de más, te preparamos la reclamación con los precios de otros como prueba, lista para presentar.', ejemplo: 'Hoja de reclamaciones y escrito, rellenos en dos minutos.' },
-  { id: 'sello', icono: BadgeCheck, titulo: 'Sello Precio justo', texto: 'Los negocios que publican sus precios y cobran lo normal lo dicen con un sello que se puede comprobar aquí.', ejemplo: 'Un taller de Getafe con 40 facturas en la media.' },
-  { id: 'sectores', icono: Sparkles, titulo: 'Más sectores', texto: 'Fisioterapia, ópticas, academias, peluquerías, guarderías, gimnasios… Los precios que nadie publica.', ejemplo: 'Sesión de fisio: la mitad paga entre 35 € y 45 €.' },
+  { id: 'sello', icono: BadgeCheck, titulo: 'Negocios que dan la cara', texto: 'Los negocios que quieran podrán salir con su nombre junto a sus precios en el mapa, y llevar el sello Precio justo si cobran lo normal. Solo si lo piden ellos.', ejemplo: 'Un taller que se apunta, con sus facturas en la media de su zona.' },
+  { id: 'presupuesto', icono: Send, titulo: 'Pide presupuesto en tu zona', texto: 'Cuentas qué necesitas y se lo mandamos a negocios de tu zona que se han apuntado. Comparas lo que te contestan con lo que se paga de verdad.', ejemplo: 'Cambiar el embrague: te contestan tres talleres de tu zona y ves cuál está en lo normal.' },
+  { id: 'sectores', icono: Sparkles, titulo: 'Más sectores', texto: 'Ópticas, academias, peluquerías, guarderías, gimnasios, logopedas… Los precios que nadie publica.', ejemplo: 'Gafas graduadas, una hora de academia o la cuota del gimnasio, comparadas con lo que paga la gente.' },
 ]
-const DEMO: Record<string, number> = { seguros: 412, banco: 287, luz: 534, movil: 198, comunidad: 156, reclamar: 341, sello: 122, sectores: 263 }
+const DEMO: Record<string, number> = { seguros: 412, banco: 287, luz: 534, movil: 198, comunidad: 156, reclamar: 341, sello: 122, presupuesto: 230, sectores: 263 }
 const previa = !conRutas
 
 const leerMios = (): string[] => { try { return JSON.parse(localStorage.getItem('pp-votos') || '[]') } catch { return [] } }
@@ -65,7 +66,7 @@ export function LoQueViene({ destacar }: { destacar?: string }) {
         <Constelacion />
         <div className="relative mx-auto max-w-[1040px]">
           <h1 className="display max-w-[14ch] text-[44px] leading-[.98] sm:text-[76px]">Lo que viene lo decides tú</h1>
-          <p className="mt-5 max-w-[56ch] text-[16.5px] leading-relaxed text-white/70">Hoy comparamos lo que se paga a talleres, dentistas, veterinarios y otros servicios. Estas son las siguientes cosas que podemos hacer. Vota las que te ayudarían y las construimos en ese orden.</p>
+          <p className="mt-5 max-w-[56ch] text-[16.5px] leading-relaxed text-white/70">Hoy comparamos lo que se paga a talleres, dentistas, veterinarios y otros servicios, también por zonas en el mapa de precios. Estas son las siguientes cosas que podemos hacer. Vota las que te ayudarían y las construimos en ese orden.</p>
           <div className="mt-8 flex flex-wrap items-end gap-x-10 gap-y-4">
             <p><span className="display block text-[44px] leading-none text-melocoton sm:text-[56px]">{votos ? <Cuenta n={total} /> : '·'}</span><span className="text-[14px] text-white/60">votos hasta ahora</span></p>
             <p><span className="display block text-[44px] leading-none sm:text-[56px]">{mios.length}<span className="text-white/35">/{IDEAS.length}</span></span><span className="text-[14px] text-white/60">ideas que has votado</span></p>
@@ -103,7 +104,7 @@ function Tarjeta({ idea, pos, n, max, cargado, votada, destacada, alVotar }: { i
           {idea.estado && <span className="shrink-0 rounded-full bg-[#e3f0e1] px-2.5 py-1 text-[12px] font-medium text-[#2f6b3a]">{idea.estado}</span>}
         </div>
         <p className="mt-2.5 text-[15px] leading-relaxed text-[#5f594d]">{idea.texto}</p>
-        <p className="mt-3 rounded-[12px] bg-suave px-3.5 py-2.5 text-[13.5px] text-[#4d4639]"><span className="text-[#8a7f6e]">Por ejemplo: </span>{idea.ejemplo}</p>
+        <p className="mt-3 rounded-[12px] bg-suave px-3.5 py-2.5 text-[13.5px] text-[#4d4639]"><span className="text-[#8a7f6e]">Así sería: </span>{idea.ejemplo}</p>
         <div className="mt-auto pt-5">
           <div className="mb-3 flex items-center gap-3">
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#efe6d6]"><div className="h-full origin-left rounded-full bg-melocoton transition-[width] duration-700 ease-out" style={{ width: cargado ? `${Math.max(3, (n / max) * 100)}%` : '0%' }} /></div>
@@ -170,10 +171,10 @@ function Sugerir() {
 // Tarjeta de la portada que lleva a «Lo que viene»
 export function AvanceLoQueViene() {
   const ver: [string, string, string][] = [
-    ['seguros', 'Seguros', 'Qué necesitas y cuánto pagan otros'],
+    ['seguros', 'Tus seguros', 'Cuáles necesitas según tu vida y cuáles te sobran'],
     ['banco', 'Tu banco', 'Qué comisiones quitar y cuáles reclamar'],
     ['luz', 'Luz y gas', 'Si tu tarifa tiene sentido para tu casa'],
-    ['reclamar', 'Reclamar un cobro', 'La reclamación hecha, con pruebas'],
+    ['presupuesto', 'Presupuesto en tu zona', 'Negocios cercanos te contestan y los comparas'],
   ]
   return (
     <a href={url('lo-que-viene')} onClick={e => { e.preventDefault(); ir('lo-que-viene') }} className="group relative flex flex-col overflow-hidden rounded-[28px] bg-noche p-6 text-suave sm:p-8">
@@ -221,11 +222,18 @@ function Escena({ id }: { id: string }) {
   const tx = { fontFamily: 'Geist, system-ui, sans-serif' }
   if (id === 'seguros') return (
     <svg viewBox="0 0 400 168" className="h-full w-full">
-      <path d="M200 26 l52 18 v40 c0 34 -24 54 -52 64 c-28 -10 -52 -30 -52 -64 v-40z" fill="none" stroke="#F0A979" strokeWidth="2.5" className="lqv-traza" />
-      <g style={tx} className="lqv-sube"><rect x="262" y="40" width="96" height="40" rx="20" fill="#F6F0E6" /><text x="310" y="66" textAnchor="middle" fontSize="17" fontWeight="700" fill="#1F2A48">486 €</text></g>
-      <g style={tx}><rect x="42" y="88" width="96" height="40" rx="20" fill="none" stroke="#F6F0E6" strokeOpacity=".35" /><text x="90" y="114" textAnchor="middle" fontSize="17" fill="#F6F0E6" fillOpacity=".55">412 €</text></g>
-      <path d="M140 108 C 190 108, 220 60, 258 60" fill="none" stroke="#D2453A" strokeWidth="2.5" strokeDasharray="5 6" className="lqv-flecha" />
-      <text x="200" y="98" textAnchor="middle" fontSize="15" fontWeight="700" fill="#F6F0E6" style={tx}>+18 %</text>
+      {['Casa con hipoteca', 'Un hijo', 'Coche'].map((t, i) => (
+        <g key={t} className="lqv-enciende" style={{ ...tx, animationDelay: `${i * 380}ms` }}><rect x="26" y={30 + i * 40} width="132" height="30" rx="15" fill="#F6F0E6" fillOpacity=".08" stroke="#F6F0E6" strokeOpacity=".35" /><text x="92" y={50 + i * 40} textAnchor="middle" fontSize="12.5" fill="#F6F0E6">{t}</text></g>))}
+      <path d="M164 84 H 198" fill="none" stroke="#F0A979" strokeWidth="2.5" strokeDasharray="5 6" className="lqv-flecha" />
+      {[['Hogar', 'Necesario', '#2E8B64'], ['Vida', 'Sobra uno', '#F0A979'], ['Accidentes', 'Te sobra', '#D2453A']].map(([c, v, col], i) => (
+        <g key={c} className="lqv-pop" style={{ ...tx, animationDelay: `${1.2 + i * .45}s`, transformBox: 'fill-box', transformOrigin: 'center' }}><rect x="204" y={30 + i * 40} width="180" height="30" rx="8" fill="#F6F0E6" /><circle cx="219" cy={45 + i * 40} r="5" fill={col} /><text x="231" y={50 + i * 40} fontSize="12.5" fontWeight="700" fill="#1F2A48">{c}</text><text x="374" y={50 + i * 40} textAnchor="end" fontSize="11.5" fill="#5f594d">{v}</text></g>))}
+    </svg>)
+  if (id === 'presupuesto') return (
+    <svg viewBox="0 0 400 168" className="h-full w-full">
+      <g style={tx}><rect x="30" y="58" width="120" height="52" rx="12" fill="#F6F0E6" /><text x="90" y="80" textAnchor="middle" fontSize="12" fill="#5f594d">Necesito</text><text x="90" y="98" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#1F2A48">Embrague</text></g>
+      {[34, 84, 134].map(y => <path key={y} d={`M150 84 C 190 84, 200 ${y}, 236 ${y}`} fill="none" stroke="#F0A979" strokeWidth="2" strokeDasharray="5 6" className="lqv-flecha" />)}
+      {[['Taller 1', '540 €', '#2E8B64'], ['Taller 2', '610 €', '#F0A979'], ['Taller 3', '790 €', '#D2453A']].map(([c, v, col], i) => (
+        <g key={c} className="lqv-pop" style={{ ...tx, animationDelay: `${.8 + i * .5}s`, transformBox: 'fill-box', transformOrigin: 'center' }}><rect x="238" y={18 + i * 50} width="132" height="32" rx="16" fill="#F6F0E6" fillOpacity=".1" stroke="#F6F0E6" strokeOpacity=".35" /><circle cx="256" cy={34 + i * 50} r="5" fill={col} /><text x="268" y={39 + i * 50} fontSize="12" fill="#F6F0E6">{c}</text><text x="358" y={39 + i * 50} textAnchor="end" fontSize="13" fontWeight="700" fill="#F6F0E6">{v}</text></g>))}
     </svg>)
   if (id === 'banco') return (
     <svg viewBox="0 0 400 168" className="h-full w-full">
@@ -269,7 +277,7 @@ function Escena({ id }: { id: string }) {
     </svg>)
   return (
     <svg viewBox="0 0 400 168" className="h-full w-full">
-      {['Fisio', 'Óptica', 'Academia', 'Peluquería', 'Guardería', 'Gimnasio', 'Podólogo', 'Psicólogo'].map((t, i) => { const x = 60 + (i % 4) * 94, y = 52 + Math.floor(i / 4) * 64; return (
+      {['Óptica', 'Academia', 'Peluquería', 'Guardería', 'Gimnasio', 'Logopeda', 'Estética', 'Lavandería'].map((t, i) => { const x = 60 + (i % 4) * 94, y = 52 + Math.floor(i / 4) * 64; return (
         <g key={t} className="lqv-enciende" style={{ ...tx, animationDelay: `${i * 380}ms` }}><rect x={x - 42} y={y - 20} width="84" height="40" rx="20" fill="#F6F0E6" fillOpacity=".08" stroke="#F0A979" strokeOpacity=".6" /><text x={x} y={y + 5} textAnchor="middle" fontSize="13" fill="#F6F0E6">{t}</text></g>) })}
     </svg>)
 }
