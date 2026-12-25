@@ -9,6 +9,7 @@ import { ZONAS, LED_FUENTE } from './Led'
 import { CurvaLed } from './Curva'
 import { ir } from './comun'
 import { cn } from '@/lib/utils'
+import { ZonasTrabajo } from './ZonasTrabajo'
 
 const fmt = (n: number) => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions)
 
@@ -134,6 +135,7 @@ export function Trabajo({ k }: { k: string }) {
               <Comprobar key={`${sub}${taller}${rec}`} rs={rs} hora={t.porHora} />
             </>
           )}
+          {!itv && <ZonasTrabajo sector="talleres" k={k} />}
           {!itv && (
             <section>
               <h2 className="display text-[36px] sm:text-[44px]">{casos.length ? 'Casos uno a uno' : 'De dónde sale cada precio'}</h2>

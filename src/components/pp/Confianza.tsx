@@ -46,7 +46,7 @@ export function FotoTapada({ fichero, src }: { fichero: File | null; src?: strin
       <div className="min-w-0 text-[14px] leading-snug">
         <p className="font-semibold">Tu factura no se publica</p>
         <ul className="mt-1.5 space-y-1 text-[#5f594d]">
-          <li><b className="font-medium text-azul">Se publica:</b> cada trabajo con su precio, la provincia y el mes. Es el ticket de abajo.</li>
+          <li><b className="font-medium text-azul">Se publica:</b> cada trabajo con su precio, la zona aproximada y el mes. Es el ticket de abajo.</li>
           <li><b className="font-medium text-azul">No se guarda:</b> tu nombre, DNI, dirección, teléfono, matrícula ni datos de pago.</li>
           <li><b className="font-medium text-azul">No se publica:</b> el nombre del negocio.</li>
           <li>La factura solo la vemos nosotros, para revisarla. Se borra a los 30 días (si se queda pendiente de revisión, como mucho al año).</li>

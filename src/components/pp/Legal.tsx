@@ -108,7 +108,7 @@ export function Privacidad() {
       </ul>
 
       <h2>Qué se publica</h2>
-      <p>Solo los datos del trabajo: qué se hizo, el precio con IVA, el desglose de piezas y mano de obra, el tipo de negocio (por ejemplo, taller oficial o independiente), la provincia, el municipio si lo indicas, y el mes y el año. Nunca publicamos la factura, tu nombre, tu DNI, tu dirección, la matrícula ni el nombre del negocio.</p>
+      <p>Solo los datos del trabajo: qué se hizo, el precio con IVA, el desglose de piezas y mano de obra, el tipo de negocio (por ejemplo, taller oficial o independiente), la provincia, una zona aproximada que junta precios de al menos 3 negocios distintos (nunca el municipio exacto: para formar las zonas guardamos, sin publicarlos, el municipio del negocio y una huella cifrada de su nombre que solo sirve para contar negocios distintos) y el mes y el año. Nunca publicamos la factura, tu nombre, tu DNI, tu dirección, la matrícula ni el nombre del negocio.</p>
 
       <h2>Quién nos ayuda a tratar los datos</h2>
       <p>Usamos proveedores que actúan como encargados del tratamiento, con contrato y garantías según el RGPD:</p>

@@ -40,6 +40,7 @@ function Contador({ v, className, style }: { v: number; className?: string; styl
 
 const enlaces = [
   { k: 'comprobar', t: 'Comprobar presupuesto' },
+  { k: 'mapa', t: 'Mapa de precios' },
   { k: 'como-funciona', t: 'Cómo funciona' },
   { k: 'indice', t: 'Índice mensual' },
   { k: 'preguntas', t: 'Preguntas' },
@@ -243,6 +244,7 @@ export function Pie() {
             <li><a className={enl} href={url('mis-facturas')}>Mis facturas</a></li>
             <li><a className={enl} href={correoCorreccion()}>¿Ves un error? Escríbenos</a></li>
             <li><a className={enl} href={url('precios')}>Todos los precios</a></li>
+            <li><a className={enl} href={url('mapa')}>Mapa de precios por zonas</a></li>
             <li><a className={enl} href={url('como-funciona')}>Cómo funciona</a></li>
             <li><a className={enl} href={url('indice')}>Índice mensual de precios</a></li>
             {SEGUROS_ACTIVO && <li><a className={enl} href={url('seguros')}>¿Te han subido el seguro?</a></li>}

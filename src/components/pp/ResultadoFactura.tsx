@@ -176,7 +176,7 @@ export function ResultadoFactura(p: {
       <section aria-label="Publicar" className="pp-bloque grid overflow-hidden rounded-[24px] bg-azul text-white ring-1 ring-[#EADFCF] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" style={{ ['--i' as string]: 3 }}>
         <div className="p-6 sm:p-8">
           <h2 className="titular text-[28px] sm:text-[34px]">Ayuda a la siguiente persona</h2>
-          <p className="mt-3 max-w-md text-[15.5px] leading-relaxed text-white/75">Publicamos solo el precio de cada trabajo, la provincia y el mes. Tu nombre, tu DNI, tu {p.sector === 'talleres' ? 'matrícula' : 'dirección'} y el negocio nunca salen.</p>
+          <p className="mt-3 max-w-md text-[15.5px] leading-relaxed text-white/75">Publicamos solo el precio de cada trabajo, la zona aproximada (junta al menos 3 negocios) y el mes. Tu nombre, tu DNI, tu {p.sector === 'talleres' ? 'matrícula' : 'dirección'} y el negocio nunca salen.</p>
           <ul className="mt-5 grid gap-2 text-[14px] text-white/85 sm:grid-cols-2">
             {[`${filas.filter(f => f.precio > 0).length} precios, cada uno por separado`, 'Sin tus datos personales', 'Revisado antes de salir', 'La foto se borra a los 30 días'].map(x => <li key={x} className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-melocoton" />{x}</li>)}
           </ul>

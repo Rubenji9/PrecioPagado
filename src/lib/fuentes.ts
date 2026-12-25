@@ -18,7 +18,7 @@ import SAL from '@/data/salud.json'
 import { SEGUROS_ACTIVO } from './datos'
 
 export type Grupo = 'pagado' | 'sin' | 'seguro' | 'docente' | 'estudio' | 'guia'
-export type Precio = { id: string; t: string; d: string; p: number; g: Grupo; tp: string; c: string; l: string; ce: string; f: string; fu: string; u: string; n: string }
+export type Precio = { id: string; t: string; d: string; p: number; g: Grupo; tp: string; c: string; l: string; ce: string; f: string; fu: string; u: string; n: string; zi?: string }
 export type Item = { k: string; nombre: string; nota: string; claves: string[]; porUnidad?: boolean } // porUnidad: el precio es por clase, hora, m² o m³ (una factura de 10 clases se divide entre 10)
 export type InfoGrupo = { k: Grupo | 'reclamado'; nombre: string; corto: string; color: string; texto: string }
 

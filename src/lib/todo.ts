@@ -10,6 +10,7 @@ export type Punto = {
   pagado: boolean        // pagado de verdad (no presupuesto, tarifa ni estimación)
   comparable: boolean    // sirve para comparar zonas: pagado, presupuesto o tarifa publicada (nunca seguro, universidad, estudio ni guía)
   l: string; prov: string; ccaa: string; fe: string; fu: string; u: string
+  zi: string             // zona aproximada que le ha puesto el servidor (precios de facturas); vacío en los de referencia
 }
 
 let memo: { n: number; v: Punto[] } | null = null
@@ -21,11 +22,11 @@ export function todos(): Punto[] {
     const p = valor(r) ?? r.p
     if (p == null || r.g === 'itv') continue
     const u = ubicar(r.l)
-    v.push({ sector: 'talleres', k: r.g, trabajo: TRABAJOS.find(t => t.k === r.g)?.nombre ?? r.g, d: r.d, p, tipo: TIPO[r.tr] ?? 'Referencia', pagado: PAGADO.includes(r.tr), comparable: CUENTA.includes(r.tr) && r.g !== 'hora', l: r.l, prov: u?.prov ?? '', ccaa: u?.ccaa ?? '', fe: r.fe, fu: r.fu, u: r.u })
+    v.push({ sector: 'talleres', k: r.g, trabajo: TRABAJOS.find(t => t.k === r.g)?.nombre ?? r.g, d: r.d, p, tipo: TIPO[r.tr] ?? 'Referencia', pagado: PAGADO.includes(r.tr), comparable: CUENTA.includes(r.tr) && r.g !== 'hora', l: r.l, prov: u?.prov ?? '', ccaa: u?.ccaa ?? '', fe: r.fe, fu: r.fu, u: r.u, zi: r.zi ?? '' })
   }
   for (const s of Object.values(FUENTES)) for (const x of s.datos) {
     const u = ubicar(x.l)
-    v.push({ sector: s.k, k: x.t, trabajo: s.items.find(t => t.k === x.t)?.nombre ?? x.t, d: x.d, p: x.p, tipo: esReclamacion(x.fu) ? 'Reclamación' : x.tp === 'presupuesto' ? 'Presupuesto' : grupoDe(s, x.g).corto, pagado: x.g === 'pagado' && x.tp === 'pagado', comparable: (x.g === 'pagado' || x.g === 'sin') && x.p > 0 && !esReclamacion(x.fu), l: x.l, prov: u?.prov ?? '', ccaa: u?.ccaa ?? '', fe: /^\d{4}/.test(x.f) ? x.f : '', fu: x.fu, u: x.u })
+    v.push({ sector: s.k, k: x.t, trabajo: s.items.find(t => t.k === x.t)?.nombre ?? x.t, d: x.d, p: x.p, tipo: esReclamacion(x.fu) ? 'Reclamación' : x.tp === 'presupuesto' ? 'Presupuesto' : grupoDe(s, x.g).corto, pagado: x.g === 'pagado' && x.tp === 'pagado', comparable: (x.g === 'pagado' || x.g === 'sin') && x.p > 0 && !esReclamacion(x.fu), l: x.l, prov: u?.prov ?? '', ccaa: u?.ccaa ?? '', fe: /^\d{4}/.test(x.f) ? x.f : '', fu: x.fu, u: x.u, zi: x.zi ?? '' })
   }
   memo = { n, v }
   return v

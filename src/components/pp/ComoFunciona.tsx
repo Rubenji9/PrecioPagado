@@ -59,7 +59,7 @@ export function SeccionComoFunciona() {
         <div className="mt-16 grid gap-8 border-t border-[#efe6d8] pt-10 md:grid-cols-3">
           {([[Scale, 'Lo que se paga de verdad', 'Separamos lo pagado de las tarifas, los seguros y las guías. Nunca los mezclamos para que salga un número bonito.'],
             [Link2, 'Cada precio, con su fuente', 'Toca cualquier precio y verás de dónde sale: una factura, una tarifa publicada o un estudio.'],
-            [ShieldCheck, 'Tu factura no se publica', 'Solo publicamos el trabajo, el precio, la provincia y el mes. Ni tu nombre ni el del negocio. Ningún negocio paga por aparecer.']] as const).map(([I, t, d]) => (
+            [ShieldCheck, 'Tu factura no se publica', 'Solo publicamos el trabajo, el precio, la zona aproximada y el mes. Ni tu nombre ni el del negocio. Ningún negocio paga por aparecer.']] as const).map(([I, t, d]) => (
             <div key={t}>
               <I className="h-6 w-6" />
               <h3 className="mt-3 text-[18px] font-semibold">{t}</h3>

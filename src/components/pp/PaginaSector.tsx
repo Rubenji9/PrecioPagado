@@ -15,6 +15,7 @@ import { ICONOS_SECTOR } from './comun'
 import { LED_FUENTE } from './Led'
 import { Comprobador, Resultado } from './Comprobador'
 import { cn } from '@/lib/utils'
+import { ZonasTrabajo } from './ZonasTrabajo'
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 const fecha = (f: string) => { const m = /^(\d{4})(?:-(\d{2}))?/.exec(f); return m ? (m[2] ? `${MESES[+m[2] - 1]} ${m[1]}` : m[1]) : '' }
@@ -77,8 +78,8 @@ export function PaginaSector({ k, t }: { k: string; t?: string }) {
           <ul className="mt-3 overflow-hidden rounded-[22px] bg-white ring-1 ring-[#e8dcc8]">
             {ordenada.map(f => <Fila key={f.k} f={f} activa={activa?.k === f.k} elegir={() => elegir(f)} />)}
             {k === 'talleres' && <li className="border-t border-[#f0e7d9]">
-              <button onClick={() => ir('mapa')} className="flex w-full items-center gap-4 px-4 py-4 text-left hover:bg-[#fcf8f1] sm:px-5">
-                <span className="min-w-0 flex-1"><span className="block text-[16px] font-semibold">ITV</span><span className="text-[13px] text-[#8a7f6e]">Precio oficial de cada comunidad, en el mapa</span></span>
+              <button onClick={() => ir('itv')} className="flex w-full items-center gap-4 px-4 py-4 text-left hover:bg-[#fcf8f1] sm:px-5">
+                <span className="min-w-0 flex-1"><span className="block text-[16px] font-semibold">ITV</span><span className="text-[13px] text-[#8a7f6e]">Precio oficial de cada comunidad</span></span>
                 <span className="text-[19px] tracking-[0.02em]" style={LED_FUENTE}>25–58 €</span><MapaIcono className="h-5 w-5 shrink-0 text-[#8a7f6e]" />
               </button>
             </li>}
@@ -209,6 +210,8 @@ function Detalle({ f, enHoja }: { f: Ficha; enHoja?: boolean }) {
           <button className="pildora h-11 shrink-0 bg-melocoton px-4 text-[14.5px] font-semibold text-azul hover:bg-[#f4b98f]">Comprobar</button>
         </form>
       </div>
+
+      <ZonasTrabajo sector={f.sector} k={f.k} compacta />
 
       {/* Cómo se reparten, por tipo de precio */}
       <div className="mt-5">

@@ -5,6 +5,7 @@ export type Registro = {
   p: number | null; mn: number | null; mx: number | null; iva: string
   mo: number | null; h: number | null; ph: number | null; pz: number | null
   tr: string; fe: string; fp: string; fu: string; u: string; n: string
+  zi?: string // zona aproximada (solo en los precios de facturas publicadas)
 }
 
 export const REGISTROS = raw as Registro[]

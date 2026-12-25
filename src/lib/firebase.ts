@@ -1,5 +1,5 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app'
-import { getFirestore, doc, collection, setDoc, serverTimestamp, getDocs, query, limit } from 'firebase/firestore/lite'
+import { getFirestore, doc, collection, setDoc, serverTimestamp, getDocs, getDoc, query, limit } from 'firebase/firestore/lite'
 import { getStorage, ref as refFichero, uploadBytes } from 'firebase/storage'
 import { getFunctions, httpsCallable } from 'firebase/functions'
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check'
@@ -164,10 +164,10 @@ export async function guardarEnvio(datos: Envio, subida: { id: string; ruta: str
 // Precio publicado (colección pública "precios", la escribe solo el servidor)
 export type Publicado = {
   sector: string; clave: string; subtipo: string; nombre: string; precio: number; unidades: number | null
-  lineas: Linea[]; detalle: string; zona: string; provincia?: string; ccaa?: string; tipoTaller: string; mes: number; anio: number; deFactura: number; envio: string
+  lineas: Linea[]; detalle: string; zona: string; zonaId?: string; provincia?: string; ccaa?: string; tipoTaller: string; mes: number; anio: number; deFactura: number; envio: string
 }
 // Todos los precios publicados vienen en el resumen (resumen/t0, t1…): una o dos lecturas por visita.
-type Compacto = { id: string; s: string; k: string; st: string; no: string; p: number; u: number | null; li: string[]; de: string; z: string; pr: string; tt: string; m: number; a: number; f: number }
+type Compacto = { id: string; s: string; k: string; st: string; no: string; p: number; u: number | null; li: string[]; de: string; z: string; zi?: string; pr: string; tt: string; m: number; a: number; f: number }
 export async function leerPublicados(): Promise<(Publicado & { id: string })[]> {
   const r = await getDocs(collection(getFirestore(app()), 'resumen'))
   // Mientras el servidor no haya creado el resumen (antes de la primera limpieza), se leen los precios sueltos
@@ -179,8 +179,14 @@ export async function leerPublicados(): Promise<(Publicado & { id: string })[]> 
   return items.map(x => ({
     id: x.id, sector: x.s, clave: x.k, subtipo: x.st, nombre: x.no, precio: x.p, unidades: x.u,
     lineas: (x.li ?? []).map(c => ({ concepto: c, importe: 0, tipo: 'otro' as const })),
-    detalle: x.de, zona: x.z, provincia: x.pr, tipoTaller: x.tt, mes: x.m, anio: x.a, deFactura: x.f, envio: x.id.split('_')[0],
+    detalle: x.de, zona: x.z, zonaId: x.zi || '', provincia: x.pr, tipoTaller: x.tt, mes: x.m, anio: x.a, deFactura: x.f, envio: x.id.split('_')[0],
   }))
+}
+
+// Zonas aproximadas de un sector (las calcula el servidor: cada una junta al menos 3 negocios)
+export async function leerZonas(sector: string): Promise<unknown[] | null> {
+  const d = await getDoc(doc(getFirestore(app()), 'zonas', sector))
+  return d.exists() ? ((d.data().zonas ?? []) as unknown[]) : null
 }
 
 // Alerta de precio: "avísame si alguien paga menos de X € por este trabajo (en mi provincia o en toda España)"

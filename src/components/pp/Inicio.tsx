@@ -25,6 +25,9 @@ import { LED_FUENTE } from './Led'
 import { ICONOS_SECTOR, ir } from './comun'
 import { SeccionComoFunciona, SeccionPreguntas } from './ComoFunciona'
 import { cn } from '@/lib/utils'
+import { MiniMapaZonas } from './MapaPrecios'
+import { MINIMO } from '@/lib/zonasPrecios'
+import { trabajosConLugar } from '@/lib/zonas'
 
 type Modo = 'comprobar' | 'subir' | 'seguros'
 
@@ -192,7 +195,7 @@ export function Inicio() {
                 <div>
                   <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-[#FBF1E4] text-[#9A4F1C]"><EyeOff className="h-5 w-5" /></span>
                   <p className="mt-4 text-[17px] font-semibold text-azul">Tu factura, tapada</p>
-                  <p className="mt-1 text-[14.5px] leading-relaxed text-[#5B6172]">Solo guardamos trabajos, importes, provincia y mes. Nunca tu nombre ni el del negocio.</p>
+                  <p className="mt-1 text-[14.5px] leading-relaxed text-[#5B6172]">Solo publicamos trabajos, importes, zona aproximada y mes. Nunca tu nombre ni el del negocio.</p>
                 </div>
                 <div>
                   <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-[#E8F2EC] text-[#1F6B48]"><Mail className="h-5 w-5" /></span>
@@ -239,14 +242,17 @@ export function Inicio() {
         </div>
       </section>
 
-      <div className="bloque blanco"><Ultimos alSubir={() => { scrollTo({ top: 0, behavior: 'smooth' }); setModo('subir') }} /></div>
-      <div className="bloque crema pt-16 sm:pt-24"><SeccionComoFunciona /></div>
+      {/* Mapa de precios por zonas */}
+      <SeccionZonas />
+
+      <div className="bloque crema"><Ultimos alSubir={() => { scrollTo({ top: 0, behavior: 'smooth' }); setModo('subir') }} /></div>
+      <div className="bloque blanco pt-16 sm:pt-24"><SeccionComoFunciona /></div>
       {/* Dos atajos: qué hacemos con tu factura y lo que viene (o las comisiones del banco) */}
-      <section className="bloque blanco px-4 py-16 sm:px-8 sm:py-24 [contain-intrinsic-size:auto_900px] [content-visibility:auto]">
+      <section className="bloque crema px-4 py-16 sm:px-8 sm:py-24 [contain-intrinsic-size:auto_900px] [content-visibility:auto]">
         <div className="mx-auto grid max-w-[1040px] gap-4 md:grid-cols-2">
           <div className="flex flex-col overflow-hidden rounded-[28px] bg-white p-6 ring-1 ring-[#e3d6c0] sm:p-8">
             <h2 className="display text-[30px] leading-[1.02] sm:text-[38px]">Tu factura, tapada</h2>
-            <p className="mt-3 text-[15.5px] leading-relaxed text-[#5f594d]">Desliza para ver qué guardamos de una factura. Solo los trabajos, los importes, la provincia y el mes. Tu nombre, tu DNI, la matrícula y el negocio, no.</p>
+            <p className="mt-3 text-[15.5px] leading-relaxed text-[#5f594d]">Desliza para ver qué guardamos de una factura. Solo los trabajos, los importes, la zona aproximada y el mes. Tu nombre, tu DNI, la matrícula y el negocio, no.</p>
             <EjemploFactura className="mt-5" />
             <p className="mt-3 text-[12.5px] text-[#8a7f6e]">Factura de ejemplo con datos inventados.</p>
           </div>
@@ -260,10 +266,39 @@ export function Inicio() {
           </button> : <AvanceLoQueViene />}
         </div>
       </section>
-      <div className="bloque crema pb-16 pt-2 sm:pb-24"><AvanceIndice /></div>
+      <div className="bloque blanco pb-16 pt-2 sm:pb-24"><AvanceIndice /></div>
       {/* La app del móvil: compartir presupuestos desde WhatsApp */}
-      <div className="bloque blanco pt-16 sm:pt-24"><SeccionApp /></div>
-      <div className="bloque crema"><SeccionPreguntas /></div>
+      <div className="bloque crema pt-16 sm:pt-24"><SeccionApp /></div>
+      <div className="bloque blanco"><SeccionPreguntas /></div>
     </main>
+  )
+}
+
+// Precios cerca de ti: lleva al mapa con tu municipio ya buscado
+function SeccionZonas() {
+  const [q, setQ] = useState('')
+  // El trabajo con precios en más sitios distintos: el que mejor luce en el mapa
+  const t = useMemo(() => trabajosConLugar(false)[0], [])
+  const ver = (m: string) => { try { if (m.trim()) sessionStorage.setItem('pp-mapa-municipio', m.trim()) } catch { /* sin almacenamiento */ } ir(t ? `mapa/${t.sector}/${t.k}` : 'mapa') }
+  if (!t) return null
+  return (
+    <section className="bloque blanco px-4 py-20 sm:px-8 sm:py-28">
+      <div className="mx-auto grid max-w-[1120px] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <div>
+          <h2 className="titular text-[36px] text-azul sm:text-[54px]">¿Cuánto se paga cerca de ti?</h2>
+          <p className="mt-4 max-w-md text-[17px] leading-relaxed text-[#5f594d]">Mira lo normal en tu zona y compáralo con el resto de España. Cada zona junta precios de al menos {MINIMO} negocios: sabes dónde se paga menos sin que nadie quede señalado.</p>
+          <form onSubmit={e => { e.preventDefault(); ver(q) }} className="mt-7 flex max-w-md items-center gap-2 rounded-[18px] bg-[#FBF7F0] p-2 ring-1 ring-[#EADFCF] focus-within:ring-azul/40">
+            <label className="min-w-0 flex-1 px-3"><span className="sr-only">Tu municipio</span><input value={q} onChange={e => setQ(e.target.value)} placeholder="Tu municipio: Algete, Getafe…" className="h-11 w-full bg-transparent text-[16px] outline-none placeholder:text-[#a79c89]" /></label>
+            <button className="pildora h-11 shrink-0 rounded-[12px] bg-azul px-5 text-[15px] text-white hover:bg-noche">Ver mi zona</button>
+          </form>
+          <button type="button" onClick={() => ver('')} className="mt-4 text-[14.5px] font-medium text-azul underline decoration-azul/30 underline-offset-4">Abrir el mapa de precios</button>
+        </div>
+        <button type="button" onClick={() => ver('')} aria-label="Abrir el mapa de precios" className="group relative overflow-hidden rounded-[28px] bg-[#FCF9F4] p-5 text-left ring-1 ring-[#EADFCF] transition-shadow hover:shadow-[0_30px_70px_-40px_rgba(31,42,72,.5)] sm:p-7">
+          <div className="flex items-center justify-between gap-3"><span className="text-[14px] font-medium text-azul">{t.nombre}, por zonas</span><span className="text-[13px] text-[#8a7f6e] group-hover:text-azul">Ver el mapa →</span></div>
+          <MiniMapaZonas sector={t.sector} k={t.k} className="mt-4 h-auto w-full" />
+          <div className="mt-3 flex items-center gap-2 text-[12.5px] text-[#6b6455]"><span className="h-2.5 w-24 rounded-full bg-[linear-gradient(90deg,#2E8B64,#E7D9BF,#D2553A)]" />Más barato · como en España · más caro</div>
+        </button>
+      </div>
+    </section>
   )
 }

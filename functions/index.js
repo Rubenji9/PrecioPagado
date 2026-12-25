@@ -8,6 +8,7 @@ import { calcularIndice, hechosIndice, inventaNumerosIndice, herramientaIndice, 
 import { elegirTemas, esqueleto, guionBase, herramientaGuion, promptGuion, inventaNumeros, rendimientoPorTipo, serieDe, resumenTema, temasDe, TEXTO_IA, mejoresGanchos } from './videos.js'
 import { correo, bloquePrecio, bloquePasos, bloqueTicket, bloqueFacturas, bloqueTres, bloqueNota, bloqueAnalisis, eur } from './correos.js'
 import { analizarTrabajos, titularAnalisis } from './analisis.js'
+import { particion, municipioDe, provinciaDe, huellaNegocio } from './zonas.js'
 import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/firestore'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { defineSecret, defineString } from 'firebase-functions/params'
@@ -249,7 +250,7 @@ const POR_TROZO = 1500
 const corta = (t, n) => String(t ?? '').slice(0, n)
 const compacto = (id, p) => ({
   id, s: p.sector, k: p.clave, st: corta(p.subtipo, 40), no: corta(p.nombre, 80), p: p.precio, u: p.unidades ?? null,
-  li: (p.lineas ?? []).slice(0, 8).map(x => corta(x.concepto, 50)), de: corta(p.detalle, 80), z: corta(p.zona, 60),
+  li: (p.lineas ?? []).slice(0, 8).map(x => corta(x.concepto, 50)), de: corta(p.detalle, 80), z: corta(p.zona, 60), zi: p.zonaId || '',
   pr: p.provincia || '', tt: p.tipoTaller || '', m: p.mes, a: p.anio, f: p.deFactura || 1,
 })
 async function leerResumen(db) {
@@ -323,18 +324,73 @@ async function publicar(db, ref, id, e, huella) {
     const doc = {
       sector: e.sector, clave: t.clave || 'otro', subtipo: t.subtipo || '', nombre: sinDatosPersonales(t.nombre), precio: t.precio, unidades: t.unidades ?? null,
       lineas: (t.lineas ?? []).map(x => ({ concepto: sinDatosPersonales(x.concepto), importe: x.importe, tipo: x.tipo })),
-      detalle: sinDatosPersonales(e.detalle), zona: sinDatosPersonales(e.zona), provincia: e.provincia || '', ccaa: REF.provincias[e.provincia]?.ccaa ?? '',
+      // En público solo la zona aproximada (con al menos 3 negocios); el municipio exacto va a «ubicaciones», privada
+      detalle: sinDatosPersonales(e.detalle), zona: REF.provincias[e.provincia]?.nombre?.split('/').pop() || '', zonaId: '', provincia: e.provincia || '', ccaa: REF.provincias[e.provincia]?.ccaa ?? '',
       tipoTaller: e.tipoTaller || '', mes: e.mes, anio: e.anio,
       deFactura: n,
     }
     nuevos.push(compacto(`${id}_${i}`, doc))
     lote.set(db.doc(`precios/${id}_${i}`), { ...doc, creado: FieldValue.serverTimestamp() })
+    lote.set(db.doc(`ubicaciones/${id}_${i}`), ubicacionDe(e, id))
   })
   if (huella) lote.set(db.doc(`huellas/${huella}`), { envio: id, creado: FieldValue.serverTimestamp() })
   lote.update(ref, { estado: 'publicado', publicados: n, revisado: FieldValue.serverTimestamp() })
   await lote.commit()
   await anadirAlResumen(db, nuevos)
+  // Rehace las zonas del sector (la del precio nuevo puede afinarse o cambiar) y el resumen con las etiquetas buenas
+  try { if (await actualizarZonas(db, [e.sector])) await rehacerResumen(db) } catch (err) { console.error('Zonas:', err.message) }
 }
+
+// ---------- Zonas aproximadas (ver zonas.js) ----------
+const COMUNIDADES = { '01': 'Andalucía', '02': 'Aragón', '03': 'Asturias', '04': 'Islas Baleares', '05': 'Canarias', '06': 'Cantabria', '07': 'Castilla y León', '08': 'Castilla-La Mancha', '09': 'Cataluña', '10': 'Comunidad Valenciana', '11': 'Extremadura', '12': 'Galicia', '13': 'Comunidad de Madrid', '14': 'Región de Murcia', '15': 'Navarra', '16': 'País Vasco', '17': 'La Rioja', '18': 'Ceuta', '19': 'Melilla' }
+const LUGARES = JSON.parse(readFileSync(new URL('./lugares.json', import.meta.url))) // [sector, lugar] de los precios de la web
+function ubicacionDe(e, envioId) {
+  const m = municipioDe(e.zona, e.provincia) || null
+  return { sector: e.sector, muni: m?.id || '', prov: e.provincia || m?.prov || '', negocio: huellaNegocio(e.negocio, envioId), creado: FieldValue.serverTimestamp() }
+}
+// Recalcula las zonas de unos sectores: guarda zonas/{sector} (público: solo geografía y recuentos) y pone en cada
+// precio publicado su zona. Devuelve si ha cambiado alguna etiqueta.
+async function actualizarZonas(db, sectores) {
+  let cambios = false
+  for (const sector of sectores) {
+    const precios = (await db.collection('precios').where('sector', '==', sector).get()).docs
+    const ubic = new Map((await db.collection('ubicaciones').where('sector', '==', sector).get()).docs.map(d => [d.id, d.data()]))
+    // Precios publicados antes de que existieran las ubicaciones: se sacan de su envío (privado)
+    const faltan = precios.filter(d => !ubic.has(d.id))
+    for (let i = 0; i < faltan.length; i += 100) {
+      const lote = db.batch()
+      const envios = await db.getAll(...[...new Set(faltan.slice(i, i + 100).map(d => d.id.split('_')[0]))].map(x => db.doc(`envios/${x}`)))
+      const porId = new Map(envios.filter(x => x.exists).map(x => [x.id, x.data()]))
+      for (const d of faltan.slice(i, i + 100)) {
+        const env = porId.get(d.id.split('_')[0]) ?? { sector, zona: d.data().zona, provincia: d.data().provincia, negocio: '' }
+        const u = ubicacionDe({ ...env, sector }, d.id.split('_')[0]); ubic.set(d.id, u); lote.set(db.doc(`ubicaciones/${d.id}`), u)
+      }
+      await lote.commit()
+    }
+    const puntos = [
+      ...LUGARES.filter(([s]) => s === sector).map(([, l]) => { const prov = provinciaDe(l, REF.provincias); const m = municipioDe(l, prov); return m ? { muni: m.id, prov: m.prov, ref: true } : prov ? { prov, ref: true } : null }).filter(Boolean),
+      ...[...ubic.values()].filter(u => u.muni || u.prov).map(u => ({ muni: u.muni, prov: u.prov, negocio: u.negocio })),
+    ]
+    const zonas = particion(sector, puntos, REF.provincias, COMUNIDADES)
+    const deMuni = new Map(zonas.flatMap(z => z.munis.map(m => [m, z])))
+    await db.doc(`zonas/${sector}`).set({ zonas, minimo: 3, actualizado: FieldValue.serverTimestamp() })
+    const lote = db.batch(); let n = 0
+    for (const d of precios) {
+      const u = ubic.get(d.id), z = u?.muni ? deMuni.get(u.muni) : null
+      const zona = z ? z.nombre : (REF.provincias[u?.prov || d.data().provincia]?.nombre?.split('/').pop() || ''), zonaId = z ? z.id : ''
+      if (d.data().zona !== zona || d.data().zonaId !== zonaId) { lote.update(d.ref, { zona, zonaId }); n++; cambios = true }
+      if (n >= 450) break // (de sobra para un día; lo que quede se hace en la siguiente vuelta)
+    }
+    if (n) await lote.commit()
+  }
+  return cambios
+}
+// Cada noche: todas las zonas (así también se pasan a zonas los precios publicados antes de este cambio)
+export const zonasDiarias = onSchedule({ schedule: 'every day 04:20', timeZone: 'Europe/Madrid', region: REGION, timeoutSeconds: 300, memory: '512MiB' }, async () => {
+  const db = getFirestore()
+  const sectores = [...new Set((await db.collection('precios').select('sector').get()).docs.map(d => d.data().sector).filter(Boolean))]
+  if (await actualizarZonas(db, sectores)) await rehacerResumen(db)
+})
 
 export const revisarEnvio = onDocumentCreated({ document: 'envios/{id}', region: REGION, maxInstances: 5 }, async ev => {
   const db = getFirestore()

@@ -151,3 +151,10 @@ html.cargando .pp-entrada .pp-palabra, html.cargando .pp-entrada .pp-e { animati
 /* Si no hemos podido enseñar el documento, el resumen ocupa todo el ancho */
 .pp-doc:empty { display: none }
 .pp-par:has(> .pp-doc:empty) { grid-template-columns: minmax(0, 1fr) }
+
+/* Mapa de precios: las zonas crecen al cambiar de trabajo y la elegida late */
+@keyframes pp-zona-in { from { opacity: 0; transform: scale(.2) } to { opacity: 1; transform: none } }
+@keyframes pp-pulso { 0% { opacity: .7; transform: scale(1) } 100% { opacity: 0; transform: scale(1.9) } }
+.pp-zona { transform-box: fill-box; transform-origin: center; animation: pp-zona-in .7s cubic-bezier(.34,1.56,.64,1) both; animation-delay: calc(var(--i, 0) * 30ms) }
+.pp-pulso { transform-box: fill-box; transform-origin: center; animation: pp-pulso 1.8s cubic-bezier(.16,1,.3,1) infinite }
+@media (prefers-reduced-motion: reduce) { .pp-zona, .pp-pulso { animation: none } }

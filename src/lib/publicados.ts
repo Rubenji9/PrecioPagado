@@ -24,12 +24,12 @@ export async function cargarPublicados(): Promise<number> {
         g: p.clave, t: p.subtipo || TRABAJOS.find(t => t.k === p.clave)!.nombre, d: p.nombre + (p.unidades ? ` (${p.unidades} uds.)` : ''),
         c: p.detalle, tt: TALLER.includes(p.tipoTaller) ? p.tipoTaller : 'desconocido', ca: '', l: lugar,
         p: p.precio, mn: null, mx: null, iva: 'si', mo: null, h: null, ph: null, pz: null,
-        tr: 'factura_pagada', fe, fp: '', fu: 'Factura subida a Precio Pagado', u: '', n: (nota + desglose).trim(),
+        tr: 'factura_pagada', fe, fp: '', fu: 'Factura subida a Precio Pagado', u: '', n: (nota + desglose).trim(), zi: p.zonaId || '',
       }
       REGISTROS.push(r); n++
     } else if (FUENTES[p.sector]?.items.some(t => t.k === p.clave)) {
       const unit = porUnidad(p.sector, p.clave) && p.unidades && p.unidades > 1
-      FUENTES[p.sector].datos.push({ id: p.id, t: p.clave, d: p.nombre + (unit ? ` (${p.unidades} × ${precioComparable(p.sector, p.clave, p.precio, p.unidades).toLocaleString('es-ES')} €; ${p.precio.toLocaleString('es-ES')} € en total)` : ''), p: precioComparable(p.sector, p.clave, p.precio, p.unidades), g: 'pagado', tp: 'pagado', c: 'no consta', l: lugar || 'No consta', ce: '', f: fe, fu: 'Factura subida a Precio Pagado', u: '', n: (nota + desglose).trim() })
+      FUENTES[p.sector].datos.push({ id: p.id, t: p.clave, d: p.nombre + (unit ? ` (${p.unidades} × ${precioComparable(p.sector, p.clave, p.precio, p.unidades).toLocaleString('es-ES')} €; ${p.precio.toLocaleString('es-ES')} € en total)` : ''), p: precioComparable(p.sector, p.clave, p.precio, p.unidades), g: 'pagado', tp: 'pagado', c: 'no consta', l: lugar || 'No consta', ce: '', f: fe, fu: 'Factura subida a Precio Pagado', u: '', n: (nota + desglose).trim(), zi: p.zonaId || '' })
       n++
     }
   }
