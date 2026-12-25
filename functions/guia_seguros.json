@@ -952,8 +952,8 @@
    ]
   },
   {
-   "p": "¿Por qué Precio Pagado no me dice qué compañía contratar?",
-   "r": "Porque no vendemos seguros ni cobramos comisiones. Te damos información general con datos públicos para que decidas tú; recomendar una póliza concreta es asesoramiento, y eso lo hace un distribuidor de seguros registrado.",
+   "p": "¿Por qué no me decís qué compañía contratar?",
+   "r": "Porque no vendemos seguros ni cobramos de ninguna compañía. Te enseñamos lo que publica cada una para un perfil concreto y lo que dice pagar la gente, y decides tú. Recomendarte una póliza concreta para tu caso es asesoramiento, y eso lo hace un distribuidor de seguros registrado.",
    "f": [
     "rdl3",
     "rdl3_info"

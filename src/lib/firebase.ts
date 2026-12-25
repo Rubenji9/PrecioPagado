@@ -164,10 +164,10 @@ export async function guardarEnvio(datos: Envio, subida: { id: string; ruta: str
 // Precio publicado (colección pública "precios", la escribe solo el servidor)
 export type Publicado = {
   sector: string; clave: string; subtipo: string; nombre: string; precio: number; unidades: number | null
-  lineas: Linea[]; detalle: string; zona: string; zonaId?: string; provincia?: string; ccaa?: string; tipoTaller: string; mes: number; anio: number; deFactura: number; envio: string
+  lineas: Linea[]; detalle: string; zona: string; zonaId?: string; provincia?: string; ccaa?: string; tipoTaller: string; mes: number; anio: number; deFactura: number; envio: string; origen?: string
 }
 // Todos los precios publicados vienen en el resumen (resumen/t0, t1…): una o dos lecturas por visita.
-type Compacto = { id: string; s: string; k: string; st: string; no: string; p: number; u: number | null; li: string[]; de: string; z: string; zi?: string; pr: string; tt: string; m: number; a: number; f: number }
+type Compacto = { id: string; s: string; k: string; st: string; no: string; p: number; u: number | null; li: string[]; de: string; z: string; zi?: string; pr: string; tt: string; m: number; a: number; f: number; o?: string }
 export async function leerPublicados(): Promise<(Publicado & { id: string })[]> {
   const r = await getDocs(collection(getFirestore(app()), 'resumen'))
   // Mientras el servidor no haya creado el resumen (antes de la primera limpieza), se leen los precios sueltos
@@ -179,7 +179,7 @@ export async function leerPublicados(): Promise<(Publicado & { id: string })[]> 
   return items.map(x => ({
     id: x.id, sector: x.s, clave: x.k, subtipo: x.st, nombre: x.no, precio: x.p, unidades: x.u,
     lineas: (x.li ?? []).map(c => ({ concepto: c, importe: 0, tipo: 'otro' as const })),
-    detalle: x.de, zona: x.z, zonaId: x.zi || '', provincia: x.pr, tipoTaller: x.tt, mes: x.m, anio: x.a, deFactura: x.f, envio: x.id.split('_')[0],
+    detalle: x.de, zona: x.z, zonaId: x.zi || '', provincia: x.pr, tipoTaller: x.tt, mes: x.m, anio: x.a, deFactura: x.f, envio: x.id.split('_')[0], origen: x.o || '',
   }))
 }
 
@@ -231,7 +231,7 @@ export async function entenderPerfil(texto: string): Promise<Leido | null> {
   try { return (await httpsCallable<{ texto: string }, Leido>(getFunctions(app(), 'europe-west1'), 'entenderPerfil', { timeout: 20000 })({ texto })).data } catch { return null }
 }
 // Recibo o póliza: el archivo va directo a la función, se lee y se olvida (no se guarda en ningún sitio)
-export type LecturaRecibo = { es_seguro: boolean; k: string; compania: string; donde: string; prima: number | null; modalidad: string; capital: number | null; personas: number | null; renovacion: string | null; coberturas: string[] }
+export type LecturaRecibo = { es_seguro: boolean; k: string; compania: string; donde: string; prima: number | null; modalidad: string; capital: number | null; personas: number | null; renovacion: string | null; coberturas: string[]; firma: string }
 export async function leerRecibo(f: File): Promise<LecturaRecibo> {
   if (!iaBuscador()) throw new Error('La lectura automática funciona en la web publicada. Aquí, apúntalo a mano.')
   if (!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(f.type)) throw new Error('Sube un PDF o una foto (JPG, PNG o WEBP).')
@@ -239,6 +239,19 @@ export async function leerRecibo(f: File): Promise<LecturaRecibo> {
   const datos = await new Promise<string>((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => mal(new Error('No he podido abrir el archivo')); r.readAsDataURL(f) })
   try { return (await httpsCallable<{ datos: string; tipo: string }, LecturaRecibo>(getFunctions(app(), 'europe-west1'), 'leerRecibo', { timeout: 70000 })({ datos, tipo: f.type })).data }
   catch (e) { const m = (e as { message?: string })?.message || ''; throw new Error(/límite/i.test(m) ? 'Hoy hemos llegado al límite de lecturas automáticas. Apúntalo a mano o prueba mañana.' : /demasiad/i.test(m) ? 'Has subido muchos documentos seguidos. Prueba dentro de un rato.' : 'No he podido leerlo. Prueba con una foto más nítida o apúntalo a mano.') }
+}
+// Lo que paga la persona, si decide aportarlo (anónimo): se guarda estructurado y suma a las estadísticas públicas
+export async function aportarSeguros(datos: { perfil: unknown; provincia: string; items: unknown[] }): Promise<{ guardados: number; publicados: number }> {
+  if (!iaBuscador()) throw new Error('Se puede aportar desde la web publicada.')
+  try { return (await httpsCallable<typeof datos, { guardados: number; publicados: number }>(getFunctions(app(), 'europe-west1'), 'aportarSeguros', { timeout: 30000 })(datos)).data }
+  catch (e) { throw new Error(/demasiad/i.test((e as { message?: string })?.message || '') ? 'Has aportado muchas veces seguidas. Prueba dentro de un rato.' : 'No hemos podido guardarlo. Prueba otra vez en un rato.') }
+}
+// Estadísticas públicas de lo que paga la gente (solo grupos de 3 o más)
+export type Resumen = { n: number; p25: number; med: number; p75: number }
+export type EstadSeguros = { total: number; tipos: Record<string, Resumen & { verificados: number; porPersona: boolean; companias?: Record<string, Resumen>; banco?: Resumen; resto?: Resumen; modalidades?: Record<string, Resumen>; vida100k?: Record<string, Resumen> }> }
+export async function leerEstadSeguros(): Promise<EstadSeguros | null> {
+  if (!firebaseActivo || location.protocol !== 'https:') return null
+  try { const d = await getDoc(doc(getFirestore(app()), 'estadisticas', 'seguros')); return d.exists() ? d.data() as EstadSeguros : null } catch { return null }
 }
 // Consejo: la IA explica el plan con la guía de seguros como único apoyo. Solo viajan valores cerrados y números.
 export type Consejo = { resumen: string; notas: { k: string; texto: string }[]; respuesta: string; fuentes: string[] }

@@ -1,0 +1,903 @@
+{
+ "actualizado": "2026-12",
+ "nota": "Precios de partida publicados por las compañías o por comparadores para un perfil concreto. No es una recomendación ni una clasificación: tu precio depende de tu perfil.",
+ "ofertas": [
+  {
+   "k": "coche",
+   "compania": "Qualitas Auto",
+   "producto": "Terceros",
+   "precio": 149,
+   "unidad": "año",
+   "perfil": "Conductor de perfil medio del comparador",
+   "destaca": "Desde 149 € en la modalidad básica",
+   "fuente": "Kelisto, ranking de noviembre 2026",
+   "u": "https://www.kelisto.es/seguros-coche/consejos-y-analisis/estos-son-los-coches-mas-vendidos-de-2014-4230",
+   "fecha": "2026-11"
+  },
+  {
+   "k": "coche",
+   "compania": "Tuio",
+   "producto": "Terceros",
+   "precio": 149,
+   "unidad": "año",
+   "perfil": "Conductor de perfil medio del comparador",
+   "destaca": "Gestión 100 % digital; precio de partida",
+   "fuente": "Kelisto, ranking de noviembre 2026",
+   "u": "https://www.kelisto.es/seguros-coche/consejos-y-analisis/estos-son-los-coches-mas-vendidos-de-2014-4230",
+   "fecha": "2026-11"
+  },
+  {
+   "k": "coche",
+   "compania": "Línea Directa",
+   "producto": "Terceros",
+   "precio": 153,
+   "unidad": "año",
+   "perfil": "Conductor de perfil medio del comparador",
+   "destaca": "Coberturas adicionales que se pueden añadir",
+   "fuente": "Kelisto, ranking de noviembre 2026",
+   "u": "https://www.kelisto.es/seguros-coche/consejos-y-analisis/estos-son-los-coches-mas-vendidos-de-2014-4230",
+   "fecha": "2026-11"
+  },
+  {
+   "k": "coche",
+   "compania": "Direct Seguros",
+   "producto": "Terceros ampliado",
+   "precio": 162,
+   "unidad": "año",
+   "perfil": "Conductor de perfil medio del comparador",
+   "destaca": "Terceros desde 152 € y ampliado desde 162 €",
+   "fuente": "Kelisto, ranking de septiembre 2026",
+   "u": "https://www.kelisto.es/seguros-coche/consejos-y-analisis/mapfre-linea-directa-axa-qualitas-cual-tiene-el-mejor-seguro-de-coche-a-todo-riesgo-5958",
+   "fecha": "2026-09"
+  },
+  {
+   "k": "coche",
+   "compania": "Qualitas Auto",
+   "producto": "Todo riesgo con franquicia",
+   "precio": 222,
+   "unidad": "año",
+   "perfil": "Conductor de perfil medio del comparador",
+   "destaca": "Todo riesgo sin franquicia desde 810 €",
+   "fuente": "Kelisto, ranking de septiembre 2026",
+   "u": "https://www.kelisto.es/seguros-coche/consejos-y-analisis/mapfre-linea-directa-axa-qualitas-cual-tiene-el-mejor-seguro-de-coche-a-todo-riesgo-5958",
+   "fecha": "2026-09"
+  },
+  {
+   "k": "coche",
+   "compania": "Allianz",
+   "producto": "Todo riesgo con franquicia de 600 €",
+   "precio": 372,
+   "unidad": "año",
+   "perfil": "Conductor de perfil medio del comparador",
+   "destaca": "Lunas, robo, incendio, daños propios y libre elección de taller",
+   "fuente": "Kelisto, ranking de julio 2026",
+   "u": "https://www.kelisto.es/seguros-coche/consejos-y-analisis/seguros-a-todo-riesgo-mapfre-o-mutua-madrilena-cual-es-mejor-5093",
+   "fecha": "2026-07"
+  },
+  {
+   "k": "moto",
+   "compania": "Qualitas Auto",
+   "producto": "Terceros sin asistencia",
+   "precio": 79.65,
+   "unidad": "año",
+   "perfil": "Moto y conductor de perfil medio",
+   "destaca": "El más barato del mes en terceros",
+   "fuente": "Rastreator, seguros de moto baratos (julio 2026)",
+   "u": "https://www.rastreator.com/seguros-de-moto/seguro-moto-barato",
+   "fecha": "2026-07"
+  },
+  {
+   "k": "moto",
+   "compania": "Balumba",
+   "producto": "Terceros sin asistencia",
+   "precio": 80.97,
+   "unidad": "año",
+   "perfil": "Moto y conductor de perfil medio",
+   "destaca": "Solo lo obligatorio",
+   "fuente": "Rastreator, seguros de moto baratos (julio 2026)",
+   "u": "https://www.rastreator.com/seguros-de-moto/seguro-moto-barato",
+   "fecha": "2026-07"
+  },
+  {
+   "k": "moto",
+   "compania": "Allianz Direct",
+   "producto": "Terceros sin asistencia",
+   "precio": 101.93,
+   "unidad": "año",
+   "perfil": "Moto y conductor de perfil medio",
+   "destaca": "Solo lo obligatorio",
+   "fuente": "Rastreator, seguros de moto baratos (julio 2026)",
+   "u": "https://www.rastreator.com/seguros-de-moto/seguro-moto-barato",
+   "fecha": "2026-07"
+  },
+  {
+   "k": "moto",
+   "compania": "Mapfre",
+   "producto": "Terceros para moto de 125",
+   "precio": 66,
+   "unidad": "año",
+   "perfil": "Moto de 125 cc, precio de entrada de su web",
+   "destaca": "Todo riesgo con franquicia desde 126 € en el mercado",
+   "fuente": "Rankia, precios de las webs oficiales (noviembre 2026)",
+   "u": "https://www.rankia.com/blog/mejores-seguros/7558454-mejor-seguro-moto",
+   "fecha": "2026-11"
+  },
+  {
+   "k": "hogar",
+   "compania": "Tuio",
+   "producto": "Medio",
+   "precio": 96.54,
+   "unidad": "año",
+   "perfil": "Vivienda de perfil medio del comparador",
+   "destaca": "Responsabilidad civil de 300.000 € y servicio de manitas",
+   "fuente": "Kelisto, mejores seguros de hogar 2026",
+   "u": "https://www.kelisto.es/seguros-hogar/mejor-compra/mejores-seguros-hogar",
+   "fecha": "2026-11"
+  },
+  {
+   "k": "hogar",
+   "compania": "Santalucía",
+   "producto": "Básico",
+   "precio": 125.81,
+   "unidad": "año",
+   "perfil": "Vivienda de perfil medio del comparador",
+   "destaca": "Precio con el descuento que aplica el comparador",
+   "fuente": "Kelisto, mejores seguros de hogar 2026",
+   "u": "https://www.kelisto.es/seguros-hogar/mejor-compra/mejores-seguros-hogar",
+   "fecha": "2026-11"
+  },
+  {
+   "k": "hogar",
+   "compania": "MMT",
+   "producto": "Medio",
+   "precio": 133.13,
+   "unidad": "año",
+   "perfil": "Vivienda de perfil medio del comparador",
+   "destaca": "Responsabilidad civil de 150.000 € y cambio de cerraduras",
+   "fuente": "Kelisto, seguros de hogar baratos (noviembre 2026)",
+   "u": "https://www.kelisto.es/seguros-hogar/actualidad/siete-de-cada-10-familias-espanolas-tienen-un-seguro-de-hogar-3824",
+   "fecha": "2026-11"
+  },
+  {
+   "k": "hogar",
+   "compania": "Ocaso",
+   "producto": "Básico",
+   "precio": 136,
+   "unidad": "año",
+   "perfil": "Vivienda de perfil medio del comparador",
+   "destaca": "Entre los más baratos de junio",
+   "fuente": "Kelisto, mejores seguros de hogar (junio 2026)",
+   "u": "https://www.kelisto.es/electricidad/actualidad/seguros-apagon",
+   "fecha": "2026-06"
+  },
+  {
+   "k": "hogar",
+   "compania": "Línea Directa",
+   "producto": "Completo",
+   "precio": 189.14,
+   "unidad": "año",
+   "perfil": "Vivienda de perfil medio del comparador",
+   "destaca": "Muy personalizable; cobertura de ocupación ilegal",
+   "fuente": "Kelisto, qué cubre tu seguro de hogar",
+   "u": "https://www.kelisto.es/seguros-hogar/consejos-y-analisis/claves-para-saber-que-siniestros-cubre-tu-seguro-de-hogar-2478",
+   "fecha": "2026-11"
+  },
+  {
+   "k": "hogar",
+   "compania": "Direct Seguros",
+   "producto": "Básico",
+   "precio": 142.47,
+   "unidad": "año",
+   "perfil": "Piso de 90 m² en Madrid con hipoteca, 72.000 € de continente",
+   "destaca": "Tuio da 130,01 € y Mutua Madrileña 150 € para el mismo piso",
+   "fuente": "Finect, seguros de hogar baratos",
+   "u": "https://www.finect.com/usuario/agustinabarbaresi/articulos/seguros-de-hogar-baratos-precio-medio-y-como-pagar-menos",
+   "fecha": "2026-09"
+  },
+  {
+   "k": "segunda_vivienda",
+   "compania": "Tuio",
+   "producto": "Segunda vivienda",
+   "precio": 110.1,
+   "unidad": "año",
+   "perfil": "Casa de vacaciones en Alicante, 100.000 € de continente",
+   "destaca": "El más barato del comparador para segunda vivienda",
+   "fuente": "Kelisto, seguro de segunda vivienda (enero 2026)",
+   "u": "https://www.kelisto.es/seguros-hogar/consejos-y-analisis/seguro-hogar-segunda-vivienda",
+   "fecha": "2026-01"
+  },
+  {
+   "k": "segunda_vivienda",
+   "compania": "Reale",
+   "producto": "Segunda vivienda",
+   "precio": 114.5,
+   "unidad": "año",
+   "perfil": "Casa de vacaciones en Alicante, 100.000 € de continente",
+   "destaca": null,
+   "fuente": "Kelisto, seguro de segunda vivienda (enero 2026)",
+   "u": "https://www.kelisto.es/seguros-hogar/consejos-y-analisis/seguro-hogar-segunda-vivienda",
+   "fecha": "2026-01"
+  },
+  {
+   "k": "segunda_vivienda",
+   "compania": "AXA",
+   "producto": "Segunda vivienda",
+   "precio": 122.3,
+   "unidad": "año",
+   "perfil": "Casa de vacaciones en Alicante, 100.000 € de continente",
+   "destaca": null,
+   "fuente": "Kelisto, seguro de segunda vivienda (enero 2026)",
+   "u": "https://www.kelisto.es/seguros-hogar/consejos-y-analisis/seguro-hogar-segunda-vivienda",
+   "fecha": "2026-01"
+  },
+  {
+   "k": "segunda_vivienda",
+   "compania": "Línea Directa",
+   "producto": "Segunda vivienda",
+   "precio": 191,
+   "unidad": "año",
+   "perfil": "Casa de vacaciones en Alicante, 100.000 € de continente",
+   "destaca": "Destacado por coberturas",
+   "fuente": "Kelisto, seguro de segunda vivienda (enero 2026)",
+   "u": "https://www.kelisto.es/seguros-hogar/consejos-y-analisis/seguro-hogar-segunda-vivienda",
+   "fecha": "2026-01"
+  },
+  {
+   "k": "inquilino",
+   "compania": "MMT",
+   "producto": "Inquilinos",
+   "precio": 75.6,
+   "unidad": "año",
+   "perfil": "Precio de salida (6,30 € al mes)",
+   "destaca": "Solo contenido y responsabilidad civil",
+   "fuente": "Kelisto, aseguradoras de hogar más confiables",
+   "u": "https://www.kelisto.es/seguros-hogar/consejos-y-analisis/companias-de-seguros-de-hogar-mas-confiables-espana",
+   "fecha": "2026"
+  },
+  {
+   "k": "inquilino",
+   "compania": "Tuio",
+   "producto": "Inquilino",
+   "precio": 127,
+   "unidad": "año",
+   "perfil": "Piso de alquiler con coberturas medias",
+   "destaca": null,
+   "fuente": "Kelisto, seguro para inquilinos",
+   "u": "https://www.kelisto.es/seguros-hogar/consejos-y-analisis/seguro-inquilinos-6367#tuio",
+   "fecha": "2026"
+  },
+  {
+   "k": "inquilino",
+   "compania": "Santalucía",
+   "producto": "Hogar Eficaz para inquilinos",
+   "precio": 141,
+   "unidad": "año",
+   "perfil": "Precio desde",
+   "destaca": "Reparación de tuberías, robo y dos servicios de manitas",
+   "fuente": "Selectra, seguro para inquilinos",
+   "u": "https://selectra.es/seguros/seguros-hogar/seguro-inquilinos",
+   "fecha": "2026"
+  },
+  {
+   "k": "inquilino",
+   "compania": "Mapfre",
+   "producto": "Inquilino",
+   "precio": 225.3,
+   "unidad": "año",
+   "perfil": "Piso de alquiler con coberturas medias",
+   "destaca": null,
+   "fuente": "Kelisto, seguro para inquilinos",
+   "u": "https://www.kelisto.es/seguros-hogar/consejos-y-analisis/seguro-inquilinos-6367#mapfre",
+   "fecha": "2026"
+  },
+  {
+   "k": "vida",
+   "compania": "ASISA Vida",
+   "producto": "Fallecimiento, 100.000 €",
+   "precio": 31.58,
+   "unidad": "año",
+   "perfil": "30 años",
+   "destaca": "El más barato del estudio a los 30",
+   "fuente": "Piensin (octubre 2026)",
+   "u": "https://www.democrata.es/democrata-pro/comunicados/piensin-compara-los-precios-de-los-seguros-de-vida-de-las-principales-aseguradoras-en-octubre-de-2026/",
+   "fecha": "2026-10"
+  },
+  {
+   "k": "vida",
+   "compania": "Surne",
+   "producto": "Fallecimiento, 100.000 €",
+   "precio": 37,
+   "unidad": "año",
+   "perfil": "40 años",
+   "destaca": "El más barato del comparador",
+   "fuente": "Kelisto (julio 2026)",
+   "u": "https://www.kelisto.es/seguros-vida/consejos-y-analisis/seguro-vida-axa",
+   "fecha": "2026-07"
+  },
+  {
+   "k": "vida",
+   "compania": "Zurich",
+   "producto": "Fallecimiento, 100.000 €",
+   "precio": 48,
+   "unidad": "año",
+   "perfil": "40 años",
+   "destaca": null,
+   "fuente": "Kelisto (junio 2026)",
+   "u": "https://www.kelisto.es/seguros-vida/consejos-y-analisis/diez-mitos-sobre-los-seguros-de-vida-3865",
+   "fecha": "2026-06"
+  },
+  {
+   "k": "vida",
+   "compania": "AXA",
+   "producto": "Fallecimiento, 100.000 €",
+   "precio": 49.4,
+   "unidad": "año",
+   "perfil": "40 años",
+   "destaca": "A los 50, 155,40 €; a los 60, 429,50 €",
+   "fuente": "Piensin (octubre 2026)",
+   "u": "https://www.democrata.es/democrata-pro/comunicados/piensin-compara-los-precios-de-los-seguros-de-vida-de-las-principales-aseguradoras-en-octubre-de-2026/",
+   "fecha": "2026-10"
+  },
+  {
+   "k": "salud",
+   "compania": "Divina Pastora",
+   "producto": "Especialistas B (con copago)",
+   "precio": 10,
+   "unidad": "mes",
+   "perfil": "Adulto de 20 años en Madrid",
+   "destaca": "Básico: especialistas, sin hospitalización completa",
+   "fuente": "Póliza Médica (agosto 2026)",
+   "u": "https://www.polizamedica.es/kpw6",
+   "fecha": "2026-08"
+  },
+  {
+   "k": "salud",
+   "compania": "Caser",
+   "producto": "Salud Médica con copago",
+   "precio": 14.37,
+   "unidad": "mes",
+   "perfil": "Adulto de 20 años en Madrid",
+   "destaca": "Básico con copago",
+   "fuente": "Póliza Médica (agosto 2026)",
+   "u": "https://www.polizamedica.es/kpw6",
+   "fecha": "2026-08"
+  },
+  {
+   "k": "salud",
+   "compania": "DKV",
+   "producto": "Integral Complet (copago alto)",
+   "precio": 26.31,
+   "unidad": "mes",
+   "perfil": "Perfil del comparador",
+   "destaca": "Con hospitalización y dental completo",
+   "fuente": "Kelisto, ranking de seguros de salud (julio 2026)",
+   "u": "https://www.kelisto.es/seguros-salud/consejos-y-analisis/mejor-seguro-salud",
+   "fecha": "2026-07"
+  },
+  {
+   "k": "salud",
+   "compania": "Asisa",
+   "producto": "Completa ++ (copago medio)",
+   "precio": 34.3,
+   "unidad": "mes",
+   "perfil": "Perfil del comparador",
+   "destaca": "Copago de 7 € por consulta y tope de 300 € al año",
+   "fuente": "Kelisto, ranking de seguros de salud (julio 2026)",
+   "u": "https://www.kelisto.es/seguros-salud/consejos-y-analisis/mejor-seguro-salud",
+   "fecha": "2026-07"
+  },
+  {
+   "k": "salud",
+   "compania": "Línea Directa",
+   "producto": "Salud Completo C (copago medio)",
+   "precio": 38.9,
+   "unidad": "mes",
+   "perfil": "Perfil del comparador",
+   "destaca": "Con hospitalización y dental básico",
+   "fuente": "Kelisto, ranking de seguros de salud (julio 2026)",
+   "u": "https://www.kelisto.es/seguros-salud/consejos-y-analisis/mejor-seguro-salud",
+   "fecha": "2026-07"
+  },
+  {
+   "k": "salud",
+   "compania": "Asisa",
+   "producto": "Sin copago",
+   "precio": 68.98,
+   "unidad": "mes",
+   "perfil": "Perfil del comparador",
+   "destaca": "Consultas, hospitalización y especialidades sin pagar por uso",
+   "fuente": "Rastreator, mejores seguros de salud (julio 2026)",
+   "u": "https://www.rastreator.com/seguros-de-salud/guias/mejores-seguros-medicos",
+   "fecha": "2026-07"
+  },
+  {
+   "k": "salud",
+   "compania": "DKV",
+   "producto": "Sin copago",
+   "precio": 71.49,
+   "unidad": "mes",
+   "perfil": "Perfil del comparador",
+   "destaca": "Consultas, hospitalización y especialidades sin pagar por uso",
+   "fuente": "Rastreator, mejores seguros de salud (julio 2026)",
+   "u": "https://www.rastreator.com/seguros-de-salud/guias/mejores-seguros-medicos",
+   "fecha": "2026-07"
+  },
+  {
+   "k": "salud",
+   "compania": "Fiatc",
+   "producto": "Sin copago",
+   "precio": 74.19,
+   "unidad": "mes",
+   "perfil": "Perfil del comparador",
+   "destaca": "Consultas, hospitalización y especialidades sin pagar por uso",
+   "fuente": "Rastreator, mejores seguros de salud (julio 2026)",
+   "u": "https://www.rastreator.com/seguros-de-salud/guias/mejores-seguros-medicos",
+   "fecha": "2026-07"
+  },
+  {
+   "k": "dental",
+   "compania": "Línea Directa",
+   "producto": "Dental",
+   "precio": 4.84,
+   "unidad": "mes",
+   "perfil": "Precio desde",
+   "destaca": "Limpieza y extracción incluidas",
+   "fuente": "Kelisto",
+   "u": "https://www.kelisto.es/seguros-salud/consejos-y-analisis/seguros-salud-linea-directa",
+   "fecha": "2026"
+  },
+  {
+   "k": "dental",
+   "compania": "DKV",
+   "producto": "Dental",
+   "precio": 10.9,
+   "unidad": "mes",
+   "perfil": "Precio publicado",
+   "destaca": null,
+   "fuente": "Web de DKV",
+   "u": "https://eng.dkv.es/node/119",
+   "fecha": "2026"
+  },
+  {
+   "k": "dental",
+   "compania": "Sanitas",
+   "producto": "Dental",
+   "precio": 12.2,
+   "unidad": "mes",
+   "perfil": "Precio publicado",
+   "destaca": null,
+   "fuente": "Web de Sanitas",
+   "u": "https://www.sanitas.es/dental/precios-tratamientos-dentales#seguro",
+   "fecha": "2026"
+  },
+  {
+   "k": "decesos",
+   "compania": "Europea Seguros",
+   "producto": "Decesos (prima mixta)",
+   "precio": 43.96,
+   "unidad": "año",
+   "perfil": "Perfil medio del comparador",
+   "destaca": "El más barato del mes",
+   "fuente": "Kelisto (abril 2026)",
+   "u": "https://www.kelisto.es/seguros-decesos/mejor-compra/cual-es-el-mejor-seguro-de-decesos-por-precio",
+   "fecha": "2026-04"
+  },
+  {
+   "k": "decesos",
+   "compania": "Fiatc",
+   "producto": "Decesos",
+   "precio": 53.94,
+   "unidad": "año",
+   "perfil": "Perfil medio del comparador",
+   "destaca": "Testamento online y póliza dental",
+   "fuente": "Kelisto (abril 2026)",
+   "u": "https://www.kelisto.es/seguros-decesos/mejor-compra/cual-es-el-mejor-seguro-de-decesos-por-precio",
+   "fecha": "2026-04"
+  },
+  {
+   "k": "decesos",
+   "compania": "Santalucía",
+   "producto": "Decesos",
+   "precio": 62.25,
+   "unidad": "año",
+   "perfil": "Perfil medio del comparador",
+   "destaca": null,
+   "fuente": "Kelisto (abril 2026)",
+   "u": "https://www.kelisto.es/seguros-decesos/mejor-compra/cual-es-el-mejor-seguro-de-decesos-por-precio",
+   "fecha": "2026-04"
+  },
+  {
+   "k": "decesos",
+   "compania": "Preventiva",
+   "producto": "Decesos",
+   "precio": 64.96,
+   "unidad": "año",
+   "perfil": "Perfil medio del comparador",
+   "destaca": null,
+   "fuente": "Kelisto (abril 2026)",
+   "u": "https://www.kelisto.es/seguros-decesos/mejor-compra/cual-es-el-mejor-seguro-de-decesos-por-precio",
+   "fecha": "2026-04"
+  },
+  {
+   "k": "perro_rc",
+   "compania": "Mapfre",
+   "producto": "Responsabilidad civil",
+   "precio": 30,
+   "unidad": "año",
+   "perfil": "Precio desde",
+   "destaca": "Cubre daños a personas y a otros animales",
+   "fuente": "Web de Mapfre",
+   "u": "https://www.mapfre.es/seguros/es/particulares/productos/seguros-animales.shtml",
+   "fecha": "2026"
+  },
+  {
+   "k": "perro_rc",
+   "compania": "MMT",
+   "producto": "Responsabilidad civil",
+   "precio": 34.83,
+   "unidad": "año",
+   "perfil": "Perro de perfil medio",
+   "destaca": "Solo responsabilidad civil",
+   "fuente": "Kelisto (julio 2026)",
+   "u": "https://www.kelisto.es/seguros-mascotas/mejor-compra/seguros-perros-mascotas",
+   "fecha": "2026-07"
+  },
+  {
+   "k": "perro_rc",
+   "compania": "AXA",
+   "producto": "Responsabilidad civil",
+   "precio": 46.08,
+   "unidad": "año",
+   "perfil": "Perro macho de 5 años y 18 kg (3,84 € al mes)",
+   "destaca": "Límite de 1.200.000 €",
+   "fuente": "Roams, comparativa de seguros de mascotas 2026",
+   "u": "https://roams.es/seguros/seguro-mascota/",
+   "fecha": "2026-07"
+  },
+  {
+   "k": "perro_rc",
+   "compania": "Caser",
+   "producto": "MiMascota, responsabilidad civil",
+   "precio": 47.04,
+   "unidad": "año",
+   "perfil": "Perro macho de 5 años y 18 kg (3,92 € al mes)",
+   "destaca": "Límite de 350.000 €",
+   "fuente": "Roams, comparativa de seguros de mascotas 2026",
+   "u": "https://roams.es/seguros/seguro-mascota/",
+   "fecha": "2026-07"
+  },
+  {
+   "k": "mascota_salud",
+   "compania": "Línea Directa",
+   "producto": "Mascotas con asistencia veterinaria",
+   "precio": 59.9,
+   "unidad": "año",
+   "perfil": "Perro de perfil medio",
+   "destaca": "Veterinario a distancia y gastos por accidente o atropello",
+   "fuente": "Kelisto (julio 2026)",
+   "u": "https://www.kelisto.es/seguros-mascotas/mejor-compra/seguros-perros-mascotas",
+   "fecha": "2026-07"
+  },
+  {
+   "k": "mascota_salud",
+   "compania": "Mapfre",
+   "producto": "Veterinario de accidentes",
+   "precio": 64,
+   "unidad": "año",
+   "perfil": "Precio desde",
+   "destaca": "Accidentes y enfermedad desde 350 € al año",
+   "fuente": "Web de Mapfre",
+   "u": "https://www.mapfre.es/seguros/es/particulares/productos/seguros-animales.shtml",
+   "fecha": "2026"
+  },
+  {
+   "k": "mascota_salud",
+   "compania": "Asisa",
+   "producto": "Mascotas",
+   "precio": 124.68,
+   "unidad": "año",
+   "perfil": "Perro macho de 5 años y 18 kg (10,39 € al mes)",
+   "destaca": "Asistencia veterinaria y responsabilidad civil",
+   "fuente": "Roams, Asisa Mascotas",
+   "u": "https://roams.es/seguros/aseguradoras/asisa/seguro-mascotas/",
+   "fecha": "2026-02"
+  },
+  {
+   "k": "mascota_salud",
+   "compania": "Musky",
+   "producto": "Veterinario por reembolso",
+   "precio": 385.68,
+   "unidad": "año",
+   "perfil": "Perro mestizo de 2 años, 5-10 kg (32,14 € al mes)",
+   "destaca": "Devuelve el 80 % de la factura, hasta 3.000 € al año",
+   "fuente": "Selectra, seguro de Musky",
+   "u": "https://selectra.es/seguros/aseguradoras/musky",
+   "fecha": "2026"
+  },
+  {
+   "k": "viaje",
+   "compania": "HelloSafe",
+   "producto": "Silver Plan",
+   "precio": 16.95,
+   "unidad": "semana",
+   "perfil": "Adulto de 34 años, una semana en Estados Unidos",
+   "destaca": "Mismo precio en Europa; 30.000 € de gastos hospitalarios",
+   "fuente": "HelloSafe (diciembre 2026)",
+   "u": "https://hellosafe.com/es/travel-insurance/silver-plan",
+   "fecha": "2026-12"
+  },
+  {
+   "k": "viaje",
+   "compania": "HelloSafe",
+   "producto": "Gold Plan",
+   "precio": 20.34,
+   "unidad": "semana",
+   "perfil": "Adulto residente en España, una semana",
+   "destaca": "80.000 € de gastos hospitalarios",
+   "fuente": "HelloSafe (diciembre 2026)",
+   "u": "https://hellosafe.com/es/travel-insurance/gold-plan",
+   "fecha": "2026-12"
+  },
+  {
+   "k": "impago_alquiler",
+   "compania": "Caser",
+   "producto": "Impago de alquiler",
+   "precio": 257.84,
+   "unidad": "año",
+   "perfil": "Renta de referencia del comparador",
+   "destaca": "Centrado en recuperar las rentas",
+   "fuente": "Roams (agosto 2026)",
+   "u": "https://roams.es/seguros/seguro-arrendamiento/precio",
+   "fecha": "2026-08"
+  },
+  {
+   "k": "impago_alquiler",
+   "compania": "DAS (onLygal)",
+   "producto": "Impago de alquiler",
+   "precio": 263.33,
+   "unidad": "año",
+   "perfil": "Renta de referencia del comparador",
+   "destaca": "Especialista en defensa jurídica",
+   "fuente": "Roams (agosto 2026)",
+   "u": "https://roams.es/seguros/seguro-arrendamiento/precio",
+   "fecha": "2026-08"
+  },
+  {
+   "k": "impago_alquiler",
+   "compania": "Mapfre",
+   "producto": "Impago de alquiler",
+   "precio": 275,
+   "unidad": "año",
+   "perfil": "Renta de referencia del comparador",
+   "destaca": null,
+   "fuente": "Roams (agosto 2026)",
+   "u": "https://roams.es/seguros/seguro-arrendamiento/precio",
+   "fecha": "2026-08"
+  },
+  {
+   "k": "impago_alquiler",
+   "compania": "Mutua Madrileña",
+   "producto": "Alquiler Confort (12 meses)",
+   "precio": 306,
+   "unidad": "año",
+   "perfil": "Alquiler de 950 € al mes",
+   "destaca": "Con 24 meses de cobertura, 388 €",
+   "fuente": "Rankia con el estudio de la OCU (2026)",
+   "u": "https://www.rankia.com/blog/mejores-seguros/3819154-seguro-impago-alquiler",
+   "fecha": "2026"
+  }
+ ],
+ "companias": {
+  "Mapfre": [
+   "mapfre"
+  ],
+  "Mutua Madrileña": [
+   "mutua madrilena",
+   "mutua"
+  ],
+  "Allianz": [
+   "allianz"
+  ],
+  "Allianz Direct": [
+   "allianz direct"
+  ],
+  "AXA": [
+   "axa"
+  ],
+  "Generali": [
+   "generali"
+  ],
+  "Zurich": [
+   "zurich"
+  ],
+  "Línea Directa": [
+   "linea directa"
+  ],
+  "Direct Seguros": [
+   "direct seguros",
+   "direct"
+  ],
+  "Verti": [
+   "verti"
+  ],
+  "Regal": [
+   "regal"
+  ],
+  "Génesis": [
+   "genesis"
+  ],
+  "Pelayo": [
+   "pelayo"
+  ],
+  "Reale": [
+   "reale"
+  ],
+  "Liberty": [
+   "liberty"
+  ],
+  "Helvetia": [
+   "helvetia",
+   "helvetia caser"
+  ],
+  "Caser": [
+   "caser"
+  ],
+  "Santalucía": [
+   "santalucia",
+   "santa lucia"
+  ],
+  "Ocaso": [
+   "ocaso"
+  ],
+  "Catalana Occidente": [
+   "catalana occidente",
+   "catalana"
+  ],
+  "Plus Ultra": [
+   "plus ultra"
+  ],
+  "Sanitas": [
+   "sanitas"
+  ],
+  "Adeslas": [
+   "adeslas",
+   "segurcaixa adeslas",
+   "segurcaixa"
+  ],
+  "DKV": [
+   "dkv"
+  ],
+  "Asisa": [
+   "asisa",
+   "asisa vida"
+  ],
+  "Fiatc": [
+   "fiatc",
+   "medifiatc"
+  ],
+  "Divina Pastora": [
+   "divina pastora"
+  ],
+  "Aegon": [
+   "aegon"
+  ],
+  "Surne": [
+   "surne"
+  ],
+  "MetLife": [
+   "metlife"
+  ],
+  "VidaCaixa": [
+   "vidacaixa",
+   "caixabank",
+   "la caixa"
+  ],
+  "Santander Seguros": [
+   "santander",
+   "santander seguros",
+   "santander mapfre"
+  ],
+  "BBVA Seguros": [
+   "bbva",
+   "bbva seguros"
+  ],
+  "Bankinter Seguros": [
+   "bankinter"
+  ],
+  "Sabadell Seguros": [
+   "sabadell",
+   "banco sabadell"
+  ],
+  "Ibercaja": [
+   "ibercaja"
+  ],
+  "Kutxabank Seguros": [
+   "kutxabank"
+  ],
+  "Unicaja": [
+   "unicaja"
+  ],
+  "Abanca": [
+   "abanca"
+  ],
+  "Cajamar": [
+   "cajamar"
+  ],
+  "ING": [
+   "ing"
+  ],
+  "Openbank": [
+   "openbank"
+  ],
+  "Qualitas Auto": [
+   "qualitas",
+   "qualitas auto"
+  ],
+  "Tuio": [
+   "tuio"
+  ],
+  "MMT": [
+   "mmt",
+   "mmt seguros"
+  ],
+  "Balumba": [
+   "balumba"
+  ],
+  "Europea Seguros": [
+   "europea seguros",
+   "europea"
+  ],
+  "Preventiva": [
+   "preventiva"
+  ],
+  "Nationale-Nederlanden": [
+   "nationale nederlanden",
+   "nn"
+  ],
+  "Musky": [
+   "musky"
+  ],
+  "Santévet": [
+   "santevet"
+  ],
+  "HelloSafe": [
+   "hellosafe"
+  ],
+  "Heymondo": [
+   "heymondo"
+  ],
+  "IATI": [
+   "iati"
+  ],
+  "Chapka": [
+   "chapka"
+  ],
+  "Intermundial": [
+   "intermundial"
+  ],
+  "DAS (onLygal)": [
+   "das",
+   "onlygal"
+  ],
+  "ARAG": [
+   "arag"
+  ],
+  "Mutua General de Catalunya": [
+   "mgc",
+   "mutua general de catalunya"
+  ],
+  "Mutua Levante": [
+   "mutua levante"
+  ],
+  "IMQ": [
+   "imq"
+  ],
+  "Cigna": [
+   "cigna"
+  ],
+  "Agrupació": [
+   "agrupacio",
+   "agrupación"
+  ]
+ }
+}

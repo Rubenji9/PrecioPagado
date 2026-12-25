@@ -88,7 +88,7 @@ const limpio = t => String(t || '').replace(/ES\d{2}[\d\s-]{10,}/gi, '').replace
 export function sanearRecibo(x = {}) {
   const MOD = ['terceros', 'ampliado', 'todo_riesgo_franquicia', 'todo_riesgo', 'copago', 'sin_copago', 'anual', 'unica']
   return {
-    es_seguro: x.es_seguro === true, k: en(x.k, [...TIPOS_SEG, 'otro'], 'otro'), compania: limpio(x.compania).slice(0, 40),
+    es_seguro: x.es_seguro === true, k: en(x.k, [...TIPOS_SEG, 'otro'], 'otro'), compania: normCompania(x.compania) || limpio(x.compania).slice(0, 40),
     donde: en(x.donde, ['banco', 'aseguradora', 'corredor', 'empresa', 'tarjeta', 'nose'], 'nose'), prima: num(x.prima, 2e4),
     modalidad: en(x.modalidad, MOD), capital: num(x.capital, 5e6), personas: Number.isInteger(x.personas) && x.personas > 0 && x.personas < 15 ? x.personas : null,
     renovacion: /^20\d\d-(0[1-9]|1[0-2])$/.test(String(x.renovacion || '')) ? x.renovacion : null,
@@ -114,7 +114,7 @@ export const SISTEMA_CONSEJO = [
 
 Reglas que no puedes saltarte:
 1. Usa SOLO los datos de la GUÍA (abajo) y del PLAN de la persona. No inventes cifras, leyes, fechas ni coberturas. Si una cifra no está en la guía o en el plan, no la escribas.
-2. Nunca recomiendes ni nombres aseguradoras, bancos, corredores ni comparadores concretos. Sí puedes hablar de tipos de canal: el banco, una aseguradora directa, un corredor.
+2. Nunca recomiendes ni nombres aseguradoras, bancos, corredores ni comparadores concretos (la web ya enseña al lado lo que publica cada compañía y lo que paga la gente en cada una). Si te preguntan qué compañía elegir, di que lo mire en la lista «Lo que ofrecen las compañías» de ese seguro y pida precio a varias. Sí puedes hablar de tipos de canal: el banco, una aseguradora directa, un corredor.
 3. No digas que algo «está cubierto» en su póliza: di que lo compruebe en sus condiciones.
 4. Español de España, claro y cercano, de tú. Frases cortas. Sin tecnicismos sin explicar. Sin emojis.
 5. Si la pregunta no va de seguros o pide algo que no está en la guía, dilo con sencillez y recomienda consultar con un corredor inscrito en el registro público.
@@ -130,4 +130,41 @@ const MARCAS = /\b(mapfre|axa|allianz|mutua|l[ií]nea directa|sanitas|adeslas|dk
 export function depurar(texto, extra) {
   const ok = new Set([...PERMITIDOS_GUIA, ...extra])
   return String(texto || '').split(/(?<=[.!?])\s+/).filter(f => !MARCAS.test(f) && numeros(f).every(n => ok.has(n) || n <= 12 || ok.has(Math.round(n)))).join(' ').trim()
+}
+
+// ---------- Compañías y lo que aporta la gente ----------
+export const CATALOGO = JSON.parse(readFileSync(new URL('./aseguradoras.json', import.meta.url), 'utf8'))
+const sinT = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
+const ALIAS = Object.entries(CATALOGO.companias).flatMap(([c, as]) => [[sinT(c), c], ...as.map(a => [sinT(a), c])]).sort((a, b) => b[0].length - a[0].length)
+// Nombre oficial de la compañía a partir de lo que escribe la persona o lee la IA ('' si no la conocemos)
+export function normCompania(s) {
+  const t = ` ${sinT(s)} `
+  if (t.trim().length < 2) return ''
+  return ALIAS.find(([a]) => t.includes(` ${a} `))?.[1] ?? ''
+}
+// Límites de lo creíble por tipo (al año): fuera de esto no se guarda
+export const LIMITES = { coche: [60, 6000], moto: [30, 3000], patinete: [10, 400], hogar: [40, 3000], inquilino: [20, 1500], segunda_vivienda: [40, 3000], hogar_alquilado: [40, 3000], impago_alquiler: [60, 4000], vida: [10, 6000], accidentes: [10, 2000], salud: [60, 20000], dental: [20, 3000], decesos: [10, 4000], perro_rc: [8, 500], mascota_salud: [20, 2500], viaje: [5, 2500], baja_autonomo: [60, 4000], rc_profesional: [30, 6000], movil: [10, 1000], proteccion_pagos: [10, 3000] }
+// Los que encajan con los precios de la sección Seguros (mismo significado: al año, por póliza o por persona)
+export const PUBLICABLES = ['coche', 'moto', 'patinete', 'hogar', 'inquilino', 'salud', 'dental', 'decesos', 'perro_rc', 'impago_alquiler']
+export const MODALIDAD_TXT = { terceros: 'a terceros', ampliado: 'terceros ampliado', todo_riesgo_franquicia: 'todo riesgo con franquicia', todo_riesgo: 'todo riesgo', copago: 'con copago', sin_copago: 'sin copago', anual: 'prima anual', unica: 'prima única' }
+const cuantil = (xs, q) => { const s = [...xs].sort((a, b) => a - b); const i = (s.length - 1) * q, a = Math.floor(i), b = Math.ceil(i); return Math.round((s[a] + (s[b] - s[a]) * (i - a)) * 100) / 100 }
+const resumen = xs => ({ n: xs.length, p25: cuantil(xs, 0.25), med: cuantil(xs, 0.5), p75: cuantil(xs, 0.75) })
+// Estadísticas públicas: solo grupos con al menos 3 personas distintas
+export function estadisticas(filas) {
+  const tipos = {}
+  const por = (xs, f) => { const m = new Map(); for (const x of xs) { const k = f(x); if (!k) continue; if (!m.has(k)) m.set(k, []); m.get(k).push(x) } return m }
+  const valor = x => (['salud', 'dental'].includes(x.k) && x.personas > 1 ? x.prima / x.personas : x.prima)
+  for (const [k, xs] of por(filas, x => x.k)) {
+    if (xs.length < 3) continue
+    const t = { ...resumen(xs.map(valor)), verificados: xs.filter(x => x.verificado).length, porPersona: ['salud', 'dental'].includes(k) }
+    const comp = {}; for (const [c, ys] of por(xs, x => x.compania)) if (ys.length >= 3) comp[c] = resumen(ys.map(valor))
+    if (Object.keys(comp).length) t.companias = comp
+    const banco = xs.filter(x => x.donde === 'banco'), resto = xs.filter(x => x.donde !== 'banco' && x.donde !== 'empresa')
+    if (banco.length >= 3 && resto.length >= 3) { t.banco = resumen(banco.map(valor)); t.resto = resumen(resto.map(valor)) }
+    const mods = {}; for (const [m, ys] of por(xs, x => x.modalidad)) if (ys.length >= 3) mods[m] = resumen(ys.map(valor))
+    if (Object.keys(mods).length) t.modalidades = mods
+    if (k === 'vida') { const b = {}; for (const [e, ys] of por(xs.filter(x => x.capital >= 10000), x => x.edad ? String(Math.floor(x.edad / 10) * 10) : '')) if (ys.length >= 3) b[e] = resumen(ys.map(x => Math.round(x.prima / x.capital * 100000))); if (Object.keys(b).length) t.vida100k = b }
+    tipos[k] = t
+  }
+  return { tipos, total: filas.length }
 }

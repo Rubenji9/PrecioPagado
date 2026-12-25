@@ -3,6 +3,7 @@
 // Reglas sencillas y explicables (cada recomendación dice por qué) y precios de mercado con su fuente (guia_seguros.json).
 // Es información general: no vendemos seguros, no cobramos comisiones y nunca recomendamos una compañía concreta.
 import GUIA from '@/data/guia_seguros.json'
+import CAT from '@/data/aseguradoras.json'
 
 export type Tipo = keyof typeof GUIA.tipos
 export type FichaTipo = { nombre: string; corto: string; cubre: string; obligatorio: { cuando: string; fuentes: string[] } | null; fijate: string[]; ahorro: string[]; conQuien: string; trampas: string[]; preguntas: { p: string; r: string; f: string[] }[] }
@@ -44,7 +45,7 @@ export type Perfil = {
 export const PERFIL_VACIO: Perfil = { edad: null, convive: '', hijos: 0, vivienda: '', piso: true, deuda: null, provincia: '', trabajo: '', mutualista: false, dependen: false, ingresos: null, padresMayores: false, coche: '', joven: false, moto: false, patinete: false, perro: 'no', gato: false, casero: false, renta: null, segunda: false, saludEmpresa: false, privada: '', dentista: false, viajes: '', riesgo: false }
 
 export type Donde = 'banco' | 'aseguradora' | 'corredor' | 'empresa' | 'tarjeta' | 'nose'
-export type Contratado = { id: string; k: Tipo | 'otro'; prima: number | null; donde: Donde; modalidad?: string; capital?: number | null; personas?: number | null; compania?: string; renovacion?: string }
+export type Contratado = { id: string; k: Tipo | 'otro'; prima: number | null; donde: Donde; modalidad?: string; capital?: number | null; personas?: number | null; compania?: string; renovacion?: string; firma?: string }
 export const DONDE: Record<Donde, string> = { banco: 'Con el banco', aseguradora: 'Directo con la aseguradora', corredor: 'Con un corredor o agente', empresa: 'Me lo da la empresa', tarjeta: 'Viene con una tarjeta o cuenta', nose: 'No lo sé' }
 export const MODALIDADES: Partial<Record<Tipo, [string, string][]>> = {
   coche: [['terceros', 'A terceros'], ['ampliado', 'Terceros ampliado'], ['todo_riesgo_franquicia', 'Todo riesgo con franquicia'], ['todo_riesgo', 'Todo riesgo sin franquicia']],
@@ -330,3 +331,15 @@ export function leerTexto(t: string): { perfil: Partial<Perfil>; contratados: Om
   }
   return { perfil: o, contratados: ct }
 }
+
+// ---------- Compañías: lo que publican y cómo se llaman ----------
+export type Oferta = { k: Tipo; compania: string; producto: string; precio: number; unidad: 'año' | 'mes' | 'semana'; perfil: string; destaca: string | null; fuente: string; u: string; fecha: string }
+export const OFERTAS = CAT.ofertas as Oferta[]
+export const NOTA_OFERTAS = CAT.nota
+export const COMPANIAS = Object.keys(CAT.companias).sort((a, b) => a.localeCompare(b, 'es'))
+export const anualDe = (o: Oferta) => o.unidad === 'mes' ? Math.round(o.precio * 12) : o.precio
+export const ofertasDe = (k: Tipo) => OFERTAS.filter(o => o.k === k).sort((a, b) => anualDe(a) - anualDe(b))
+const sinT = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
+const ALIAS = Object.entries(CAT.companias as Record<string, string[]>).flatMap(([c, as]) => [[sinT(c), c], ...as.map(a => [sinT(a), c])]).sort((a, b) => b[0].length - a[0].length)
+// Nombre oficial de una compañía a partir de lo que escribe la persona ('' si no la conocemos)
+export function normCompania(t?: string) { const x = ` ${sinT(t || '')} `; return x.trim().length < 2 ? '' : ALIAS.find(([a]) => x.includes(` ${a} `))?.[1] ?? '' }

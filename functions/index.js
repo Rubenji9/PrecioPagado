@@ -9,7 +9,7 @@ import { elegirTemas, esqueleto, guionBase, herramientaGuion, promptGuion, inven
 import { correo, bloquePrecio, bloquePasos, bloqueTicket, bloqueFacturas, bloqueTres, bloqueNota, bloqueAnalisis, eur } from './correos.js'
 import { analizarTrabajos, titularAnalisis } from './analisis.js'
 import { particion, municipioDe, provinciaDe, huellaNegocio } from './zonas.js'
-import { PERFIL as PERFIL_SEG, SISTEMA_PERFIL, sanearPerfil, RECIBO, SISTEMA_RECIBO, sanearRecibo, CONSEJO, SISTEMA_CONSEJO, depurar, TIPOS_SEG, GUIA } from './seguros.js'
+import { PERFIL as PERFIL_SEG, SISTEMA_PERFIL, sanearPerfil, RECIBO, SISTEMA_RECIBO, sanearRecibo, CONSEJO, SISTEMA_CONSEJO, depurar, TIPOS_SEG, GUIA, normCompania, LIMITES, PUBLICABLES, MODALIDAD_TXT, estadisticas } from './seguros.js'
 import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/firestore'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { defineSecret, defineString } from 'firebase-functions/params'
@@ -252,7 +252,7 @@ const corta = (t, n) => String(t ?? '').slice(0, n)
 const compacto = (id, p) => ({
   id, s: p.sector, k: p.clave, st: corta(p.subtipo, 40), no: corta(p.nombre, 80), p: p.precio, u: p.unidades ?? null,
   li: (p.lineas ?? []).slice(0, 8).map(x => corta(x.concepto, 50)), de: corta(p.detalle, 80), z: corta(p.zona, 60), zi: p.zonaId || '',
-  pr: p.provincia || '', tt: p.tipoTaller || '', m: p.mes, a: p.anio, f: p.deFactura || 1,
+  pr: p.provincia || '', tt: p.tipoTaller || '', m: p.mes, a: p.anio, f: p.deFactura || 1, o: p.origen || '',
 })
 async function leerResumen(db) {
   const r = await db.collection('resumen').get()
@@ -865,6 +865,8 @@ export const panelCifras = onCall({ region: REGION, maxInstances: 3, memory: '51
     origen: top(origen, 12), buscados: top(buscados, 15).map(x => ({ ...x, nombre: REF.nombres?.[x.k.split('/')[0]]?.[x.k.split('/')[1]] || x.k })),
     totales: { enRevision, publicados, alertas, avisos, precios },
     ideas: Object.fromEntries((await db.collection('ideas').get()).docs.map(d => [d.id, d.data().n || 0])),
+    // Lo que la gente ha sumado en Tus seguros: cuántos importes por tipo (de estadisticas/seguros, ya calculado)
+    primas: await db.doc('estadisticas/seguros').get().then(d => ({ total: d.data()?.total ?? 0, ...Object.fromEntries(Object.entries(d.data()?.tipos ?? {}).map(([k, v]) => [k, v.n])) })).catch(() => ({})),
     sugerencias: (await db.collection('sugerencias').orderBy('creado', 'desc').limit(15).get()).docs.map(d => ({ texto: d.data().texto, fecha: d.data().creado?.toDate?.().toISOString() || '' })),
   }
   cachePanel = { t: Date.now(), dias, datos }
@@ -998,8 +1000,59 @@ export const leerRecibo = onCall({ region: REGION, secrets: [CLAVE, CORREO], max
     model: MODELO, max_tokens: 700, tools: [RECIBO], tool_choice: { type: 'tool', name: 'guardar_recibo' }, system: SISTEMA_RECIBO,
     messages: [{ role: 'user', content: [{ type: TIPOS[tipo], source: { type: 'base64', media_type: tipo, data: datos } }, { type: 'text', text: 'Lee este documento.' }] }],
   })
-  return sanearRecibo(r.content.find(x => x.type === 'tool_use')?.input ?? {})
+  const out = sanearRecibo(r.content.find(x => x.type === 'tool_use')?.input ?? {})
+  // Firma lo leído: si luego la persona aporta este precio sin cambiarlo, sabemos que viene de un recibo real
+  return { ...out, firma: out.es_seguro && out.prima ? firmaRecibo(out) : '' }
 })
+const firmaRecibo = x => createHmac('sha256', CLAVE.value()).update(['recibo', x.k, x.prima, x.compania || ''].join('|')).digest('hex').slice(0, 32)
+
+// Lo que la persona paga de cada seguro, si decide aportarlo: se guarda estructurado (primas, privada) y alimenta
+// las estadísticas públicas (estadisticas/seguros, solo grupos de 3 o más). Si viene de un recibo leído y firmado,
+// además se publica como precio pagado en la sección Seguros, como una factura.
+export const aportarSeguros = onCall({ region: REGION, secrets: [CLAVE], maxInstances: 5, timeoutSeconds: 60, memory: '512MiB' }, async req => {
+  const db = getFirestore()
+  await limitePorIp(db, req, 'aporta', 6)
+  const { perfil } = sanearPerfil(req.data?.perfil ?? {})
+  const ip = hash(String(req.rawRequest?.ip || 'desconocida')).slice(0, 24)
+  const hoy = new Date(), mes = hoy.getMonth() + 1, anio = hoy.getFullYear()
+  const prov = /^\d{2}$/.test(String(req.data?.provincia || '')) && REF.provincias[req.data.provincia] ? req.data.provincia : ''
+  const MOD = Object.keys(MODALIDAD_TXT)
+  const items = (Array.isArray(req.data?.items) ? req.data.items : []).slice(0, 15)
+  const lote = db.batch(), nuevos = []; let guardados = 0
+  for (const x of items) {
+    const k = TIPOS_SEG.includes(x?.k) ? x.k : null, prima = typeof x?.prima === 'number' ? Math.round(x.prima * 100) / 100 : 0
+    if (!k || !(prima >= LIMITES[k][0] && prima <= LIMITES[k][1])) continue
+    const compania = normCompania(x.compania)
+    const verificado = typeof x.firma === 'string' && x.firma.length === 32 && x.firma === firmaRecibo({ k, prima, compania: x.compania || '' })
+    const id = hash(`${ip}|${k}|${compania}|${anio}-${mes}`).slice(0, 28)
+    const fila = {
+      k, prima, compania, verificado, donde: ['banco', 'aseguradora', 'corredor', 'empresa', 'tarjeta', 'nose'].includes(x.donde) ? x.donde : 'nose',
+      modalidad: MOD.includes(x.modalidad) ? x.modalidad : '', capital: typeof x.capital === 'number' && x.capital > 0 && x.capital < 5e6 ? Math.round(x.capital / 10000) * 10000 : null,
+      personas: Number.isInteger(x.personas) && x.personas > 0 && x.personas < 15 ? x.personas : null, renovacion: /^20\d\d-(0[1-9]|1[0-2])$/.test(String(x.renovacion || '')) ? x.renovacion : '',
+      edad: perfil.edad ? Math.floor(perfil.edad / 5) * 5 : null, provincia: prov, ccaa: REF.provincias[prov]?.ccaa ?? '', convive: perfil.convive, hijos: Math.min(perfil.hijos, 4),
+      vivienda: perfil.vivienda, coche: perfil.coche, trabajo: perfil.trabajo, mes, anio, creado: FieldValue.serverTimestamp(),
+    }
+    lote.set(db.doc(`primas/${id}`), fila); guardados++
+    if (verificado && PUBLICABLES.includes(k)) {
+      const porPersona = ['salud', 'dental'].includes(k) && fila.personas > 1
+      const doc = {
+        sector: 'seguros', clave: k, subtipo: '', nombre: `${GUIA.tipos[k].nombre}${fila.modalidad ? `, ${MODALIDAD_TXT[fila.modalidad]}` : ''}${compania ? ` (${compania})` : ''}${porPersona ? `, por persona (${fila.personas} asegurados)` : ''}`,
+        precio: porPersona ? Math.round(prima / fila.personas * 100) / 100 : prima, unidades: null, lineas: [], detalle: 'Recibo leído en Tus seguros', zona: REF.provincias[prov]?.nombre?.split('/').pop() || '', zonaId: '',
+        provincia: prov, ccaa: fila.ccaa, tipoTaller: '', mes, anio, deFactura: 1, origen: 'recibo',
+      }
+      lote.set(db.doc(`precios/seg_${id}`), { ...doc, creado: FieldValue.serverTimestamp() }); nuevos.push(compacto(`seg_${id}`, doc))
+    }
+  }
+  if (!guardados) return { guardados: 0, publicados: 0 }
+  await lote.commit()
+  if (nuevos.length) await anadirAlResumen(db, nuevos)
+  await rehacerEstadSeguros(db)
+  return { guardados, publicados: nuevos.length }
+})
+async function rehacerEstadSeguros(db) {
+  const filas = (await db.collection('primas').limit(20000).get()).docs.map(d => d.data())
+  await db.doc('estadisticas/seguros').set({ ...estadisticas(filas), actualizado: FieldValue.serverTimestamp() })
+}
 export const consejoSeguros = onCall({ region: REGION, secrets: [CLAVE, CORREO], maxInstances: 5, timeoutSeconds: 45 }, async req => {
   // Solo llegan valores cerrados (enums, números y claves de la guía): nada personal ni texto libre salvo la pregunta
   const { perfil } = sanearPerfil(req.data?.perfil ?? {})

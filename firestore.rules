@@ -103,6 +103,10 @@ service cloud.firestore {
     }
     // Resumen de todos los precios publicados (lo escribe solo el servidor)
     // Zonas aproximadas de cada sector: solo geografía y recuentos (el municipio de cada precio va en ubicaciones/, privada)
+    match /estadisticas/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
     match /zonas/{id} {
       allow read: if true;
       allow write: if false;

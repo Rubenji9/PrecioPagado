@@ -3,9 +3,9 @@
 // Información general: no vendemos seguros, no cobramos comisiones y nunca recomendamos una compañía concreta.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Car, Bike, Zap, Home, KeyRound, Sun, Building2, FileWarning, HeartHandshake, Bandage, Stethoscope, Smile, Flower2, Dog, PawPrint, Plane, Briefcase, Scale, Smartphone, CreditCard, Upload, Trash2, Plus, ChevronDown, ShieldCheck, Loader2, Printer, RotateCcw, MessageCircleQuestion, ArrowRight, ArrowLeft, Check, ExternalLink, CircleAlert, PiggyBank, Sparkles, Info } from 'lucide-react'
-import { plan as calcular, preguntasPara, leerTexto, TIPOS, FUENTES_SEG, NIVELES, ORDEN_NIVEL, DONDE, MODALIDADES, PERFIL_VACIO, ACTUALIZADO, type Perfil, type Contratado, type Tipo, type Item, type Nivel, type Donde, type Plan } from '@/lib/planSeguros'
+import { plan as calcular, preguntasPara, leerTexto, TIPOS, FUENTES_SEG, NIVELES, ORDEN_NIVEL, DONDE, MODALIDADES, PERFIL_VACIO, ACTUALIZADO, ofertasDe, NOTA_OFERTAS, COMPANIAS, normCompania, type Perfil, type Contratado, type Tipo, type Item, type Nivel, type Donde, type Plan } from '@/lib/planSeguros'
 import { pendienteSeguros } from '@/lib/asesorSeguros'
-import { entenderPerfil, leerRecibo, consejoSeguros, type Consejo } from '@/lib/firebase'
+import { entenderPerfil, leerRecibo, consejoSeguros, aportarSeguros, leerEstadSeguros, type Consejo, type EstadSeguros } from '@/lib/firebase'
 import { PROVINCIAS } from '@/lib/geo'
 import { CalculadoraRenovacion } from './Renovacion'
 import { medir } from '@/lib/medir'
@@ -24,7 +24,7 @@ const EJEMPLOS: [string, string][] = [
   ['Autónomo con moto', 'Soy autónomo, tengo 45 años, vivo solo en un piso pagado, tengo una moto y mis padres son mayores. Pago 65 € al mes de seguro médico.'],
 ]
 
-type Estado = { perfil: Perfil; contratados: Contratado[]; paso: number; visto: boolean }
+type Estado = { perfil: Perfil; contratados: Contratado[]; paso: number; visto: boolean; aportar?: boolean; aportado?: string }
 const leer = (): Estado | null => { try { const x = JSON.parse(localStorage.getItem(GUARDADO) || 'null'); return x && x.perfil ? { ...x, perfil: { ...PERFIL_VACIO, ...x.perfil } } : null } catch { return null } }
 
 export function TusSeguros() {
@@ -34,6 +34,10 @@ export function TusSeguros() {
   const [paso, setPaso] = useState(previo?.paso ?? 0)
   const [visto, setVisto] = useState(previo?.visto ?? false)
   const [modo, setModo] = useState<'pasos' | 'texto'>('pasos')
+  const [aportar, setAportar] = useState(previo?.aportar ?? false)
+  const [aportado, setAportado] = useState(previo?.aportado ?? '') // huella de lo último aportado, para no mandarlo dos veces
+  const [est, setEst] = useState<EstadSeguros | null>(null)
+  useEffect(() => { void leerEstadSeguros().then(setEst) }, [])
   const [aviso, setAviso] = useState('')
   const [consejo, setConsejo] = useState<Consejo | null>(null)
   const [pensando, setPensando] = useState(false)
@@ -41,7 +45,7 @@ export function TusSeguros() {
   const pon = (x: Partial<Perfil>) => setPerfil(p => ({ ...p, ...x }))
   const pl = useMemo(() => calcular(perfil, contratados), [perfil, contratados])
 
-  useEffect(() => { try { localStorage.setItem(GUARDADO, JSON.stringify({ perfil, contratados, paso, visto })) } catch { /* sin almacenamiento */ } }, [perfil, contratados, paso, visto])
+  useEffect(() => { try { localStorage.setItem(GUARDADO, JSON.stringify({ perfil, contratados, paso, visto, aportar, aportado })) } catch { /* sin almacenamiento */ } }, [perfil, contratados, paso, visto, aportar, aportado])
   // Viene del enlace «¿Te han subido el seguro?» o del buscador con una subida
   useEffect(() => { if (pendienteSeguros.renovacion || location.hash === '#renovacion') setTimeout(() => document.getElementById('renovacion')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120) }, [])
   // Viene de la portada o del buscador con un texto ya escrito
@@ -62,9 +66,21 @@ export function TusSeguros() {
   async function verPlan() {
     setVisto(true); setConsejo(null); medir('seguros_plan')
     setTimeout(() => resultado.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
+    if (aportar) void enviarAporte()
     setPensando(true)
     const c = await consejoSeguros(datosIA(perfil, calcular(perfil, contratados)))
     setConsejo(c); setPensando(false)
+  }
+  const huella = JSON.stringify(contratados.filter(c => c.prima).map(c => [c.k, c.prima, c.compania ?? '', c.modalidad ?? '']))
+  async function enviarAporte(): Promise<string> {
+    const items = contratados.filter(c => c.prima && c.k !== 'otro')
+    if (!items.length) return 'Añade al menos un seguro con lo que pagas.'
+    if (aportado === huella) return 'Ya los habías sumado. ¡Gracias!'
+    try {
+      const r = await aportarSeguros({ perfil, provincia: perfil.provincia, items: items.map(c => ({ k: c.k, prima: c.prima, donde: c.donde, modalidad: c.modalidad, capital: c.capital, personas: c.personas ?? (c.k === 'salud' || c.k === 'dental' ? calcular(perfil, []).personas : null), compania: c.compania, renovacion: c.renovacion, firma: c.firma })) })
+      setAportado(huella); medir('seguros_aporte', { n: r.guardados })
+      return r.guardados ? `Gracias: has sumado ${r.guardados === 1 ? 'un precio' : `${r.guardados} precios`}${r.publicados ? ` y ${r.publicados === 1 ? 'uno sale' : `${r.publicados} salen`} ya como precio pagado, porque viene de un recibo` : ''}.` : 'No hemos podido sumar estos importes: revisa que sean el precio de un año.'
+    } catch (e) { return (e as Error).message }
   }
   const empezar = () => { setPerfil(PERFIL_VACIO); setContratados([]); setPaso(0); setVisto(false); setConsejo(null); setAviso(''); scrollTo({ top: 0, behavior: 'smooth' }) }
 
@@ -75,7 +91,7 @@ export function TusSeguros() {
           <h1 className="titular max-w-[16ch] text-[40px] sm:text-[60px]">Tus seguros, según tu vida</h1>
           <p className="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-[#5f594d] sm:text-[18px]">Cuéntanos cómo vives y lo que ya pagas. Te decimos qué seguros te exige la ley, cuáles te protegen de verdad, cuáles te sobran y dónde estás pagando de más.</p>
           <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[14.5px] text-[#4a4538]">
-            {['No vendemos seguros ni cobramos comisiones', 'Cada precio con su fuente', 'Tus datos se quedan en tu navegador'].map(t => <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 text-[#2E8B64]" />{t}</li>)}
+            {['No vendemos seguros ni cobramos comisiones', 'Lo que ofrece cada compañía, con su fuente', 'Tus datos, solo si quieres sumarlos y sin nombre'].map(t => <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 text-[#2E8B64]" />{t}</li>)}
           </ul>
         </div>
       </section>
@@ -85,11 +101,11 @@ export function TusSeguros() {
           <div role="tablist" aria-label="Cómo quieres contarlo" className="inline-flex gap-1 rounded-full bg-[#F6F0E6] p-1">
             {([['pasos', 'Paso a paso'], ['texto', 'Con mis palabras']] as const).map(([k, t]) => <button key={k} role="tab" type="button" aria-selected={modo === k} onClick={() => setModo(k)} className={cn('h-10 rounded-full px-5 text-[14.5px] font-medium transition-colors', modo === k ? 'bg-white text-azul shadow-sm' : 'text-[#6b6455] hover:text-azul')}>{t}</button>)}
           </div>
-          {modo === 'texto' ? <Texto alEntender={entender} /> : <Pasos perfil={perfil} pon={pon} paso={paso} setPaso={setPaso} contratados={contratados} setContratados={setContratados} alTerminar={verPlan} aviso={aviso} />}
+          {modo === 'texto' ? <Texto alEntender={entender} /> : <Pasos perfil={perfil} pon={pon} paso={paso} setPaso={setPaso} contratados={contratados} setContratados={setContratados} alTerminar={verPlan} aviso={aviso} aportar={aportar} setAportar={setAportar} />}
         </div>
       </section>
 
-      {visto && <div ref={resultado} className="scroll-mt-16"><Resultado pl={pl} perfil={perfil} consejo={consejo} pensando={pensando} alEmpezar={empezar} alEditar={() => { setPaso(4); scrollTo({ top: 0, behavior: 'smooth' }) }} /></div>}
+      {visto && <div ref={resultado} className="scroll-mt-16"><Resultado pl={pl} perfil={perfil} consejo={consejo} pensando={pensando} est={est} aporte={{ hecho: aportado === huella && !!huella, enviar: enviarAporte, hay: contratados.some(c => c.prima && c.k !== 'otro') }} alEmpezar={empezar} alEditar={() => { setPaso(4); scrollTo({ top: 0, behavior: 'smooth' }) }} /></div>}
 
       <section className="border-t border-[#EFE7DA] px-4 py-12 sm:px-8">
         <div className="mx-auto max-w-[1080px]">
@@ -139,7 +155,7 @@ function Texto({ alEntender }: { alEntender: (t: string) => void }) {
 
 // ---------- Paso a paso ----------
 const PASOS = ['Tu casa', 'Trabajo y familia', 'Lo que tienes', 'Salud y viajes', 'Lo que ya pagas']
-function Pasos({ perfil: p, pon, paso, setPaso, contratados, setContratados, alTerminar, aviso }: { perfil: Perfil; pon: (x: Partial<Perfil>) => void; paso: number; setPaso: (n: number) => void; contratados: Contratado[]; setContratados: (c: Contratado[]) => void; alTerminar: () => void; aviso: string }) {
+function Pasos({ perfil: p, pon, paso, setPaso, contratados, setContratados, alTerminar, aviso, aportar, setAportar }: { perfil: Perfil; pon: (x: Partial<Perfil>) => void; paso: number; setPaso: (n: number) => void; contratados: Contratado[]; setContratados: (c: Contratado[]) => void; alTerminar: () => void; aviso: string; aportar: boolean; setAportar: (v: boolean) => void }) {
   const caja = useRef<HTMLDivElement>(null)
   const ir2 = (n: number) => { setPaso(n); if (caja.current && caja.current.getBoundingClientRect().top < 0) caja.current.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
   const conHijos = p.convive === 'familia' || p.convive === 'monoparental'
@@ -190,7 +206,13 @@ function Pasos({ perfil: p, pon, paso, setPaso, contratados, setContratados, alT
             <Campo t="¿Viajas?"><Opciones v={p.viajes} set={v => pon({ viajes: v })} op={[['no', 'Casi nunca'], ['espana', 'Por España'], ['europa', 'Por Europa'], ['fuera', 'Fuera de Europa']]} /></Campo>
             <Campo t="¿Haces deportes de riesgo (montaña, esquí, buceo, escalada)?"><SiNo v={p.riesgo} set={v => pon({ riesgo: v })} /></Campo>
           </>}
-          {paso === 4 && <Contratados lista={contratados} set={setContratados} />}
+          {paso === 4 && <>
+            <Contratados lista={contratados} set={setContratados} />
+            <label className="flex cursor-pointer items-start gap-3 rounded-[18px] bg-[#EEF5EF] p-4 ring-1 ring-[#CFE3D3]">
+              <input type="checkbox" checked={aportar} onChange={e => setAportar(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#2E8B64]" />
+              <span><b className="block text-[15px] font-semibold text-[#1F4F36]">Sumar lo que pago a los precios de Precio Pagado</b><span className="mt-0.5 block text-[13.5px] leading-relaxed text-[#2f5a3a]">De forma anónima: el tipo de seguro, la compañía, lo que pagas al año y tu edad y provincia aproximadas. Así la siguiente persona sabe lo que paga la gente en cada compañía. Nunca tu nombre ni tu póliza.</span></span>
+            </label>
+          </>}
         </div>
         <div className="mt-9 flex items-center justify-between gap-3 border-t border-[#F0E8DC] pt-6">
           <button type="button" onClick={() => ir2(Math.max(0, paso - 1))} disabled={paso === 0} className="pildora h-12 gap-2 px-4 text-[15px] text-[#5f594d] hover:bg-[#F6F0E6] disabled:opacity-0"><ArrowLeft className="h-4 w-4" />Atrás</button>
@@ -225,19 +247,21 @@ const nombreTipo = (k: Tipo | 'otro') => k === 'otro' ? 'Otro seguro' : TIPOS[k]
 function Contratados({ lista, set }: { lista: Contratado[]; set: (c: Contratado[]) => void }) {
   const [leyendo, setLeyendo] = useState(false), [error, setError] = useState('')
   const fichero = useRef<HTMLInputElement>(null)
-  const cambia = (id: string, x: Partial<Contratado>) => set(lista.map(c => c.id === id ? { ...c, ...x } : c))
+  // Si cambia lo leído del recibo, deja de contar como verificado
+  const cambia = (id: string, x: Partial<Contratado>) => set(lista.map(c => c.id === id ? { ...c, ...x, ...('k' in x || 'prima' in x || 'compania' in x ? { firma: undefined } : {}) } : c))
   async function subir(f: File) {
     setError(''); setLeyendo(true)
     try {
       const r = await leerRecibo(f)
       if (!r.es_seguro) throw new Error('No parece un recibo ni una póliza de seguro. Prueba con otro documento.')
-      set([...lista, { id: nuevoId(), k: (r.k in TIPOS ? r.k : 'otro') as Contratado['k'], prima: r.prima, donde: (r.donde in DONDE ? r.donde : 'nose') as Donde, modalidad: r.modalidad || undefined, capital: r.capital, personas: r.personas, compania: r.compania, renovacion: r.renovacion ?? undefined }])
+      set([...lista, { id: nuevoId(), k: (r.k in TIPOS ? r.k : 'otro') as Contratado['k'], prima: r.prima, donde: (r.donde in DONDE ? r.donde : 'nose') as Donde, modalidad: r.modalidad || undefined, capital: r.capital, personas: r.personas, compania: r.compania, renovacion: r.renovacion ?? undefined, firma: r.firma || undefined }])
       medir('seguros_recibo')
     } catch (e) { setError((e as Error).message) } finally { setLeyendo(false); if (fichero.current) fichero.current.value = '' }
   }
   return (
     <div>
       <p className="max-w-[62ch] text-[15px] leading-relaxed text-[#5f594d]">Añade cada seguro que pagas y cuánto te cuesta al año. Si no lo sabes, déjalo en blanco: te diremos igualmente si te hace falta. También puedes subir el recibo y lo leemos.</p>
+      <datalist id="seg-companias">{COMPANIAS.map(c => <option key={c} value={c} />)}</datalist>
       <ul className="mt-5 space-y-3">
         {lista.map(c => { const mods = c.k !== 'otro' ? MODALIDADES[c.k] : undefined; return (
           <li key={c.id} className="rounded-[18px] bg-[#FCFAF6] p-4 ring-1 ring-[#EFE7DA]">
@@ -247,12 +271,13 @@ function Contratados({ lista, set }: { lista: Contratado[]; set: (c: Contratado[
               <Etiqueta t="Lo tienes"><select value={c.donde} onChange={e => cambia(c.id, { donde: e.target.value as Donde })} className={campo}>{(Object.keys(DONDE) as Donde[]).map(k => <option key={k} value={k}>{DONDE[k]}</option>)}</select></Etiqueta>
               <button type="button" onClick={() => set(lista.filter(x => x.id !== c.id))} aria-label={`Quitar ${nombreTipo(c.k)}`} className="grid h-12 w-12 place-items-center rounded-full text-[#8a7f6e] hover:bg-white hover:text-[#B4552A]"><Trash2 className="h-4 w-4" /></button>
             </div>
-            {(mods || c.k === 'vida' || c.k === 'salud' || c.k === 'dental' || c.k === 'decesos') && <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+              <Etiqueta t="Compañía"><input list="seg-companias" value={c.compania ?? ''} onChange={e => cambia(c.id, { compania: e.target.value.slice(0, 40) })} onBlur={e => { const n = normCompania(e.target.value); if (n && n !== e.target.value) cambia(c.id, { compania: n }) }} placeholder="Mapfre, Línea Directa…" className={campo} /></Etiqueta>
               {mods && <Etiqueta t="Modalidad"><select value={c.modalidad ?? ''} onChange={e => cambia(c.id, { modalidad: e.target.value || undefined })} className={campo}><option value="">No lo sé</option>{mods.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></Etiqueta>}
-              {c.k === 'vida' && <Etiqueta t="Capital asegurado"><Euros v={c.capital ?? null} set={v => cambia(c.id, { capital: v })} /></Etiqueta>}
+              {c.k === 'vida' && <Etiqueta t="Capital asegurado"><span className="flex h-12 items-center gap-2 rounded-[14px] bg-white px-3 ring-1 ring-[#E1D7C7] focus-within:ring-2 focus-within:ring-azul"><input inputMode="numeric" value={c.capital ? c.capital.toLocaleString('es-ES') : ''} onChange={e => { const x = parseInt(e.target.value.replace(/\D/g, ''), 10); cambia(c.id, { capital: isFinite(x) && x > 0 ? Math.min(x, 5e6) : null }) }} placeholder="100.000" className="min-w-0 flex-1 bg-transparent text-[16px] outline-none" /><span className="text-[14px] text-[#8a7f6e]">€</span></span></Etiqueta>}
               {(c.k === 'salud' || c.k === 'dental' || c.k === 'decesos') && <Etiqueta t="Personas aseguradas"><select value={c.personas ?? ''} onChange={e => cambia(c.id, { personas: e.target.value ? +e.target.value : null })} className={campo}><option value="">Las de casa</option>{[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}</select></Etiqueta>}
-            </div>}
-            {(c.compania || c.renovacion) && <p className="mt-2 text-[12.5px] text-[#8a7f6e]">Leído del recibo{c.compania ? `: ${c.compania}` : ''}{c.renovacion ? ` · renueva en ${c.renovacion.split('-').reverse().join('/')}` : ''}</p>}
+            </div>
+            {(c.firma || c.renovacion) && <p className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[#2f6b3a]">{c.firma && <><Check className="h-3.5 w-3.5" />Leído del recibo</>}{c.renovacion ? ` · renueva en ${c.renovacion.split('-').reverse().join('/')}` : ''}</p>}
           </li>) })}
       </ul>
       <div className="mt-4 flex flex-wrap gap-2">
@@ -290,7 +315,8 @@ function resumenBase(pl: Plan) {
   return f.join(' ')
 }
 
-function Resultado({ pl, perfil, consejo, pensando, alEmpezar, alEditar }: { pl: Plan; perfil: Perfil; consejo: Consejo | null; pensando: boolean; alEmpezar: () => void; alEditar: () => void }) {
+type Aporte = { hecho: boolean; enviar: () => Promise<string>; hay: boolean }
+function Resultado({ pl, perfil, consejo, pensando, est, aporte, alEmpezar, alEditar }: { pl: Plan; perfil: Perfil; consejo: Consejo | null; pensando: boolean; est: EstadSeguros | null; aporte: Aporte; alEmpezar: () => void; alEditar: () => void }) {
   const [abierto, setAbierto] = useState<string | null>(pl.items[0]?.k ?? null)
   const notas = Object.fromEntries((consejo?.notas ?? []).map(n => [n.k, n.texto]))
   const grupos = ORDEN_NIVEL.map(n => [n, pl.items.filter(i => i.nivel === n)] as const).filter(([, l]) => l.length)
@@ -324,8 +350,10 @@ function Resultado({ pl, perfil, consejo, pensando, alEmpezar, alEditar }: { pl:
         {grupos.map(([n, l]) => (
           <div key={n} className="mt-10">
             <h3 className="flex items-center gap-2 text-[18px] font-semibold"><span className={cn('rounded-full px-2.5 py-0.5 text-[12px] font-semibold', NIVELES[n].c)}>{NIVELES[n].t}</span>{NIVELES[n].grupo}</h3>
-            <ul className="mt-3 space-y-3">{l.map(i => <Tarjeta key={i.k} it={i} nota={notas[i.k]} abierta={abierto === i.k} alAbrir={() => setAbierto(a => a === i.k ? null : i.k)} perfil={perfil} />)}</ul>
+            <ul className="mt-3 space-y-3">{l.map(i => <Tarjeta key={i.k} it={i} nota={notas[i.k]} abierta={abierto === i.k} alAbrir={() => setAbierto(a => a === i.k ? null : i.k)} perfil={perfil} est={est} />)}</ul>
           </div>))}
+
+        {aporte.hay && <Aportar aporte={aporte} />}
 
         <Pregunta pl={pl} perfil={perfil} />
 
@@ -354,7 +382,7 @@ function Barra({ pagas, razonable }: { pagas: number; razonable: [number, number
   )
 }
 
-function Tarjeta({ it, nota, abierta, alAbrir, perfil }: { it: Item; nota?: string; abierta: boolean; alAbrir: () => void; perfil: Perfil }) {
+function Tarjeta({ it, nota, abierta, alAbrir, perfil, est }: { it: Item; nota?: string; abierta: boolean; alAbrir: () => void; perfil: Perfil; est: EstadSeguros | null }) {
   const f = TIPOS[it.k], Ic = ICONO[it.k]
   const veredicto = it.veredicto === 'caro' ? { t: 'Caro para tu perfil', c: 'bg-[#F8E1D6] text-[#8a3a1c]' } : it.veredicto === 'barato' ? { t: 'Por debajo de lo normal', c: 'bg-[#E3F0E1] text-[#2f6b3a]' } : it.veredicto === 'normal' ? { t: 'En lo normal', c: 'bg-[#ECE5D8] text-[#5f594d]' } : null
   const id = `seg-${it.k}`
@@ -382,6 +410,7 @@ function Tarjeta({ it, nota, abierta, alAbrir, perfil }: { it: Item; nota?: stri
                 {nota && <p className="rounded-[14px] bg-[#FBF7F0] px-4 py-3 text-[15px] leading-relaxed"><b className="font-semibold">Para ti: </b>{nota}</p>}
                 {it.consejo.map(t => <p key={t} className="flex gap-2 text-[15px] leading-relaxed"><PiggyBank className="mt-0.5 h-4 w-4 shrink-0 text-melocoton" />{t}</p>)}
                 {f.obligatorio && (it.nivel === 'obligatorio') && <p className="text-[14px] leading-relaxed text-[#4a4538]"><b className="font-semibold">Qué dice la ley: </b>{f.obligatorio.cuando}</p>}
+                <Ofertas k={it.k} est={est} tuya={it.tuyo?.compania} />
                 <Lista t="En qué fijarte al contratarlo" l={f.fijate} />
                 <Lista t="Cómo pagar menos" l={f.ahorro} />
                 {f.trampas.length > 0 && <Lista t="Ojo con" l={f.trampas} alerta />}
@@ -464,8 +493,9 @@ function Metodo() {
           <div className="mt-5 space-y-4 text-[15.5px] leading-relaxed text-[#4a4538]">
             <p>Partimos de lo que exige la ley en España (coche, moto, patinete, hipoteca, perros potencialmente peligrosos) y de reglas sencillas: quién depende de ti, qué deudas tienes, qué cosas tuyas pueden causar daños a otros.</p>
             <p>Los precios son los de estudios y comparativas públicas de 2025 y 2026, adaptados a tu edad, tus personas a cargo y la modalidad que te encaja. Son orientativos: tu precio exacto depende de muchos más datos.</p>
-            <p>La IA solo explica tu plan con esta misma guía. No inventa cifras: si una frase trae un número que no está en nuestros datos, la quitamos. Nunca recomienda compañías.</p>
-            <p>No vendemos seguros, no cobramos comisiones y no te pedimos datos personales. Tus respuestas se quedan en tu navegador.</p>
+            <p>En cada seguro te enseñamos lo que publican las compañías (su precio de partida para un perfil concreto, con la fuente) y, cuando hay al menos 3 personas, lo que dice pagar la gente en cada una. No las ordenamos por calidad ni te decimos cuál contratar: no cobramos de ninguna.</p>
+            <p>La IA solo explica tu plan con esta misma guía. No inventa cifras: si una frase trae un número que no está en nuestros datos, la quitamos.</p>
+            <p>No vendemos seguros, no cobramos comisiones y no te pedimos datos personales. Tus respuestas se quedan en tu navegador; solo si decides sumar lo que pagas, guardamos esos importes de forma anónima.</p>
           </div>
         </div>
         <div>
@@ -476,5 +506,46 @@ function Metodo() {
         </div>
       </div>
     </section>
+  )
+}
+
+// ---------- Lo que ofrecen las compañías y lo que paga la gente en cada una ----------
+function Ofertas({ k, est, tuya }: { k: Tipo; est: EstadSeguros | null; tuya?: string }) {
+  const os = ofertasDe(k), e = est?.tipos[k]
+  const [todas, setTodas] = useState(false)
+  if (!os.length && !e) return null
+  const precio = (x: number, u: string) => `${x.toLocaleString('es-ES', { maximumFractionDigits: 2 })} €/${u}`
+  const deGente = (c: string) => e?.companias?.[c]
+  const soloGente = Object.entries(e?.companias ?? {}).filter(([c]) => !os.some(o => o.compania === c))
+  const vistas = todas ? os : os.slice(0, 4)
+  const tuyaN = normCompania(tuya)
+  return (
+    <div className="rounded-[16px] ring-1 ring-[#EFE7DA]">
+      <div className="border-b border-[#F0E8DC] px-4 py-3"><p className="text-[13px] font-semibold">Lo que ofrecen las compañías</p><p className="mt-0.5 text-[12px] leading-snug text-[#8a7f6e]">{NOTA_OFERTAS}</p></div>
+      {e && <p className="border-b border-[#F0E8DC] bg-[#FCF9F4] px-4 py-3 text-[13.5px] leading-relaxed">Lo que dicen pagar <b>{e.n} personas</b> en Precio Pagado: la mitad, entre <b>{eur(e.p25)}</b> y <b>{eur(e.p75)}</b>{e.porPersona ? ' por persona' : ''} al año{e.banco && e.resto ? <>. Con el banco, <b>{eur(e.banco.med)}</b> de mediana; fuera del banco, <b>{eur(e.resto.med)}</b></> : null}.</p>}
+      <ul className="divide-y divide-[#F0E8DC]">
+        {vistas.map(o => { const g = deGente(o.compania); return (
+          <li key={o.compania + o.producto} className={cn('grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 px-4 py-3', tuyaN === o.compania && 'bg-[#FBF7F0]')}>
+            <span className="text-[14px] font-medium">{o.compania} <span className="font-normal text-[#6b6455]">· {o.producto}</span>{tuyaN === o.compania && <span className="ml-1.5 rounded-full bg-azul px-1.5 py-0.5 text-[10.5px] font-semibold text-white">La tuya</span>}</span>
+            <span className="text-right text-[14px] font-semibold tabular-nums">{o.unidad === 'mes' || o.unidad === 'semana' ? '' : 'desde '}{precio(o.precio, o.unidad)}</span>
+            <span className="col-span-2 text-[12.5px] leading-snug text-[#6b6455]">{o.perfil}{o.destaca ? `. ${o.destaca}` : ''}. <a href={o.u} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 underline decoration-[#8a7f6e]/30 underline-offset-2 hover:text-azul">{o.fuente}<ExternalLink className="h-3 w-3" /></a></span>
+            {g && <span className="col-span-2 text-[12.5px] text-[#2f5a3a]">{g.n} clientes en Precio Pagado pagan de mediana {eur(g.med)}{e?.porPersona ? ' por persona' : ''} al año</span>}
+          </li>) })}
+        {soloGente.map(([c, g]) => <li key={c} className={cn('flex items-baseline justify-between gap-3 px-4 py-3', tuyaN === c && 'bg-[#FBF7F0]')}><span className="text-[14px] font-medium">{c} <span className="font-normal text-[#6b6455]">· según {g.n} clientes</span></span><span className="text-[14px] font-semibold tabular-nums">{eur(g.med)} <span className="text-[12px] font-normal text-[#8a7f6e]">de mediana</span></span></li>)}
+      </ul>
+      {os.length > 4 && <button type="button" onClick={() => setTodas(t => !t)} className="w-full border-t border-[#F0E8DC] px-4 py-2.5 text-left text-[13px] font-medium text-azul hover:bg-[#FCFAF6]">{todas ? 'Ver menos' : `Ver las ${os.length} ofertas`}</button>}
+    </div>
+  )
+}
+
+function Aportar({ aporte }: { aporte: Aporte }) {
+  const [estado, setEstado] = useState<'' | 'enviando' | string>('')
+  const hecho = aporte.hecho || (estado && estado !== 'enviando' && estado.startsWith('Gracias'))
+  return (
+    <div className="mt-10 flex flex-col gap-4 rounded-[22px] bg-[#EEF5EF] p-5 ring-1 ring-[#CFE3D3] sm:flex-row sm:items-center sm:justify-between sm:p-6 print:hidden">
+      <div className="max-w-[60ch]"><p className="flex items-center gap-2 text-[17px] font-semibold text-[#1F4F36]"><Sparkles className="h-5 w-5" />{hecho ? 'Gracias por sumar lo que pagas' : 'Ayuda a la siguiente persona'}</p>
+        <p className="mt-1 text-[14px] leading-relaxed text-[#2f5a3a]">{estado && estado !== 'enviando' ? estado : 'Suma lo que pagas de forma anónima: el tipo de seguro, la compañía, el precio al año y tu edad y provincia aproximadas. Con eso enseñamos lo que paga la gente en cada compañía. Si lo leímos de un recibo, sale además como precio pagado.'}</p></div>
+      {!hecho && <button type="button" disabled={estado === 'enviando'} onClick={async () => { setEstado('enviando'); setEstado(await aporte.enviar()) }} className="pildora h-12 shrink-0 gap-2 bg-[#1F6B48] px-6 text-[15px] text-white hover:bg-[#185a3c] disabled:opacity-60">{estado === 'enviando' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}Sumar mis precios</button>}
+    </div>
   )
 }

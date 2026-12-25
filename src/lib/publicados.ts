@@ -29,7 +29,7 @@ export async function cargarPublicados(): Promise<number> {
       REGISTROS.push(r); n++
     } else if (FUENTES[p.sector]?.items.some(t => t.k === p.clave)) {
       const unit = porUnidad(p.sector, p.clave) && p.unidades && p.unidades > 1
-      FUENTES[p.sector].datos.push({ id: p.id, t: p.clave, d: p.nombre + (unit ? ` (${p.unidades} × ${precioComparable(p.sector, p.clave, p.precio, p.unidades).toLocaleString('es-ES')} €; ${p.precio.toLocaleString('es-ES')} € en total)` : ''), p: precioComparable(p.sector, p.clave, p.precio, p.unidades), g: 'pagado', tp: 'pagado', c: 'no consta', l: lugar || 'No consta', ce: '', f: fe, fu: 'Factura subida a Precio Pagado', u: '', n: (nota + desglose).trim(), zi: p.zonaId || '' })
+      FUENTES[p.sector].datos.push({ id: p.id, t: p.clave, d: p.nombre + (unit ? ` (${p.unidades} × ${precioComparable(p.sector, p.clave, p.precio, p.unidades).toLocaleString('es-ES')} €; ${p.precio.toLocaleString('es-ES')} € en total)` : ''), p: precioComparable(p.sector, p.clave, p.precio, p.unidades), g: 'pagado', tp: 'pagado', c: 'no consta', l: lugar || 'No consta', ce: '', f: fe, fu: p.origen === 'recibo' ? 'Recibo leído en Tus seguros' : 'Factura subida a Precio Pagado', u: '', n: (nota + desglose).trim(), zi: p.zonaId || '' })
       n++
     }
   }

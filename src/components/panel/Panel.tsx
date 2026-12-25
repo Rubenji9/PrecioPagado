@@ -21,7 +21,7 @@ type Envio = { id: string; estado: string; motivos: string[]; sector: string; se
 type Cifras = { dias: number; eventos: number; recortado: boolean; visitas: number; movil: number; tipos: Record<string, number>; veredictos: Record<string, number>
   porDia: { dia: string; visitas: number; comprobar: number; subidas: number; productos?: number }[]; origen: { k: string; v: number }[]; buscados: { k: string; v: number; nombre: string }[]
   totales: { enRevision: number; publicados: number; alertas: number; avisos: number; precios: number }
-  ideas?: Record<string, number>; sugerencias?: { texto: string; fecha: string }[] }
+  ideas?: Record<string, number>; primas?: Record<string, number>; sugerencias?: { texto: string; fecha: string }[] }
 const NOMBRE_IDEA: Record<string, string> = { seguros: 'Seguros', banco: 'Comisiones del banco', luz: 'Luz y gas', movil: 'Móvil y fibra', comunidad: 'Comunidad de vecinos', reclamar: 'Reclamar un cobro', sello: 'Negocios que dan la cara', presupuesto: 'Pide presupuesto en tu zona', sectores: 'Más sectores' }
 type Pedido = { k: string; texto: string; busquedas: number; sugerencias: number; facturas: number; puntos: number; ultimo: string; ejemplos: { nombre: string; precio: number | null; provincia: string }[] }
 
@@ -272,6 +272,7 @@ function CifrasVista() {
           <Lista titulo="Qué veredicto sale" filas={veredictos} />
         </div>
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <Lista titulo="Tus seguros: importes sumados" filas={Object.entries(c.primas ?? {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ k: k === 'total' ? 'Total' : k, v }))} />
           <Lista titulo="Lo que viene: votos" filas={Object.entries(c.ideas ?? {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ k: NOMBRE_IDEA[k] ?? k, v }))} />
           <div className="rounded-[22px] bg-white p-5 ring-1 ring-[#eadfce]"><h2 className="text-[16px] font-semibold">Ideas que nos escriben</h2>
             {(c.sugerencias ?? []).length ? <ul className="mt-3 divide-y divide-[#efe6d8] text-[14px]">{c.sugerencias!.map((x, i) => <li key={i} className="flex justify-between gap-3 py-2"><span className="min-w-0">{x.texto}</span><span className="shrink-0 text-[12.5px] text-[#8a7f6e]">{x.fecha ? new Date(x.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) : ''}</span></li>)}</ul> : <p className="mt-3 text-[14px] text-[#8a7f6e]">Todavía ninguna.</p>}
