@@ -4,6 +4,7 @@ set -e
 python3 "$(dirname "$0")/scripts/referencias.py"
 python3 "$(dirname "$0")/scripts/datos_videos.py"
 python3 "$(dirname "$0")/scripts/lugares.py" && cp "$(dirname "$0")/public/municipios.json" "$(dirname "$0")/functions/municipios.json"
+cp "$(dirname "$0")/src/data/guia_seguros.json" "$(dirname "$0")/functions/guia_seguros.json"
 echo "// Fecha de la última actualización de los datos (la escribe construir.sh)
 export const ACTUALIZADO = '$(date +%F)'" > "$(dirname "$0")/src/lib/actualizado.ts"
 cd "$(dirname "$0")"

@@ -5,10 +5,10 @@ import { ArrowRight, FileUp, ShieldCheck, Mail, Camera, EyeOff, Sparkles } from 
 import { AvanceIndice } from './Indice'
 import { DemoFactura } from './DemoFactura'
 import { PanelAcciones } from './PanelAcciones'
-import { pendienteSeguros, ASESOR_ACTIVO } from '@/lib/asesorSeguros'
+import { pendienteSeguros } from '@/lib/asesorSeguros'
+import { plan as planSeguros, NIVELES as NIVELES_SEG, TIPOS as TIPOS_SEG, PERFIL_VACIO as PERFIL_SEG } from '@/lib/planSeguros'
 import { BANCO_ACTIVO } from '@/lib/banco'
 import { AvanceLoQueViene } from './LoQueViene'
-import { TIPOS_RENOVACION } from '@/lib/renovacion'
 import { SECTORES, eur } from '@/lib/datos'
 import { IndiceSectores } from './TarjetasSectores'
 import { SeccionApp } from './InstalarApp'
@@ -20,7 +20,6 @@ import { CurvaLed } from './Curva'
 import { Ultimos } from './Ultimos'
 import { numero } from '@/lib/catalogo'
 import { EjemploFactura } from './Confianza'
-import { url } from '@/lib/ruta'
 import { LED_FUENTE } from './Led'
 import { ICONOS_SECTOR, ir } from './comun'
 import { SeccionComoFunciona, SeccionPreguntas } from './ComoFunciona'
@@ -84,56 +83,6 @@ function SubirAqui() {
 }
 
 // Pestaña de seguros: las dos preguntas que trae la gente. Lleva a /seguros con todo ya respondido.
-const EJEMPLOS_SEGUROS: [string, string][] = [
-  ['Hipoteca, hijo y coche', 'Tengo 38 años, piso con hipoteca, un hijo y un coche de 2017.'],
-  ['Alquiler y perro', 'Tengo 27 años, vivo de alquiler y tengo un perro.'],
-  ['Autónomo con moto', 'Soy autónomo, tengo 45 años, una moto y mis padres son mayores.'],
-]
-function SegurosAqui() {
-  const [que, setQue] = useState<'necesito' | 'subida'>('necesito')
-  const [t, setT] = useState('')
-  const [tipo, setTipo] = useState('coche'), [antes, setAntes] = useState(''), [ahora, setAhora] = useState('')
-  const n = (s: string) => { const x = parseFloat(s.replace(/\./g, '').replace(',', '.')); return isFinite(x) && x > 0 ? x : 0 }
-  const verSeguros = (x = t) => { if (x.trim().length < 8) return; pendienteSeguros.texto = x.trim(); ir('seguros') }
-  const verSubida = () => { if (!n(antes) || !n(ahora)) return; pendienteSeguros.renovacion = { tipo, antes: n(antes), ahora: n(ahora) }; ir('seguros') }
-  const sub = (k: typeof que, txt: React.ReactNode) => <button type="button" role="radio" aria-checked={que === k} onClick={() => setQue(k)} className={cn('h-9 flex-1 whitespace-nowrap rounded-full px-3 text-[14px] font-semibold transition-colors sm:flex-none sm:px-4', que === k ? 'bg-azul text-white' : 'text-azul/70 hover:text-azul')}>{txt}</button>
-  const caja = 'flex h-12 items-center rounded-[14px] bg-white px-3 ring-1 ring-[#e4d9c7] focus-within:ring-2 focus-within:ring-azul'
-  return (
-    <div>
-      <div role="radiogroup" aria-label="Qué quieres saber" className="mb-3 flex gap-1 rounded-full bg-white p-1 ring-1 ring-[#e4d9c7] sm:inline-flex">
-        {sub('necesito', <><span className="sm:hidden">Qué necesito</span><span className="hidden sm:inline">¿Qué seguros necesito?</span></>)}{sub('subida', <><span className="sm:hidden">Me lo han subido</span><span className="hidden sm:inline">¿Me han subido mucho?</span></>)}
-      </div>
-      {que === 'necesito' ? <>
-        <form onSubmit={e => { e.preventDefault(); verSeguros() }} className="flex flex-col gap-2 rounded-[22px] bg-white p-2 ring-1 ring-[#e4d9c7] focus-within:ring-2 focus-within:ring-azul sm:flex-row sm:items-center">
-          <label htmlFor="seguros-portada" className="flex min-w-0 flex-1 flex-col px-3 py-1.5 sm:py-2">
-            <span className="text-[12px] font-semibold text-[#8a7f6e]">Cuéntanos cómo vives</span>
-            <textarea id="seguros-portada" rows={2} value={t} onChange={e => setT(e.target.value.slice(0, 600))} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); verSeguros() } }} placeholder="Edad, vivienda, coche, hijos, mascotas…" className="mt-0.5 block w-full resize-none bg-transparent text-[17px] leading-snug outline-none placeholder:text-[#a89c87] sm:text-[18px]" />
-          </label>
-          <button disabled={t.trim().length < 8} className="pildora h-12 shrink-0 gap-2 bg-azul px-5 text-[15px] text-white hover:bg-noche disabled:opacity-40 sm:h-14 sm:px-7 sm:text-[16px]">Ver mis seguros<ArrowRight className="h-4 w-4" /></button>
-        </form>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-[13px] text-[#8a7f6e]">Prueba:</span>
-          {EJEMPLOS_SEGUROS.map(([k, x]) => <button key={k} type="button" onClick={() => verSeguros(x)} className="h-8 rounded-full bg-white/80 px-3 text-[13px] font-medium ring-1 ring-[#e4d9c7] hover:ring-azul/40">{k}</button>)}
-        </div>
-      </> : <form onSubmit={e => { e.preventDefault(); verSubida() }} className="rounded-[22px] bg-white p-3 ring-1 ring-[#e4d9c7] sm:p-4">
-        <div className="grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
-          <label className="block text-[12px] font-semibold text-[#8a7f6e]">Seguro de<select value={tipo} onChange={e => setTipo(e.target.value)} className={cn(caja, 'mt-1 w-full text-[16px] font-medium text-azul outline-none')}>{TIPOS_RENOVACION.map(x => <option key={x.k} value={x.k}>{x.t}</option>)}</select></label>
-          <label className="block text-[12px] font-semibold text-[#8a7f6e]">Pagabas al año<span className={cn(caja, 'mt-1')}><input inputMode="decimal" value={antes} onChange={e => setAntes(e.target.value.replace(/[^\d.,]/g, '').slice(0, 9))} placeholder="480" className="w-full bg-transparent text-[17px] text-azul outline-none placeholder:text-[#a89c87]" />€</span></label>
-          <label className="block text-[12px] font-semibold text-[#8a7f6e]">Te piden ahora<span className={cn(caja, 'mt-1')}><input inputMode="decimal" value={ahora} onChange={e => setAhora(e.target.value.replace(/[^\d.,]/g, '').slice(0, 9))} placeholder="560" className="w-full bg-transparent text-[17px] text-azul outline-none placeholder:text-[#a89c87]" />€</span></label>
-          <button disabled={!n(antes) || !n(ahora)} className="pildora h-12 gap-2 bg-azul px-6 text-[15px] text-white hover:bg-noche disabled:opacity-40">Comprobar<ArrowRight className="h-4 w-4" /></button>
-        </div>
-        <p className="mt-3 px-1 text-[13.5px] text-[#6b6455]">¿Tienes la carta de renovación? <button type="button" onClick={() => ir('subir')} className="font-medium text-azul underline decoration-azul/30 underline-offset-4">Súbela</button> y la leemos por ti.</p>
-      </form>}
-      <div className="mt-3 flex flex-col gap-2 rounded-[16px] border border-dashed border-[#d9cbb4] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[14px] text-[#5f594d]"><b className="font-semibold text-azul">Lo que cuesta cada seguro</b><span className="hidden sm:inline">, con su fuente</span></p>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[14px] font-medium">
-          {[['coche', 'Coche'], ['hogar', 'Hogar'], ['salud', 'Salud'], ['vida', 'Vida'], ['decesos', 'Decesos'], ['perro_rc', 'Perro']].map(([k, x]) => <a key={k} href={url(`seguros/${k}`)} onClick={e => { e.preventDefault(); ir(`seguros/${k}`) }} className="underline decoration-azul/25 underline-offset-4 hover:decoration-azul">{x}</a>)}
-        </div>
-      </div>
-      <p className="mt-3 text-[13px] text-[#8a7f6e]">No vendemos seguros ni cobramos de ninguna aseguradora.</p>
-    </div>
-  )
-}
 
 export function Inicio() {
   const [modo, setModo] = useState<Modo>('subir')
@@ -156,7 +105,6 @@ export function Inicio() {
           <PanelAcciones vista={modo === 'comprobar' ? 'comprobar' : 'subir'} cambiar={setModo}
             subir={<SubirAqui />}
             buscar={<div className="esc p-1 sm:p-2"><Comprobador grande /></div>} />
-          {ASESOR_ACTIVO && modo === 'seguros' && <SegurosAqui />}
         </div>
 
         {/* Con qué contrastamos: cinta lenta de fuentes, como los logos de clientes en las webs de producto */}
@@ -244,11 +192,13 @@ export function Inicio() {
 
       {/* Mapa de precios por zonas */}
       <SeccionZonas />
+      {/* Tercera función: tus seguros según tu vida */}
+      <SeccionSeguros />
 
-      <div className="bloque crema"><Ultimos alSubir={() => { scrollTo({ top: 0, behavior: 'smooth' }); setModo('subir') }} /></div>
-      <div className="bloque blanco pt-16 sm:pt-24"><SeccionComoFunciona /></div>
+      <div className="bloque blanco"><Ultimos alSubir={() => { scrollTo({ top: 0, behavior: 'smooth' }); setModo('subir') }} /></div>
+      <div className="bloque crema pt-16 sm:pt-24"><SeccionComoFunciona /></div>
       {/* Dos atajos: qué hacemos con tu factura y lo que viene (o las comisiones del banco) */}
-      <section className="bloque crema px-4 py-16 sm:px-8 sm:py-24 [contain-intrinsic-size:auto_900px] [content-visibility:auto]">
+      <section className="bloque blanco px-4 py-16 sm:px-8 sm:py-24 [contain-intrinsic-size:auto_900px] [content-visibility:auto]">
         <div className="mx-auto grid max-w-[1040px] gap-4 md:grid-cols-2">
           <div className="flex flex-col overflow-hidden rounded-[28px] bg-white p-6 ring-1 ring-[#e3d6c0] sm:p-8">
             <h2 className="display text-[30px] leading-[1.02] sm:text-[38px]">Tu factura, tapada</h2>
@@ -266,10 +216,10 @@ export function Inicio() {
           </button> : <AvanceLoQueViene />}
         </div>
       </section>
-      <div className="bloque blanco pb-16 pt-2 sm:pb-24"><AvanceIndice /></div>
+      <div className="bloque crema pb-16 pt-2 sm:pb-24"><AvanceIndice /></div>
       {/* La app del móvil: compartir presupuestos desde WhatsApp */}
-      <div className="bloque crema pt-16 sm:pt-24"><SeccionApp /></div>
-      <div className="bloque blanco"><SeccionPreguntas /></div>
+      <div className="bloque blanco pt-16 sm:pt-24"><SeccionApp /></div>
+      <div className="bloque crema"><SeccionPreguntas /></div>
     </main>
   )
 }
@@ -297,6 +247,40 @@ function SeccionZonas() {
           <div className="flex items-center justify-between gap-3"><span className="text-[14px] font-medium text-azul">{t.nombre}, por zonas</span><span className="text-[13px] text-[#8a7f6e] group-hover:text-azul">Ver el mapa →</span></div>
           <MiniMapaZonas sector={t.sector} k={t.k} className="mt-4 h-auto w-full" />
           <div className="mt-3 flex items-center gap-2 text-[12.5px] text-[#6b6455]">Más barato<span className="h-2.5 w-24 rounded-full bg-[linear-gradient(90deg,#2E8B64,#E7D9BF,#D2553A)]" />Más caro que en España</div>
+        </button>
+      </div>
+    </section>
+  )
+}
+
+// Tus seguros, según tu vida: el plan de un ejemplo calculado con los mismos datos que la página
+const EJEMPLO_SEG = planSeguros({ ...PERFIL_SEG, edad: 38, convive: 'familia', hijos: 1, vivienda: 'hipoteca', deuda: 140000, ingresos: 2000, coche: 'medio', perro: 'si', privada: 'aveces', viajes: 'europa' },
+  [{ id: 'a', k: 'hogar', prima: 480, donde: 'banco' }, { id: 'b', k: 'vida', prima: 390, donde: 'banco' }, { id: 'c', k: 'perro_rc', prima: 45, donde: 'aseguradora' }])
+function SeccionSeguros() {
+  const [t, setT] = useState('')
+  const ver = (x: string) => { if (x.trim().length >= 8) pendienteSeguros.texto = x.trim(); ir('seguros') }
+  const filas = EJEMPLO_SEG.items.filter(i => i.nivel !== 'no').slice(0, 5)
+  return (
+    <section className="bloque crema px-4 py-20 sm:px-8 sm:py-28">
+      <div className="mx-auto grid max-w-[1120px] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+        <div>
+          <h2 className="titular text-[36px] text-azul sm:text-[54px]">Tus seguros, según tu vida</h2>
+          <p className="mt-4 max-w-md text-[17px] leading-relaxed text-[#5f594d]">Cuéntanos cómo vives y lo que pagas. Te decimos qué seguros te exige la ley, cuáles te protegen de verdad, cuáles te sobran y dónde estás pagando de más.</p>
+          <form onSubmit={e => { e.preventDefault(); ver(t) }} className="mt-7 max-w-md rounded-[18px] bg-white p-2 ring-1 ring-[#EADFCF] focus-within:ring-azul/40">
+            <label className="block px-3 pt-2"><span className="sr-only">Cómo vives</span><textarea rows={2} value={t} onChange={e => setT(e.target.value.slice(0, 600))} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ver(t) } }} placeholder="Tengo 38 años, hipoteca, un hijo y un coche de 2017…" className="w-full resize-none bg-transparent text-[16px] leading-relaxed outline-none placeholder:text-[#a79c89]" /></label>
+            <div className="flex items-center justify-between gap-2 px-1 pb-1"><button type="button" onClick={() => ir('seguros')} className="px-2 text-[14px] font-medium text-azul underline decoration-azul/30 underline-offset-4">Prefiero responder paso a paso</button><button className="pildora h-11 shrink-0 rounded-[12px] bg-azul px-5 text-[15px] text-white hover:bg-noche">Ver mis seguros</button></div>
+          </form>
+          <p className="mt-4 text-[13px] text-[#8a7f6e]">No vendemos seguros ni cobramos de ninguna compañía.</p>
+        </div>
+        <button type="button" onClick={() => ir('seguros')} aria-label="Ver cómo funciona Tus seguros" className="group rounded-[28px] bg-white p-5 text-left ring-1 ring-[#EADFCF] transition-shadow hover:shadow-[0_30px_70px_-40px_rgba(31,42,72,.5)] sm:p-6">
+          <div className="flex items-center justify-between gap-3"><span className="text-[14px] font-medium text-azul">Ejemplo: pareja con un hijo, hipoteca, coche y perro</span><span className="text-[13px] text-[#8a7f6e] group-hover:text-azul">Hacer el mío →</span></div>
+          <ul className="mt-4 divide-y divide-[#F0E8DC]">
+            {filas.map(i => <li key={i.k} className="flex items-center justify-between gap-3 py-3">
+              <span className="min-w-0"><span className="block text-[15px] font-medium text-azul">{TIPOS_SEG[i.k].nombre}</span><span className={cn('mt-1 inline-block rounded-full px-2 py-0.5 text-[11.5px] font-semibold', NIVELES_SEG[i.nivel].c)}>{NIVELES_SEG[i.nivel].t}</span></span>
+              <span className="shrink-0 text-right text-[13px] text-[#6b6455]">{i.tuyo?.prima ? <><b className="block text-[15px] text-azul">{eur(i.tuyo.prima)}</b>{i.veredicto === 'caro' ? <span className="text-[#B4552A]">caro para su perfil</span> : i.nivel === 'sobra' ? <span className="text-[#B4552A]">se repite</span> : 'en lo normal'}</> : i.rango ? <><span className="block">lo normal</span><b className="text-[14px] text-azul">{i.rango.lo}–{i.rango.hi} €</b></> : null}</span>
+            </li>)}
+          </ul>
+          {EJEMPLO_SEG.ahorro[1] > 0 && <p className="mt-3 rounded-[14px] bg-[#EEF5EF] px-4 py-3 text-[14px] text-[#1F4F36]">Podría pagar entre <b>{eur(EJEMPLO_SEG.ahorro[0])}</b> y <b>{eur(EJEMPLO_SEG.ahorro[1])}</b> menos al año.</p>}
         </button>
       </div>
     </section>

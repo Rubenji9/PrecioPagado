@@ -5,6 +5,7 @@
   <url><loc>https://preciopagado.es/mapa</loc><lastmod>2026-12-25</lastmod><priority>0.3</priority></url>
   <url><loc>https://preciopagado.es/lo-que-viene</loc><lastmod>2026-12-25</lastmod><priority>0.5</priority></url>
   <url><loc>https://preciopagado.es/indice</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
+  <url><loc>https://preciopagado.es/seguro-dental</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
   <url><loc>https://preciopagado.es/talleres</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
   <url><loc>https://preciopagado.es/reformas</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
   <url><loc>https://preciopagado.es/hogar</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
@@ -13,6 +14,7 @@
   <url><loc>https://preciopagado.es/dentistas</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
   <url><loc>https://preciopagado.es/veterinarios</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
   <url><loc>https://preciopagado.es/peluqueria_canina</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
+  <url><loc>https://preciopagado.es/seguros</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
   <url><loc>https://preciopagado.es/mudanzas</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
   <url><loc>https://preciopagado.es/funerarias</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
   <url><loc>https://preciopagado.es/autoescuelas</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
@@ -122,6 +124,18 @@
   <url><loc>https://preciopagado.es/salud/fisioterapia</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
   <url><loc>https://preciopagado.es/salud/podologo</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
   <url><loc>https://preciopagado.es/salud/psicologo</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
+  <url><loc>https://preciopagado.es/seguros/coche</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
+  <url><loc>https://preciopagado.es/seguros/decesos</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
+  <url><loc>https://preciopagado.es/seguros/dental</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
+  <url><loc>https://preciopagado.es/seguros/hogar</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
+  <url><loc>https://preciopagado.es/seguros/impago_alquiler</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
+  <url><loc>https://preciopagado.es/seguros/inquilino</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
+  <url><loc>https://preciopagado.es/seguros/moto</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
+  <url><loc>https://preciopagado.es/seguros/patinete</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
+  <url><loc>https://preciopagado.es/seguros/perro_rc</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
+  <url><loc>https://preciopagado.es/seguros/salud</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
+  <url><loc>https://preciopagado.es/seguros/viaje</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
+  <url><loc>https://preciopagado.es/seguros/vida</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
   <url><loc>https://preciopagado.es/tramites/gestoria_transferencia</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
   <url><loc>https://preciopagado.es/tramites/poder</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
   <url><loc>https://preciopagado.es/tramites/testamento</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>

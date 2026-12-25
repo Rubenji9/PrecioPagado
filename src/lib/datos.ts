@@ -67,7 +67,7 @@ export function veredicto(x: number, s: Resumen): Veredicto {
 
 export type Sector = { k: string; nombre: string; ejemplo: string; activo?: boolean; pagina?: boolean; claves: string[] } // pagina: tiene página propia aunque aún no sea un sector completo
 // Seguros queda aparcado para más adelante (sale en «Lo que viene»). Ponlo a true para volver a mostrarlo.
-export const SEGUROS_ACTIVO = false
+export const SEGUROS_ACTIVO = true
 const TODOS_SECTORES: Sector[] = [
   { k: 'talleres', nombre: 'Talleres', ejemplo: 'Embrague, frenos, revisión…', activo: true, claves: ['coche', 'taller', 'moto', 'furgoneta', 'recargar', 'recarga', 'gas del aire'] },
   { k: 'reformas', nombre: 'Reformas y pintura', ejemplo: 'Pintar, alicatar, cocina…', pagina: true, claves: ['pintar', 'pintura', 'pared', 'baño', 'bano', 'reforma', 'alicatar', 'azulejo', 'cocina', 'suelo', 'parquet', 'albañil', 'albanil', 'techo', 'tabique', 'obra'] },

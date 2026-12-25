@@ -72,6 +72,9 @@ export function PaginaSector({ k, t }: { k: string; t?: string }) {
               {ORDENES.map(([o, n]) => <button key={o} role="radio" aria-checked={orden === o} onClick={() => setOrden(o)} className={cn('h-8 shrink-0 rounded-full px-3 text-[13px] font-medium', orden === o ? 'bg-azul text-white' : 'hover:bg-suave')}>{n}</button>)}
             </div>
           </div>
+          {k === 'seguros' && <button onClick={() => ir('seguros')} className="mt-3 flex w-full items-center gap-3 rounded-[18px] bg-azul px-4 py-3.5 text-left text-suave hover:bg-noche sm:px-5">
+            <span className="min-w-0 flex-1"><b className="block text-[15.5px]">¿Qué seguros necesitas tú?</b><span className="text-[13.5px] text-suave/70">Cuéntanos cómo vives y te decimos cuáles te tocan, cuáles te sobran y dónde pagas de más</span></span><ArrowRight className="h-5 w-5 shrink-0 text-melocoton" />
+          </button>}
           {k === 'dentistas' && SEGUROS_ACTIVO && <button onClick={() => ir('seguro-dental')} className="mt-3 flex w-full items-center gap-3 rounded-[18px] bg-azul px-4 py-3.5 text-left text-suave hover:bg-noche sm:px-5">
             <span className="min-w-0 flex-1"><b className="block text-[15.5px]">¿Te compensa un seguro dental?</b><span className="text-[13.5px] text-suave/70">Marca lo que vas a necesitar y compara con Línea Directa, DKV y Sanitas</span></span><ArrowRight className="h-5 w-5 shrink-0 text-melocoton" />
           </button>}

@@ -224,10 +224,27 @@ export async function guardarRenovacion(email: string, tipo: string, mes: string
 // Buscador: cuando no está claro qué trabajo busca alguien, se lo preguntamos a la IA (solo en la web publicada)
 export type Entendido = { sector: string; k: string; que: string; sectorNuevo: string; intencion?: 'precio' | 'asesor_seguros' | 'banco' }
 export const iaBuscador = () => firebaseActivo && location.protocol === 'https:' && !/claude|usercontent|localhost/.test(location.hostname)
-// Asesor de seguros: la IA convierte lo que cuenta la persona en un perfil (edad, vivienda, coche…). No guardamos el texto.
-export async function entenderPerfil(texto: string): Promise<Partial<import('./asesorSeguros').Perfil> | null> {
+// Tus seguros: la IA convierte lo que cuenta la persona en un perfil y en los seguros que ya paga. No guardamos el texto.
+type Leido = { perfil: Partial<import('./planSeguros').Perfil>; contratados: { k: string; prima: number | null; donde: string }[] }
+export async function entenderPerfil(texto: string): Promise<Leido | null> {
   if (!iaBuscador()) return null
-  try { return (await httpsCallable<{ texto: string }, Partial<import('./asesorSeguros').Perfil>>(getFunctions(app(), 'europe-west1'), 'entenderPerfil', { timeout: 12000 })({ texto })).data } catch { return null }
+  try { return (await httpsCallable<{ texto: string }, Leido>(getFunctions(app(), 'europe-west1'), 'entenderPerfil', { timeout: 20000 })({ texto })).data } catch { return null }
+}
+// Recibo o póliza: el archivo va directo a la función, se lee y se olvida (no se guarda en ningún sitio)
+export type LecturaRecibo = { es_seguro: boolean; k: string; compania: string; donde: string; prima: number | null; modalidad: string; capital: number | null; personas: number | null; renovacion: string | null; coberturas: string[] }
+export async function leerRecibo(f: File): Promise<LecturaRecibo> {
+  if (!iaBuscador()) throw new Error('La lectura automática funciona en la web publicada. Aquí, apúntalo a mano.')
+  if (!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(f.type)) throw new Error('Sube un PDF o una foto (JPG, PNG o WEBP).')
+  if (f.size > MAX_MB_BANCO * 1024 * 1024) throw new Error(`El archivo pesa más de ${MAX_MB_BANCO} MB.`)
+  const datos = await new Promise<string>((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => mal(new Error('No he podido abrir el archivo')); r.readAsDataURL(f) })
+  try { return (await httpsCallable<{ datos: string; tipo: string }, LecturaRecibo>(getFunctions(app(), 'europe-west1'), 'leerRecibo', { timeout: 70000 })({ datos, tipo: f.type })).data }
+  catch (e) { const m = (e as { message?: string })?.message || ''; throw new Error(/límite/i.test(m) ? 'Hoy hemos llegado al límite de lecturas automáticas. Apúntalo a mano o prueba mañana.' : /demasiad/i.test(m) ? 'Has subido muchos documentos seguidos. Prueba dentro de un rato.' : 'No he podido leerlo. Prueba con una foto más nítida o apúntalo a mano.') }
+}
+// Consejo: la IA explica el plan con la guía de seguros como único apoyo. Solo viajan valores cerrados y números.
+export type Consejo = { resumen: string; notas: { k: string; texto: string }[]; respuesta: string; fuentes: string[] }
+export async function consejoSeguros(datos: { perfil: unknown; items: unknown[]; pagas: number; razonable: number[]; ahorro: number[]; pregunta?: string }): Promise<Consejo | null> {
+  if (!iaBuscador()) return null
+  try { return (await httpsCallable<typeof datos, Consejo>(getFunctions(app(), 'europe-west1'), 'consejoSeguros', { timeout: 45000 })(datos)).data } catch { return null }
 }
 
 // "¿Cuánto te cobra tu banco?": la IA lee el Estado de comisiones y devuelve solo las comisiones (nunca IBAN ni nombre).

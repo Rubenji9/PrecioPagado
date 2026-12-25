@@ -8,7 +8,7 @@ const BASE = '¿Te han dado un presupuesto? Compáralo con lo que otras personas
 const FIJAS: Record<string, [string, string]> = {
   '': [`¿Te están cobrando de más? | ${MARCA}`, BASE],
   comprobar: [`Comprobar un presupuesto | ${MARCA}`, 'Escribe qué te van a hacer y cuánto te piden y te decimos si es buen precio, lo habitual o caro, comparado con lo que paga la gente.'],
-  'lo-que-viene': [`Lo que viene: vota las próximas funciones | ${MARCA}`, 'Tus seguros según tu vida, comisiones del banco, la luz, presupuestos en tu zona… Vota lo que quieres y lo construimos en ese orden.'],
+  'lo-que-viene': [`Lo que viene: vota las próximas funciones | ${MARCA}`, 'Comisiones del banco, la luz, presupuestos en tu zona… Vota lo que quieres y lo construimos en ese orden.'],
   indice: [`Índice Precio Pagado: lo que se paga cada mes | ${MARCA}`, 'Cada mes, lo que de verdad cuesta lo que más se busca en España, qué sube, qué baja y el precio más llamativo, con facturas reales. Suscríbete gratis.'],
   'mis-facturas': [`Tus aportaciones | ${MARCA}`, 'Las facturas que has subido, en qué punto está cada una y a cuánta gente has ayudado.'],
   subir: [`Sube tu factura | ${MARCA}`, 'Sube tu factura y ayuda a que la siguiente persona sepa si le cobran de más. La leemos por ti y nunca publicamos tus datos.'],
@@ -16,7 +16,7 @@ const FIJAS: Record<string, [string, string]> = {
   'que-hacemos': [`Cómo funciona | ${MARCA}`, 'Juntamos lo que la gente paga de verdad en talleres, dentistas, veterinarios, reformas, fontanería, cerrajeros, mudanzas, funerarias, autoescuelas, calderas y peluquería canina, cada precio con su fuente.'],
   mapa: [`Mapa de precios: lo que se paga cerca de ti | ${MARCA}`, 'Lo normal en tu zona para talleres, dentistas, veterinarios y más, comparado con el resto de España. Cada zona junta precios de al menos 3 negocios y cada precio lleva su fuente.'],
   banco: [`¿Cuánto te cobra tu banco? Comisiones y cuentas sin comisiones | ${MARCA}`, 'Sube el Estado de comisiones que te manda tu banco cada enero y te decimos cuánto pagas, qué te puedes ahorrar y qué cuentas sin comisiones puedes abrir.'],
-  seguros: [`¿Te han subido el seguro? Renovación y precios de seguros | ${MARCA}`, 'Mira si la subida de tu renovación es normal y lo que cuesta cada seguro (coche, hogar, salud, vida, decesos), con su fuente. Sin vender seguros.'],
+  seguros: [`Tus seguros, según tu vida: cuáles necesitas y cuánto pagar | ${MARCA}`, 'Cuéntanos cómo vives y lo que pagas: qué seguros te exige la ley, cuáles te protegen, cuáles te sobran y dónde pagas de más. Con fuentes y sin vender seguros.'],
   'seguro-dental': [`¿Te compensa un seguro dental? Calculadora | ${MARCA}`, 'Marca los tratamientos que vas a necesitar y compara lo que pagarías sin seguro con Línea Directa, DKV y Sanitas: cuota del año más el precio de cada tratamiento.'],
   preguntas: [`Preguntas y quién está detrás | ${MARCA}`, 'Quién hace Precio Pagado, de dónde salen los precios y qué pasa con tu factura.'],
   'aviso-legal': [`Aviso legal | ${MARCA}`, BASE], privacidad: [`Privacidad | ${MARCA}`, BASE], cookies: [`Cookies | ${MARCA}`, BASE],
@@ -35,7 +35,7 @@ export function ponerCabecera(h: string, existe = true) {
   if (!existe) [t, d] = [`Página no encontrada | ${MARCA}`, BASE]
   let rb = document.querySelector<HTMLMetaElement>('meta[name="robots"]')
   if (privada) { if (!rb) { rb = document.createElement('meta'); rb.name = 'robots'; document.head.appendChild(rb) } rb.content = 'noindex' } else rb?.remove()
-  const sec = SECTORES.find(x => x.k === h), tr = TRABAJOS.find(x => x.k === h)
+  const sec = h === 'seguros' ? undefined : SECTORES.find(x => x.k === h), tr = TRABAJOS.find(x => x.k === h)
   if (sec) [t, d] = [`Precios de ${sec.nombre.toLowerCase()}: lo que paga la gente | ${MARCA}`, `Cuánto se paga de verdad en ${sec.nombre.toLowerCase()} (${sec.ejemplo.toLowerCase()}). Precios reales, cada uno con su fuente.`]
   if (tr) [t, d] = [`${tr.nombre}: cuánto se paga en el taller | ${MARCA}`, `Lo que paga la gente por ${tr.nombre.toLowerCase()} en talleres de España: precio habitual, rango y cada caso con su fuente.`]
   if (/^indice\/(\d{4})-(\d{2})$/.test(h)) { const [, a, m] = /^indice\/(\d{4})-(\d{2})$/.exec(h)!; const mes = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][+m - 1]; [t, d] = [`Índice Precio Pagado de ${mes} de ${a} | ${MARCA}`, `Lo que se pagó en ${mes} de ${a}: la cesta de precios, lo más buscado y el precio del mes, con facturas reales.`] }

@@ -5,9 +5,10 @@ import { Check, Bell, Send, ShieldCheck, Landmark, Lightbulb, Smartphone, Buildi
 import { cn } from '@/lib/utils'
 import { conRutas, ir, url } from '@/lib/ruta'
 import { firebaseActivo, leerVotos, votarIdea, sugerirIdea, guardarAviso } from '@/lib/firebase'
+import { SEGUROS_ACTIVO } from '@/lib/datos'
 
 type Idea = { id: string; titulo: string; texto: string; ejemplo: string; estado?: string; icono: typeof Check }
-const IDEAS: Idea[] = [
+const TODAS: Idea[] = [
   { id: 'seguros', icono: ShieldCheck, titulo: 'Tus seguros, según tu vida', texto: 'Nos cuentas cómo vives (casa, hijos, coche, trabajo, mascotas) y qué tienes contratado. Te decimos qué seguros necesitas, cuáles te sobran o se repiten y dónde podrías pagar menos.', ejemplo: 'Pareja con hipoteca y un hijo: el de vida del banco y el de la tarjeta cubren lo mismo, y el de hogar está por encima de lo que suele pagarse.', estado: 'En marcha' },
   { id: 'banco', icono: Landmark, titulo: 'Lo que te cobra tu banco', texto: 'Subes el documento de comisiones que manda el banco cada enero. Te decimos cuáles se pueden quitar, cuáles reclamar y cómo hacerlo en tu banco.', ejemplo: 'Mantenimiento 240 € y tarjeta 36 €: las dos se pueden quitar.', estado: 'Casi listo' },
   { id: 'luz', icono: Lightbulb, titulo: 'Tu factura de la luz y el gas', texto: 'Con tu consumo y tu potencia, cuánto pagan otras casas parecidas y si tu tarifa tiene sentido.', ejemplo: 'Piso de 3 personas en Sevilla: la mitad paga menos de 68 € al mes.' },
@@ -18,6 +19,8 @@ const IDEAS: Idea[] = [
   { id: 'presupuesto', icono: Send, titulo: 'Pide presupuesto en tu zona', texto: 'Cuentas qué necesitas y se lo mandamos a negocios de tu zona que se han apuntado. Comparas lo que te contestan con lo que se paga de verdad.', ejemplo: 'Cambiar el embrague: te contestan tres talleres de tu zona y ves cuál está en lo normal.' },
   { id: 'sectores', icono: Sparkles, titulo: 'Más sectores', texto: 'Ópticas, academias, peluquerías, guarderías, gimnasios, logopedas… Los precios que nadie publica.', ejemplo: 'Gafas graduadas, una hora de academia o la cuota del gimnasio, comparadas con lo que paga la gente.' },
 ]
+// Las ideas ya construidas no se votan
+const IDEAS = TODAS.filter(i => !(SEGUROS_ACTIVO && i.id === 'seguros'))
 const DEMO: Record<string, number> = { seguros: 412, banco: 287, luz: 534, movil: 198, comunidad: 156, reclamar: 341, sello: 122, presupuesto: 230, sectores: 263 }
 const previa = !conRutas
 
@@ -171,10 +174,10 @@ function Sugerir() {
 // Tarjeta de la portada que lleva a «Lo que viene»
 export function AvanceLoQueViene() {
   const ver: [string, string, string][] = [
-    ['seguros', 'Tus seguros', 'Cuáles necesitas según tu vida y cuáles te sobran'],
     ['banco', 'Tu banco', 'Qué comisiones quitar y cuáles reclamar'],
     ['luz', 'Luz y gas', 'Si tu tarifa tiene sentido para tu casa'],
     ['presupuesto', 'Presupuesto en tu zona', 'Negocios cercanos te contestan y los comparas'],
+    ['reclamar', 'Reclamar un cobro', 'La reclamación hecha, con pruebas'],
   ]
   return (
     <a href={url('lo-que-viene')} onClick={e => { e.preventDefault(); ir('lo-que-viene') }} className="group relative flex flex-col overflow-hidden rounded-[28px] bg-noche p-6 text-suave sm:p-8">

@@ -1,0 +1,963 @@
+{
+ "actualizado": "2026-12",
+ "fuentes": {
+  "rdl3": {
+   "t": "Real Decreto-ley 3/2020: qué es distribución de seguros (Hogan Lovells)",
+   "u": "https://www.hoganlovells.com/~/media/spanish-content/pdf-and-publications/2020/transposicion-dds.pdf?la=es-es"
+  },
+  "rdl3_info": {
+   "t": "Real Decreto-ley 3/2020: la mera información no es distribución (Garrigues)",
+   "u": "https://www.garrigues.com/es_ES/noticia/se-traspone-la-directiva-sobre-distribucion-de-seguros"
+  },
+  "registro": {
+   "t": "Registro público de distribuidores de seguros, art. 133 RDL 3/2020",
+   "u": "https://papelea.com/es/leyes/real-decreto-ley-3-2020/libro-segundo_titulo-i_capitulo-ii"
+  },
+  "bde_hipoteca": {
+   "t": "Banco de España: ¿puede imponerme el banco su seguro con la hipoteca?",
+   "u": "https://clientebancario.bde.es/pcb/es/blog/seguro-hipotecas.html"
+  },
+  "lcci": {
+   "t": "Ley 5/2019 de crédito inmobiliario (BOE)",
+   "u": "https://boe.es/buscar/act.php?id=BOE-A-2019-3814"
+  },
+  "prima_no_consumida": {
+   "t": "Selectra: el banco no puede imponer el seguro y la prima no consumida se devuelve",
+   "u": "https://selectra.es/seguros/noticias/hipoteca-seguro-2026-banco-no-puede-imponer"
+  },
+  "lcs22": {
+   "t": "Ley de Contrato de Seguro, art. 22: plazos para no renovar",
+   "u": "https://www.conceptosjuridicos.com/articulos/ley-contrato-seguro-articulo-22/"
+  },
+  "lcs30": {
+   "t": "Ley de Contrato de Seguro, art. 30: regla proporcional",
+   "u": "https://www.conceptosjuridicos.com/articulos/ley-contrato-seguro-articulo-30/"
+  },
+  "ocu_infraseguro": {
+   "t": "OCU: el riesgo de asegurar un valor insuficiente",
+   "u": "https://www.ocu.org/fincas-y-casas/gestion/seguros-y-prestamos/analisis/2023/09/recorte-indemnizacion-seguro"
+  },
+  "icea_renovar": {
+   "t": "Roams con datos de ICEA: renovar cuesta más que contratar nuevo",
+   "u": "https://roams.es/actualidad/seguros/aseguradoras-cobran-nuevos-menos-clientes-fieles/"
+  },
+  "hogar_2026": {
+   "t": "Selectra: radiografía del seguro de hogar en España 2026",
+   "u": "https://selectra.es/sites/selectra.es/files/2026-04/Informe%20seguros%20de%20hogar%202026.pdf"
+  },
+  "primas_jul26": {
+   "t": "Roams con datos de Codeoscopic: primas medias de pólizas nuevas, julio 2026",
+   "u": "https://roams.es/actualidad/seguros/salud-decesos-se-disparan-seguro-coche-abarata-julio-2026/"
+  },
+  "kelisto_coche": {
+   "t": "Kelisto: el precio medio del seguro de coche subió un 8 % en 2025",
+   "u": "https://www.bolsamania.com/noticias_amp/ultimas/economiamotor--el-precio-medio-del-seguro-de-coche-subio-un-8-en-2025-hasta-los-9756-euros-por-poliza-segun-kelisto--21581012.html"
+  },
+  "moto_precios": {
+   "t": "Roams con datos de Codeoscopic: lo que cuesta asegurar moto, coche y casa",
+   "u": "https://roams.es/actualidad/seguros/buena-noticia-seguro-esto-cuesta-asegurar-coche-casa-salud/#moto"
+  },
+  "consorcio": {
+   "t": "OCU: los seguros ante la DANA y el Consorcio de Compensación",
+   "u": "https://www.ocu.org/fincas-y-casas/gestion/seguros-y-prestamos/analisis-gratis/2024/11/los-seguros-ante-la-dana"
+  },
+  "patinete_dgt": {
+   "t": "elDiario.es: la DGT recuerda el seguro obligatorio del patinete (Ley 5/2025)",
+   "u": "https://www.eldiario.es/motor/patinetes-electricos-deben-contar-seguro-obligatorio-26-enero-excepciones-previstas-dgt-pm_1_12939548.amp.html"
+  },
+  "patinete_multa": {
+   "t": "Motor16: el seguro del patinete ya es obligatorio, multas y registro",
+   "u": "https://www.motor16.com/las-ultimas-noticias/seguro-patinete-obligatorio/"
+  },
+  "patinete_precio": {
+   "t": "Motor16: precios del seguro de patinete",
+   "u": "https://www.motor16.com/las-ultimas-noticias/seguro-patinete-15-anos-casco/"
+  },
+  "perro_ocu": {
+   "t": "OCU: el seguro obligatorio de perros, en suspenso hasta el reglamento",
+   "u": "https://www.ocu.org/dinero/seguros/noticias/seguro-perros-obligatorio"
+  },
+  "perro_2026": {
+   "t": "Selectra: seguro de perro en 2026, qué es obligatorio hoy",
+   "u": "https://selectra.es/seguros/noticias/seguro-perro-2026-obligatorio-responsabilidad"
+  },
+  "mascotas_precio": {
+   "t": "Mapfre: precios publicados del seguro de mascotas",
+   "u": "https://www.mapfre.es/seguros/es/particulares/productos/seguros-animales.shtml"
+  },
+  "perro_rc_precio": {
+   "t": "Kelisto: el seguro de perro más barato (julio 2026)",
+   "u": "https://www.kelisto.es/seguros-mascotas/mejor-compra/seguros-perros-mascotas"
+  },
+  "comunidad_ocu": {
+   "t": "OCU: el seguro de la comunidad, obligatorio en Madrid y Comunidad Valenciana",
+   "u": "https://www.ocu.org/dinero/seguros/informe/seguros-comunidad-propietarios"
+  },
+  "salud_precios": {
+   "t": "Póliza Médica: precio del seguro de salud por edad y copago (2026)",
+   "u": "https://www.polizamedica.es/servicios/comparativa"
+  },
+  "salud_edad": {
+   "t": "Póliza Médica: precios de seguros médicos por edad (2026)",
+   "u": "https://www.polizamedica.es/seguros/salud/seguros-medicos-privados-precios"
+  },
+  "salud_autonomo": {
+   "t": "Legálitas: el autónomo puede deducir el seguro médico (art. 30.2.5ª IRPF)",
+   "u": "https://www.legalitas.com/actualidad/desgravar-seguro-medico"
+  },
+  "salud_empresa": {
+   "t": "PayFit: seguro médico en nómina, exento hasta 500 € por persona",
+   "u": "https://payfit.com/es/contenido-practico/seguro-medico-en-nomina/"
+  },
+  "vida_precios": {
+   "t": "Piensin: precios mínimos del seguro de vida por edad (octubre 2026)",
+   "u": "https://www.democrata.es/democrata-pro/comunicados/piensin-compara-los-precios-de-los-seguros-de-vida-de-las-principales-aseguradoras-en-octubre-de-2026/"
+  },
+  "vida_rangos": {
+   "t": "Zurich: cuánto cuesta un seguro de vida en 2026 por edad",
+   "u": "https://www.zurich.es/blog/cuanto-cuesta-un-seguro-de-vida-en-espana"
+  },
+  "vida_banco": {
+   "t": "Rankia con el estudio de INESE y Global Actuarial: el banco, un 65 % más caro",
+   "u": "https://www.rankia.com/blog/seguros-de-vida/5375926-cuanto-cuesta-seguro-vida"
+  },
+  "vida_2026": {
+   "t": "Roams con el estudio de INESE 2026: la vida riesgo sube un 10,5 %",
+   "u": "https://roams.es/actualidad/seguros/contratar-seguro-vida-riesgo-2026-costar-mas/"
+  },
+  "decesos_media": {
+   "t": "Roams: un seguro de decesos cuesta de media 154 € al año y 6.020 € en toda la vida",
+   "u": "https://roams.es/files/prensa/2025-10-31-un-seguro-de-decesos-cuesta-de-media-6020-euros-a-lo-largo-de-la-vida-un-8-menos-de-lo-que-gastamos-en-streaming.pdf"
+  },
+  "decesos_funeral": {
+   "t": "Rankia: precio del decesos y del funeral según la OCU",
+   "u": "https://www.rankia.com/blog/mejores-seguros/7559739-cuanto-cuesta-seguro-decesos-2026-precios-por-edad-provincia-tipo-prima"
+  },
+  "decesos_sube": {
+   "t": "BBVA: cuánto sube el seguro de decesos cada año",
+   "u": "https://www.bbva.es/finanzas-vistazo/ef/seguros/cuanto-sube-el-seguro-de-decesos-al-ano.html"
+  },
+  "viaje_ocu": {
+   "t": "OCU: seguros de asistencia en viaje y tarjeta sanitaria europea",
+   "u": "https://www.ocu.org/dinero/seguros/consejos/seguros-de-asistencia-en-viajes"
+  },
+  "viaje_europa": {
+   "t": "Selectra: precio del seguro de viaje a Europa",
+   "u": "https://selectra.es/seguros/seguros-viajes/seguro-viaje-europa"
+  },
+  "viaje_eeuu": {
+   "t": "HelloSafe: comparativa de seguros de viaje y precio en Estados Unidos",
+   "u": "https://hellosafe.com/es/travel-insurance/compare"
+  },
+  "repatriacion": {
+   "t": "HelloSafe: lo que cuesta una repatriación sanitaria",
+   "u": "https://hellosafe.com/es/travel-insurance/repatriation"
+  },
+  "impago_precio": {
+   "t": "Roams: precio del seguro de impago de alquiler (agosto 2026)",
+   "u": "https://roams.es/seguros/seguro-arrendamiento/precio"
+  },
+  "impago_ocu": {
+   "t": "OCU: condiciones del seguro de impago de rentas",
+   "u": "https://www.ocu.org/fincas-y-casas/gestion/seguros-y-prestamos/analisis/2024/05/condiciones-seguro-rentas-alquiler"
+  },
+  "impago_ley": {
+   "t": "Vozpópuli: el casero ya no puede exigir al inquilino el seguro de impago (RDL 29/2026)",
+   "u": "https://www.vozpopuli.com/economia/los-caseros-ya-no-pueden-exigir-a-sus-inquilinos-que-contraten-un-seguro-de-impago-del-alquiler.html"
+  },
+  "inquilino_precio": {
+   "t": "Selectra: precio del seguro para inquilinos",
+   "u": "https://selectra.es/seguros/seguros-hogar/seguro-inquilinos"
+  },
+  "inquilino_que": {
+   "t": "Roams: seguro para inquilinos, qué cubre y cuánto cuesta (2026)",
+   "u": "https://roams.es/seguros/seguro-hogar/inquilinos/"
+  },
+  "autonomo_it": {
+   "t": "Holded: la baja del autónomo en 2026 (60 % y 75 %)",
+   "u": "https://www.holded.com/es/blog/baja-laboral-autonomo"
+  },
+  "autonomo_seguro": {
+   "t": "Póliza Médica: precio del seguro de baja para autónomos (2026)",
+   "u": "https://www.polizamedica.es/dc6"
+  },
+  "garantia": {
+   "t": "OCU: la garantía legal de los productos pasa a 3 años",
+   "u": "https://www.ocu.org/consumo-familia/derechos-consumidor/noticias/novedades-garantia"
+  },
+  "dental_precio": {
+   "t": "Kelisto: seguro dental desde 4,84 € al mes",
+   "u": "https://www.kelisto.es/seguros-salud/consejos-y-analisis/seguros-salud-linea-directa"
+  },
+  "federado": {
+   "t": "BOE: Real Decreto 849/1993, seguro obligatorio de los deportistas federados",
+   "u": "https://www.boe.es/eli/es/rd/1993/06/04/849/con"
+  }
+ },
+ "tablas": {
+  "vida_100k": {
+   "nota": "Seguro de vida solo fallecimiento, 100.000 € de capital, al año. Mínimo de mercado (Piensin) y horquilla habitual (Zurich).",
+   "edades": [
+    [
+     30,
+     32,
+     65
+    ],
+    [
+     40,
+     49,
+     130
+    ],
+    [
+     50,
+     155,
+     320
+    ],
+    [
+     60,
+     430,
+     750
+    ]
+   ],
+   "fuentes": [
+    "vida_precios",
+    "vida_rangos"
+   ]
+  },
+  "salud_mes": {
+   "nota": "Seguro de salud por persona y mes. Adulto de 30 a 40 años; a los 60, el básico ronda los 49 € y el sin copago, unos 123 €.",
+   "copago": [
+    13,
+    35
+   ],
+   "sin_copago": [
+    46,
+    80
+   ],
+   "sin_copago_60": [
+    100,
+    125
+   ],
+   "fuentes": [
+    "salud_precios",
+    "salud_edad"
+   ],
+   "copago_60": [
+    40,
+    60
+   ]
+  },
+  "coche_ano": {
+   "nota": "Coche, al año, pólizas nuevas en 2025-2026. Un conductor joven o novel paga bastante más.",
+   "terceros": [
+    300,
+    500
+   ],
+   "ampliado": [
+    350,
+    520
+   ],
+   "todo_riesgo_franquicia": [
+    550,
+    900
+   ],
+   "media_todas": 975.6,
+   "fuentes": [
+    "primas_jul26",
+    "kelisto_coche"
+   ]
+  },
+  "moto_ano": {
+   "nota": "Moto, al año, pólizas nuevas.",
+   "terceros": [
+    150,
+    300
+   ],
+   "todo_riesgo": [
+    450,
+    750
+   ],
+   "fuentes": [
+    "moto_precios"
+   ]
+  },
+  "hogar_ano": {
+   "nota": "Hogar de propietario, al año. La prima media por ciudad va de 230 € (Huesca) a 357 € (Melilla). Renovar con la misma compañía costaba 321 € de media frente a 291 € contratando nuevo.",
+   "rango": [
+    230,
+    360
+   ],
+   "renovar": 321,
+   "nuevo": 291,
+   "fuentes": [
+    "hogar_2026",
+    "icea_renovar"
+   ]
+  },
+  "inquilino_ano": {
+   "nota": "Inquilino (tus cosas y responsabilidad civil), al año.",
+   "rango": [
+    70,
+    150
+   ],
+   "max": 300,
+   "fuentes": [
+    "inquilino_precio",
+    "inquilino_que"
+   ]
+  },
+  "impago_pct": {
+   "nota": "Impago de alquiler: porcentaje de la renta de un año.",
+   "rango": [
+    3,
+    5
+   ],
+   "fuentes": [
+    "impago_precio",
+    "impago_ocu"
+   ]
+  },
+  "decesos_ano": {
+   "nota": "Decesos, al año. Media con prima mixta 154 €; media de pólizas nuevas en julio de 2026, 222 €. Sube entre un 3 % y un 6 % cada año. Un funeral cuesta unos 3.600-3.700 € según la OCU.",
+   "rango": [
+    60,
+    250
+   ],
+   "media": 154,
+   "nuevas": 222,
+   "fuentes": [
+    "decesos_media",
+    "primas_jul26",
+    "decesos_sube",
+    "decesos_funeral"
+   ]
+  },
+  "dental_ano": {
+   "nota": "Seguro dental por persona, al año.",
+   "rango": [
+    58,
+    147
+   ],
+   "fuentes": [
+    "dental_precio"
+   ]
+  },
+  "perro_rc_ano": {
+   "nota": "Responsabilidad civil del perro, al año.",
+   "rango": [
+    20,
+    50
+   ],
+   "fuentes": [
+    "mascotas_precio",
+    "perro_rc_precio"
+   ]
+  },
+  "mascota_salud_ano": {
+   "nota": "Veterinario: solo accidentes desde 64 € al año; accidentes y enfermedad desde 350 €.",
+   "accidentes": 64,
+   "completo": 350,
+   "fuentes": [
+    "mascotas_precio"
+   ]
+  },
+  "viaje_semana": {
+   "nota": "Seguro de viaje por persona y semana.",
+   "europa": [
+    20,
+    53
+   ],
+   "eeuu_mediana": 94.6,
+   "mundo_mediana": 53.9,
+   "fuentes": [
+    "viaje_europa",
+    "viaje_eeuu"
+   ]
+  },
+  "patinete_ano": {
+   "nota": "Patinete eléctrico, al año.",
+   "rango": [
+    30,
+    80
+   ],
+   "fuentes": [
+    "patinete_precio"
+   ]
+  },
+  "baja_autonomo_mes": {
+   "nota": "Seguro de baja para autónomo, 30 € al día, al mes.",
+   "rango": [
+    24,
+    32
+   ],
+   "fuentes": [
+    "autonomo_seguro"
+   ]
+  }
+ },
+ "tipos": {
+  "coche": {
+   "nombre": "Seguro de coche",
+   "corto": "Coche",
+   "cubre": "Los daños que causes a otros con el coche (lo obligatorio) y, según la modalidad, lunas, robo, incendio o los daños de tu propio coche.",
+   "obligatorio": {
+    "cuando": "Siempre que el coche esté matriculado, aunque no lo uses: como mínimo a terceros.",
+    "fuentes": [
+     "consorcio"
+    ]
+   },
+   "fijate": [
+    "Modalidad según lo que vale el coche: con menos de 4-5 años, todo riesgo con franquicia; con más, terceros ampliado (lunas, robo, incendio).",
+    "Asistencia en carretera desde el kilómetro 0.",
+    "Que el conductor habitual y los ocasionales estén bien declarados: si conduce alguien no declarado, la compañía puede repetirte lo que pague."
+   ],
+   "ahorro": [
+    "Pide precio nuevo cada año antes de renovar: los clientes que se quedan suelen pagar más que los que llegan nuevos.",
+    "Una franquicia de 300-600 € abarata mucho el todo riesgo.",
+    "Pagar una vez al año suele salir más barato que en cuotas."
+   ],
+   "conQuien": "Compara al menos tres precios: una aseguradora que vende directo por internet o teléfono, una tradicional y un corredor, que compara varias por ti.",
+   "trampas": [
+    "Mantener el todo riesgo en un coche viejo: pagas por proteger un coche que ya vale poco."
+   ],
+   "preguntas": [
+    {
+     "p": "¿Me cubre el seguro si se me inunda el coche en una DANA?",
+     "r": "Sí, si el coche tiene seguro en vigor, aunque sea a terceros: los daños por inundaciones extraordinarias los paga el Consorcio de Compensación de Seguros. Sin seguro, no cobras nada.",
+     "f": [
+      "consorcio"
+     ]
+    },
+    {
+     "p": "¿Puedo cambiar de compañía cuando quiera?",
+     "r": "Al vencimiento, sí. Tienes que avisar por escrito a tu compañía al menos un mes antes de la fecha de renovación. Si no avisas, se renueva sola otro año.",
+     "f": [
+      "lcs22"
+     ]
+    }
+   ]
+  },
+  "moto": {
+   "nombre": "Seguro de moto",
+   "corto": "Moto",
+   "cubre": "Igual que el coche: los daños a otros (obligatorio) y, si lo amplías, robo o daños propios.",
+   "obligatorio": {
+    "cuando": "Siempre que la moto esté matriculada: como mínimo a terceros.",
+    "fuentes": [
+     "consorcio"
+    ]
+   },
+   "fijate": [
+    "Robo, si la duermes en la calle.",
+    "Equipamiento del motorista (casco, chaqueta) si lo incluye."
+   ],
+   "ahorro": [
+    "El todo riesgo cuesta unas tres veces más que terceros: solo compensa con moto nueva o cara.",
+    "Si solo la usas en verano, pregunta por pólizas por temporada."
+   ],
+   "conQuien": "Compara una aseguradora directa, una tradicional y un corredor especializado en motos.",
+   "trampas": [],
+   "preguntas": []
+  },
+  "patinete": {
+   "nombre": "Seguro de patinete eléctrico",
+   "corto": "Patinete",
+   "cubre": "Los daños que causes a otros cuando circulas con el patinete.",
+   "obligatorio": {
+    "cuando": "La Ley 5/2025 obliga a asegurar los patinetes eléctricos desde el 2 de enero de 2026. Los de más de 25 kilos y 14 km/h, desde el 26 de enero de 2026 aunque aún no estén registrados. Circular sin seguro puede costar hasta 800 € de multa.",
+    "fuentes": [
+     "patinete_dgt",
+     "patinete_multa"
+    ]
+   },
+   "fijate": [
+    "Que sea un seguro de circulación para patinetes, adaptado a la Ley 5/2025: la responsabilidad civil del hogar no suele servir para circular."
+   ],
+   "ahorro": [
+    "Los básicos van de unos 30 a 80 € al año: no necesitas más que la responsabilidad civil salvo que el patinete sea caro."
+   ],
+   "conQuien": "Pregunta primero a la aseguradora de tu hogar o tu coche por un precio conjunto, y compáralo con una póliza suelta.",
+   "trampas": [],
+   "preguntas": []
+  },
+  "hogar": {
+   "nombre": "Seguro de hogar",
+   "corto": "Hogar",
+   "cubre": "El edificio (continente), tus cosas (contenido) y los daños que causes a otros, como una fuga que estropea el piso de abajo (responsabilidad civil).",
+   "obligatorio": {
+    "cuando": "Con hipoteca, el banco puede exigir que la vivienda esté asegurada contra daños, pero tiene que aceptar la póliza de cualquier aseguradora con coberturas equivalentes, sin cobrarte por revisarla ni empeorar el préstamo.",
+    "fuentes": [
+     "bde_hipoteca",
+     "lcci"
+    ]
+   },
+   "fijate": [
+    "Continente por lo que costaría reconstruir la casa, no por su precio de venta ni el suelo.",
+    "Contenido por lo que valen de verdad tus cosas. Si declaras de menos, en un siniestro te pagan en proporción (regla proporcional).",
+    "Responsabilidad civil familiar: suele cubrir también a tu perro (no si es potencialmente peligroso) y a quienes viven contigo.",
+    "Daños por agua y búsqueda de la fuga."
+   ],
+   "ahorro": [
+    "Pide precio nuevo antes de renovar: renovar con la misma compañía costaba de media 321 € frente a 291 € contratando nuevo.",
+    "Si el del banco es caro, puedes cambiarlo al vencimiento: el banco debe aceptar otra póliza equivalente. Haz la cuenta de si pierdes alguna bonificación del interés.",
+    "No asegures de más: pagar por más valor del real no te da más indemnización."
+   ],
+   "conQuien": "Compara la del banco con una aseguradora directa y con un corredor. Pide siempre el precio con las mismas sumas aseguradas para comparar lo mismo.",
+   "trampas": [
+    "Infraseguro: asegurar la casa por menos de lo que vale y cobrar solo una parte del daño.",
+    "Que te digan que el seguro del banco es obligatorio: lo obligatorio es tener seguro de daños, no que sea el suyo."
+   ],
+   "preguntas": [
+    {
+     "p": "¿Tengo que contratar el seguro de hogar con el banco de la hipoteca?",
+     "r": "No. El banco puede pedirte que la casa esté asegurada, pero debe aceptar la póliza de otra aseguradora con coberturas equivalentes, no puede cobrarte por revisarla ni empeorarte las condiciones del préstamo.",
+     "f": [
+      "bde_hipoteca"
+     ]
+    },
+    {
+     "p": "¿Qué pasa si aseguro mi casa por menos de lo que vale?",
+     "r": "Es infraseguro: si hay un siniestro, la compañía te paga en proporción a lo que aseguraste. Si la casa vale el doble de lo declarado, cobras la mitad del daño. Algunas pólizas renuncian a esta regla por escrito: pídela.",
+     "f": [
+      "lcs30",
+      "ocu_infraseguro"
+     ]
+    },
+    {
+     "p": "¿Me cubre una inundación por una DANA?",
+     "r": "Los daños por inundaciones extraordinarias los paga el Consorcio de Compensación de Seguros, pero solo si la casa tiene un seguro en vigor. El recargo para el Consorcio ya va dentro de tu recibo.",
+     "f": [
+      "consorcio"
+     ]
+    }
+   ]
+  },
+  "inquilino": {
+   "nombre": "Seguro de inquilino",
+   "corto": "Inquilino",
+   "cubre": "Tus cosas y los daños que causes al piso alquilado o a los vecinos (responsabilidad civil locativa).",
+   "obligatorio": null,
+   "fijate": [
+    "Responsabilidad civil locativa: los daños que causes a la vivienda del casero.",
+    "Contenido por el valor real de tus cosas.",
+    "Daños por agua a los vecinos."
+   ],
+   "ahorro": [
+    "Solo necesitas contenido y responsabilidad civil: el edificio lo asegura el dueño.",
+    "Los hay desde unos 70 € al año."
+   ],
+   "conQuien": "Compara una aseguradora directa y un corredor; pide póliza de inquilino, no de propietario.",
+   "trampas": [
+    "Pensar que el seguro del casero te cubre: protege su piso, no tus cosas ni tu responsabilidad."
+   ],
+   "preguntas": [
+    {
+     "p": "¿Me puede obligar el casero a pagar el seguro de impago?",
+     "r": "No. Desde octubre de 2026, el Real Decreto-ley 29/2026 prohíbe exigir al inquilino que contrate o pague un seguro de impago de renta: es cosa del propietario.",
+     "f": [
+      "impago_ley"
+     ]
+    },
+    {
+     "p": "Si se me sale el agua e inundo al vecino, ¿quién paga?",
+     "r": "Tú, si no tienes seguro con responsabilidad civil. El seguro del casero cubre su vivienda, no tu responsabilidad ni tus cosas.",
+     "f": [
+      "inquilino_que"
+     ]
+    }
+   ]
+  },
+  "segunda_vivienda": {
+   "nombre": "Seguro de la segunda vivienda",
+   "corto": "Segunda vivienda",
+   "cubre": "La casa del pueblo o de la playa: incendio, agua, robo y los daños que cause a otros.",
+   "obligatorio": null,
+   "fijate": [
+    "Declara que no es vivienda habitual: si no, pueden reducir la indemnización.",
+    "Robo en vivienda deshabitada: muchas pólizas lo limitan si está vacía mucho tiempo."
+   ],
+   "ahorro": [
+    "Pide precio a la compañía de tu vivienda habitual: algunas rebajan la segunda."
+   ],
+   "conQuien": "Igual que el hogar: compara tres precios con las mismas sumas aseguradas.",
+   "trampas": [],
+   "preguntas": []
+  },
+  "hogar_alquilado": {
+   "nombre": "Seguro del piso que alquilas",
+   "corto": "Piso alquilado",
+   "cubre": "Tu piso como propietario que lo alquila: el edificio, tu responsabilidad civil como dueño y, si lo amplías, actos vandálicos del inquilino.",
+   "obligatorio": null,
+   "fijate": [
+    "Que la póliza sepa que está alquilado: si no lo declaras, pueden negarte el siniestro.",
+    "Responsabilidad civil del propietario."
+   ],
+   "ahorro": [
+    "Es un gasto de la actividad de alquiler: guárdalo para la declaración de la renta."
+   ],
+   "conQuien": "Compara una aseguradora directa y un corredor con póliza específica de vivienda alquilada.",
+   "trampas": [],
+   "preguntas": []
+  },
+  "impago_alquiler": {
+   "nombre": "Seguro de impago de alquiler",
+   "corto": "Impago",
+   "cubre": "Las rentas que el inquilino deje de pagar (según la póliza, de 6 a 24 meses) y los gastos de abogado y desahucio.",
+   "obligatorio": null,
+   "fijate": [
+    "Meses cubiertos y si incluye actos vandálicos.",
+    "Estudio de solvencia del inquilino antes de firmar: la aseguradora suele exigirlo."
+   ],
+   "ahorro": [
+    "Cuesta entre el 3 % y el 5 % de lo que cobras en un año.",
+    "Lo paga el propietario: no se puede exigir al inquilino desde el Real Decreto-ley 29/2026."
+   ],
+   "conQuien": "Compara una aseguradora y un corredor especializado en alquiler.",
+   "trampas": [
+    "Repercutirlo al inquilino: ya no se puede exigir."
+   ],
+   "preguntas": [
+    {
+     "p": "¿Cuánto cuesta un seguro de impago?",
+     "r": "Entre el 3 % y el 5 % de la renta de un año. Con un alquiler de 1.000 € al mes, entre 360 € y 600 € al año.",
+     "f": [
+      "impago_precio"
+     ]
+    }
+   ]
+  },
+  "vida": {
+   "nombre": "Seguro de vida",
+   "corto": "Vida",
+   "cubre": "Un capital para tu familia si falleces (y, si lo añades, si quedas con una invalidez que te impida trabajar).",
+   "obligatorio": null,
+   "fijate": [
+    "Capital suficiente: lo que debe tu hipoteca más unos años de lo que aportas a casa.",
+    "Invalidez permanente absoluta, si alguien depende de tu sueldo.",
+    "Beneficiarios: revísalos si cambia tu familia."
+   ],
+   "ahorro": [
+    "El del banco cuesta de media un 65 % más que el de una aseguradora por lo mismo.",
+    "Con hipoteca no es obligatorio: si el banco te bonifica el interés por tenerlo, compara lo que ahorras en interés con lo que pagas de más.",
+    "Contratarlo joven: a los 40 cuesta desde unos 49 € al año por 100.000 €; a los 60, desde unos 430 €."
+   ],
+   "conQuien": "Pide precio a una aseguradora directa y a un corredor, y compáralo con el del banco. Para la hipoteca, el banco solo puede pedir que cubra lo que debes.",
+   "trampas": [
+    "Prima única pagada por adelantado con la hipoteca: si cancelas o cambias, tienes derecho a que te devuelvan la parte no consumida."
+   ],
+   "preguntas": [
+    {
+     "p": "¿Es obligatorio el seguro de vida con la hipoteca?",
+     "r": "No. El banco puede ofrecerte una rebaja del interés si lo contratas, pero no puede imponerlo como condición ni obligarte a que sea el suyo.",
+     "f": [
+      "bde_hipoteca",
+      "lcci"
+     ]
+    },
+    {
+     "p": "¿Cuánto capital necesito?",
+     "r": "Una cuenta sencilla: lo que debes de hipoteca y préstamos, más unos cinco años de lo que aportas a casa. Si no tienes deudas ni nadie depende de ti, probablemente no lo necesitas.",
+     "f": []
+    },
+    {
+     "p": "¿Puedo cambiar el seguro de vida que me hizo el banco?",
+     "r": "Sí, al vencimiento, avisando por escrito al menos un mes antes. Si lo pagaste a prima única, pide la devolución de la parte no consumida. Si tenías bonificación, mira cuánto sube el interés antes de decidir.",
+     "f": [
+      "lcs22",
+      "prima_no_consumida",
+      "bde_hipoteca"
+     ]
+    }
+   ]
+  },
+  "accidentes": {
+   "nombre": "Seguro de accidentes",
+   "corto": "Accidentes",
+   "cubre": "Un capital o una indemnización solo si el fallecimiento o la invalidez son por accidente.",
+   "obligatorio": null,
+   "fijate": [
+    "Si ya tienes seguro de vida, este solo añade el caso del accidente: se solapa en parte."
+   ],
+   "ahorro": [
+    "Revisa si te lo regalan o cobran dentro de una tarjeta, la cuenta o el seguro del coche."
+   ],
+   "conQuien": "Si de verdad lo necesitas (trabajo físico, deporte de riesgo), pregunta a un corredor.",
+   "trampas": [
+    "Pagarlo además de un seguro de vida sin saber qué añade."
+   ],
+   "preguntas": []
+  },
+  "salud": {
+   "nombre": "Seguro de salud",
+   "corto": "Salud",
+   "cubre": "Médicos, pruebas y hospital en la sanidad privada, con o sin copago por cada uso.",
+   "obligatorio": null,
+   "fijate": [
+    "Copago: si lo usas poco, con copago pagas mucho menos al mes.",
+    "Carencias (lo que no cubre los primeros meses) y enfermedades previas.",
+    "Que tus médicos y hospitales de referencia estén en el cuadro."
+   ],
+   "ahorro": [
+    "Con copago, entre 13 y 35 € al mes por adulto de 30-40 años; sin copago, entre 46 y 80 €.",
+    "Si eres autónomo en estimación directa, puedes deducir hasta 500 € al año por persona (tú, tu pareja e hijos menores de 25).",
+    "Si tu empresa lo ofrece como retribución flexible, está exento de IRPF hasta 500 € por persona."
+   ],
+   "conQuien": "Compara aseguradoras de salud con el mismo tipo de póliza (con o sin copago). Pregunta en tu empresa si hay póliza colectiva.",
+   "trampas": [
+    "Que te suban mucho la cuota al renovar: compara cada año.",
+    "Darte de baja y volver: a cierta edad cuesta mucho más y vuelven las carencias."
+   ],
+   "preguntas": [
+    {
+     "p": "¿Desgrava el seguro de salud?",
+     "r": "Solo en dos casos: si eres autónomo en estimación directa (hasta 500 € por persona al año) o si te lo paga la empresa como retribución en especie (exento hasta 500 € por persona). Si lo pagas tú como asalariado, no desgrava.",
+     "f": [
+      "salud_autonomo",
+      "salud_empresa"
+     ]
+    }
+   ]
+  },
+  "dental": {
+   "nombre": "Seguro dental",
+   "corto": "Dental",
+   "cubre": "Revisión y limpieza incluidas, y el resto de tratamientos a precio rebajado.",
+   "obligatorio": null,
+   "fijate": [
+    "Precio de lo que vas a necesitar con el seguro (empastes, endodoncia, implante), no solo la cuota.",
+    "Muchos seguros de salud ya incluyen un dental básico."
+   ],
+   "ahorro": [
+    "Cuesta entre unos 58 y 147 € al año por persona: haz la cuenta con nuestra calculadora."
+   ],
+   "conQuien": "Compara la tarifa de tratamientos de cada uno, no solo la cuota mensual.",
+   "trampas": [
+    "Pagar dental aparte cuando tu seguro de salud ya lo trae."
+   ],
+   "preguntas": []
+  },
+  "decesos": {
+   "nombre": "Seguro de decesos",
+   "corto": "Decesos",
+   "cubre": "El funeral y los trámites, para que tu familia no tenga que adelantar el dinero.",
+   "obligatorio": null,
+   "fijate": [
+    "Tipo de prima: natural (sube cada año con la edad), nivelada o mixta.",
+    "Que el capital cubra lo que cuesta un funeral en tu zona."
+   ],
+   "ahorro": [
+    "La media ronda los 154 € al año y sube entre un 3 % y un 6 % cada año.",
+    "Mantenerlo toda la vida cuesta de media unos 6.020 €, más que un funeral (unos 3.600-3.700 €). La alternativa es tener ese dinero ahorrado."
+   ],
+   "conQuien": "Compara aseguradoras especializadas en decesos con el mismo tipo de prima.",
+   "trampas": [
+    "Contratarlo muy joven y sin cargas, cuando apenas cubre algo que necesites."
+   ],
+   "preguntas": [
+    {
+     "p": "¿Merece la pena el seguro de decesos?",
+     "r": "Depende. Mantenido toda la vida cuesta de media unos 6.020 €, más que un funeral (unos 3.600-3.700 € según la OCU). Compensa si quieres que tu familia no adelante nada ni haga trámites; si tienes ese dinero ahorrado, no es imprescindible.",
+     "f": [
+      "decesos_media",
+      "decesos_funeral"
+     ]
+    }
+   ]
+  },
+  "perro_rc": {
+   "nombre": "Responsabilidad civil del perro",
+   "corto": "Perro",
+   "cubre": "Los daños que tu perro cause a personas, otros animales o cosas.",
+   "obligatorio": {
+    "cuando": "Es obligatorio para perros potencialmente peligrosos. La Ley de Bienestar Animal lo exige a todos los perros, pero queda en suspenso hasta que se apruebe su reglamento, que a diciembre de 2026 sigue pendiente. Algunas comunidades ya lo piden para todos.",
+    "fuentes": [
+     "perro_ocu",
+     "perro_2026"
+    ]
+   },
+   "fijate": [
+    "Mira antes tu seguro de hogar: muchos ya incluyen la responsabilidad civil de las mascotas (no la de perros potencialmente peligrosos)."
+   ],
+   "ahorro": [
+    "Una póliza solo de responsabilidad civil cuesta entre unos 20 y 50 € al año."
+   ],
+   "conQuien": "Pregunta primero a la compañía de tu hogar; si no lo cubre, compara pólizas solo de responsabilidad civil.",
+   "trampas": [
+    "Pagarlo aparte cuando tu hogar ya lo cubre."
+   ],
+   "preguntas": [
+    {
+     "p": "¿Es obligatorio el seguro del perro?",
+     "r": "Para perros potencialmente peligrosos, sí. Para el resto, la Ley de Bienestar Animal lo exige, pero está en suspenso hasta que se apruebe el reglamento. Algunas comunidades ya lo exigen a todos: mira la norma de la tuya.",
+     "f": [
+      "perro_ocu",
+      "perro_2026"
+     ]
+    }
+   ]
+  },
+  "mascota_salud": {
+   "nombre": "Seguro veterinario",
+   "corto": "Veterinario",
+   "cubre": "Parte del veterinario por accidente o enfermedad de tu perro o gato.",
+   "obligatorio": null,
+   "fijate": [
+    "Si cubre enfermedad o solo accidentes.",
+    "Límites por año y si reembolsa un porcentaje."
+   ],
+   "ahorro": [
+    "Solo accidentes desde 64 € al año; accidentes y enfermedad desde 350 €. Compáralo con lo que gastas en el veterinario."
+   ],
+   "conQuien": "Compara pólizas con el mismo límite anual y el mismo porcentaje de reembolso.",
+   "trampas": [],
+   "preguntas": []
+  },
+  "viaje": {
+   "nombre": "Seguro de viaje",
+   "corto": "Viaje",
+   "cubre": "Médico, hospital y repatriación en el extranjero; según la póliza, cancelación y equipaje.",
+   "obligatorio": null,
+   "fijate": [
+    "Gastos médicos altos si vas fuera de Europa (Estados Unidos, sobre todo).",
+    "Repatriación: la tarjeta sanitaria europea no la cubre y puede costar desde 5.000 € en Europa hasta más de 100.000 € desde Norteamérica.",
+    "Deportes de riesgo, si vas a esquiar o a la montaña."
+   ],
+   "ahorro": [
+    "En Europa, entre 20 y 53 € por semana.",
+    "Algunas tarjetas de crédito incluyen seguro de viaje si pagas el viaje con ellas: mira sus condiciones antes de contratar otro."
+   ],
+   "conQuien": "Compara pólizas de viaje por los mismos límites de gastos médicos y repatriación.",
+   "trampas": [
+    "Confiar solo en la tarjeta sanitaria europea: solo da sanidad pública dentro de Europa."
+   ],
+   "preguntas": [
+    {
+     "p": "¿Necesito seguro de viaje si tengo la tarjeta sanitaria europea?",
+     "r": "Dentro de Europa, la tarjeta te da la sanidad pública del país, pero no la privada ni la repatriación. Fuera de Europa no sirve: ahí el seguro es imprescindible.",
+     "f": [
+      "viaje_ocu",
+      "repatriacion"
+     ]
+    }
+   ]
+  },
+  "baja_autonomo": {
+   "nombre": "Seguro de baja para autónomos",
+   "corto": "Baja",
+   "cubre": "Una cantidad por cada día de baja, además de lo que paga la Seguridad Social.",
+   "obligatorio": null,
+   "fijate": [
+    "Por días reales o por baremo.",
+    "Franquicia: desde qué día empieza a pagar."
+   ],
+   "ahorro": [
+    "Con 30 € al día, desde unos 24-32 € al mes.",
+    "Tu baja pública: nada los tres primeros días, el 60 % de tu base del día 4 al 20 y el 75 % desde el 21."
+   ],
+   "conQuien": "Compara aseguradoras y corredores con la misma indemnización diaria y franquicia.",
+   "trampas": [],
+   "preguntas": [
+    {
+     "p": "¿Cuánto cobro de baja como autónomo?",
+     "r": "Con enfermedad común, nada los tres primeros días, el 60 % de tu base de cotización del día 4 al 20 y el 75 % desde el día 21. Si cotizas por la base mínima, es poco: por eso muchos autónomos contratan un seguro de baja.",
+     "f": [
+      "autonomo_it"
+     ]
+    }
+   ]
+  },
+  "rc_profesional": {
+   "nombre": "Responsabilidad civil profesional",
+   "corto": "RC profesional",
+   "cubre": "Los daños que causes a tus clientes por un error en tu trabajo.",
+   "obligatorio": null,
+   "fijate": [
+    "Algunas profesiones lo exigen por ley o por su colegio profesional: pregúntalo en el tuyo."
+   ],
+   "ahorro": [
+    "Muchos colegios profesionales tienen póliza colectiva más barata."
+   ],
+   "conQuien": "Pregunta en tu colegio o asociación profesional y a un corredor.",
+   "trampas": [],
+   "preguntas": []
+  },
+  "movil": {
+   "nombre": "Seguro de móvil o garantía ampliada",
+   "corto": "Móvil",
+   "cubre": "Robo o rotura del aparato; la garantía ampliada alarga la del fabricante.",
+   "obligatorio": null,
+   "fijate": [
+    "Los productos comprados desde 2022 ya tienen 3 años de garantía legal contra defectos."
+   ],
+   "ahorro": [
+    "La garantía ampliada repite en parte lo que ya te da la ley."
+   ],
+   "conQuien": "Si te preocupa el robo o la rotura, mira si tu seguro de hogar cubre los aparatos fuera de casa.",
+   "trampas": [
+    "Pagar garantía ampliada en los primeros 3 años, que ya cubre la ley."
+   ],
+   "preguntas": []
+  },
+  "proteccion_pagos": {
+   "nombre": "Seguro de protección de pagos",
+   "corto": "Protección de pagos",
+   "cubre": "Las cuotas de un préstamo o una tarjeta si te quedas en paro o de baja.",
+   "obligatorio": null,
+   "fijate": [
+    "Si era condición del préstamo o lo añadieron sin pedirlo.",
+    "Si ya tienes seguro de vida y de baja, puede solaparse."
+   ],
+   "ahorro": [
+    "Si no era condición del préstamo, puedes darlo de baja al vencimiento avisando por escrito un mes antes."
+   ],
+   "conQuien": "Revisa el contrato del préstamo antes de decidir.",
+   "trampas": [],
+   "preguntas": []
+  }
+ },
+ "generales": [
+  {
+   "p": "¿Cómo dejo de renovar un seguro?",
+   "r": "Avisa por escrito a la compañía al menos un mes antes de la fecha de vencimiento. Si no avisas, se renueva sola por otro año. La compañía, si quiere cambiarte las condiciones o el precio, tiene que avisarte con dos meses.",
+   "f": [
+    "lcs22"
+   ]
+  },
+  {
+   "p": "¿Por qué me suben el seguro cada año?",
+   "r": "Muchas compañías cobran más a quien renueva que a quien llega nuevo: en hogar, renovar costaba de media 321 € frente a 291 € contratando nuevo. Pide precio fuera unas semanas antes de renovar y úsalo para negociar o cambiarte.",
+   "f": [
+    "icea_renovar"
+   ]
+  },
+  {
+   "p": "¿Qué cubre el Consorcio de Compensación de Seguros?",
+   "r": "Los daños por riesgos extraordinarios, como inundaciones o terremotos, pero solo si tienes un seguro en vigor (hogar, coche, vida…). No tiene prima aparte: va como recargo dentro de tu recibo.",
+   "f": [
+    "consorcio"
+   ]
+  },
+  {
+   "p": "¿Es obligatorio el seguro de la comunidad de vecinos?",
+   "r": "Solo en la Comunidad de Madrid y en la Comunidad Valenciana, que exigen al menos incendio y responsabilidad civil. En el resto no es obligatorio, aunque lo normal es tenerlo.",
+   "f": [
+    "comunidad_ocu"
+   ]
+  },
+  {
+   "p": "¿Cómo sé si un corredor de seguros es de fiar?",
+   "r": "Todos los distribuidores de seguros tienen que estar inscritos en un registro público y gratuito de la Dirección General de Seguros (o de su comunidad autónoma). Pide su número de registro y compruébalo.",
+   "f": [
+    "registro"
+   ]
+  },
+  {
+   "p": "¿Por qué Precio Pagado no me dice qué compañía contratar?",
+   "r": "Porque no vendemos seguros ni cobramos comisiones. Te damos información general con datos públicos para que decidas tú; recomendar una póliza concreta es asesoramiento, y eso lo hace un distribuidor de seguros registrado.",
+   "f": [
+    "rdl3",
+    "rdl3_info"
+   ]
+  }
+ ]
+}

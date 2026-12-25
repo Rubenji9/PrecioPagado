@@ -41,9 +41,9 @@ function Contador({ v, className, style }: { v: number; className?: string; styl
 const enlaces = [
   { k: 'comprobar', t: 'Comprobar presupuesto' },
   { k: 'mapa', t: 'Mapa de precios' },
-  { k: 'como-funciona', t: 'Cómo funciona' },
-  { k: 'indice', t: 'Índice mensual' },
-  { k: 'preguntas', t: 'Preguntas' },
+  { k: 'seguros', t: 'Tus seguros' },
+  { k: 'como-funciona', t: 'Cómo funciona', xl: true },
+  { k: 'indice', t: 'Índice mensual', ancho: true },
 ]
 
 export function Nav({ ruta = '' }: { ruta?: string }) {
@@ -94,7 +94,7 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
               {menu && <MenuPrecios />}
             </div>
             {enlaces.map(x => (
-              <a key={x.k} href={url(x.k)} onPointerEnter={sobre} onFocus={sobre} className={cn('relative inline-flex h-9 items-center whitespace-nowrap rounded-full px-3 text-[14.5px] xl:px-4 font-medium', h === x.k && 'text-azul after:absolute after:inset-x-4 after:-bottom-0.5 after:h-[2px] after:rounded-full after:bg-melocoton')}>{x.k === 'comprobar' ? <><span className="xl:hidden">Comprobar</span><span className="hidden xl:inline">{x.t}</span></> : x.t}</a>
+              <a key={x.k} href={url(x.k)} onPointerEnter={sobre} onFocus={sobre} className={cn('relative inline-flex h-9 items-center whitespace-nowrap rounded-full px-3 text-[14.5px] xl:px-4 font-medium', 'xl' in x && x.xl && 'hidden xl:inline-flex', 'ancho' in x && x.ancho && 'hidden min-[1400px]:inline-flex', h === x.k && 'text-azul after:absolute after:inset-x-4 after:-bottom-0.5 after:h-[2px] after:rounded-full after:bg-melocoton')}>{x.k === 'comprobar' ? <><span className="xl:hidden">Comprobar</span><span className="hidden xl:inline">{x.t}</span></> : x.t}</a>
             ))}
           </nav>
 
@@ -125,7 +125,7 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
         className={cn('fixed inset-x-0 bottom-0 top-16 z-30 overflow-y-auto bg-[#F6F0E6] px-5 pb-10 pt-4 text-azul transition-[opacity,transform,visibility] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:hidden', movil ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-3 opacity-0')}>
         {movil && <>
           <ul className="divide-y divide-azul/10 border-b border-azul/10">
-            {[{ k: 'comprobar', t: 'Comprobar presupuesto' }, { k: 'subir', t: 'Subir factura' }, { k: 'mis-facturas', t: 'Mis facturas' }, ...enlaces.slice(1), { k: 'precios', t: 'Todos los precios' }, { k: 'lo-que-viene', t: 'Lo que viene: vota' }].map((x, i) => (
+            {[{ k: 'comprobar', t: 'Comprobar presupuesto' }, { k: 'subir', t: 'Subir factura' }, { k: 'mis-facturas', t: 'Mis facturas' }, ...enlaces.slice(1), { k: 'preguntas', t: 'Preguntas' }, { k: 'precios', t: 'Todos los precios' }, { k: 'lo-que-viene', t: 'Lo que viene: vota' }].map((x, i) => (
               <li key={x.k} className="animate-[entra_.45s_cubic-bezier(.16,1,.3,1)_both]" style={{ animationDelay: `${40 + i * 40}ms` }}>
                 <a href={url(x.k)} className="flex items-center justify-between py-4 font-ancha text-[24px] font-semibold" style={{ fontStretch: '112%', letterSpacing: '-0.02em' }}>{x.t}<ArrowRight className="h-5 w-5 opacity-40" /></a>
               </li>))}
@@ -247,7 +247,8 @@ export function Pie() {
             <li><a className={enl} href={url('mapa')}>Mapa de precios por zonas</a></li>
             <li><a className={enl} href={url('como-funciona')}>Cómo funciona</a></li>
             <li><a className={enl} href={url('indice')}>Índice mensual de precios</a></li>
-            {SEGUROS_ACTIVO && <li><a className={enl} href={url('seguros')}>¿Te han subido el seguro?</a></li>}
+            {SEGUROS_ACTIVO && <li><a className={enl} href={url('seguros')}>Tus seguros, según tu vida</a></li>}
+            {SEGUROS_ACTIVO && <li><a className={enl} href={url('seguros') + '#renovacion'}>¿Te han subido el seguro?</a></li>}
             {BANCO_ACTIVO && <li><a className={enl} href={url('banco')}>¿Cuánto te cobra tu banco?</a></li>}
             <li><a className={enl} href={url('lo-que-viene')}>Lo que viene: vota</a></li>
             {SEGUROS_ACTIVO && <li><a className={enl} href={url('seguro-dental')}>¿Te compensa un seguro dental?</a></li>}

@@ -5,7 +5,7 @@ import { getFirestore, collection, addDoc, serverTimestamp } from 'firebase/fire
 import { firebaseActivo, appFirebase } from './firebase'
 import { rutaActual } from './ruta'
 
-export type Evento = 'visita' | 'story' | 'insertar' | 'boletin' | 'vista' | 'comprobar' | 'compartir' | 'abrir_compartido' | 'subir_enviado' | 'avisame' | 'presupuesto' | 'alerta' | 'sin_resultado' | 'sugerencia' | 'recordatorio' | 'asesor_seguros' | 'banco_comisiones' | 'renovacion_seguro' | 'subida_seguro' | 'seguir_factura' | 'mis_facturas'
+export type Evento = 'seguros_texto' | 'seguros_plan' | 'seguros_recibo' | 'seguros_pregunta' | 'visita' | 'story' | 'insertar' | 'boletin' | 'vista' | 'comprobar' | 'compartir' | 'abrir_compartido' | 'subir_enviado' | 'avisame' | 'presupuesto' | 'alerta' | 'sin_resultado' | 'sugerencia' | 'recordatorio' | 'asesor_seguros' | 'banco_comisiones' | 'renovacion_seguro' | 'subida_seguro' | 'seguir_factura' | 'mis_facturas'
 const produccion = () => firebaseActivo && location.protocol === 'https:' && !/claude/.test(location.hostname)
 
 // De dónde viene: ?utm_source=instagram, ?ref=compartido o la web anterior (solo el dominio)
