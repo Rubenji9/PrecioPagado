@@ -1,0 +1,8 @@
+{ "id": "v2-adivina", "estilo": 2, "serie": "Adivina el precio", "numero": 1, "escenas": [
+  { "tipo": "pregunta", "chip": "Adivina el precio", "texto": "¿Cuánto cuesta cambiar el *embrague*?", "sub": "Lo que paga la gente de verdad", "voz": "¿Cuánto cuesta cambiar el embrague? Adivina." },
+  { "tipo": "opciones", "texto": "Lo normal en España", "items": [450, 1100, 2400], "correcta": 1, "voz": "¿450, 1.100 o 2.400 euros?" },
+  { "tipo": "cifra", "arriba": "Lo normal", "valor": 1100, "abajo": "La mitad paga entre 900 y 1.300 €", "fondo": "verde", "voz": "1.100 euros. La mitad paga entre 900 y 1.300." },
+  { "tipo": "nube", "nombre": "Cambiar el embrague", "vs": [1100, 1200, 2000, 850, 1200, 900, 1023, 1719, 970, 768, 2437, 600, 1300], "p25": 900, "med": 1100, "p75": 1300, "voz": "Estos son 13 precios reales." },
+  { "tipo": "cifra", "arriba": "Y hay quien pagó", "valor": 2437, "abajo": "por el mismo trabajo", "fondo": "rojo", "golpe": true, "voz": "Pero hay quien pagó 2.437 euros." },
+  { "tipo": "cta", "texto": "¿Cuánto pagaste *tú*?", "escribe": "Yo pagué…", "voz": "¿Y tú cuánto pagaste? Te leo." }
+], "caption": "¿Cuánto cuesta cambiar el embrague? Lo normal son 1.100 €, pero hay quien ha pagado 2.437 €. ¿Cuánto pagaste tú? Compara tu presupuesto gratis en preciopagado.es", "hashtags": ["embrague", "taller", "coches", "ahorro", "preciopagado"] }

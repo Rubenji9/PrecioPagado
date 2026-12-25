@@ -1,0 +1,6 @@
+{ "id": "v2-duelo", "estilo": 2, "serie": "¿Qué es más caro?", "numero": 1, "escenas": [
+  { "tipo": "pregunta", "chip": "¿Qué es más caro?", "texto": "Ortodoncia *invisible* o brackets", "sub": "Piénsalo antes de que acabe la cuenta", "voz": "Ortodoncia invisible o brackets. ¿Cuál sale más cara?" },
+  { "tipo": "duelo", "items": [{ "t": "Ortodoncia invisible", "v": 3500 }, { "t": "Brackets", "v": 2700 }], "chip": "+30 %", "voz": "Lo normal: 3.500 la invisible y 2.700 los brackets." },
+  { "tipo": "cifra", "arriba": "La invisible sale", "pre": "+", "valor": 800, "abajo": "más cara de normal", "fondo": "melo", "voz": "800 euros más." },
+  { "tipo": "cta", "texto": "¿Qué te pusiste *tú*?", "escribe": "Yo llevé…", "voz": "¿Y tú qué te pusiste? Cuéntamelo." }
+], "caption": "Ortodoncia invisible o brackets: lo normal son 3.500 € frente a 2.700 €. ¿Cuál llevaste tú? Compara tu presupuesto del dentista en preciopagado.es", "hashtags": ["dentista", "ortodoncia", "invisalign", "brackets", "preciopagado"] }

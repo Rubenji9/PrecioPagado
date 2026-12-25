@@ -1,0 +1,7 @@
+{ "id": "v2-presupuesto", "estilo": 2, "serie": "¿Me están timando?", "numero": 1, "escenas": [
+  { "tipo": "pregunta", "chip": "Presupuesto real · 2025", "texto": "Le piden *950 €* por cambiar la correa de distribución", "fondo": "crema", "voz": "Le piden 950 euros por cambiar la correa de distribución. ¿Es un robo?" },
+  { "tipo": "presupuesto", "cabecera": "PRESUPUESTO", "lugar": "2025", "lineas": [{ "t": "Correa de distribución", "v": 950 }], "total": 950, "pega": "Lo normal: 461 €", "voz": "Lo normal son 461 euros." },
+  { "tipo": "cifra", "arriba": "Le cobran de más", "pre": "+", "valor": 489, "abajo": "respecto a lo normal", "fondo": "rojo", "golpe": true, "voz": "Casi 500 euros de más." },
+  { "tipo": "sello", "arriba": "Veredicto", "texto": "CARO", "color": "#D9503C", "abajo": "La mitad paga entre 371 y 572 €", "fondo": "crema", "voz": "La mitad paga entre 371 y 572." },
+  { "tipo": "cta", "texto": "¿Te han pedido *más*?", "escribe": "Me piden…", "abajo": "Sube tu presupuesto y lo comparamos gratis", "fondo": "melo", "voz": "Sube tu presupuesto y lo comparamos gratis." }
+], "caption": "Le piden 950 € por cambiar la correa de distribución. Lo normal son 461 €. Antes de aceptar, compara tu presupuesto gratis en preciopagado.es", "hashtags": ["distribucion", "taller", "coches", "presupuesto", "preciopagado"] }

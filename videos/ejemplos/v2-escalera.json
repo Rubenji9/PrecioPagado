@@ -1,0 +1,6 @@
+{ "id": "v2-escalera", "estilo": 2, "serie": "Top precios", "numero": 1, "escenas": [
+  { "tipo": "pregunta", "chip": "Top precios del taller", "texto": "5 arreglos del coche, del más *barato* al más caro", "fondo": "melo", "voz": "Cinco arreglos del coche, del más barato al más caro." },
+  { "tipo": "escalera", "texto": "Lo normal que paga la gente", "items": [{ "t": "ITV", "v": 38 }, { "t": "Aceite y revisión", "v": 230 }, { "t": "Frenos", "v": 290 }, { "t": "Distribución", "v": 461 }, { "t": "Embrague", "v": 1100 }], "voz": "ITV, 38. Revisión, 230. Frenos, 290. Distribución, 461. Y el embrague, 1.100." },
+  { "tipo": "cifra", "arriba": "El embrague cuesta", "pre": "×", "valor": 29, "suf": "", "abajo": "lo que pasar la ITV", "fondo": "rojo", "golpe": true, "voz": "29 veces lo que la ITV." },
+  { "tipo": "cta", "texto": "¿Cuál te ha tocado *este año*?", "escribe": "A mí el…", "voz": "¿Cuál te ha tocado a ti este año?" }
+], "caption": "Lo normal que se paga en el taller, del más barato al más caro: ITV 38 €, revisión 230 €, frenos 290 €, distribución 461 € y embrague 1.100 €. ¿Cuál te ha tocado? Compara tu presupuesto en preciopagado.es", "hashtags": ["taller", "coches", "mecanico", "ahorro", "preciopagado"] }

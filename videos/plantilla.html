@@ -34,8 +34,47 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--
 .movil { width: 450px; height: 900px; border-radius: 76px; background: #0b0f1c; padding: 22px; box-shadow: 0 60px 120px -40px rgba(0,0,0,.8), 0 0 0 3px rgba(246,240,230,.12); align-self: center; position: relative }
 .movil .pant { width: 100%; height: 100%; border-radius: 56px; overflow: hidden; background: var(--suave); position: relative }
 .movil .pant img { position: absolute; left: 0; top: 0; width: 100% }
+
+/* ---------- Estilo 2: fondos lisos que cambian por escena, tipografía cinética y cifras que ruedan ---------- */
+body.v2 .fondo { display: none }
+.capa { position: absolute; inset: 0 }
+body.v2 .barras, body.v2 .cab { z-index: 5 }
+body.v2 .cab .logo { color: var(--tinta, #F6F0E6) } body.v2 #serie { color: color-mix(in srgb, var(--tinta, #F6F0E6) 65%, transparent) !important }
+body.v2 .barras i { background: color-mix(in srgb, var(--tinta, #F6F0E6) 20%, transparent) }
+body.v2 .barras i b { background: var(--tinta, #F6F0E6) }
+body.v2 #subs { top: 1395px; text-shadow: none; font-size: 58px }
+body.v2 #subs .caja { display: inline-block; background: #1F2A48; color: #F6F0E6; border-radius: 22px; padding: 12px 26px 18px; box-shadow: 0 18px 40px -18px rgba(0,0,0,.55) }
+.v2e { position: absolute; left: 0; top: 250px; width: 1080px; height: 1110px; padding: 0 80px; display: flex; flex-direction: column; justify-content: center; color: var(--tinta); will-change: transform, opacity }
+.k-chip { align-self: flex-start; display: inline-flex; align-items: center; gap: 14px; border-radius: 999px; padding: 14px 30px; font-size: 36px; font-weight: 700; background: var(--tinta); color: var(--fondo) }
+.k-txt { font-family: Archivo, Geist, sans-serif; font-weight: 800; font-stretch: 108%; letter-spacing: -.04em; line-height: .98 }
+.k-txt .w { display: inline-block; margin-right: .2em; position: relative; transform-origin: 50% 80% }
+.k-txt .hl { position: absolute; left: -.08em; right: -.08em; top: .1em; bottom: -.02em; background: var(--marca, #F0A979); border-radius: .14em; z-index: -1; transform-origin: left; transform: scaleX(0) }
+.k-txt .w.m { color: #1F2A48 }
+.odo { display: inline-flex; font-family: Archivo, Geist, sans-serif; font-weight: 800; font-stretch: 104%; letter-spacing: -.045em; line-height: 1; white-space: nowrap }
+.odo .col { display: inline-block; height: 1em; overflow: hidden }
+.odo .col .tira { display: block }
+.odo .col .tira span { display: block; height: 1em }
+.carta { display: flex; align-items: center; gap: 36px; border-radius: 34px; padding: 30px 40px; margin-bottom: 30px; background: #fff; color: #1F2A48; box-shadow: 0 30px 60px -34px rgba(0,0,0,.6); position: relative; overflow: hidden }
+.carta .letra { width: 96px; height: 96px; border-radius: 26px; display: grid; place-items: center; font-size: 52px; font-weight: 800; background: #F6F0E6; color: #1F2A48; flex: none }
+.carta .val { font-family: Archivo, Geist, sans-serif; font-weight: 800; font-stretch: 104%; font-size: 112px; letter-spacing: -.045em; line-height: 1 }
+.carta .raya { position: absolute; left: 30px; right: 30px; top: 50%; height: 10px; border-radius: 9px; background: #D2453A; transform-origin: left; transform: scaleX(0) }
+.reloj { align-self: center; position: relative; width: 190px; height: 190px; margin-top: 26px }
+.reloj svg { position: absolute; inset: 0; transform: rotate(-90deg) }
+.reloj b { position: absolute; inset: 0; display: grid; place-items: center; font-family: Archivo, sans-serif; font-weight: 800; font-size: 104px; color: var(--tinta) }
+.papel { background: #FFFDF8; color: #1F2A48; border-radius: 22px 22px 0 0; padding: 54px 56px 64px; position: relative; box-shadow: 0 50px 90px -40px rgba(0,0,0,.75) }
+.papel:after { content: ""; position: absolute; left: 0; right: 0; bottom: -30px; height: 30px; background: linear-gradient(-45deg, transparent 15px, #FFFDF8 0) 0 0/30px 30px, linear-gradient(45deg, transparent 15px, #FFFDF8 0) 0 0/30px 30px }
+.papel .lin { display: flex; justify-content: space-between; gap: 30px; font-size: 50px; font-weight: 600; padding: 28px 0; border-bottom: 3px dashed #E6DCCB }
+.papel .tot { display: flex; justify-content: space-between; align-items: baseline; margin-top: 34px; font-weight: 800 }
+.pega { position: absolute; background: #F0A979; color: #1F2A48; border-radius: 18px; padding: 22px 30px; font-size: 44px; font-weight: 800; box-shadow: 0 24px 40px -20px rgba(0,0,0,.6); white-space: nowrap }
+.sello2 { font-family: Archivo, sans-serif; font-weight: 900; font-stretch: 112%; letter-spacing: -.03em; border: 16px solid currentColor; border-radius: 40px; padding: 20px 60px 34px; line-height: 1 }
+.esc-bar { position: absolute; bottom: 0; border-radius: 24px 24px 0 0; transform-origin: bottom }
+.esc-lab { position: absolute; text-align: center; width: 170px; font-size: 30px; font-weight: 700; line-height: 1.1 }
+.mitad { position: absolute; left: 0; right: 0; height: 50%; padding: 0 80px; display: flex; flex-direction: column; justify-content: center }
+.vs { position: absolute; left: 50%; top: 50%; width: 190px; height: 190px; margin: -95px 0 0 -95px; border-radius: 50%; background: #F0A979; color: #1F2A48; display: grid; place-items: center; font-family: Archivo, sans-serif; font-weight: 900; font-size: 84px; box-shadow: 0 0 0 16px #1F2A48 }
+.caja-com { background: #fff; color: #1F2A48; border-radius: 30px; padding: 30px 36px; font-size: 44px; display: flex; align-items: center; gap: 24px; box-shadow: 0 30px 60px -34px rgba(0,0,0,.6) }
 </style></head>
 <body><div id="lienzo">
+  <div class="capa" id="c0"></div><div class="capa" id="c1"></div>
   <div class="fondo"><div class="mancha" id="m1" style="background:#F0A979;opacity:.2"></div><div class="mancha" id="m2" style="background:#2B3A66;opacity:.6"></div><div class="puntos"></div></div>
   <div class="barras" id="barras"></div>
   <div class="cab"><div class="logo"><img src="img/icono-192.png" alt="">precio pagado</div><div id="serie" style="font-size:30px;color:rgba(246,240,230,.6)">Precios reales</div></div>
@@ -54,6 +93,274 @@ const eur = v => `${String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
 const TONO = { barato: ['#7FC49A', 'Barato'], normal: ['#F0A979', 'Normal'], caro: ['#F08A7E', 'Caro'] }
 
+// =====================================================================================
+// Estilo 2 (G.estilo === 2): pensado para TikTok/Reels. Cada escena tiene su color de fondo
+// (cambia con un barrido en diagonal), textos que entran palabra a palabra, cifras que ruedan
+// como un marcador y golpes de cámara en los momentos clave. Además cada escena apunta sus
+// efectos de sonido (tic, ding, golpe, pop) para que hacer.mjs los mezcle en su sitio.
+// =====================================================================================
+const COLOR = { noche: '#1F2A48', crema: '#F6F0E6', melo: '#F0A979', rojo: '#D9503C', verde: '#2E8B64', blanco: '#FFFFFF' }
+const TINTA = { noche: '#F6F0E6', crema: '#1F2A48', melo: '#1F2A48', rojo: '#FFF6EE', verde: '#F2FBF5', blanco: '#1F2A48' }
+const fmt = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+let SFX = []
+const suena = (t, s, vol = 1) => SFX.push({ t: +t.toFixed(3), s, vol })
+
+// Cifra que rueda como un marcador: cada dígito es una tira 0-9 (tres vueltas) que baja hasta su número
+function odo(valor, { pre = '', suf = ' €', size = 200 } = {}) {
+  const txt = pre + fmt(valor) + suf
+  let i = 0
+  const html = [...txt].map(ch => /\d/.test(ch)
+    ? `<span class="col" data-d="${ch}" data-k="${i++}"><span class="tira">${Array.from({ length: 30 }, (_, k) => `<span>${k % 10}</span>`).join('')}</span></span>`
+    : `<span>${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('')
+  return `<span class="odo" style="font-size:${size}px">${html}</span>`
+}
+function rodar(el, l, ini = 0, dura = 1.1) {
+  const cols = [...el.querySelectorAll('.col')], n = cols.length
+  cols.forEach((c, j) => {
+    const r = n - 1 - j, d = +c.dataset.d
+    const p = easeIO(clamp((l - ini - r * 0.07) / dura))
+    c.firstChild.style.transform = `translateY(${-(p * (d + 20))}em)`
+  })
+}
+// Texto cinético: las palabras entre *asteriscos* llevan rotulador melocotón
+function cinetico(texto, size) {
+  // Trozos entre *asteriscos* (pueden ser varias palabras): cada palabra lleva su rotulador
+  const partes = String(texto || '').replace(/\*([.,;:?!…]+)/g, '$1*').split(/(\*[^*]+\*)/).filter(Boolean)
+  const ws = partes.flatMap(p => { const m = /^\*([^*]+)\*$/.exec(p); return (m ? m[1] : p).split(/\s+/).filter(Boolean).map(w => ({ w, m: !!m })) })
+  return `<div class="k-txt" style="font-size:${size}px">${ws.map(x => x.m ? `<span class="w m"><span class="hl"></span>${esc(x.w)}</span>` : `<span class="w">${esc(x.w)}</span>`).join('')}</div>`
+}
+function moverCinetico(o, l, paso = 0.085, desde = -0.12) {
+  o.ws.forEach((w, i) => { const t0 = desde + i * paso, a = back(clamp((l - t0) / 0.26)); w.style.opacity = clamp((l - t0) / 0.08); w.style.transform = `translateY(${(1 - a) * 50}px) scale(${1.35 - a * 0.35}) rotate(${(1 - a) * (i % 2 ? 4 : -4)}deg)` })
+  o.hls.forEach((h, i) => { h.style.transform = `scaleX(${ease(clamp((l - (o.tHl ?? 0.45) - i * 0.12) / 0.3))})` })
+}
+const tam = (txt, base) => { const n = String(txt || '').replace(/\*/g, '').length; return n > 46 ? base * 0.72 : n > 34 ? base * 0.84 : n > 22 ? base * 0.94 : base }
+
+const V2 = {
+  // Gancho: la pregunta o la frase que para el dedo. Ya se ve algo desde el primer fotograma.
+  pregunta: {
+    min: 2.2,
+    hacer(e) {
+      const el = $(`<div class="v2e">${e.chip ? `<div class="k-chip" style="margin-bottom:54px">${esc(e.chip)}</div>` : ''}${cinetico(e.texto, tam(e.texto, 150))}${e.sub ? `<div style="font-size:44px;font-weight:600;margin-top:46px;opacity:.75">${esc(e.sub)}</div>` : ''}</div>`)
+      return { el, ws: [...el.querySelectorAll('.w')], hls: [...el.querySelectorAll('.hl')], chip: el.querySelector('.k-chip'), sub: el.lastChild.previousSibling ? el.querySelector('div[style*="margin-top:46px"]') : null, tHl: 0.15 + (e.texto || '').split(/\s+/).length * 0.085 }
+    },
+    sonidos(e) { suena(e.ini + 0.02, 'golpe', 0.6) },
+    mover(o, l) {
+      moverCinetico(o, l)
+      if (o.chip) { const a = back(clamp(l / 0.3)); o.chip.style.transform = `scale(${0.6 + a * 0.4})`; o.chip.style.opacity = clamp(l / 0.1) }
+      if (o.sub) { o.sub.style.opacity = clamp((l - o.tHl - 0.2) / 0.3) }
+    },
+  },
+  // Tres respuestas y una cuenta atrás de 3 segundos; luego se marca la buena
+  opciones: {
+    min: 5.4,
+    hacer(e) {
+      const el = $(`<div class="v2e">
+        ${e.texto ? `<div style="font-size:52px;font-weight:700;line-height:1.1;margin-bottom:44px">${esc(e.texto)}</div>` : ''}
+        ${e.items.map((v, i) => `<div class="carta" data-c><div class="letra">${'ABC'[i]}</div><div class="val">${typeof v === 'number' ? fmt(v) + ' €' : esc(v)}</div><div class="raya"></div></div>`).join('')}
+        <div class="reloj"><svg viewBox="0 0 190 190"><circle cx="95" cy="95" r="84" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="14"/><circle data-r cx="95" cy="95" r="84" fill="none" stroke="#F0A979" stroke-width="14" stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="0"/></svg><b data-n>3</b></div>
+      </div>`)
+      return { el, cs: [...el.querySelectorAll('[data-c]')], ring: el.querySelector('[data-r]'), num: el.querySelector('[data-n]'), reloj: el.querySelector('.reloj') }
+    },
+    sonidos(e) { e.items.forEach((_, i) => suena(e.ini + 0.15 + i * 0.16, 'pop', 0.7)); [0, 1, 2].forEach(k => suena(e.ini + 0.9 + k, 'tic', 0.9)); suena(e.ini + 3.9, 'ding', 1) },
+    sacudida(e, l) { return l > 3.9 && l < 4.25 ? Math.sin(l * 90) * 14 * (1 - (l - 3.9) / 0.35) : 0 },
+    mover(o, l) {
+      const R = 3.9 // momento de la respuesta
+      o.cs.forEach((c, i) => {
+        const a = back(clamp((l - 0.15 - i * 0.16) / 0.4))
+        const ok = i === o.e.correcta, tras = clamp((l - R) / 0.25)
+        c.style.opacity = clamp((l - 0.15 - i * 0.16) / 0.1) * (ok ? 1 : 1 - tras * 0.6)
+        c.style.transform = `translateX(${(1 - a) * (i % 2 ? 260 : -260)}px) scale(${ok ? 1 + back(tras) * 0.07 : 1 - tras * 0.04})`
+        c.style.background = ok && tras > 0 ? `color-mix(in srgb, #2E8B64 ${Math.round(tras * 100)}%, #fff)` : '#fff'
+        c.style.color = ok && tras > 0.5 ? '#fff' : '#1F2A48'
+        c.querySelector('.raya').style.transform = `scaleX(${ok ? 0 : ease(clamp((l - R - 0.05) / 0.3))})`
+      })
+      const k = clamp((l - 0.9) / 3)
+      o.ring.style.strokeDashoffset = (527.8 * k).toFixed(1)
+      o.num.textContent = l < 0.9 ? '3' : l < R ? String(Math.max(1, 3 - Math.floor(l - 0.9))) : '✓'
+      o.reloj.style.opacity = clamp((l - 0.6) / 0.2)
+      o.reloj.style.transform = `scale(${l < R ? 1 + Math.max(0, 0.12 - ((l - 0.9) % 1) * 0.4) : 1 + back(clamp((l - R) / 0.3)) * 0.1})`
+    },
+  },
+  // Una cifra grande que rueda (lo normal, lo que pagó alguien, la diferencia…)
+  cifra: {
+    min: 2.6,
+    hacer(e) {
+      const el = $(`<div class="v2e" style="align-items:center;text-align:center">
+        ${e.arriba ? `<div data-a style="font-size:52px;font-weight:700;margin-bottom:34px;line-height:1.15">${esc(e.arriba)}</div>` : ''}
+        <div data-o>${odo(e.valor, { pre: e.pre || '', suf: e.suf ?? ' €', size: e.size || ((e.pre || '').length + fmt(e.valor).length > 5 ? 230 : 270) })}</div>
+        ${e.abajo ? `<div data-b style="font-size:46px;font-weight:600;margin-top:40px;opacity:.8;line-height:1.2">${esc(e.abajo)}</div>` : ''}
+        ${e.nota ? `<div data-n style="margin-top:40px;font-size:34px;font-weight:600;padding:12px 26px;border-radius:99px;background:color-mix(in srgb, var(--tinta) 14%, transparent)">${esc(e.nota)}</div>` : ''}
+      </div>`)
+      return { el, o: el.querySelector('[data-o]'), a: el.querySelector('[data-a]'), b: el.querySelector('[data-b]'), n: el.querySelector('[data-n]') }
+    },
+    sonidos(e) { suena(e.ini + 0.25, 'rueda', 0.6); suena(e.ini + 1.35, e.golpe ? 'golpe' : 'ding', 0.9) },
+    sacudida(e, l) { return e.golpe && l > 1.35 && l < 1.7 ? Math.sin(l * 95) * 18 * (1 - (l - 1.35) / 0.35) : 0 },
+    mover(o, l) {
+      rodar(o.o, l, 0.25, 1.05)
+      const f = back(clamp((l - 1.3) / 0.35))
+      o.o.style.transform = `scale(${0.8 + ease(clamp(l / 0.4)) * 0.2 + (l > 1.3 ? Math.sin(clamp((l - 1.3) / 0.35) * Math.PI) * 0.08 : 0)})`
+      if (o.a) { o.a.style.opacity = clamp(l / 0.15); o.a.style.transform = `translateY(${(1 - ease(l / 0.3)) * -30}px)` }
+      if (o.b) { o.b.style.opacity = clamp((l - 1.4) / 0.3); o.b.style.transform = `translateY(${(1 - ease(clamp((l - 1.4) / 0.4))) * 30}px)` }
+      if (o.n) { o.n.style.opacity = clamp((l - 1.7) / 0.3); o.n.style.transform = `scale(${0.85 + f * 0.15})` }
+    },
+  },
+  // Todos los precios reales, uno a uno, cayendo sobre una regla; la franja de lo normal y la mediana
+  nube: {
+    min: 4.6,
+    hacer(e) {
+      const vs = [...e.vs].sort((a, b) => a - b), W = 920, R = 23
+      const lo = Math.min(...vs) * 0.9, hi = Math.max(...vs) * 1.03, x = v => ((v - lo) / (hi - lo)) * W
+      const niveles = []; const puntos = vs.map(v => { const px = x(v); let k = 0; while ((niveles[k] || []).some(q => Math.abs(q - px) < R * 2 + 2)) k++; (niveles[k] = niveles[k] || []).push(px); return { v, px, k } })
+      const tono = v => v < e.p25 ? '#3FAE7A' : v <= e.p75 ? '#F0A979' : '#E0553F'
+      const orden = puntos.map((_, i) => i).sort((a, b) => ((a * 7919) % 13) - ((b * 7919) % 13))
+      const el = $(`<div class="v2e" style="padding:0 80px">
+        <div style="font-size:44px;font-weight:600;opacity:.75">${esc(e.texto || 'Lo que ha pagado la gente')}</div>
+        <div style="font-size:66px;font-weight:800;margin-top:8px;line-height:1.05">${esc(e.nombre)}</div>
+        <div style="position:relative;height:520px;margin-top:40px">
+          <div data-banda style="position:absolute;bottom:0;left:${x(e.p25)}px;width:${Math.max(40, x(e.p75) - x(e.p25))}px;height:${Math.max(3, niveles.length) * (R * 2 + 4) + 60}px;border-radius:26px 26px 0 0;background:color-mix(in srgb, #F0A979 22%, transparent);transform-origin:bottom"></div>
+          ${puntos.map((p, i) => `<div data-p="${orden.indexOf(i)}" style="position:absolute;left:${p.px - R}px;bottom:${12 + p.k * (R * 2 + 4)}px;width:${R * 2}px;height:${R * 2}px;border-radius:50%;background:${tono(p.v)};box-shadow:0 6px 14px -6px rgba(0,0,0,.5)"></div>`).join('')}
+          <div style="position:absolute;left:0;right:0;bottom:0;height:6px;border-radius:9px;background:color-mix(in srgb, var(--tinta) 35%, transparent)"></div>
+          <div data-pin style="position:absolute;left:${x(e.med)}px;bottom:${Math.max(3, niveles.length) * (R * 2 + 4) + 80}px;transform:translateX(-50%);text-align:center">
+            <div style="background:var(--tinta);color:var(--fondo);border-radius:22px;padding:14px 26px;font-size:42px;font-weight:800;white-space:nowrap">Lo normal: ${fmt(e.med)} €</div>
+            <div style="width:0;height:0;margin:0 auto;border:20px solid transparent;border-top-color:var(--tinta)"></div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:22px;font-size:38px;font-weight:700"><span>${fmt(vs[0])} €</span><span>${fmt(vs[vs.length - 1])} €</span></div>
+        <div style="margin-top:46px;font-size:42px;font-weight:700"><span data-cnt>0</span> precios reales · la mitad paga entre ${fmt(e.p25)} y ${fmt(e.p75)} €</div>
+      </div>`)
+      return { el, ps: [...el.querySelectorAll('[data-p]')], banda: el.querySelector('[data-banda]'), pin: el.querySelector('[data-pin]'), cnt: el.querySelector('[data-cnt]'), n: vs.length }
+    },
+    paso: e => Math.min(0.16, 1.8 / e.vs.length),
+    sonidos(e) { const p = V2.nube.paso(e); e.vs.forEach((_, i) => suena(e.ini + 0.3 + i * p + 0.28, 'pop', 0.35)); suena(e.ini + 0.3 + e.vs.length * p + 0.6, 'ding', 0.8) },
+    mover(o, l) {
+      const p = V2.nube.paso(o.e), fin = 0.3 + o.n * p
+      let caidos = 0
+      o.ps.forEach(d => { const t0 = 0.3 + (+d.dataset.p) * p, k = clamp((l - t0) / 0.32); if (k >= 1) caidos++; const y = k < 1 ? -(1 - k * k) * 520 : 0, rebote = k >= 1 ? Math.max(0, Math.sin(clamp((l - t0 - 0.32) / 0.18) * Math.PI)) * 14 : 0; d.style.opacity = clamp((l - t0) / 0.05); d.style.transform = `translateY(${y - rebote}px)` })
+      o.cnt.textContent = caidos
+      o.banda.style.transform = `scaleY(${ease(clamp((l - fin - 0.1) / 0.5))})`
+      const a = back(clamp((l - fin - 0.45) / 0.45)); o.pin.style.opacity = clamp((l - fin - 0.45) / 0.15); o.pin.style.marginBottom = `${(1 - a) * 120}px`
+    },
+  },
+  // Un presupuesto en papel: se escriben las líneas, pasa el escáner y se marca lo que sobra
+  presupuesto: {
+    min: 4.8,
+    hacer(e) {
+      const el = $(`<div class="v2e">
+        <div class="papel" data-p>
+          <div class="mono" style="display:flex;justify-content:space-between;font-size:34px;color:#8a7f6e"><span>${esc(e.cabecera || 'PRESUPUESTO')}</span><span>${esc(e.lugar || '')}</span></div>
+          <div style="height:3px;margin:30px 0 10px;background:repeating-linear-gradient(90deg,#E6DCCB 0 18px,transparent 18px 32px)"></div>
+          ${e.lineas.map(x => `<div class="lin" data-l><span>${esc(x.t)}</span><span class="mono" style="font-weight:700;white-space:nowrap">${fmt(x.v)},00 €</span></div>`).join('')}
+          <div class="tot"><span style="font-size:48px">TOTAL</span><span data-t style="position:relative;display:inline-block"><span class="disp" style="font-size:160px;color:#1F2A48">${fmt(e.total)} €</span>
+            <svg style="position:absolute;left:-40px;top:-30px;width:calc(100% + 80px);height:calc(100% + 60px);overflow:visible" viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse data-c cx="50" cy="52" rx="49" ry="46" fill="none" stroke="#D9503C" stroke-width="2.6" stroke-linecap="round" transform="rotate(-4 50 50)"/></svg></span></div>
+          <div data-s style="position:absolute;left:0;right:0;height:120px;background:linear-gradient(180deg,transparent,rgba(240,169,121,.35) 75%,rgba(240,169,121,.95) 97%,transparent);opacity:0"></div>
+        </div>
+        ${e.pega ? `<div class="pega" data-g style="right:60px;top:${820 + e.lineas.length * 60}px;font-size:56px;padding:26px 36px">${esc(e.pega)}</div>` : ''}
+      </div>`)
+      return { el, p: el.querySelector('[data-p]'), ls: [...el.querySelectorAll('[data-l]')], c: el.querySelector('[data-c]'), s: el.querySelector('[data-s]'), g: el.querySelector('[data-g]'), t: el.querySelector('[data-t]') }
+    },
+    sonidos(e) { suena(e.ini + 0.05, 'whoosh', 0.5); e.lineas.forEach((_, i) => suena(e.ini + 0.6 + i * 0.35, 'tic', 0.5)); suena(e.ini + 2.5, 'raya', 0.8); suena(e.ini + 3.2, 'golpe', 1) },
+    sacudida(e, l) { return l > 3.2 && l < 3.55 ? Math.sin(l * 90) * 16 * (1 - (l - 3.2) / 0.35) : 0 },
+    mover(o, l) {
+      const a = ease(clamp(l / 0.55)); o.p.style.transform = `translateY(${(1 - a) * 900}px) rotate(${(1 - a) * 8 - 1.2}deg)`
+      o.ls.forEach((x, i) => { x.style.opacity = clamp((l - 0.6 - i * 0.35) / 0.12); x.style.transform = `translateX(${(1 - ease(clamp((l - 0.6 - i * 0.35) / 0.3))) * -40}px)` })
+      const k = clamp((l - 1.3) / 1.0); o.s.style.top = `${-120 + k * 1100}px`; o.s.style.opacity = k > 0 && k < 1 ? 1 : 0
+      if (!o.len) { o.len = o.c.getTotalLength() * 1.08; o.c.style.strokeDasharray = o.len }
+      o.c.style.strokeDashoffset = (o.len * (1 - ease(clamp((l - 2.5) / 0.5)))).toFixed(1)
+      if (o.g) { const b = back(clamp((l - 3.2) / 0.35)); o.g.style.opacity = clamp((l - 3.2) / 0.08); o.g.style.transform = `rotate(${-7 + (1 - b) * -20}deg) scale(${2.2 - b * 1.2})` }
+    },
+  },
+  // El veredicto, estampado con golpe
+  sello: {
+    min: 1.8,
+    hacer(e) {
+      const el = $(`<div class="v2e" style="align-items:center;text-align:center">${e.arriba ? `<div data-a style="font-size:50px;font-weight:700;margin-bottom:60px">${esc(e.arriba)}</div>` : ''}<div data-s class="sello2" style="color:${e.color || 'inherit'};font-size:${String(e.texto).length > 7 ? 150 : 210}px">${esc(e.texto)}</div>${e.abajo ? `<div data-b style="font-size:46px;font-weight:600;margin-top:64px;opacity:.85">${esc(e.abajo)}</div>` : ''}</div>`)
+      return { el, s: el.querySelector('[data-s]'), a: el.querySelector('[data-a]'), b: el.querySelector('[data-b]') }
+    },
+    sonidos(e) { suena(e.ini + 0.32, 'golpe', 1.1) },
+    sacudida(e, l) { return l > 0.32 && l < 0.7 ? Math.sin(l * 100) * 22 * (1 - (l - 0.32) / 0.38) : 0 },
+    mover(o, l) {
+      const a = back(clamp((l - 0.12) / 0.22)); o.s.style.opacity = clamp((l - 0.12) / 0.06); o.s.style.transform = `rotate(${-7 + (1 - a) * 14}deg) scale(${2.6 - a * 1.6})`
+      if (o.a) o.a.style.opacity = clamp(l / 0.12)
+      if (o.b) o.b.style.opacity = clamp((l - 0.6) / 0.3)
+    },
+  },
+  // Del más barato al más caro: barras que suben como una escalera
+  escalera: {
+    min: 1,
+    hacer(e) {
+      const n = e.items.length, max = Math.max(...e.items.map(x => x.v)), W = 700
+      const el = $(`<div class="v2e">
+        ${e.texto ? `<div style="font-size:52px;font-weight:800;line-height:1.08;margin-bottom:40px">${esc(e.texto)}</div>` : ''}
+        ${e.items.map((x, i) => { const ult = i === n - 1, w = Math.max(26, (x.v / max) * W); return `
+          <div data-i style="margin-bottom:${n > 5 ? 22 : 34}px">
+            <div style="display:flex;align-items:baseline;gap:18px;font-size:44px;font-weight:700;margin-bottom:12px"><span class="disp" style="font-size:44px;opacity:.55">${i + 1}</span>${esc(x.t)}</div>
+            <div style="display:flex;align-items:center;gap:26px">
+              <div data-b style="height:84px;width:${w}px;border-radius:20px;transform-origin:left;background:${ult ? '#D9503C' : i === n - 2 ? '#F0A979' : 'color-mix(in srgb, var(--tinta) 80%, transparent)'}"></div>
+              <div data-v style="white-space:nowrap">${odo(x.v, { size: ult ? 92 : 72 })}</div>
+            </div></div>` }).join('')}
+      </div>`)
+      return { el, is: [...el.querySelectorAll('[data-i]')] }
+    },
+    sonidos(e) { e.items.forEach((_, i) => suena(e.ini + 0.5 + i * 0.75, i === e.items.length - 1 ? 'golpe' : 'pop', i === e.items.length - 1 ? 1 : 0.7)) },
+    sacudida(e, l) { const t = 0.5 + (e.items.length - 1) * 0.75 + 0.3; return l > t && l < t + 0.35 ? Math.sin(l * 90) * 16 * (1 - (l - t) / 0.35) : 0 },
+    mover(o, l) {
+      o.is.forEach((it, i) => {
+        const t0 = 0.5 + i * 0.75, a = back(clamp((l - t0) / 0.45))
+        it.style.opacity = clamp((l - t0) / 0.08); it.style.transform = `translateX(${(1 - ease(clamp((l - t0) / 0.3))) * -60}px)`
+        it.querySelector('[data-b]').style.transform = `scaleX(${a})`
+        rodar(it.querySelector('[data-v]'), l, t0 + 0.05, 0.5)
+      })
+    },
+  },
+  // Cara a cara: dos mitades, VS, cuenta atrás y las dos cifras ruedan a la vez
+  duelo: {
+    min: 5.2,
+    hacer(e) {
+      const [A, B] = e.items, gana = A.v >= B.v ? 0 : 1
+      const el = $(`<div class="v2e" style="top:0;height:1920px;padding:0">
+        <div class="mitad" data-m style="top:0;background:#F6F0E6;color:#1F2A48;justify-content:flex-end;padding-bottom:110px"><div style="font-size:62px;font-weight:800">${esc(A.t)}</div><div data-o style="margin-top:14px">${odo(A.v, { size: 200 })}</div></div>
+        <div class="mitad" data-m style="top:50%;background:#1F2A48;color:#F6F0E6;justify-content:flex-start;padding-top:80px"><div style="font-size:62px;font-weight:800">${esc(B.t)}</div><div data-o style="margin-top:14px">${odo(B.v, { size: 200 })}</div></div>
+        <div class="vs" data-vs>VS</div>
+        <div data-g class="disp" style="position:absolute;right:70px;top:${gana === 0 ? 470 : 1230}px;width:260px;height:260px;border-radius:50%;background:#D9503C;color:#fff;display:grid;place-items:center;white-space:nowrap;font-size:${String(e.chip).length > 4 ? 66 : 84}px">${esc(e.chip || '')}</div>
+      </div>`)
+      return { el, ms: [...el.querySelectorAll('[data-m]')], os: [...el.querySelectorAll('[data-o]')], vs: el.querySelector('[data-vs]'), g: el.querySelector('[data-g]'), gana }
+    },
+    sonidos(e) { suena(e.ini + 0.05, 'whoosh', 0.7); suena(e.ini + 0.5, 'golpe', 0.8); [0, 1].forEach(k => suena(e.ini + 1.1 + k, 'tic', 0.9)); suena(e.ini + 3.1, 'rueda', 0.6); suena(e.ini + 4.2, 'golpe', 1) },
+    sacudida(e, l) { return l > 4.2 && l < 4.55 ? Math.sin(l * 90) * 16 * (1 - (l - 4.2) / 0.35) : 0 },
+    mover(o, l) {
+      o.ms.forEach((m, i) => { const a = ease(clamp(l / 0.45)); m.style.transform = `translateX(${(1 - a) * (i ? 1080 : -1080)}px)` })
+      const v = back(clamp((l - 0.5) / 0.35)); o.vs.style.transform = `scale(${v}) rotate(${(1 - v) * -180}deg)`
+      o.vs.textContent = l < 1.1 ? 'VS' : l < 3.1 ? String(Math.max(1, 2 - Math.floor(l - 1.1))) : 'VS'
+      o.os.forEach((x, i) => { x.style.opacity = l < 3.0 ? 0.25 : 1; rodar(x, l, 3.1, 1.0) })
+      o.ms.forEach((m, i) => { const k = clamp((l - 4.2) / 0.3); m.style.filter = i === o.gana ? 'none' : `saturate(${1 - k * 0.6}) brightness(${1 - k * 0.15})` })
+      const g = back(clamp((l - 4.2) / 0.35)); o.g.style.opacity = clamp((l - 4.2) / 0.06); o.g.style.transform = `rotate(${-12 + (1 - g) * -30}deg) scale(${2.3 - g * 1.3})`
+    },
+  },
+  // Cierre: invita a comentar (lo que más empuja el vídeo) y deja la web
+  cta: {
+    min: 3.2,
+    hacer(e) {
+      const el = $(`<div class="v2e" style="align-items:center;text-align:center">
+        ${cinetico(e.texto || '¿Cuánto pagaste *tú*?', tam(e.texto, 130))}
+        <div class="caja-com" data-c style="margin-top:70px;align-self:stretch"><span style="width:64px;height:64px;border-radius:50%;background:#F0A979;flex:none"></span><span data-e style="flex:1;text-align:left;font-weight:600"></span><span style="font-weight:800;color:#F0A979">Enviar</span></div>
+        <div data-w style="display:flex;align-items:center;gap:22px;margin-top:70px;font-size:56px;font-weight:800"><img src="img/icono-192.png" style="width:90px;height:90px;border-radius:24px">preciopagado.es</div>
+        <div data-x style="font-size:36px;margin-top:22px;opacity:.75">${esc(e.abajo || 'Compara tu presupuesto gratis')}</div>
+      </div>`)
+      return { el, ws: [...el.querySelectorAll('.w')], hls: [...el.querySelectorAll('.hl')], c: el.querySelector('[data-c]'), es: el.querySelector('[data-e]'), w: el.querySelector('[data-w]'), x: el.querySelector('[data-x]'), tHl: 0.5 }
+    },
+    sonidos(e) { suena(e.ini + 0.9, 'pop', 0.6) },
+    mover(o, l) {
+      moverCinetico(o, l, 0.09, 0)
+      const a = back(clamp((l - 0.7) / 0.4)); o.c.style.opacity = clamp((l - 0.7) / 0.1); o.c.style.transform = `translateY(${(1 - a) * 80}px)`
+      const frase = o.e.escribe || 'Yo pagué…', n = Math.floor(clamp((l - 1.1) / 1.0) * frase.length)
+      o.es.innerHTML = `${esc(frase.slice(0, n))}<span style="opacity:${Math.floor(l * 3) % 2 ? 1 : 0};color:#F0A979">|</span>`
+      o.w.style.opacity = clamp((l - 1.4) / 0.3); o.x.style.opacity = clamp((l - 1.6) / 0.3)
+      o.w.style.transform = `scale(${0.85 + back(clamp((l - 1.4) / 0.4)) * 0.15})`
+    },
+  },
+}
+// Fondo de cada escena en estilo 2 (si la escena no lo dice)
+const FONDO_DEF = { pregunta: 'crema', opciones: 'noche', cifra: 'melo', nube: 'noche', presupuesto: 'noche', sello: 'rojo', escalera: 'crema', duelo: 'crema', cta: 'crema' }
+
 // ---------- construcción de las escenas ----------
 let G, nodos = []
 let GRUPOS = []
@@ -65,8 +372,16 @@ window.preparar = function (guion) {
   if (G.numero) document.getElementById('serie').textContent = `${G.serie || '¿Cuánto cuesta?'} #${G.numero}`
   const cont = document.getElementById('escenas'); cont.innerHTML = ''
   document.getElementById('barras').innerHTML = G.escenas.map(() => '<i><b style="width:0"></b></i>').join('')
-  nodos = G.escenas.map(e => { const n = construir(e); cont.appendChild(n.el); return n })
+  V = G.estilo === 2; SFX = []
+  document.body.classList.toggle('v2', V)
+  nodos = G.escenas.map(e => {
+    const n = V && V2[e.tipo] ? Object.assign(V2[e.tipo].hacer(e), { e, v2: true }) : construir(e)
+    if (V) { const f = e.fondo || FONDO_DEF[e.tipo] || 'noche'; n.fondo = f; n.el.style.setProperty('--tinta', TINTA[f]); n.el.style.setProperty('--fondo', COLOR[f]); n.el.style.setProperty('--marca', f === 'melo' ? '#FFFFFF' : '#F0A979'); n.el.style.opacity = 0; if (n.v2) V2[e.tipo].sonidos?.(e) }
+    cont.appendChild(n.el); return n
+  })
 }
+let V = false
+window.sonidos = () => SFX
 
 function construir(e) {
   const o = { e }
@@ -157,7 +472,7 @@ window.pintar = function (t) {
   m2.style.transform = `translate(${380 + Math.cos(t * .3) * 150}px, ${1100 + Math.sin(t * .22) * 160}px)`
   const barras = [...document.querySelectorAll('#barras b')]
   G.escenas.forEach((e, i) => {
-    const n = nodos[i], d = e.fin - e.ini, l = t - e.ini
+    const n = nodos[i], d = e.fin - e.ini, l = t - e.ini + (V && i === 0 ? 0.35 : 0) // estilo 2: el gancho ya se ve en el primer fotograma
     barras[i].style.width = `${clamp(l / d) * 100}%`
     const ultima = i === G.escenas.length - 1, vis = l >= -0.01 && (l < d || ultima)
     if (!vis) { n.el.style.opacity = 0; n.el.style.visibility = 'hidden'; return }
@@ -165,13 +480,32 @@ window.pintar = function (t) {
     // Entrada con golpe de cámara (zoom que se asienta y llega de un lado, alternando), zoom lento mientras dura y salida rápida
     const ent = ease(l / .3), sal = ultima ? 0 : clamp((l - (d - .18)) / .18), lado = i % 2 ? 1 : -1
     const zoom = 1 + (1 - ent) * .09 + clamp(l / d) * .035 - sal * .04
+    if (V) { // estilo 2: golpe de zoom al entrar y salida rápida hacia delante
+      const golpe = 1 + (1 - ease(l / .22)) * .07 + sal * .06
+      n.el.style.opacity = (i === 0 ? 1 : clamp(l / .06)) * (1 - sal)
+      n.el.style.transform = `scale(${golpe})`
+      if (n.v2) V2[e.tipo].mover(n, l, d); else animar(n, l, d)
+      return
+    }
     n.el.style.opacity = clamp(l / .12) * (1 - sal)
     n.el.style.transform = `translateX(${(1 - ent) * 90 * lado - sal * 60 * lado}px) scale(${zoom})`
     animar(n, l, d)
   })
+  if (V) {
+    // Fondo: el color de la escena entra con un barrido circular desde la esquina de abajo
+    let i = 0; G.escenas.forEach((e, k) => { if (t >= e.ini) i = k })
+    const cur = nodos[i], prev = nodos[Math.max(0, i - 1)], k = i === 0 ? 1 : easeIO(clamp((t - G.escenas[i].ini) / .32))
+    document.getElementById('c0').style.background = COLOR[prev.fondo]
+    const c1 = document.getElementById('c1'); c1.style.background = COLOR[cur.fondo]; c1.style.clipPath = `circle(${(k * 150).toFixed(2)}% at ${i % 2 ? 100 : 0}% 100%)`
+    document.body.style.setProperty('--tinta', TINTA[k > .5 ? cur.fondo : prev.fondo])
+    document.getElementById('flash').style.opacity = 0
+    // Sacudida de cámara en los golpes
+    const e = G.escenas[i], sx = cur.v2 && V2[e.tipo].sacudida ? V2[e.tipo].sacudida(e, t - e.ini) : 0
+    document.getElementById('escenas').style.transform = `translate(${sx.toFixed(1)}px, ${(sx * .5).toFixed(1)}px)`
+  }
   // Destello corto en cada cambio de escena
   const ini = G.escenas.slice(1).map(e => e.ini).find(x => t >= x && t < x + .12)
-  document.getElementById('flash').style.opacity = ini != null ? (.16 * (1 - (t - ini) / .12)).toFixed(3) : 0
+  if (!V) document.getElementById('flash').style.opacity = ini != null ? (.16 * (1 - (t - ini) / .12)).toFixed(3) : 0
   // Subtítulos de la voz: grupos de pocas palabras; la que suena, en melocotón
   const subs = document.getElementById('subs'), P = G.palabras || []
   const k = P.findIndex(p => t >= p.ini && t < p.fin + .25)
@@ -180,7 +514,8 @@ window.pintar = function (t) {
   // El grupo entra con un pequeño salto y la palabra que suena crece
   const pop = back(clamp((t - P[g].ini + .02) / .16))
   subs.style.transform = `scale(${(.82 + pop * .18).toFixed(3)})`
-  subs.innerHTML = P.slice(g, h).map((p, j) => `<span style="color:${g + j === k ? '#F0A979' : '#F6F0E6'};transform:scale(${g + j === k ? 1.12 : 1})">${esc(p.t)}</span>`).join(' ')
+  const html = P.slice(g, h).map((p, j) => `<span style="color:${g + j === k ? '#F0A979' : '#F6F0E6'};transform:scale(${g + j === k ? 1.12 : 1})">${esc(p.t)}</span>`).join(' ')
+  subs.innerHTML = V ? `<span class="caja">${html}</span>` : html
 }
 
 function animar(n, l, d) {

@@ -25,7 +25,10 @@ const TMP = join(AQUI, 'salida'); mkdirSync(TMP, { recursive: true })
 const log = (...x) => console.log(new Date().toISOString().slice(11, 19), ...x)
 
 // Duración mínima de cada tipo de escena (s): lo que tardan sus animaciones en leerse
-const MIN = { gancho: 1.8, precio: 2.6, rango: 3.6, comparar: 3.2, veredicto: 1.8, lista: 3.4, movil: 4.6, factura: 3.6, cierre: 2.6 }
+const MIN = { gancho: 1.8, precio: 2.6, rango: 3.6, comparar: 3.2, veredicto: 1.8, lista: 3.4, movil: 4.6, factura: 3.6, cierre: 2.6,
+  // estilo 2
+  pregunta: 2.2, opciones: 5.4, cifra: 2.6, nube: 4.6, presupuesto: 4.8, sello: 1.8, duelo: 5.2, cta: 3.2 }
+const minDe = e => e.tipo === 'escalera' ? 0.5 + (e.items?.length || 3) * 0.75 + 1.3 : (MIN[e.tipo] || 3)
 
 async function pedirGuion() {
   if (arg('--guion')) return JSON.parse(readFileSync(arg('--guion'), 'utf8'))
@@ -60,6 +63,25 @@ async function capturas(navegador, escenas) {
   for (const e of escenas) if (e.tipo === 'movil' && !e.img) { e.tipo = 'gancho'; e.texto = e.texto || 'preciopagado.es' }
 }
 
+// Efectos de sonido sintetizados con ffmpeg (una vez por ejecución)
+const SONIDOS = {
+  tic: "aevalsrc='0.6*sin(2*PI*1800*t)*exp(-90*t)':s=44100:d=0.08",
+  pop: "aevalsrc='0.55*sin(2*PI*(380+2600*t)*t)*exp(-28*t)':s=44100:d=0.14",
+  ding: "aevalsrc='0.35*(sin(2*PI*1318.5*t)+0.6*sin(2*PI*1975.5*t)+0.3*sin(2*PI*2637*t))*exp(-5*t)':s=44100:d=0.9",
+  golpe: "aevalsrc='0.9*sin(2*PI*(110-70*t)*t)*exp(-11*t)+0.25*(random(0)*2-1)*exp(-40*t)':s=44100:d=0.45",
+  rueda: "aevalsrc='0.35*sin(2*PI*2400*t)*exp(-180*mod(t,0.055))*(1-t)':s=44100:d=1.0",
+  raya: "aevalsrc='0.22*(random(0)*2-1)*(0.6+0.4*sin(2*PI*14*t))*exp(-1.5*t)':s=44100:d=0.5",
+  whoosh: "anoisesrc=c=pink:a=0.5:r=44100:d=0.4",
+}
+const hechos = {}
+function sonido(s) {
+  if (hechos[s] !== undefined) return hechos[s]
+  if (!SONIDOS[s]) return (hechos[s] = null)
+  const ruta = join(TMP, `sfx-${s}.wav`)
+  const extra = s === 'whoosh' ? ['-af', 'highpass=f=500,lowpass=f=5000,afade=t=in:d=0.2:curve=exp,afade=t=out:st=0.2:d=0.2,volume=0.5'] : s === 'raya' ? ['-af', 'bandpass=f=3200:w=1800'] : []
+  try { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', SONIDOS[s], ...extra, '-ac', '2', ruta]); return (hechos[s] = ruta) } catch (e) { log('Sin efecto', s, e.message.split('\n')[0]); return (hechos[s] = null) }
+}
+
 async function main() {
   const guion = await pedirGuion()
   const id = guion.id || `prueba-${Date.now()}`
@@ -71,7 +93,7 @@ async function main() {
   const palabras = []
   guion.escenas.forEach((e, i) => {
     const habla = v?.[i]?.dur || (e.voz ? e.voz.split(/\s+/).length / 2.7 : 0)
-    e.ini = t; e.fin = t + Math.max(MIN[e.tipo] || 3, habla + 0.3)
+    e.ini = t; e.fin = t + Math.max(minDe(e), habla + 0.3)
     if (v?.[i]) { e.audio = v[i].audio; v[i].palabras.forEach(p => palabras.push({ t: p.t, ini: e.ini + 0.15 + p.ini, fin: e.ini + 0.15 + p.fin })) }
     else if (e.voz) { // sin voz: subtítulos repartidos en el tiempo de la escena
       const ws = e.voz.split(/\s+/).filter(Boolean), paso = (habla || 1) / ws.length
@@ -80,14 +102,15 @@ async function main() {
     t = e.fin
   })
   const total = t + 0.2
-  log(`Duración ${total.toFixed(1)} s`)
+  log(`Duración ${total.toFixed(1)} s ·`, guion.escenas.map(e => `${e.tipo} ${e.ini.toFixed(1)}`).join(' | '))
 
   // 2) Fotogramas
   const navegador = await chromium.launch()
   await capturas(navegador, guion.escenas)
   const pag = await navegador.newPage({ viewport: { width: 1080, height: 1920 } })
   await pag.goto(pathToFileURL(join(AQUI, 'plantilla.html')).href)
-  await pag.evaluate(g => window.preparar(g), { escenas: guion.escenas, palabras, numero: guion.numero || null, serie: guion.serie || null })
+  await pag.evaluate(g => window.preparar(g), { escenas: guion.escenas, palabras, numero: guion.numero || null, serie: guion.serie || null, estilo: guion.estilo || 1 })
+  const efectos = await pag.evaluate(() => window.sonidos ? window.sonidos() : [])
   await pag.evaluate(() => document.fonts.ready)
   await pag.waitForTimeout(400)
   if (arg('--fotos')) { // revisión rápida: unos fotogramas sueltos en vez del vídeo
@@ -111,7 +134,7 @@ async function main() {
   const voces = guion.escenas.map((e, i) => e.audio ? { ruta: e.audio, ms: Math.round((e.ini + 0.15) * 1000) } : null).filter(Boolean)
   const musicas = existsSync(join(AQUI, 'musica')) ? readdirSync(join(AQUI, 'musica')).filter(x => /\.(mp3|m4a|wav)$/i.test(x)) : []
   const musica = musicas.length ? join(AQUI, 'musica', musicas[Math.floor(Date.now() / 864e5) % musicas.length]) : null
-  if (!voces.length && !musica) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', mudo, '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-movflags', '+faststart', final])
+  if (!voces.length && !musica && !efectos.length) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', mudo, '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-movflags', '+faststart', final])
   else {
     const ins = ['-i', mudo], filtros = [], mezcla = []
     voces.forEach((x, i) => { ins.push('-i', x.ruta); filtros.push(`[${i + 1}:a]adelay=${x.ms}|${x.ms},aresample=44100[v${i}]`); mezcla.push(`[v${i}]`) })
@@ -124,7 +147,19 @@ async function main() {
       filtros.push(`[${k}:a]highpass=f=500,lowpass=f=5000,afade=t=in:d=0.18:curve=exp,afade=t=out:st=0.18:d=0.17,volume=0.22,asplit=${cambios.length}${cambios.map((_, i) => `[w${i}]`).join('')}`)
       cambios.forEach((ms, i) => { filtros.push(`[w${i}]adelay=${ms}|${ms}[wd${i}]`); mezcla.push(`[wd${i}]`) })
     }
-    filtros.push(`${mezcla.join('')}amix=inputs=${mezcla.length}:normalize=0,apad[a]`)
+    // Efectos del estilo 2 (tic de la cuenta atrás, ding al acertar, golpe del sello…), sintetizados aquí: sin derechos
+    if (efectos.length && !tiene('--sin-efectos')) {
+      for (const x of efectos) {
+        const ruta = sonido(x.s); if (!ruta) continue
+        const k = ins.filter(y => y === '-i').length, ms = Math.max(0, Math.round(x.t * 1000))
+        ins.push('-i', ruta); filtros.push(`[${k}:a]aresample=44100,aformat=channel_layouts=stereo,volume=${(x.vol ?? 1).toFixed(2)},adelay=${ms}|${ms}[s${k}]`); mezcla.push(`[s${k}]`)
+      }
+    }
+    // Base de silencio de toda la duración: fija los tiempos de la mezcla (sin ella, al acabarse los efectos
+    // cortos, ffmpeg pierde las marcas de tiempo y no termina nunca)
+    const kb = ins.filter(y => y === '-i').length
+    ins.push('-f', 'lavfi', '-t', total.toFixed(2), '-i', 'anullsrc=r=44100:cl=stereo'); mezcla.unshift(`[${kb}:a]`)
+    filtros.push(`${mezcla.join('')}amix=inputs=${mezcla.length}:normalize=0:duration=first,aresample=async=1[a]`)
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...ins, '-filter_complex', filtros.join(';'), '-map', '0:v', '-map', '[a]', '-t', total.toFixed(2), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', final])
   }
   log('Vídeo listo:', final)
