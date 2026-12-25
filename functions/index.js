@@ -1833,7 +1833,8 @@ async function tokenTikTok(db) {
   if (!d?.refresh_token) return null
   if (d.access_token && d.caduca > Date.now() + 60e3) return d
   const r = await fetch(`${TT}/oauth/token/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_key: TIKTOK_KEY.value().trim(), client_secret: TIKTOK_SECRET.value().trim(), grant_type: 'refresh_token', refresh_token: d.refresh_token }) }).then(x => x.json())
-  if (!r.access_token) throw new HttpsError('failed-precondition', `TikTok: hay que volver a conectar la cuenta (${r.error_description || r.error || 'sin token'})`)
+  // Si TikTok ya no acepta la conexión guardada (claves cambiadas, permiso retirado…), se borra y el panel vuelve a ofrecer «Conectar TikTok»
+  if (!r.access_token) { console.warn('TikTok: conexión caducada', r.error || r.error_description); await ref.delete(); return null }
   const nuevo = { access_token: r.access_token, refresh_token: r.refresh_token || d.refresh_token, open_id: r.open_id || d.open_id, caduca: Date.now() + (r.expires_in || 86400) * 1000, scope: r.scope || d.scope }
   await ref.set(nuevo, { merge: true }); return nuevo
 }
