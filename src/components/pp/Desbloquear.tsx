@@ -48,13 +48,13 @@ export function AvisoAcceso({ n, donde, className, compacta }: { n: number; dond
     ? <p className={cn('flex items-center gap-2 rounded-[14px] bg-[#EEF5EF] px-3.5 py-2.5 text-[13px] text-[#24533b]', className)}><LockOpen className="h-4 w-4 shrink-0" />Tienes acceso completo: ves el detalle de las facturas de la comunidad.</p>
     : <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[14px] bg-[#F6F0E6] px-3.5 py-3 text-[13px] text-[#4a4538]', className)}><Lock className="h-4 w-4 shrink-0 text-[#b4552a]" /><span className="min-w-0 flex-1"><b className="font-semibold">{n} {n === 1 ? 'factura de la comunidad' : 'facturas de la comunidad'}.</b> Sube la tuya y verás su desglose, zona y mes durante un año.</span><button type="button" onClick={() => { medir('acceso_subir'); ir('subir') }} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-azul px-3 text-[12.5px] font-medium text-white hover:bg-noche"><FileUp className="h-3.5 w-3.5" />Subir la mía</button></div>
   if (a.completo) return (
-    <div className={cn('flex items-center gap-3 rounded-[18px] bg-[#EEF5EF] px-4 py-3 text-[14px] ring-1 ring-[#CFE3D3]', className)}>
+    <div className={cn('flex items-center gap-3 rounded-[18px] bg-[#EEF5EF] px-4 py-3.5 text-[14.5px] ring-1 ring-[#CFE3D3] sm:px-5', className)}>
       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#1F6B48] text-white"><Check className="h-4 w-4" /></span>
       <p><b className="font-semibold">Tienes acceso completo</b> hasta el {fechaHasta(a.hasta)}, por {a.por === 'seguros' ? 'sumar tus seguros' : 'subir tu factura'}. Gracias por ayudar a la siguiente persona.</p>
     </div>
   )
   return (
-    <div className={cn('relative overflow-hidden rounded-[22px] bg-azul p-5 text-white sm:p-6', className)}>
+    <div className={cn('relative flex flex-col justify-center overflow-hidden rounded-[22px] bg-azul p-5 text-white sm:p-6', className)}>
       <span aria-hidden className="pointer-events-none absolute -right-6 -top-6 grid h-28 w-28 rotate-12 place-items-center rounded-[26px] border border-white/10"><Lock className="h-10 w-10 text-white/10" /></span>
       <p className="flex items-center gap-2 text-[13px] font-medium text-melocoton"><Sparkles className="h-4 w-4" />Da para recibir</p>
       <h3 className="mt-1.5 max-w-[40ch] text-[19px] font-semibold leading-snug">{n > 0 ? `${n} ${n === 1 ? 'factura real' : 'facturas reales'}${donde ? ` de ${donde}` : ''}, con su desglose, zona y mes` : `Las facturas que sube la gente se ven completas cuando tú también subes una`}</h3>

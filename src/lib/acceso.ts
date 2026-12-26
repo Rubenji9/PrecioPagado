@@ -12,9 +12,13 @@ const CLAVE = 'pp-acceso', VISTAS = 'pp-vistas'
 const lee = <T,>(k: string, v: T): T => { try { const x = localStorage.getItem(k); return x ? JSON.parse(x) as T : v } catch { return v } }
 const escribe = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* modo privado */ } }
 const avisar = () => dispatchEvent(new Event('pp-acceso'))
+// ?sin-acceso: ver la web como quien aún no ha aportado (para revisarla). Dura hasta recargar sin él.
+const PREVIA = typeof location !== 'undefined' && /[?&]sin-acceso\b/.test(location.search)
+const vistasPrevia: string[] = []
 
 export type Acceso = { completo: boolean; hasta: number; por: string; libres: number; vistas: string[] }
 export function acceso(): Acceso {
+  if (PREVIA) return { completo: false, hasta: 0, por: '', libres: Math.max(0, VISTAS_GRATIS - vistasPrevia.length), vistas: [...vistasPrevia] }
   const guardado = lee<{ hasta: number; por: string } | null>(CLAVE, null)
   const ultimo = Math.max(0, ...misEnvios().map(e => e.t || 0))
   const hasta = Math.max(guardado?.hasta ?? 0, ultimo ? ultimo + ANO : 0)
@@ -28,6 +32,7 @@ export function verGratis(id: string) {
   const a = acceso()
   if (a.completo || a.vistas.includes(id)) return true
   if (!a.libres) return false
+  if (PREVIA) { vistasPrevia.push(id); avisar(); return true }
   escribe(VISTAS, [...lee<{ id: string; t: number }[]>(VISTAS, []).filter(v => Date.now() - v.t < MES), { id, t: Date.now() }]); avisar()
   return true
 }

@@ -2,7 +2,7 @@
 // Cada trabajo con el dato más cercano que sea fiable (provincia → comunidad → España), comparado con España,
 // las facturas que sube la gente (con el «da para recibir»), preguntas con datos y enlaces a las provincias de al lado.
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, ChevronDown, ChevronRight, ExternalLink, FileUp, MapPin, Search, Receipt, Layers } from 'lucide-react'
+import { ArrowRight, ChevronDown, ChevronRight, ExternalLink, FileUp, MapPin, Search, Receipt, Layers, LockOpen } from 'lucide-react'
 import MAPA from '@/data/mapa.json'
 import { datosProvincia, datosProvinciaSector, listadoProvincias, rutaProvincia, provinciaDeSlug, preguntasProvincia, textoIndice, textoNivel, rango, eur, pct, MINIMO_LUGAR, type Fila, type DatosProvincia } from '@/lib/provincias'
 import { nombreSector, type Punto } from '@/lib/todo'
@@ -12,6 +12,7 @@ import { ICONOS_SECTOR } from './comun'
 import { Cuenta } from './Animados'
 import { colorCantidad } from './MapaTodos'
 import { DetalleFactura, AvisoAcceso, mesDe } from './Desbloquear'
+import { useAcceso, fechaHasta } from '@/lib/acceso'
 import { NoEncontrada } from './NoEncontrada'
 import { cn } from '@/lib/utils'
 
@@ -128,7 +129,7 @@ function TablaTrabajos({ filas, d, conFiltro = true, inicial = 10 }: { filas: Fi
   const propias = lista.filter(f => f.nivel !== 'espana').length
   return (
     <div>
-      {conFiltro && sectores.length > 1 && <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="radiogroup" aria-label="Filtrar por sector">
+      {conFiltro && sectores.length > 1 && <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="radiogroup" aria-label="Filtrar por sector">
         {['', ...sectores].map(s => { const I = s ? ICONOS_SECTOR[s] : Layers; return (
           <button key={s || 'todos'} role="radio" aria-checked={filtro === s} type="button" onClick={() => { setFiltro(s); setTodos(false) }}
             className={cn('inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-medium transition-colors', filtro === s ? 'bg-azul text-white' : 'bg-white ring-1 ring-[#E6DCCB] hover:ring-azul/40')}>
@@ -169,25 +170,40 @@ function Preguntas({ qs }: { qs: { p: string; r: string }[] }) {
 
 // Facturas que ha subido la gente de la provincia, con el detalle bloqueado o abierto
 function Facturas({ xs, nombre }: { xs: Punto[]; nombre: string }) {
+  const a = useAcceso()
   const [todas, setTodas] = useState(false), vis = todas ? xs : xs.slice(0, 6)
+  const subir = () => { medir('provincia_subir'); ir('subir') }
+  // Sin facturas todavía: una sola tarjeta a todo el ancho
+  if (!xs.length) return (
+    <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-5 rounded-[24px] bg-white p-6 ring-1 ring-[#EADFCF] sm:grid-cols-[64px_minmax(0,1fr)_auto] sm:gap-6 sm:p-8">
+      <span className="grid h-16 w-16 place-items-center rounded-full bg-[#F6F0E6]"><Receipt className="h-7 w-7 text-[#b4552a]" /></span>
+      <div className="min-w-0">
+        <h3 className="text-[19px] font-semibold leading-snug">Aún nadie ha subido una factura de {nombre}</h3>
+        <p className="mt-1.5 max-w-[62ch] text-[15px] leading-relaxed text-[#5f594d]">{a.completo ? `Si has pagado algo aquí, súbelo: será la primera factura de ${nombre} y la siguiente persona sabrá si le cobran de más.` : `La tuya sería la primera. Ayuda a quien venga detrás y te abre el detalle de todas las facturas de la comunidad durante un año.`}</p>
+        {a.completo && <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#EEF5EF] px-3 py-1.5 text-[13px] text-[#24533b] ring-1 ring-[#CFE3D3]"><LockOpen className="h-3.5 w-3.5" />Tienes acceso completo hasta el {fechaHasta(a.hasta)}</p>}
+      </div>
+      <button type="button" onClick={subir} className="pildora h-12 w-full gap-2 bg-azul px-6 text-[15px] text-white hover:bg-noche sm:w-auto"><FileUp className="h-4 w-4" />Subir una factura de {nombre}</button>
+    </div>
+  )
+  const lista = (dos = false) => (
+    <div className="h-full overflow-hidden rounded-[22px] bg-white ring-1 ring-[#EADFCF]">
+      <ul className={cn(dos ? 'grid grid-cols-[minmax(0,1fr)] md:grid-cols-2 [&>li]:border-b [&>li]:border-[#F0E8DC] md:[&>li:nth-child(odd)]:border-r' : 'divide-y divide-[#F0E8DC]')}>
+        {vis.map((x, i) => { const I = ICONOS_SECTOR[x.sector]; return (
+          <li key={i} className="grid grid-cols-[40px_minmax(0,1fr)_auto] gap-3 px-4 py-3.5 sm:px-5">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-[#EEF5EF] text-[#1F6B48]">{I ? <I className="h-4 w-4" /> : <Receipt className="h-4 w-4" />}</span>
+            <span className="min-w-0"><span className="block truncate text-[15px] font-medium">{x.trabajo}</span><DetalleFactura x={x} compacta /></span>
+            <span className="text-right text-[16px] font-semibold tabular-nums">{eur(x.p)}</span>
+          </li>) })}
+      </ul>
+      {xs.length > 6 && <button type="button" onClick={() => setTodas(v => !v)} className="flex w-full items-center justify-center gap-1.5 border-t border-[#F0E8DC] py-3 text-[14px] font-semibold hover:bg-[#FCFAF6]">{todas ? 'Ver menos' : `Ver las ${xs.length} facturas`}<ChevronDown className={cn('h-4 w-4 transition-transform', todas && 'rotate-180')} /></button>}
+    </div>
+  )
+  // Con acceso: la lista a todo el ancho y el aviso como una franja encima
+  if (a.completo) return <div className="space-y-3"><AvisoAcceso n={xs.length} />{lista(xs.length > 3)}</div>
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start">
-      {xs.length ? <div className="rounded-[22px] bg-white ring-1 ring-[#EADFCF]">
-        <ul className="divide-y divide-[#F0E8DC]">
-          {vis.map((x, i) => { const I = ICONOS_SECTOR[x.sector]; return (
-            <li key={i} className="grid grid-cols-[40px_minmax(0,1fr)_auto] gap-3 px-4 py-3.5 sm:px-5">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-[#EEF5EF] text-[#1F6B48]">{I ? <I className="h-4 w-4" /> : <Receipt className="h-4 w-4" />}</span>
-              <span className="min-w-0"><span className="block truncate text-[15px] font-medium">{x.trabajo}</span><DetalleFactura x={x} compacta /></span>
-              <span className="text-right text-[16px] font-semibold tabular-nums">{eur(x.p)}</span>
-            </li>) })}
-        </ul>
-        {xs.length > 6 && <button type="button" onClick={() => setTodas(v => !v)} className="flex w-full items-center justify-center gap-1.5 border-t border-[#F0E8DC] py-3 text-[14px] font-semibold hover:bg-[#FCFAF6]">{todas ? 'Ver menos' : `Ver las ${xs.length} facturas`}<ChevronDown className={cn('h-4 w-4 transition-transform', todas && 'rotate-180')} /></button>}
-      </div> : <div className="rounded-[22px] border-2 border-dashed border-[#E3D6C0] p-6 text-center">
-        <Receipt className="mx-auto h-8 w-8 text-[#C9B99E]" />
-        <p className="mt-3 text-[16px] font-semibold">Aún nadie ha subido una factura de {nombre}</p>
-        <p className="mx-auto mt-1.5 max-w-[42ch] text-[14.5px] leading-relaxed text-[#6b6455]">La tuya sería la primera: ayuda a quien venga detrás y te abre el detalle de todas las facturas durante un año.</p>
-      </div>}
-      <AvisoAcceso n={xs.length} donde={nombre} />
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-stretch">
+      {lista()}
+      <AvisoAcceso n={xs.length} donde={nombre} className="h-full" />
     </div>
   )
 }
