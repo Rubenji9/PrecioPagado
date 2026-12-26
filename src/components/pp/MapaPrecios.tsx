@@ -1,4 +1,4 @@
-// Mapa de precios por zonas (/mapa y /mapa/talleres/embrague). Cada zona junta precios de al menos 3 negocios
+// Mapa de precios (/mapa: todos los precios por provincia; /mapa/talleres/embrague: un trabajo por zonas). Cada zona junta precios de al menos 3 negocios
 // distintos: se ve cuánto se paga cerca de ti sin señalar a nadie. Arriba se elige el trabajo y tu municipio;
 // el mapa y la ficha de la zona van a la par (misma altura, sin columnas que se queden quietas); debajo, todas las zonas.
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -6,7 +6,8 @@ import { ChevronDown, Search, MapPin, ShieldCheck, Plus, Minus, RotateCcw, Arrow
 import MAPA from '@/data/mapa.json'
 import { trabajosConLugar } from '@/lib/zonas'
 import { preciosPorZona, zonaDeMunicipio, municipios, NIVEL, queEs, MINIMO, type Celda } from '@/lib/zonasPrecios'
-import { norm, type Muni } from '@/lib/municipios'
+import { norm, municipioDe, type Muni } from '@/lib/municipios'
+import { MapaTodos, resumenProvincias } from './MapaTodos'
 import { eur, SECTORES } from '@/lib/datos'
 import { ccaaDeProvincia, nombreProvincia } from '@/lib/geo'
 import { ir } from '@/lib/ruta'
@@ -41,11 +42,23 @@ function useVista() {
   return { vb, centrar, zoom, todo: () => ir_(VB) }
 }
 
+type Opcion = ReturnType<typeof trabajosConLugar>[number]
+// «Todos los precios»: la primera opción del selector y lo que se ve al entrar en /mapa
+const TODOS: Opcion = { sector: 'todos', k: 'todos', nombre: 'Todos los precios', conLugar: 0, total: 0, zonas: new Set<string>(), sectorNombre: 'Todos los sectores', nZonas: 0 }
+
 export function MapaPrecios({ ruta = 'mapa' }: { ruta?: string }) {
   const opciones = useMemo(() => trabajosConLugar(false), [])
+  const resumen = useMemo(resumenProvincias, [])
   const [, s0, k0] = ruta.split('/')
-  const ini = opciones.find(o => o.sector === s0 && o.k === k0) ?? opciones.find(o => o.sector === 'talleres' && o.k === 'embrague') ?? opciones[0]
+  const ini = opciones.find(o => o.sector === s0 && o.k === k0) ?? TODOS
   const [trab, setTrab] = useState(ini)
+  const esTodos = trab.sector === 'todos'
+  // Si cambia la dirección desde fuera (la barra, un enlace), el mapa la sigue
+  useEffect(() => {
+    const [, s1, k1] = ruta.split('/'), o = ruta === 'mapa' ? TODOS : opciones.find(x => x.sector === s1 && x.k === k1)
+    if (o && (o.sector !== trab.sector || o.k !== trab.k)) setTrab(o)
+  }, [ruta]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [provSel, setProvSel] = useState<string | null>(null)
   const [datos, setDatos] = useState<Awaited<ReturnType<typeof preciosPorZona>> | null>(null)
   const [sel, setSel] = useState<string | null>(null)
   const [encima, setEncima] = useState<{ c: Celda; x: number; y: number } | null>(null)
@@ -53,9 +66,9 @@ export function MapaPrecios({ ruta = 'mapa' }: { ruta?: string }) {
   const vista = useVista(), caja = useRef<HTMLDivElement>(null), ficha = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    if (!trab) return
     let vivo = true
-    setDatos(null); setSel(null); setAviso(''); vista.todo()
+    setDatos(null); setSel(null); setProvSel(null); setAviso(''); vista.todo()
+    if (trab.sector === 'todos') { if (ruta !== 'mapa') ir('mapa', { arriba: false, reemplazar: true }); return }
     preciosPorZona(trab.sector, trab.k).then(d => { if (vivo) setDatos(d) })
     if (ruta !== `mapa/${trab.sector}/${trab.k}`) ir(`mapa/${trab.sector}/${trab.k}`, { arriba: false, reemplazar: true })
     return () => { vivo = false }
@@ -64,10 +77,10 @@ export function MapaPrecios({ ruta = 'mapa' }: { ruta?: string }) {
   const celdas = datos?.celdas ?? []
   // Viene del inicio con un municipio escrito: se busca en cuanto están las zonas
   useEffect(() => {
-    if (!datos) return
+    if (!datos && !esTodos) return
     let m = ''; try { m = sessionStorage.getItem('pp-mapa-municipio') || ''; sessionStorage.removeItem('pp-mapa-municipio') } catch { /* sin almacenamiento */ }
     if (m) buscarMunicipio(m)
-  }, [datos]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [datos, esTodos]) // eslint-disable-line react-hooks/exhaustive-deps
   const elegida = celdas.find(c => c.zona.id === sel) ?? null
   const locales = celdas.filter(c => c.zona.nivel === 'municipio' || c.zona.nivel === 'alrededores')
   const porProv = useMemo(() => {
@@ -89,7 +102,15 @@ export function MapaPrecios({ ruta = 'mapa' }: { ruta?: string }) {
     else if (innerWidth < 1024) setTimeout(() => ficha.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350)
   }
   const buscarMunicipio = async (texto: string) => {
-    if (!trab) return
+    if (esTodos) {
+      const m = municipioDe((await municipios()).ix, texto)
+      if (!m) return setAviso('No encontramos ese municipio. Prueba con el nombre oficial.')
+      const p = resumen.provs.find(x => x.c === m.prov)
+      const dePr = nombreProvincia(m.prov), donde = norm(dePr).includes(norm(m.n)) ? `En la provincia de ${dePr}` : `${m.n} está en la provincia de ${dePr}`
+      setAviso(p ? `${donde}: ${p.n.toLocaleString('es-ES')} precios. Elige un trabajo para ver cuánto se paga.` : `Aún no hay precios en la provincia de ${dePr}. Tu factura puede ser la primera.`)
+      setProvSel(m.prov); vista.centrar(m.x, m.y, 230)
+      return
+    }
     const r = await zonaDeMunicipio(trab.sector, texto, celdas)
     if (!r) return setAviso('No encontramos ese municipio. Prueba con el nombre oficial.')
     if (!r.celda) return setAviso(`Aún no hay precios de ${trab.nombre.toLowerCase()} cerca de ${r.muni.n}.`)
@@ -97,6 +118,10 @@ export function MapaPrecios({ ruta = 'mapa' }: { ruta?: string }) {
     elegir(r.celda)
   }
   const escala = vista.vb[2] / VB[2]
+  const irATrabajo = (sector: string, k: string) => { const o = opciones.find(x => x.sector === sector && x.k === k); if (o) { setTrab(o); scrollTo({ top: 0, behavior: 'smooth' }) } }
+  const cifras: [string, string][] = esTodos
+    ? [[String(resumen.provs.length), 'provincias'], [resumen.total.toLocaleString('es-ES'), 'precios'], [String(new Set(resumen.provs.flatMap(p => p.sectores.map(x => x[0]))).size), 'sectores']]
+    : [[datos ? String(celdas.length) : '—', celdas.length === 1 ? 'zona' : 'zonas'], [datos ? String(datos.total) : '—', 'precios'], [`${MINIMO}+`, 'negocios por zona']]
 
   return (
     <main className="bg-white">
@@ -105,11 +130,11 @@ export function MapaPrecios({ ruta = 'mapa' }: { ruta?: string }) {
         <div className="mx-auto max-w-[1320px] px-4 pb-8 pt-10 sm:px-6 sm:pt-14">
           <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
             <div className="max-w-3xl">
-              <h1 className="titular text-[44px] sm:text-[64px]">Lo que se paga cerca de ti</h1>
-              <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-[#5f594d]">Precios reales agrupados por zonas. Cada zona junta precios de al menos {MINIMO} negocios distintos: ves cuánto se paga en tu zona y nadie queda señalado.</p>
+              <h1 className="titular text-[44px] sm:text-[64px]">{esTodos ? 'Dónde se han subido más precios' : 'Lo que se paga cerca de ti'}</h1>
+              <p key={String(esTodos)} className="mt-4 max-w-2xl animate-[subtitulo_.6s_cubic-bezier(.22,1,.36,1)_both] text-[17px] leading-relaxed text-[#5f594d]">{esTodos ? 'Todos los precios de todos los sectores, contados por provincia. Elige un trabajo para ver cuánto se paga en cada zona.' : <>Precios reales agrupados por zonas. Cada zona junta precios de al menos {MINIMO} negocios distintos: ves cuánto se paga en tu zona y nadie queda señalado.</>}</p>
             </div>
             <dl className="grid grid-cols-3 gap-3 text-center sm:gap-4">
-              {[[datos ? String(celdas.length) : '—', celdas.length === 1 ? 'zona' : 'zonas'], [datos ? String(datos.total) : '—', 'precios'], [`${MINIMO}+`, 'negocios por zona']].map(([v, k]) => (
+              {cifras.map(([v, k]) => (
                 <div key={k} className="rounded-[18px] bg-[#FBF7F0] px-4 py-3 ring-1 ring-[#EFE6D8] sm:px-6"><dd className="text-[26px] font-semibold tabular-nums tracking-tight">{v}</dd><dt className="text-[12.5px] text-[#8a7f6e]">{k}</dt></div>))}
             </dl>
           </div>
@@ -122,6 +147,7 @@ export function MapaPrecios({ ruta = 'mapa' }: { ruta?: string }) {
         </div>
       </section>
 
+      {esTodos ? <MapaTodos vista={vista} provSel={provSel} setProvSel={setProvSel} onTrabajo={irATrabajo} /> : <>
       {/* Mapa + ficha */}
       <section className="bg-[#FCF9F4]">
         <div ref={caja} className="mx-auto grid max-w-[1320px] scroll-mt-20 grid-cols-[minmax(0,1fr)] items-stretch gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
@@ -199,6 +225,7 @@ export function MapaPrecios({ ruta = 'mapa' }: { ruta?: string }) {
           {celdas.some(c => c.n < MINIMO) && <p className="mt-3 text-[13px] text-[#8a7f6e]">Las zonas con menos de {MINIMO} precios de este trabajo salen como orientativas: cada factura nueva las afina.</p>}
         </div>
       </section>}
+      </>}
 
       {/* Cómo hacemos las zonas */}
       <section className="bg-white">
@@ -308,13 +335,12 @@ function Resumen({ celdas, nacional, trabajo, onElegir, cargando }: { celdas: Ce
   )
 }
 
-type Opcion = ReturnType<typeof trabajosConLugar>[number]
 function SelectorTrabajo({ opciones, valor, onCambiar }: { opciones: Opcion[]; valor?: Opcion; onCambiar: (o: Opcion) => void }) {
   const [abierto, setAbierto] = useState(false), [q, setQ] = useState(''), raiz = useRef<HTMLDivElement>(null)
   useEffect(() => { const f = (e: MouseEvent) => { if (!raiz.current?.contains(e.target as Node)) setAbierto(false) }; addEventListener('mousedown', f); return () => removeEventListener('mousedown', f) }, [])
   const filtradas = opciones.filter(o => !q || norm(`${o.nombre} ${o.sectorNombre}`).includes(norm(q)))
   const grupos = SECTORES.map(s => [s, filtradas.filter(o => o.sector === s.k)] as const).filter(([, os]) => os.length)
-  const Icono = valor ? ICONOS_SECTOR[valor.sector] : Search
+  const Icono = valor?.sector === 'todos' ? Layers : valor ? ICONOS_SECTOR[valor.sector] : Search
   return (
     <div ref={raiz} className="relative">
       <button type="button" onClick={() => setAbierto(a => !a)} aria-expanded={abierto} className="flex h-14 w-full items-center gap-3 rounded-[16px] bg-white px-4 text-left ring-1 ring-[#E6DCCB] hover:ring-azul/40">
@@ -325,6 +351,7 @@ function SelectorTrabajo({ opciones, valor, onCambiar }: { opciones: Opcion[]; v
       {abierto && <div className="absolute inset-x-0 top-[calc(100%+8px)] z-30 overflow-hidden rounded-[18px] bg-white shadow-[0_30px_70px_-30px_rgba(31,42,72,.45)] ring-1 ring-[#E6DCCB]">
         <div className="flex items-center gap-2 border-b border-[#F0E8DC] px-4"><Search className="h-4 w-4 text-[#8a7f6e]" /><input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Busca: embrague, empaste, castración…" className="h-12 w-full bg-transparent text-[15px] outline-none" /></div>
         <div className="max-h-[360px] overflow-auto p-2">
+          {!q && <button type="button" onClick={() => { onCambiar(TODOS); setAbierto(false) }} className={cn('mb-1 flex w-full items-center gap-2.5 rounded-[12px] px-3 py-2.5 text-left text-[14.5px] hover:bg-[#FBF7F0]', valor?.sector === 'todos' && 'bg-[#F6F0E6] font-medium')}><Layers className="h-4 w-4 text-[#b4552a]" /><span className="min-w-0 flex-1"><span className="block font-medium">Todos los precios</span><span className="block text-[12px] text-[#8a7f6e]">Cuántos hay en cada provincia, de todos los sectores</span></span></button>}
           {grupos.map(([s, os]) => { const I = ICONOS_SECTOR[s.k]; return (
             <div key={s.k} className="py-1">
               <p className="flex items-center gap-2 px-3 py-1.5 text-[12px] font-medium text-[#8a7f6e]">{I && <I className="h-3.5 w-3.5" />}{s.nombre}</p>

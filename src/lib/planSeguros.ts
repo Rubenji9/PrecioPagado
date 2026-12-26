@@ -321,7 +321,7 @@ export function leerTexto(t: string): { perfil: Partial<Perfil>; contratados: Om
   // Lo que ya paga: «480 € de hogar», «el de vida, 390 € al año», «65 € al mes de seguro médico»
   const CLAVES: [RegExp, Tipo][] = [[/hogar|casa/, 'hogar'], [/coche/, 'coche'], [/\bmoto\b/, 'moto'], [/vida/, 'vida'], [/salud|medico/, 'salud'], [/dental|dentista/, 'dental'], [/decesos/, 'decesos'], [/perro|mascota/, 'perro_rc'], [/viaje/, 'viaje'], [/inquilin/, 'inquilino'], [/accidente/, 'accidentes']]
   const ct: Omit<Contratado, 'id'>[] = []
-  for (const trozo of s.split(/[.;]|,(?=\s*(?:y\s+)?(?:el|la|pago|pagamos|tengo|tenemos))|\sy\s(?=el|la|pago|pagamos)/)) {
+  for (const trozo of s.split(/[.;]|,(?=\s*(?:y\s+)?(?:el|la|pago|pagamos|tengo|tenemos))|\sy\s(?=el|la|pago|pagamos|\d)/)) {
     const m = trozo.match(/(\d{1,3}(?:\.\d{3})*|\d+)(?:,\d+)?\s*(?:€|euros)(\s*(?:al|cada)\s*mes|\s*mensuales)?/)
     if (!m || !/segur|pag|hogar|vida|coche|salud|medico|dental|decesos/.test(trozo)) continue
     const k = CLAVES.find(([re]) => re.test(trozo.replace(/hipoteca/g, '')))?.[1] ?? (/vida/.test(trozo) ? 'vida' : null)

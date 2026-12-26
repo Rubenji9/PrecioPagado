@@ -49,26 +49,45 @@ export function TusSeguros() {
   // Viene del enlace «¿Te han subido el seguro?» o del buscador con una subida
   useEffect(() => { if (pendienteSeguros.renovacion || location.hash === '#renovacion') setTimeout(() => document.getElementById('renovacion')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120) }, [])
   // Viene de la portada o del buscador con un texto ya escrito
-  useEffect(() => { const t = pendienteSeguros.texto; if (t) { pendienteSeguros.texto = ''; setModo('texto'); void entender(t) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // Desde la portada va directo al plan: se ve cómo leemos lo que ha escrito y aparece su plan
+  const [lectura, setLectura] = useState<{ texto: string; piezas: string[] | null } | null>(null)
+  useEffect(() => {
+    const t = pendienteSeguros.texto, directo = pendienteSeguros.directo; if (!t) return
+    pendienteSeguros.texto = ''; pendienteSeguros.directo = false
+    if (!directo) { setModo('texto'); void entender(t); return }
+    setLectura({ texto: t, piezas: null })
+    const t0 = performance.now()
+    void entender(t).then(async r => {
+      const piezas = describir(r.perfil, r.contratados)
+      setLectura({ texto: t, piezas })
+      await new Promise(ok => setTimeout(ok, Math.max(0, 1400 - (performance.now() - t0)) + piezas.length * 170 + 900))
+      setLectura(null); setAviso('Lo hemos rellenado con lo que nos has contado. Si algo no está bien, cámbialo en «Cambiar respuestas».')
+      void verPlan(r.perfil, r.contratados)
+    })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function entender(t: string) {
+  // Devuelve el perfil y lo que paga ya entendidos (primero sin IA, al momento; luego la IA lo afina)
+  async function entender(t: string): Promise<{ perfil: Perfil; contratados: Contratado[] }> {
     const local = leerTexto(t)
-    setPerfil({ ...PERFIL_VACIO, ...local.perfil }); setAviso('Leyendo lo que nos cuentas…'); setModo('pasos'); setPaso(0); setVisto(false)
-    if (local.contratados.length) setContratados(local.contratados.map(c => ({ ...c, id: nuevoId() })))
+    let p: Perfil = { ...PERFIL_VACIO, ...local.perfil }, ct: Contratado[] = local.contratados.map(c => ({ ...c, id: nuevoId() }))
+    setPerfil(p); setAviso('Leyendo lo que nos cuentas…'); setModo('pasos'); setPaso(0); setVisto(false)
+    if (ct.length) setContratados(ct)
     medir('seguros_texto')
     const ia = await entenderPerfil(t)
     if (ia) {
-      setPerfil({ ...PERFIL_VACIO, ...local.perfil, ...Object.fromEntries(Object.entries(ia.perfil).filter(([, v]) => v !== '' && v !== null && v !== undefined)) })
-      if (ia.contratados.length) setContratados(ia.contratados.map(c => ({ id: nuevoId(), k: (c.k in TIPOS ? c.k : 'otro') as Contratado['k'], prima: c.prima, donde: (c.donde in DONDE ? c.donde : 'nose') as Donde })))
+      p = { ...PERFIL_VACIO, ...local.perfil, ...Object.fromEntries(Object.entries(ia.perfil).filter(([, v]) => v !== '' && v !== null && v !== undefined)) }
+      setPerfil(p)
+      if (ia.contratados.length) { ct = ia.contratados.map(c => ({ id: nuevoId(), k: (c.k in TIPOS ? c.k : 'otro') as Contratado['k'], prima: c.prima, donde: (c.donde in DONDE ? c.donde : 'nose') as Donde })); setContratados(ct) }
     }
     setAviso('Lo hemos rellenado con lo que nos has contado. Revisa cada paso y corrige lo que no esté bien.')
+    return { perfil: p, contratados: ct }
   }
-  async function verPlan() {
+  async function verPlan(p: Perfil = perfil, ct: Contratado[] = contratados) {
     setVisto(true); setConsejo(null); medir('seguros_plan')
     setTimeout(() => resultado.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
     if (aportar) void enviarAporte()
     setPensando(true)
-    const c = await consejoSeguros(datosIA(perfil, calcular(perfil, contratados)))
+    const c = await consejoSeguros(datosIA(p, calcular(p, ct)))
     setConsejo(c); setPensando(false)
   }
   const huella = JSON.stringify(contratados.filter(c => c.prima).map(c => [c.k, c.prima, c.compania ?? '', c.modalidad ?? '']))
@@ -101,7 +120,7 @@ export function TusSeguros() {
           <div role="tablist" aria-label="Cómo quieres contarlo" className="inline-flex gap-1 rounded-full bg-[#F6F0E6] p-1">
             {([['pasos', 'Paso a paso'], ['texto', 'Con mis palabras']] as const).map(([k, t]) => <button key={k} role="tab" type="button" aria-selected={modo === k} onClick={() => setModo(k)} className={cn('h-10 rounded-full px-5 text-[14.5px] font-medium transition-colors', modo === k ? 'bg-white text-azul shadow-sm' : 'text-[#6b6455] hover:text-azul')}>{t}</button>)}
           </div>
-          {modo === 'texto' ? <Texto alEntender={entender} /> : <Pasos perfil={perfil} pon={pon} paso={paso} setPaso={setPaso} contratados={contratados} setContratados={setContratados} alTerminar={verPlan} aviso={aviso} aportar={aportar} setAportar={setAportar} />}
+          {lectura ? <Lectura {...lectura} /> : modo === 'texto' ? <Texto alEntender={t => void entender(t)} /> : <Pasos perfil={perfil} pon={pon} paso={paso} setPaso={setPaso} contratados={contratados} setContratados={setContratados} alTerminar={() => void verPlan()} aviso={aviso} aportar={aportar} setAportar={setAportar} />}
         </div>
       </section>
 
@@ -134,6 +153,42 @@ function datosIA(p: Perfil, pl: Plan, pregunta?: string) {
     perfil: p, pagas: pl.pagas, razonable: pl.razonable, ahorro: pl.ahorro, pregunta,
     items: pl.items.map(i => ({ k: i.k, nivel: i.nivel, rango: i.rango ? [i.rango.lo, i.rango.hi] : null, unidad: i.rango?.unidad ?? '', prima: i.tuyo?.prima ?? null, donde: i.tuyo?.donde ?? '', veredicto: i.veredicto ?? '', ahorro: i.ahorro, capital: i.capital ?? null })),
   }
+}
+
+// Lo que hemos entendido, en piezas cortas
+function describir(p: Perfil, ct: Contratado[]) {
+  const x: string[] = []
+  if (p.edad) x.push(`${p.edad} años`)
+  const con: Record<string, string> = { solo: 'Vives solo', pareja: 'En pareja', familia: `En pareja con ${p.hijos === 1 ? 'un hijo' : `${p.hijos} hijos`}`, monoparental: `Con ${p.hijos === 1 ? 'tu hijo' : `tus ${p.hijos} hijos`}`, padres: 'Con tus padres', compartido: 'Piso compartido' }
+  if (p.convive) x.push(con[p.convive])
+  const viv: Record<string, string> = { hipoteca: 'Con hipoteca', propia: 'Casa pagada', alquiler: 'De alquiler', familia: 'En casa de la familia' }
+  if (p.vivienda) x.push(viv[p.vivienda])
+  const tr: Record<string, string> = { autonomo: 'Autónomo', funcionario: 'Funcionario', asalariado: 'Por cuenta ajena', jubilado: 'Jubilado', estudiante: 'Estudiante', paro: 'En paro' }
+  if (p.trabajo) x.push(tr[p.trabajo])
+  const co: Record<string, string> = { nuevo: 'Coche de menos de 5 años', medio: 'Coche de 5 a 10 años', viejo: 'Coche de más de 10 años' }
+  if (p.coche && p.coche !== 'no') x.push(co[p.coche])
+  if (p.moto) x.push('Moto'); if (p.patinete) x.push('Patinete')
+  if (p.perro !== 'no') x.push(p.perro === 'ppp' ? 'Perro potencialmente peligroso' : 'Perro'); if (p.gato) x.push('Gato')
+  if (p.viajes === 'fuera') x.push('Viajes fuera de Europa'); else if (p.viajes === 'europa') x.push('Viajes por Europa')
+  if (p.riesgo) x.push('Deportes de riesgo'); if (p.padresMayores) x.push('Padres mayores'); if (p.casero) x.push('Alquilas un piso')
+  for (const c of ct) if (c.k !== 'otro') x.push(`${TIPOS[c.k].corto}${c.prima ? `: ${eur(c.prima)}` : ''}${c.donde === 'banco' ? ' con el banco' : ''}`)
+  return x.length ? x : ['Lo básico de tu vida']
+}
+function Lectura({ texto, piezas }: { texto: string; piezas: string[] | null }) {
+  return (
+    <div aria-live="polite" className="mt-6 overflow-hidden rounded-[26px] bg-white p-6 ring-1 ring-[#EADFCF] sm:p-8">
+      <p className="flex items-center gap-2 text-[13px] font-medium text-[#8a7f6e]"><Sparkles className="h-4 w-4 text-melocoton" />{piezas ? 'Esto es lo que hemos entendido' : 'Leyendo lo que nos cuentas…'}</p>
+      <blockquote className="relative mt-3 max-w-[70ch] text-[18px] leading-relaxed text-[#4a4538] sm:text-[20px]">
+        «{texto}»
+        {!piezas && <span aria-hidden className="absolute -bottom-2 left-0 h-[3px] w-full origin-left animate-[barrido_1.4s_cubic-bezier(.65,0,.25,1)_infinite] rounded-full bg-gradient-to-r from-melocoton/0 via-melocoton to-melocoton/0" />}
+      </blockquote>
+      <ul className="mt-6 flex min-h-[44px] flex-wrap gap-2">
+        {(piezas ?? []).map((t, i) => <li key={t} className="flex animate-[pieza_.5s_cubic-bezier(.22,1,.36,1)_both] items-center gap-1.5 rounded-full bg-[#F6F0E6] px-3.5 py-2 text-[14.5px] font-medium" style={{ animationDelay: `${i * 170}ms` }}><Check className="h-4 w-4 text-[#2E8B64]" />{t}</li>)}
+      </ul>
+      <div className="mt-6 h-1 overflow-hidden rounded-full bg-[#F3ECE0]"><div className="h-full origin-left animate-[barrido_3.2s_cubic-bezier(.65,0,.25,1)_both] rounded-full bg-azul" /></div>
+      <p className="mt-2 text-[13px] text-[#8a7f6e]">{piezas ? 'Preparando tu plan de seguros…' : 'Un momento'}</p>
+    </div>
+  )
 }
 
 // ---------- Contarlo con sus palabras ----------
@@ -350,7 +405,7 @@ function Resultado({ pl, perfil, consejo, pensando, est, aporte, alEmpezar, alEd
         {grupos.map(([n, l]) => (
           <div key={n} className="mt-10">
             <h3 className="flex items-center gap-2 text-[18px] font-semibold"><span className={cn('rounded-full px-2.5 py-0.5 text-[12px] font-semibold', NIVELES[n].c)}>{NIVELES[n].t}</span>{NIVELES[n].grupo}</h3>
-            <ul className="mt-3 space-y-3">{l.map(i => <Tarjeta key={i.k} it={i} nota={notas[i.k]} abierta={abierto === i.k} alAbrir={() => setAbierto(a => a === i.k ? null : i.k)} perfil={perfil} est={est} />)}</ul>
+            <ul className="mt-3 space-y-3">{l.map(i => <Tarjeta key={i.k} orden={pl.items.indexOf(i)} it={i} nota={notas[i.k]} abierta={abierto === i.k} alAbrir={() => setAbierto(a => a === i.k ? null : i.k)} perfil={perfil} est={est} />)}</ul>
           </div>))}
 
         {aporte.hay && <Aportar aporte={aporte} />}
@@ -382,12 +437,12 @@ function Barra({ pagas, razonable }: { pagas: number; razonable: [number, number
   )
 }
 
-function Tarjeta({ it, nota, abierta, alAbrir, perfil, est }: { it: Item; nota?: string; abierta: boolean; alAbrir: () => void; perfil: Perfil; est: EstadSeguros | null }) {
+function Tarjeta({ it, nota, abierta, alAbrir, perfil, est, orden = 0 }: { it: Item; nota?: string; abierta: boolean; alAbrir: () => void; perfil: Perfil; est: EstadSeguros | null; orden?: number }) {
   const f = TIPOS[it.k], Ic = ICONO[it.k]
   const veredicto = it.veredicto === 'caro' ? { t: 'Caro para tu perfil', c: 'bg-[#F8E1D6] text-[#8a3a1c]' } : it.veredicto === 'barato' ? { t: 'Por debajo de lo normal', c: 'bg-[#E3F0E1] text-[#2f6b3a]' } : it.veredicto === 'normal' ? { t: 'En lo normal', c: 'bg-[#ECE5D8] text-[#5f594d]' } : null
   const id = `seg-${it.k}`
   return (
-    <li className="overflow-hidden rounded-[22px] bg-white ring-1 ring-[#EADFCF] print:break-inside-avoid">
+    <li className="animate-[pieza_.6s_cubic-bezier(.22,1,.36,1)_both] overflow-hidden rounded-[22px] bg-white ring-1 ring-[#EADFCF] print:break-inside-avoid" style={{ animationDelay: `${120 + orden * 70}ms` }}>
       <button type="button" aria-expanded={abierta} aria-controls={id} onClick={alAbrir} className="flex w-full items-center gap-4 p-4 text-left hover:bg-[#FCFAF6] sm:p-5">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#F6F0E6]"><Ic className="h-5 w-5" /></span>
         <span className="min-w-0 flex-1">

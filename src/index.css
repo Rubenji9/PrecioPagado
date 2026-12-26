@@ -158,3 +158,11 @@ html.cargando .pp-entrada .pp-palabra, html.cargando .pp-entrada .pp-e { animati
 .pp-zona { transform-box: fill-box; transform-origin: center; animation: pp-zona-in .7s cubic-bezier(.34,1.56,.64,1) both; animation-delay: calc(var(--i, 0) * 30ms) }
 .pp-pulso { transform-box: fill-box; transform-origin: center; animation: pp-pulso 1.8s cubic-bezier(.16,1,.3,1) infinite }
 @media (prefers-reduced-motion: reduce) { .pp-zona, .pp-pulso { animation: none } }
+
+/* Portada: el subtítulo cambia con la pestaña; el botón de «Ver mis seguros» respira cuando ya se puede pulsar */
+@keyframes subtitulo { from { opacity: 0; transform: translateY(8px); filter: blur(3px) } to { opacity: 1; transform: none; filter: none } }
+@keyframes latido-boton { 0%, 100% { box-shadow: 0 0 0 0 rgba(31,42,72,.0) } 50% { box-shadow: 0 0 0 6px rgba(31,42,72,.10) } }
+/* Tus seguros: lo que la IA va entendiendo aparece pieza a pieza */
+@keyframes pieza { from { opacity: 0; transform: translateY(10px) scale(.92) } to { opacity: 1; transform: none } }
+@keyframes barrido { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+@media (prefers-reduced-motion: reduce) { .animate-\[subtitulo_\.7s_cubic-bezier\(\.22\,1\,\.36\,1\)_both\] { animation: none } }

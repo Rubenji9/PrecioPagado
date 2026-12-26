@@ -1,4 +1,4 @@
-// Portada: el panel de lo que se viene a hacer (subir la factura / buscar un precio).
+// Portada: el panel de lo que se viene a hacer (subir la factura / buscar un precio / tus seguros).
 // Al cambiar de pestaña, la caja de subir se transforma en la caja del buscador (y al revés):
 //   1. el contenido que sobra se desvanece,
 //   2. una «forma» con el aspecto de la caja de origen viaja y cambia de tamaño hasta la caja de destino
@@ -6,20 +6,24 @@
 //   3. el panel cambia de alto a la vez y, al llegar, aparece el contenido nuevo.
 // Las dos vistas siguen montadas para que el buscador reciba los avisos de «abrir este resultado».
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { FileUp, Search } from 'lucide-react'
+import { FileUp, Search, ShieldCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-export type Vista = 'subir' | 'comprobar'
-const PESTANAS: [Vista, typeof FileUp, string, string][] = [
-  ['subir', FileUp, 'Subir factura', 'Subir mi factura o presupuesto'],
-  ['comprobar', Search, 'Buscar precio', 'Buscar un precio'],
+export type Vista = 'subir' | 'comprobar' | 'seguros'
+// [vista, icono, en el móvil, en tableta, en ordenador]
+const PESTANAS: [Vista, typeof FileUp, string, string, string][] = [
+  ['subir', FileUp, 'Subir', 'Subir factura', 'Subir factura o presupuesto'],
+  ['comprobar', Search, 'Buscar', 'Buscar precio', 'Buscar un precio'],
+  ['seguros', ShieldCheck, 'Seguros', 'Mis seguros', 'Mis seguros'],
 ]
+const ORDEN: Vista[] = PESTANAS.map(p => p[0])
 const VIAJE = 1000 // lo que tarda la forma en viajar (ms)
 const SALIDA = 140 // lo que espera la forma a que se vaya el contenido de antes
 const CURVA = 'cubic-bezier(.65,0,.25,1)'
 const ESTILO = {
   subir: { fondo: '#FBF7F0', discontinuo: 1 },
   comprobar: { fondo: '#FFFFFF', discontinuo: 0 },
+  seguros: { fondo: '#FFFFFF', discontinuo: 0 },
 }
 
 type Caja = { x: number; y: number; w: number; h: number }
@@ -29,9 +33,9 @@ const caja = (el: Element | null, base: DOMRect): Caja | null => {
   return r.width ? { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height } : null
 }
 
-export function PanelAcciones({ vista, cambiar, subir, buscar }: { vista: Vista; cambiar: (v: Vista) => void; subir: ReactNode; buscar: ReactNode }) {
+export function PanelAcciones({ vista, cambiar, subir, buscar, seguros }: { vista: Vista; cambiar: (v: Vista) => void; subir: ReactNode; buscar: ReactNode; seguros: ReactNode }) {
   const cont = useRef<HTMLDivElement>(null), forma = useRef<HTMLDivElement>(null), icono = useRef<HTMLDivElement>(null)
-  const panes = useRef<Record<Vista, HTMLDivElement | null>>({ subir: null, comprobar: null })
+  const panes = useRef<Record<Vista, HTMLDivElement | null>>({ subir: null, comprobar: null, seguros: null })
   const [saliendo, setSaliendo] = useState<Vista | null>(null)
   const anterior = useRef(vista), alto = useRef(0), anims = useRef<Animation[]>([])
 
@@ -92,7 +96,7 @@ export function PanelAcciones({ vista, cambiar, subir, buscar }: { vista: Vista;
       op(ic.querySelector('.chip')!, [{ opacity: saliendo === 'subir' ? 1 : 0 }, { opacity: vista === 'subir' ? 1 : 0 }], { duration: VIAJE * .6, delay: SALIDA + VIAJE * .2 })
       const gira = (es: boolean, sale: boolean) => ({ opacity: es ? 1 : 0, transform: `rotate(${es ? 0 : sale ? 90 : -90}deg) scale(${es ? 1 : .4})` })
       ic.querySelectorAll('.ico').forEach((el, k) => {
-        const v: Vista = k === 0 ? 'subir' : 'comprobar'
+        const v: Vista = ORDEN[k]
         op(el, [gira(saliendo === v, false), gira(vista === v, true)], { duration: VIAJE * .55, delay: SALIDA + VIAJE * .25, easing: CURVA })
       })
     }
@@ -110,20 +114,20 @@ export function PanelAcciones({ vista, cambiar, subir, buscar }: { vista: Vista;
       if (!vivo) return
       anims.current.forEach(x => x.cancel()); anims.current = []
       setSaliendo(null)
-      if (vista === 'comprobar' && matchMedia('(hover: hover)').matches) nuevo.querySelector('input')?.focus({ preventScroll: true })
+      if (vista !== 'subir' && matchMedia('(hover: hover)').matches) (nuevo.querySelector('input, textarea') as HTMLElement | null)?.focus({ preventScroll: true })
     }, 900)).catch(() => { /* se canceló por otro cambio */ })
     return () => { vivo = false }
   }, [saliendo]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const i = vista === 'subir' ? 0 : 1
+  const i = ORDEN.indexOf(vista)
   return (
     <div className="pp-panel">
-      <div role="tablist" aria-label="Qué quieres hacer" className="relative mx-auto mb-3 grid max-w-[580px] grid-cols-2 overflow-hidden rounded-[18px] bg-white p-1 ring-1 ring-[#E8E2D8]">
-        <span aria-hidden className="pointer-events-none absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-[14px] bg-azul shadow-[0_8px_18px_-8px_rgba(31,42,72,.7)] transition-transform duration-[1000ms] [transition-timing-function:cubic-bezier(.65,0,.25,1)] motion-reduce:transition-none" style={{ transform: `translateX(${i * 100}%)` }} />
-        {PESTANAS.map(([v, I, corto, largo]) => (
+      <div role="tablist" aria-label="Qué quieres hacer" className="relative mx-auto mb-3 grid max-w-[720px] grid-cols-3 overflow-hidden rounded-[18px] bg-white p-1 ring-1 ring-[#E8E2D8]">
+        <span aria-hidden className="pointer-events-none absolute bottom-1 left-1 top-1 w-[calc((100%-8px)/3)] rounded-[14px] bg-azul shadow-[0_8px_18px_-8px_rgba(31,42,72,.7)] transition-transform duration-[1000ms] [transition-timing-function:cubic-bezier(.65,0,.25,1)] motion-reduce:transition-none" style={{ transform: `translateX(${i * 100}%)` }} />
+        {PESTANAS.map(([v, I, corto, medio, largo]) => (
           <button key={v} role="tab" type="button" id={`tab-${v}`} aria-controls={`pane-${v}`} aria-selected={vista === v} onClick={() => vista !== v && cambiar(v)}
             className={cn('relative z-10 flex h-12 items-center justify-center gap-2 rounded-[14px] text-[15px] font-medium transition-colors duration-700', vista === v ? 'text-white' : 'text-[#6b6455] hover:text-azul')}>
-            <I className="h-[18px] w-[18px]" /><span className="sm:hidden">{corto}</span><span className="hidden sm:inline">{largo}</span>
+            <I className="h-[18px] w-[18px] shrink-0" /><span className="sm:hidden">{corto}</span><span className="hidden sm:inline lg:hidden">{medio}</span><span className="hidden lg:inline">{largo}</span>
           </button>))}
       </div>
 
@@ -135,7 +139,7 @@ export function PanelAcciones({ vista, cambiar, subir, buscar }: { vista: Vista;
               <div key={v} ref={el => { panes.current[v] = el }} id={`pane-${v}`} role="tabpanel" aria-labelledby={`tab-${v}`} aria-hidden={!on}
                 {...(on ? {} : { inert: '' } as Record<string, string>)}
                 className={cn('pp-pane w-full', on ? 'relative' : 'absolute inset-x-0 top-0', !visible && 'invisible opacity-0', saliendo === v && 'pointer-events-none')}>
-                {v === 'subir' ? subir : buscar}
+                {v === 'subir' ? subir : v === 'comprobar' ? buscar : seguros}
               </div>)
           })}
           {/* La forma que viaja y su icono: solo se ven durante el cambio */}
@@ -147,6 +151,7 @@ export function PanelAcciones({ vista, cambiar, subir, buscar }: { vista: Vista;
             <span className="chip absolute inset-0 rounded-[inherit] bg-white shadow-[0_10px_24px_-12px_rgba(70,50,20,.45)] ring-1 ring-[#EADBC5]" />
             <FileUp className="ico absolute h-7 w-7 text-azul" />
             <Search className="ico absolute h-5 w-5 text-[#8a7f6e]" />
+            <ShieldCheck className="ico absolute h-5 w-5 text-[#8a7f6e]" />
           </div>
         </div>
       </div>

@@ -1,7 +1,8 @@
 // Portada: lo primero es subir la factura o el presupuesto. Lo leemos, comparamos cada línea con lo que
 // paga la gente y, si quiere, sus precios alimentan la base. Buscar un precio sin papel queda en segundo plano.
-import { Fragment, useEffect, useMemo, useState } from 'react'
-import { ArrowRight, FileUp, ShieldCheck, Mail, Camera, EyeOff, Sparkles } from 'lucide-react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { medir } from '@/lib/medir'
+import { ArrowRight, FileUp, ShieldCheck, Mail, Camera, EyeOff, Sparkles, Check } from 'lucide-react'
 import { AvanceIndice } from './Indice'
 import { DemoFactura } from './DemoFactura'
 import { PanelAcciones } from './PanelAcciones'
@@ -29,6 +30,11 @@ import { MINIMO } from '@/lib/zonasPrecios'
 import { trabajosConLugar } from '@/lib/zonas'
 
 type Modo = 'comprobar' | 'subir' | 'seguros'
+const SUBTITULO: Record<Modo, string> = {
+  subir: 'Sube tu factura o tu presupuesto y lo comparamos, línea a línea, con lo que ha pagado la gente de verdad.',
+  comprobar: 'Busca un trabajo y mira lo que paga la gente de verdad por él, cada precio con su fuente.',
+  seguros: 'Cuéntanos cómo vives y te decimos qué seguros necesitas, cuáles te sobran y si estás pagando de más.',
+}
 
 // Trabajos con suficientes precios para enseñar "lo habitual": los más consultados de cada sector
 function populares(): { op: Opcion; med: number; p25: number; p75: number; n: number; valores: { v: number; fuerte: boolean }[] }[] {
@@ -82,7 +88,52 @@ function SubirAqui() {
   )
 }
 
-// Pestaña de seguros: las dos preguntas que trae la gente. Lleva a /seguros con todo ya respondido.
+// Pestaña de seguros: se cuenta con sus palabras cómo vive y lo que paga, y le lleva a /seguros con el plan ya hecho.
+// Los ejemplos se escriben solos, letra a letra, para que se vea qué tipo de cosas contar.
+const EJEMPLOS_SEG: [string, string][] = [
+  ['Hipoteca y un hijo', 'Tengo 38 años, vivo con mi pareja y un hijo en un piso con hipoteca. Tenemos un coche de 2017 y un perro. Pago 480 € de hogar con el banco y 390 € de vida.'],
+  ['De alquiler', 'Tengo 29 años, vivo de alquiler con mi pareja, sin coche. Viajamos fuera de Europa una vez al año y hacemos montaña.'],
+  ['Autónomo', 'Soy autónomo, tengo 45 años, vivo solo en un piso pagado y tengo una moto. Pago 65 € al mes de seguro médico.'],
+]
+function SegurosAqui() {
+  const [t, setT] = useState(''), [foco, setFoco] = useState(false), [escribiendo, setEscribiendo] = useState(false)
+  const caja = useRef<HTMLTextAreaElement>(null), tic = useRef(0)
+  useEffect(() => () => clearInterval(tic.current), [])
+  const enviar = (x = t) => {
+    if (x.trim().length < 8) { caja.current?.focus(); return }
+    pendienteSeguros.texto = x.trim(); pendienteSeguros.directo = true; medir('seguros_texto'); ir('seguros')
+  }
+  // Escribe el ejemplo solo; si la persona toca la caja, para y le deja seguir
+  const escribir = (x: string) => {
+    clearInterval(tic.current)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setT(x); return }
+    let n = 0; setEscribiendo(true); setT('')
+    tic.current = window.setInterval(() => { n += 2; setT(x.slice(0, n)); if (n >= x.length) { clearInterval(tic.current); setEscribiendo(false) } }, 22)
+  }
+  return (
+    <div className="esc p-1 sm:p-2">
+      <form data-forma="" onSubmit={e => { e.preventDefault(); enviar() }} className={cn('relative rounded-[22px] bg-white ring-1 transition-shadow', foco ? 'ring-2 ring-azul shadow-[0_20px_50px_-28px_rgba(31,42,72,.55)]' : 'ring-[#e4d9c7]')}>
+        <label className="flex items-start gap-3 rounded-[16px] px-3 pb-1 pt-3 sm:px-4">
+          <ShieldCheck data-forma-icono="" className="mt-[22px] h-5 w-5 shrink-0 text-[#8a7f6e]" />
+          <span className="min-w-0 flex-1 text-left">
+            <span className="block text-[12px] font-semibold text-[#8a7f6e]">Cuéntanos cómo vives y lo que pagas</span>
+            <textarea ref={caja} rows={3} value={t} onChange={e => { clearInterval(tic.current); setEscribiendo(false); setT(e.target.value.slice(0, 700)) }}
+              onFocus={() => setFoco(true)} onBlur={() => setFoco(false)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviar() } }}
+              placeholder="Edad, casa, hijos, coche, trabajo… y lo que pagas de cada seguro" className="mt-1 w-full resize-none bg-transparent text-[17px] leading-relaxed outline-none placeholder:text-[#b3a893] sm:text-[18px]" />
+          </span>
+        </label>
+        <div className="flex flex-col gap-2 border-t border-[#f0e8dc] p-1.5 sm:flex-row sm:items-center sm:justify-between">
+          <span className="flex items-center gap-2 px-3 text-[13px] text-[#8a7f6e]"><Check className="h-4 w-4 text-[#2E8B64]" />Sin nombre ni DNI. No vendemos seguros.</span>
+          <button type="submit" className={cn('pildora h-[52px] gap-2 rounded-[16px] bg-azul px-6 text-[16px] text-white transition-transform hover:bg-noche', t.trim().length >= 8 && !escribiendo && 'animate-[latido-boton_2.4s_ease-in-out_infinite]')}>Ver mis seguros<ArrowRight className="h-4 w-4" /></button>
+        </div>
+      </form>
+      <div className="mt-3 flex flex-wrap items-center gap-2 px-1 text-left">
+        <span className="text-[13px] text-[#8a7f6e]">Prueba:</span>
+        {EJEMPLOS_SEG.map(([k, x]) => <button key={k} type="button" onClick={() => escribir(x)} className="h-9 rounded-full bg-white px-3.5 text-[13.5px] font-medium ring-1 ring-[#E6DCCB] transition-colors hover:ring-azul/40">{k}</button>)}
+      </div>
+    </div>
+  )
+}
 
 export function Inicio() {
   const [modo, setModo] = useState<Modo>('subir')
@@ -98,13 +149,14 @@ export function Inicio() {
           <h1 className="titular mx-auto max-w-[13ch] text-[48px] text-azul sm:text-[88px]">
             ¿Te han cobrado de más?
           </h1>
-          <p className="mx-auto mt-6 max-w-[36rem] text-[17.5px] leading-relaxed text-[#5B6172] sm:text-[20px]">Sube tu factura o tu presupuesto y lo comparamos, línea a línea, con lo que ha pagado la gente de verdad.</p>
+          <p key={modo} className="mx-auto mt-6 min-h-[3.3em] max-w-[36rem] animate-[subtitulo_.7s_cubic-bezier(.22,1,.36,1)_both] text-[17.5px] leading-relaxed text-[#5B6172] sm:text-[20px]">{SUBTITULO[modo]}</p>
         </div>
 
         <div className="relative mx-auto mt-10 max-w-[880px] sm:mt-12">
-          <PanelAcciones vista={modo === 'comprobar' ? 'comprobar' : 'subir'} cambiar={setModo}
+          <PanelAcciones vista={modo} cambiar={setModo}
             subir={<SubirAqui />}
-            buscar={<div className="esc p-1 sm:p-2"><Comprobador grande /></div>} />
+            buscar={<div className="esc p-1 sm:p-2"><Comprobador grande /></div>}
+            seguros={<SegurosAqui />} />
         </div>
 
         {/* Con qué contrastamos: cinta lenta de fuentes, como los logos de clientes en las webs de producto */}

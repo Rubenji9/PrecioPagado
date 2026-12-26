@@ -38,17 +38,22 @@ function Contador({ v, className, style }: { v: number; className?: string; styl
   return <span ref={ref} className={className} style={style}>{n.toLocaleString('es-ES')}</span>
 }
 
+// Barra: lo principal a la vista y el resto en «Más», para que quepa sin apretarse en cualquier pantalla
 const enlaces = [
-  { k: 'comprobar', t: 'Comprobar presupuesto' },
-  { k: 'mapa', t: 'Mapa de precios' },
-  { k: 'seguros', t: 'Tus seguros' },
-  { k: 'como-funciona', t: 'Cómo funciona', xl: true },
-  { k: 'indice', t: 'Índice mensual', ancho: true },
+  { k: 'comprobar', t: 'Comprobar', largo: 'Comprobar presupuesto' },
+  { k: 'mapa', t: 'Mapa', largo: 'Mapa de precios' },
+  { k: 'seguros', t: 'Seguros', largo: 'Tus seguros' },
+]
+const MAS = [
+  { k: 'como-funciona', t: 'Cómo funciona', d: 'De dónde sale cada precio y cómo lo comprobamos' },
+  { k: 'indice', t: 'Índice mensual', d: 'Lo que sube y baja cada mes' },
+  { k: 'preguntas', t: 'Preguntas', d: 'Privacidad, fuentes y quién está detrás' },
+  { k: 'lo-que-viene', t: 'Lo que viene', d: 'Vota lo próximo que construimos' },
 ]
 
 export function Nav({ ruta = '' }: { ruta?: string }) {
-  const [movil, setMovil] = useState(false), [menu, setMenu] = useState(false)
-  const caja = useRef<HTMLDivElement>(null), cierre = useRef<number | undefined>(undefined)
+  const [movil, setMovil] = useState(false), [menu, setMenu] = useState<'' | 'precios' | 'mas'>('')
+  const caja = useRef<HTMLDivElement>(null), cajaMas = useRef<HTMLDivElement>(null), cierre = useRef<number | undefined>(undefined)
   const yaApp = typeof window !== 'undefined' && esApp()
   const [pastilla, setPastilla] = useState<{ x: number; w: number } | null>(null)
   const nav = useRef<HTMLElement>(null)
@@ -57,19 +62,19 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
   // Cuántas facturas ha subido desde este navegador (se recalcula al cambiar de página)
   const nMias = useMemo(() => (typeof window === 'undefined' ? 0 : misEnvios().length), [ruta])
 
-  useEffect(() => { setMovil(false); setMenu(false) }, [h])
+  useEffect(() => { setMovil(false); setMenu('') }, [h])
   // La barra está siempre visible: las barras pegajosas de cada página se colocan justo debajo
   useEffect(() => { document.documentElement.style.setProperty('--nav-alto', '64px') }, [])
   // El desplegable se cierra al pulsar fuera
   useEffect(() => {
     if (!menu) return
-    const f = (e: MouseEvent) => { if (!caja.current?.contains(e.target as Node)) setMenu(false) }
+    const f = (e: MouseEvent) => { if (!caja.current?.contains(e.target as Node) && !cajaMas.current?.contains(e.target as Node)) setMenu('') }
     document.addEventListener('mousedown', f); return () => document.removeEventListener('mousedown', f)
   }, [menu])
-  const abrir = () => { clearTimeout(cierre.current); setMenu(true) }
-  const cerrarLuego = () => { cierre.current = window.setTimeout(() => setMenu(false), 180) }
+  const abrir = (m: 'precios' | 'mas') => () => { clearTimeout(cierre.current); setMenu(m) }
+  const cerrarLuego = () => { cierre.current = window.setTimeout(() => setMenu(''), 180) }
   useEffect(() => { document.documentElement.style.overflow = movil ? 'hidden' : ''; return () => { document.documentElement.style.overflow = '' } }, [movil])
-  useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMovil(false); setMenu(false) } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
+  useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMovil(false); setMenu('') } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
 
   // Pastilla que sigue al ratón entre los enlaces
   const sobre = (e: React.PointerEvent | React.FocusEvent) => {
@@ -86,25 +91,37 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
 
           <nav ref={nav} aria-label="Principal" className="relative hidden items-center lg:flex" onPointerLeave={() => setPastilla(null)}>
             <span aria-hidden className="absolute top-1/2 h-9 -translate-y-1/2 rounded-full bg-azul/[.07] transition-all duration-300 ease-[cubic-bezier(.2,.8,.2,1)]" style={{ left: pastilla?.x ?? 0, width: pastilla?.w ?? 0, opacity: pastilla ? 1 : 0 }} />
-            <div ref={caja} className="relative" onPointerEnter={abrir} onPointerLeave={cerrarLuego}>
-              <button type="button" aria-expanded={menu} aria-controls="menu-precios" onPointerEnter={sobre} onFocus={sobre} onClick={() => setMenu(m => !m)}
+            <div ref={caja} className="relative" onPointerEnter={abrir('precios')} onPointerLeave={cerrarLuego}>
+              <button type="button" aria-expanded={menu === 'precios'} aria-controls="menu-precios" onPointerEnter={sobre} onFocus={sobre} onClick={() => setMenu(m => m === 'precios' ? '' : 'precios')}
                 className={cn('relative inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[14.5px] font-medium xl:px-4', h === 'precios' && 'after:absolute after:inset-x-4 after:-bottom-0.5 after:h-[2px] after:rounded-full after:bg-melocoton')}>
-                Precios<ChevronDown className={cn('h-4 w-4 transition-transform duration-200', menu && 'rotate-180')} />
+                Precios<ChevronDown className={cn('h-4 w-4 transition-transform duration-200', menu === 'precios' && 'rotate-180')} />
               </button>
-              {menu && <MenuPrecios />}
+              {menu === 'precios' && <MenuPrecios />}
             </div>
             {enlaces.map(x => (
-              <a key={x.k} href={url(x.k)} onPointerEnter={sobre} onFocus={sobre} className={cn('relative inline-flex h-9 items-center whitespace-nowrap rounded-full px-3 text-[14.5px] xl:px-4 font-medium', 'xl' in x && x.xl && 'hidden xl:inline-flex', 'ancho' in x && x.ancho && 'hidden min-[1400px]:inline-flex', h === x.k && 'text-azul after:absolute after:inset-x-4 after:-bottom-0.5 after:h-[2px] after:rounded-full after:bg-melocoton')}>{x.k === 'comprobar' ? <><span className="xl:hidden">Comprobar</span><span className="hidden xl:inline">{x.t}</span></> : x.t}</a>
+              <a key={x.k} href={url(x.k)} onPointerEnter={sobre} onFocus={sobre} className={cn('relative inline-flex h-9 items-center whitespace-nowrap rounded-full px-3 text-[14.5px] font-medium xl:px-3.5', h === x.k && 'text-azul after:absolute after:inset-x-3.5 after:-bottom-0.5 after:h-[2px] after:rounded-full after:bg-melocoton')}>
+                <span className="min-[1360px]:hidden">{x.t}</span><span className="hidden min-[1360px]:inline">{x.largo}</span>
+              </a>
             ))}
+            <div ref={cajaMas} className="relative" onPointerEnter={abrir('mas')} onPointerLeave={cerrarLuego}>
+              <button type="button" aria-expanded={menu === 'mas'} aria-controls="menu-mas" onPointerEnter={sobre} onFocus={sobre} onClick={() => setMenu(m => m === 'mas' ? '' : 'mas')}
+                className={cn('relative inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[14.5px] font-medium xl:px-3.5', MAS.some(x => x.k === h) && 'after:absolute after:inset-x-3.5 after:-bottom-0.5 after:h-[2px] after:rounded-full after:bg-melocoton')}>
+                Más<ChevronDown className={cn('h-4 w-4 transition-transform duration-200', menu === 'mas' && 'rotate-180')} />
+              </button>
+              {menu === 'mas' && <div id="menu-mas" className="absolute right-0 top-full z-50 pt-2">
+                <div className="w-[340px] animate-[entra_.25s_cubic-bezier(.16,1,.3,1)_both] rounded-[20px] bg-white p-2 shadow-[0_24px_50px_-20px_rgba(31,42,72,.35)] ring-1 ring-[#e8dcc8]">
+                  {MAS.map(x => <a key={x.k} href={url(x.k)} className={cn('block rounded-[14px] px-3.5 py-2.5 hover:bg-[#FBF7F0]', h === x.k && 'bg-[#FBF7F0]')}><span className="block text-[14.5px] font-semibold">{x.t}</span><span className="block text-[13px] text-[#8a7f6e]">{x.d}</span></a>)}
+                  <a href={url('precios')} className="mt-1 flex items-center gap-2 rounded-[14px] border-t border-[#efe6d8] px-3.5 py-3 text-[13.5px] font-medium hover:bg-[#FBF7F0]">
+                    <span className="h-2 w-2 animate-[latido_2.2s_ease-out_infinite] rounded-full bg-[#7FB596]" /><b className="tabular-nums">{t.precios.toLocaleString('es-ES')}</b> precios con su fuente<ArrowRight className="ml-auto h-4 w-4 opacity-50" />
+                  </a>
+                </div>
+              </div>}
+            </div>
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
-            <button type="button" onClick={() => ir('precios')} className="hidden h-9 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium ring-1 ring-azul/15 hover:ring-azul/35 2xl:inline-flex" title="Ver todos los precios">
-              <span className="h-2 w-2 animate-[latido_2.2s_ease-out_infinite] rounded-full bg-[#7FB596]" />
-              <Contador v={t.precios} className="tabular-nums" /> precios con su fuente
-            </button>
-            <a href={url('mis-facturas')} onClick={e => { e.preventDefault(); ir('mis-facturas') }} title="Tus aportaciones" className={cn('relative hidden h-10 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[14px] font-medium ring-1 ring-azul/15 hover:ring-azul/35 sm:inline-flex sm:px-4', h === 'mis-facturas' && 'bg-white ring-azul/30')}>
-              <Receipt className="h-4 w-4" /><span className="hidden md:inline">Mis facturas</span>
+            <a href={url('mis-facturas')} onClick={e => { e.preventDefault(); ir('mis-facturas') }} title="Tus aportaciones" className={cn('relative hidden h-10 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[14px] font-medium ring-1 ring-azul/15 hover:ring-azul/35 sm:inline-flex min-[1280px]:px-4', h === 'mis-facturas' && 'bg-white ring-azul/30')}>
+              <Receipt className="h-4 w-4" /><span className="hidden min-[1280px]:inline">Mis facturas</span>
               {nMias > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-melocoton px-1 text-[11.5px] font-semibold text-azul">{nMias}</span>}
             </a>
             <button onClick={() => ir('subir')} className="pildora h-10 gap-2 whitespace-nowrap bg-azul px-4 text-[14px] text-white hover:bg-noche sm:px-5"><FileUp className="h-4 w-4" /><span className="hidden sm:inline">Subir factura</span><span className="sm:hidden">Subir</span></button>
@@ -125,7 +142,7 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
         className={cn('fixed inset-x-0 bottom-0 top-16 z-30 overflow-y-auto bg-[#F6F0E6] px-5 pb-10 pt-4 text-azul transition-[opacity,transform,visibility] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:hidden', movil ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-3 opacity-0')}>
         {movil && <>
           <ul className="divide-y divide-azul/10 border-b border-azul/10">
-            {[{ k: 'comprobar', t: 'Comprobar presupuesto' }, { k: 'subir', t: 'Subir factura' }, { k: 'mis-facturas', t: 'Mis facturas' }, ...enlaces.slice(1), { k: 'preguntas', t: 'Preguntas' }, { k: 'precios', t: 'Todos los precios' }, { k: 'lo-que-viene', t: 'Lo que viene: vota' }].map((x, i) => (
+            {[{ k: 'comprobar', t: 'Comprobar presupuesto' }, { k: 'subir', t: 'Subir factura' }, { k: 'mapa', t: 'Mapa de precios' }, { k: 'seguros', t: 'Tus seguros' }, { k: 'mis-facturas', t: 'Mis facturas' }, ...MAS.slice(0, 3), { k: 'precios', t: 'Todos los precios' }, { k: 'lo-que-viene', t: 'Lo que viene: vota' }].map((x, i) => (
               <li key={x.k} className="animate-[entra_.45s_cubic-bezier(.16,1,.3,1)_both]" style={{ animationDelay: `${40 + i * 40}ms` }}>
                 <a href={url(x.k)} className="flex items-center justify-between py-4 font-ancha text-[24px] font-semibold" style={{ fontStretch: '112%', letterSpacing: '-0.02em' }}>{x.t}<ArrowRight className="h-5 w-5 opacity-40" /></a>
               </li>))}
