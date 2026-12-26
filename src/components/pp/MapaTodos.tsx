@@ -9,6 +9,7 @@ import { ir } from '@/lib/ruta'
 import { ICONOS_SECTOR } from './comun'
 import { cn } from '@/lib/utils'
 import { Cuenta } from './Animados'
+import { rutaProvincia } from '@/lib/provincias'
 
 type Forma = { c: string; n: string; d: string; x: number; y: number }
 const M = MAPA as unknown as { vb: string; prov: Forma[]; limites: string; canarias: string; ceutaMelilla: Forma[] }
@@ -188,7 +189,8 @@ function FichaProvincia({ p, max, onCerrar, onTrabajo }: { p: Prov; max: number;
       </ul>
       <p className="mt-2 text-[12.5px] text-[#a79c89]">Toca un trabajo para ver sus precios por zonas.</p>
       <div className="mt-auto flex flex-wrap items-center gap-3 pt-6">
-        <button type="button" onClick={() => ir('subir')} className="inline-flex h-11 items-center gap-2 rounded-full bg-azul px-5 text-[14.5px] font-medium text-white hover:bg-noche"><FileUp className="h-4 w-4" />Suma tu factura</button>
+        <button type="button" onClick={() => ir(rutaProvincia(p.c))} className="inline-flex h-11 items-center gap-2 rounded-full bg-azul px-5 text-[14.5px] font-medium text-white hover:bg-noche">Ver {p.nombre} a fondo<ArrowRight className="h-4 w-4" /></button>
+        <button type="button" onClick={() => ir('subir')} className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-[14.5px] font-medium ring-1 ring-[#E6DCCB] hover:ring-azul/40"><FileUp className="h-4 w-4" />Suma tu factura</button>
         <span className="text-[12.5px] text-[#8a7f6e]">{Math.round((p.n / max) * 100) >= 100 ? 'La provincia con más precios' : `${Math.round((p.n / max) * 100)} % de la que más tiene`}</span>
       </div>
     </div>

@@ -10,11 +10,13 @@ import { CurvaLed } from './Curva'
 import { ir } from './comun'
 import { cn } from '@/lib/utils'
 import { ZonasTrabajo } from './ZonasTrabajo'
+import { DetalleFactura } from './Desbloquear'
+import { DE_COMUNIDAD } from '@/lib/todo'
 
 const fmt = (n: number) => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions)
 
 function Caso({ r, hora }: { r: Registro; hora?: boolean }) {
-  const v = valor(r), pag = PAGADO.includes(r.tr)
+  const v = valor(r), pag = PAGADO.includes(r.tr), com = DE_COMUNIDAD.test(r.fu ?? '')
   const det = [r.mo != null && ['Mano de obra', eur(r.mo)], r.h != null && ['Horas', String(r.h).replace('.', ',')], r.ph != null && !hora && ['Precio hora', eur(r.ph)], r.pz != null && ['Piezas', eur(r.pz)]].filter(Boolean) as string[][]
   return (
     <article className="rounded-[20px] bg-white p-6">
@@ -26,11 +28,11 @@ function Caso({ r, hora }: { r: Registro; hora?: boolean }) {
         <p className="shrink-0 text-right text-[28px] font-medium leading-none tracking-tight">{v != null ? eur(v) : r.mn != null ? `${fmt(r.mn)}–${eur(r.mx ?? r.mn)}` : ''}{hora && <span className="mt-1 block text-[13px] font-normal text-[#8d969e]">por hora</span>}</p>
       </div>
       {det.length > 0 && <dl className="mt-5 grid grid-cols-2 gap-4 rounded-[14px] bg-suave p-4 text-[14px] sm:grid-cols-4">{det.map(([k, x]) => <div key={k}><dt className="text-[#505a63]">{k}</dt><dd className="mt-0.5 text-[17px] font-medium">{x}</dd></div>)}</dl>}
-      {r.n && <p className="mt-4 text-[15px] text-[#505a63]">{r.n}</p>}
+      {com ? <div className="mt-3 text-[14px]"><DetalleFactura x={{ sector: 'talleres', k: r.g, p: v ?? r.p ?? 0, fe: r.fe, l: r.l, n: r.n }} extra={r.c} /></div> : r.n && <p className="mt-4 text-[15px] text-[#505a63]">{r.n}</p>}
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] text-[#505a63]">
-        {r.c && <span className="inline-flex items-center gap-1.5"><Car className="h-4 w-4" />{r.c}</span>}
-        {r.l && <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" />{r.l}</span>}
-        {r.fe && <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-4 w-4" />{r.fe}{aprox(r) ? ' (aprox.)' : ''}</span>}
+        {!com && r.c && <span className="inline-flex items-center gap-1.5"><Car className="h-4 w-4" />{r.c}</span>}
+        {!com && r.l && <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" />{r.l}</span>}
+        {!com && r.fe && <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-4 w-4" />{r.fe}{aprox(r) ? ' (aprox.)' : ''}</span>}
         {r.u ? <a href={r.u} target="_blank" rel="noopener" className="ml-auto inline-flex items-center gap-1 font-medium text-tinta underline decoration-[#c9c9cd] underline-offset-4 hover:decoration-tinta">{r.fu || 'Fuente'}<ArrowUpRight className="h-4 w-4" /></a> : r.fu && <span className="ml-auto">{r.fu}</span>}
       </div>
     </article>

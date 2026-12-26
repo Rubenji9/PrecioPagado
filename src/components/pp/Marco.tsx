@@ -45,6 +45,7 @@ const enlaces = [
   { k: 'seguros', t: 'Seguros', largo: 'Tus seguros' },
 ]
 const MAS = [
+  { k: 'precios-en', t: 'Precios por provincia', d: 'Lo que se paga en tu provincia frente a España' },
   { k: 'como-funciona', t: 'Cómo funciona', d: 'De dónde sale cada precio y cómo lo comprobamos' },
   { k: 'indice', t: 'Índice mensual', d: 'Lo que sube y baja cada mes' },
   { k: 'preguntas', t: 'Preguntas', d: 'Privacidad, fuentes y quién está detrás' },
@@ -105,7 +106,7 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
             ))}
             <div ref={cajaMas} className="relative" onPointerEnter={abrir('mas')} onPointerLeave={cerrarLuego}>
               <button type="button" aria-expanded={menu === 'mas'} aria-controls="menu-mas" onPointerEnter={sobre} onFocus={sobre} onClick={() => setMenu(m => m === 'mas' ? '' : 'mas')}
-                className={cn('relative inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[14.5px] font-medium xl:px-3.5', MAS.some(x => x.k === h) && 'after:absolute after:inset-x-3.5 after:-bottom-0.5 after:h-[2px] after:rounded-full after:bg-melocoton')}>
+                className={cn('relative inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[14.5px] font-medium xl:px-3.5', MAS.some(x => x.k === h || h.startsWith(x.k + '/')) && 'after:absolute after:inset-x-3.5 after:-bottom-0.5 after:h-[2px] after:rounded-full after:bg-melocoton')}>
                 Más<ChevronDown className={cn('h-4 w-4 transition-transform duration-200', menu === 'mas' && 'rotate-180')} />
               </button>
               {menu === 'mas' && <div id="menu-mas" className="absolute right-0 top-full z-50 pt-2">
@@ -142,7 +143,7 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
         className={cn('fixed inset-x-0 bottom-0 top-16 z-30 overflow-y-auto bg-[#F6F0E6] px-5 pb-10 pt-4 text-azul transition-[opacity,transform,visibility] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:hidden', movil ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-3 opacity-0')}>
         {movil && <>
           <ul className="divide-y divide-azul/10 border-b border-azul/10">
-            {[{ k: 'comprobar', t: 'Comprobar presupuesto' }, { k: 'subir', t: 'Subir factura' }, { k: 'mapa', t: 'Mapa de precios' }, { k: 'seguros', t: 'Tus seguros' }, { k: 'mis-facturas', t: 'Mis facturas' }, ...MAS.slice(0, 3), { k: 'precios', t: 'Todos los precios' }, { k: 'lo-que-viene', t: 'Lo que viene: vota' }].map((x, i) => (
+            {[{ k: 'comprobar', t: 'Comprobar presupuesto' }, { k: 'subir', t: 'Subir factura' }, { k: 'mapa', t: 'Mapa de precios' }, { k: 'seguros', t: 'Tus seguros' }, { k: 'mis-facturas', t: 'Mis facturas' }, ...MAS.slice(0, 4), { k: 'precios', t: 'Todos los precios' }, { k: 'lo-que-viene', t: 'Lo que viene: vota' }].map((x, i) => (
               <li key={x.k} className="animate-[entra_.45s_cubic-bezier(.16,1,.3,1)_both]" style={{ animationDelay: `${40 + i * 40}ms` }}>
                 <a href={url(x.k)} className="flex items-center justify-between py-4 font-ancha text-[24px] font-semibold" style={{ fontStretch: '112%', letterSpacing: '-0.02em' }}>{x.t}<ArrowRight className="h-5 w-5 opacity-40" /></a>
               </li>))}
@@ -262,6 +263,7 @@ export function Pie() {
             <li><a className={enl} href={correoCorreccion()}>¿Ves un error? Escríbenos</a></li>
             <li><a className={enl} href={url('precios')}>Todos los precios</a></li>
             <li><a className={enl} href={url('mapa')}>Mapa de precios por zonas</a></li>
+            <li><a className={enl} href={url('precios-en')}>Precios por provincia</a></li>
             <li><a className={enl} href={url('como-funciona')}>Cómo funciona</a></li>
             <li><a className={enl} href={url('indice')}>Índice mensual de precios</a></li>
             {SEGUROS_ACTIVO && <li><a className={enl} href={url('seguros')}>Tus seguros, según tu vida</a></li>}

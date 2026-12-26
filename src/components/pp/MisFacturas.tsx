@@ -1,5 +1,6 @@
 // "Mis aportaciones": todo lo que has subido desde este navegador (o recuperado por email), a cuánta gente
 // ha ayudado y en qué punto está cada factura. Sin cuentas: la lista vive en el navegador.
+import { PildoraAcceso } from './Desbloquear'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Clock, FileUp, X, Users, Receipt, Layers, Trophy, Sparkles, BadgeCheck, Trash2 } from 'lucide-react'
 import { verImpacto, misEnvios, recordarEnvio, type Impacto, type MiEnvio } from '@/lib/firebase'
@@ -123,6 +124,7 @@ export function MisFacturas() {
           <button onClick={() => ir('')} className="inline-flex items-center gap-1.5 text-[14px] text-white/55 hover:text-white"><ArrowLeft className="h-4 w-4" />Inicio</button>
           <h1 className="display mt-5 animate-[entra_.7s_cubic-bezier(.16,1,.3,1)_both] text-[38px] leading-[1.02] text-[#F6F0E6] sm:text-[60px]">Tus aportaciones</h1>
           <p className="mt-3 max-w-xl animate-[entra_.7s_cubic-bezier(.16,1,.3,1)_.08s_both] text-[16px] leading-relaxed text-white/65 sm:text-[17px]">{r.fs.length ? `Todo lo que has subido${r.desde ? ` desde el ${fecha(r.desde)}` : ''} y a cuánta gente ha ayudado a no pagar de más.` : 'Aquí verás todo lo que subas y a cuánta gente ayuda.'}</p>
+          <div className="mt-4 animate-[entra_.7s_cubic-bezier(.16,1,.3,1)_.14s_both]"><PildoraAcceso /></div>
 
           {filas === null ? (
             <div className="mt-10 grid gap-4 lg:grid-cols-[1.25fr_1fr]">

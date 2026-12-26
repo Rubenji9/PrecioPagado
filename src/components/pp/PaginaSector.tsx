@@ -16,6 +16,7 @@ import { LED_FUENTE } from './Led'
 import { Comprobador, Resultado } from './Comprobador'
 import { cn } from '@/lib/utils'
 import { ZonasTrabajo } from './ZonasTrabajo'
+import { DetalleFactura, AvisoAcceso } from './Desbloquear'
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 const fecha = (f: string) => { const m = /^(\d{4})(?:-(\d{2}))?/.exec(f); return m ? (m[2] ? `${MESES[+m[2] - 1]} ${m[1]}` : m[1]) : '' }
@@ -258,11 +259,12 @@ function Detalle({ f, enHoja }: { f: Ficha; enHoja?: boolean }) {
               <span><span className="block text-[17px] leading-tight tracking-[0.02em]" style={LED_FUENTE}>{eur(p.p)}</span>{anoDe(p.fe) && <span className={cn('mt-1 inline-block rounded-full px-2 py-0.5 text-[11.5px] font-semibold tabular-nums', corte && p.comparable && anoDe(p.fe)! < corte ? 'bg-[#f1ebe0] text-[#a89d8a]' : 'bg-azul/[.07] text-azul')}>{anoDe(p.fe)}</span>}</span>
               <span className="min-w-0">
                 <span className="block text-[14px] font-medium leading-snug">{p.d}</span>
-                <span className="mt-0.5 block text-[12.5px] leading-snug text-[#8a7f6e]">{p.tipo}{p.l && !/^(No consta|España)$/.test(p.l) ? ` · ${p.l}` : ''}{fecha(p.fe) ? ` · ${fecha(p.fe)}` : ''}{corte && p.comparable && (anoDe(p.fe) ?? 0) < corte ? (anoDe(p.fe) ? ' · no cuenta para lo habitual: es antiguo' : ' · no cuenta para lo habitual: sin fecha') : ''}</span>
-                {p.u ? <a href={p.u} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-[12.5px] font-medium text-azul/80 underline decoration-azul/25 underline-offset-2 hover:text-azul">{p.fu || 'Ver la fuente'}<ExternalLink className="h-3 w-3" /></a> : p.fu ? <span className="mt-1 block text-[12.5px] text-[#6b6455]">{p.fu}</span> : null}
+                {p.com ? <><span className="mt-0.5 block text-[12.5px] leading-snug text-[#8a7f6e]">{p.tipo} · subida a Precio Pagado</span><DetalleFactura x={p} compacta /></> : <><span className="mt-0.5 block text-[12.5px] leading-snug text-[#8a7f6e]">{p.tipo}{p.l && !/^(No consta|España)$/.test(p.l) ? ` · ${p.l}` : ''}{fecha(p.fe) ? ` · ${fecha(p.fe)}` : ''}{corte && p.comparable && (anoDe(p.fe) ?? 0) < corte ? (anoDe(p.fe) ? ' · no cuenta para lo habitual: es antiguo' : ' · no cuenta para lo habitual: sin fecha') : ''}</span>
+                {p.u ? <a href={p.u} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-[12.5px] font-medium text-azul/80 underline decoration-azul/25 underline-offset-2 hover:text-azul">{p.fu || 'Ver la fuente'}<ExternalLink className="h-3 w-3" /></a> : p.fu ? <span className="mt-1 block text-[12.5px] text-[#6b6455]">{p.fu}</span> : null}</>}
               </span>
             </li>))}
         </ul>
+        {f.puntos.some(p => p.com) && <AvisoAcceso compacta n={f.puntos.filter(p => p.com).length} className="mt-3" />}
         {f.puntos.length > 5 && <button onClick={() => setTodosVer(v => !v)} aria-expanded={todosVer} className="mt-1 inline-flex items-center gap-1.5 text-[14px] font-semibold underline decoration-azul/25 underline-offset-4">{todosVer ? 'Ver menos' : `Ver los ${f.puntos.length} precios`}<ChevronDown className={cn('h-4 w-4 transition-transform', todosVer && 'rotate-180')} /></button>}
       </div>
 

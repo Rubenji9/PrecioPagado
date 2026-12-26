@@ -12,7 +12,8 @@ import { AnalisisFactura } from './AnalisisFactura'
 import { useBorrador, hayBorrador, borrarBorrador } from '@/lib/borrador'
 import { facturaPendiente } from '@/lib/comprobar'
 import { precioComparable } from '@/lib/fuentes'
-import { FileUp, X, Check, FileText, ArrowLeft, Plus, Trash2, Pencil, SquarePlus, Mail } from 'lucide-react'
+import { FileUp, X, Check, FileText, ArrowLeft, Plus, Trash2, Pencil, SquarePlus, Mail, LockOpen } from 'lucide-react'
+import { darAcceso } from '@/lib/acceso'
 import { TRABAJOS, SECTORES, SEGUROS_ACTIVO, eur } from '@/lib/datos'
 import { ICONOS_SECTOR, ir } from './comun'
 import { cn } from '@/lib/utils'
@@ -228,7 +229,7 @@ export function Subir() {
         ...(pide ? { revision: { pedida: true, comentario: corta(revision.comentario, 500) } } : {}),
       }, subida, fich)
       medir('subir_enviado', { sector: f.sector, n: trabajos.length, conPrecio: lectura === 'listo' })
-      setEnvioId(id); recordarEnvio({ id, t: Date.now(), n: trabajos.length, nombre: titulo(trabajos[0], f.sector) })
+      setEnvioId(id); recordarEnvio({ id, t: Date.now(), n: trabajos.length, nombre: titulo(trabajos[0], f.sector) }); darAcceso('factura'); medir('acceso_dado')
       setHecho(true); window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch {
       setError('No se ha podido enviar. Comprueba tu conexión y vuelve a intentarlo.')
@@ -362,6 +363,10 @@ export function Subir() {
             <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#6E9E83]/15"><Check className="h-7 w-7 text-[#4f7d63]" /></span>
             <h2 className="mt-5 text-[26px] font-semibold">Factura enviada</h2>
             <p className="mx-auto mt-2 max-w-sm text-[16px] text-[#5f594d]">Gracias: cada factura real hace que los precios sean más fiables para todos.</p>
+            <div className="mx-auto mt-5 flex max-w-md animate-[desvela_.8s_cubic-bezier(.22,1,.36,1)_.35s_both] items-start gap-3 rounded-[18px] bg-[#EEF5EF] p-4 text-left ring-1 ring-[#CFE3D3]">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#1F6B48] text-white"><LockOpen className="h-4 w-4" /></span>
+              <p className="text-[14.5px] leading-snug text-[#24533b]"><b className="font-semibold">Acceso completo durante un año.</b> Ya ves el desglose, la zona y el mes de todas las facturas que sube la gente.</p>
+            </div>
             {envioId && <>
               <SeguirFactura id={envioId} className="mx-auto mt-6 max-w-md" />
               <p className="mx-auto mt-3 max-w-md text-[14px] text-[#6b6455]">O guarda <a href={url(`mi-factura/${envioId}`)} className="font-medium text-azul underline underline-offset-4">la página de tu factura</a>: ahí verás cuándo se publica y cuánta gente usa tus precios.</p>

@@ -12,6 +12,7 @@ import { medir } from '@/lib/medir'
 import { ir, url } from '@/lib/ruta'
 import { cn } from '@/lib/utils'
 import { Cuenta, Pensando, Esqueleto, Aparece, Panel } from './Animados'
+import { darAcceso } from '@/lib/acceso'
 
 const ICONO: Record<Tipo, typeof Car> = { coche: Car, moto: Bike, patinete: Zap, hogar: Home, inquilino: KeyRound, segunda_vivienda: Sun, hogar_alquilado: Building2, impago_alquiler: FileWarning, vida: HeartHandshake, accidentes: Bandage, salud: Stethoscope, dental: Smile, decesos: Flower2, perro_rc: Dog, mascota_salud: PawPrint, viaje: Plane, baja_autonomo: Briefcase, rc_profesional: Scale, movil: Smartphone, proteccion_pagos: CreditCard }
 const n0 = (x: number) => Math.round(x).toLocaleString('es-ES')
@@ -99,7 +100,7 @@ export function TusSeguros() {
     if (aportado === huella) return 'Ya los habías sumado. ¡Gracias!'
     try {
       const r = await aportarSeguros({ perfil, provincia: perfil.provincia, items: items.map(c => ({ k: c.k, prima: c.prima, donde: c.donde, modalidad: c.modalidad, capital: c.capital, personas: c.personas ?? (c.k === 'salud' || c.k === 'dental' ? calcular(perfil, []).personas : null), compania: c.compania, renovacion: c.renovacion, firma: c.firma })) })
-      setAportado(huella); medir('seguros_aporte', { n: r.guardados })
+      setAportado(huella); medir('seguros_aporte', { n: r.guardados }); if (r.guardados) darAcceso('seguros')
       return r.guardados ? `Gracias: has sumado ${r.guardados === 1 ? 'un precio' : `${r.guardados} precios`}${r.publicados ? ` y ${r.publicados === 1 ? 'uno sale' : `${r.publicados} salen`} ya como precio pagado, porque viene de un recibo` : ''}.` : 'No hemos podido sumar estos importes: revisa que sean el precio de un año.'
     } catch (e) { return (e as Error).message }
   }

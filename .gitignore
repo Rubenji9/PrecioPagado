@@ -34,3 +34,5 @@ functions/.env*
 *.secret.*
 videos/salida/
 videos/.venv/
+
+.cache-paginas.json

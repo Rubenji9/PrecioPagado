@@ -35,6 +35,50 @@ open('bundle.html','w').write(s)
 PY
 echo bundle ok
 mkdir -p publico && cp bundle.html publico/index.html && cp public/og.jpg public/municipios.json public/manifest.webmanifest public/sw.js public/icono-*.png public/apple-touch-icon.png public/*.webp public/dominio.txt publico/ && (cp public/tiktok*.txt publico/ 2>/dev/null || true) && mkdir -p publico/pdfjs && cp public/pdfjs/* publico/pdfjs/ && rm -rf publico/ocr && cp -r public/ocr publico/ocr
+# La web en archivos aparte (app-<huella>.js y .css): cada página HTML queda pequeña y el navegador guarda la web una vez
+rm -f publico/app-*.js publico/app-*.css
+python3 - <<'PY'
+import hashlib, re
+s = open('publico/index.html').read()
+def sacar(s, ini, fin, ext, etiqueta):
+    i = s.index(ini); j = s.rindex(fin) if ext == 'js' else s.index(fin, i)
+    cuerpo = s[i + len(ini):j]
+    nombre = f"app-{hashlib.md5(cuerpo.encode()).hexdigest()[:10]}.{ext}"
+    open('publico/' + nombre, 'w').write(cuerpo)
+    return s[:i] + etiqueta.format(nombre) + s[j + len(fin):]
+s = sacar(s, '<script type="module">', '</script>', 'js', '<script type="module" src="/{}"></script>')
+s = sacar(s, '<style>', '</style>', 'css', '<link rel="stylesheet" href="/{}">')
+open('publico/index.html', 'w').write(s)
+print('web en archivos aparte; index.html', len(s) // 1024, 'KB')
+PY
+
+# Páginas por provincia con su HTML para Google (mismos datos que la web)
+rm -rf publico/precios-en publico/precios-en.html
+npx --yes tsx scripts/paginas.mts
+python3 - <<'PY'
+import json, os, re, html
+base = open('publico/index.html').read()
+SITIO = 'https://preciopagado.es'
+def pon(s, pat, valor):
+    n = re.subn(pat, lambda m: m.group(1) + html.escape(valor, quote=True) + m.group(2), s, count=1)
+    return n[0]
+for p in json.load(open('.cache-paginas.json')):
+    t = p['t'] + ' | Precio Pagado'; u = f"{SITIO}/{p['ruta']}"
+    s = base.replace(re.search(r'<title>.*?</title>', base).group(0), f'<title>{html.escape(t)}</title>', 1)
+    s = pon(s, r'(<meta name="description" content=")[^"]*(")', p['d'])
+    for k in ('og:title', 'twitter:title'): s = pon(s, r'(<meta (?:property|name)="' + k + r'" content=")[^"]*(")', t)
+    for k in ('og:description', 'twitter:description'): s = pon(s, r'(<meta (?:property|name)="' + k + r'" content=")[^"]*(")', p['d'])
+    s = pon(s, r'(<meta property="og:url" content=")[^"]*(")', u)
+    s = pon(s, r'(<link rel="canonical" href=")[^"]*(")', u)
+    ld = ''.join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace('</', '<\\/') + '</script>' for x in p['ld'])
+    s = s.replace('</head>', ld + '</head>', 1) if '</head>' in s else s.replace('<body>', ld + '<body>', 1)
+    s = s.replace('<div id=root></div>', '<div id=root>' + p['html'] + '</div>', 1)
+    destino = 'publico/' + p['ruta'] + '.html'
+    os.makedirs(os.path.dirname(destino), exist_ok=True)
+    open(destino, 'w').write(s)
+print('páginas escritas', len(json.load(open('.cache-paginas.json'))))
+PY
+
 # Panel privado (página aparte para no cargar el inicio de sesión en la web pública)
 rm -rf dist-panel && pnpm exec parcel build panel.html --dist-dir dist-panel --no-source-maps >> bundle.log 2>&1 && pnpm exec html-inline dist-panel/panel.html > publico/panel.html && python3 -c "
 p='publico/panel.html'; s=open(p).read()
@@ -55,7 +99,7 @@ trabajos = re.findall(r"\{ k: '([a-z]+)'", d[i:j])
 import json, collections
 ref = json.load(open('functions/referencias.json'))
 fichas = [k for k, v in ref['valores'].items() if not k.startswith('talleres/') and len(v) >= 2 and (seg or not k.startswith('seguros/'))]
-rutas = [('', '1.0'), ('subir', '0.9'), ('mapa', '0.3'), ('lo-que-viene', '0.5'), ('indice', '0.8')] + ([('seguro-dental', '0.7')] if seg else []) + [(s, '0.8') for s in sectores] + [(t, '0.7') for t in trabajos] + [(x, '0.6') for x in sorted(fichas)] + [(x, '0.2') for x in ('aviso-legal', 'privacidad', 'cookies')]
+rutas = [('', '1.0'), ('subir', '0.9'), ('mapa', '0.3'), ('lo-que-viene', '0.5'), ('indice', '0.8')] + ([('seguro-dental', '0.7')] if seg else []) + [(s, '0.8') for s in sectores] + [(t, '0.7') for t in trabajos] + [(x, '0.6') for x in sorted(fichas)] + [(x['ruta'], '0.7' if x['ruta'].count('/') == 1 else '0.6') for x in json.load(open('.cache-paginas.json'))] + [(x, '0.2') for x in ('aviso-legal', 'privacidad', 'cookies')]
 hoy = datetime.date.today().isoformat()
 xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITIO}/{r}</loc><lastmod>{hoy}</lastmod><priority>{p}</priority></url>\n' for r, p in rutas) + '</urlset>\n'
 open('publico/sitemap.xml', 'w').write(xml)

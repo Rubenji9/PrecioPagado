@@ -2,16 +2,24 @@
 // Así todas las páginas, gráficos, buscador y comprobador usan también los precios nuevos.
 import { REGISTROS, TRABAJOS, type Registro } from './datos'
 import { FUENTES, precioComparable, porUnidad } from './fuentes'
-import { firebaseActivo, leerPublicados } from './firebase'
+import { firebaseActivo, leerPublicados, type Publicado } from './firebase'
 import { nombreProvincia } from './geo'
 
 const TALLER = ['independiente', 'oficial', 'cadena']
 let cargado = false
 
+// Solo para probar en local (localhost con ?prueba-facturas): facturas inventadas, nunca en la web publicada
+const PRUEBA = (): (Publicado & { id: string })[] => [
+  { id: 'prueba1', sector: 'dentistas', clave: 'empaste', subtipo: '', nombre: 'Empaste de composite', precio: 70, unidades: 1, lineas: [{ concepto: 'Empaste', precio: 60 }, { concepto: 'Anestesia', precio: 10 }], detalle: '', zona: 'Getafe', zonaId: '', provincia: '28', tipoTaller: '', mes: 10, anio: 2026, deFactura: 1, envio: 'p1' },
+  { id: 'prueba2', sector: 'veterinarios', clave: 'vacuna', subtipo: '', nombre: 'Vacuna anual del perro', precio: 42, unidades: 1, lineas: [{ concepto: 'Vacuna', precio: 32 }, { concepto: 'Consulta', precio: 10 }], detalle: '', zona: 'Alcalá de Henares', zonaId: '', provincia: '28', tipoTaller: '', mes: 11, anio: 2026, deFactura: 1, envio: 'p2' },
+  { id: 'prueba3', sector: 'talleres', clave: 'embrague', subtipo: '', nombre: 'Cambio de embrague', precio: 880, unidades: null, lineas: [{ concepto: 'Kit de embrague', precio: 420 }, { concepto: 'Mano de obra', precio: 460 }], detalle: 'Utilitario diésel de 2015', zona: 'Móstoles', zonaId: '', provincia: '28', tipoTaller: 'independiente', mes: 9, anio: 2026, deFactura: 1, envio: 'p3' },
+  { id: 'prueba4', sector: 'dentistas', clave: 'limpieza', subtipo: '', nombre: 'Limpieza dental', precio: 55, unidades: 1, lineas: [], detalle: '', zona: 'Sabadell', zonaId: '', provincia: '08', tipoTaller: '', mes: 12, anio: 2026, deFactura: 1, envio: 'p4' },
+] as unknown as (Publicado & { id: string })[]
 export async function cargarPublicados(): Promise<number> {
-  if (cargado || !firebaseActivo || location.protocol !== 'https:' || /claude/.test(location.hostname)) return 0
+  const prueba = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /prueba-facturas/.test(location.search)
+  if (cargado || (!prueba && (!firebaseActivo || location.protocol !== 'https:' || /claude/.test(location.hostname)))) return 0
   cargado = true
-  const ps = await leerPublicados()
+  const ps = prueba ? PRUEBA() : await leerPublicados()
   let n = 0
   for (const p of ps) {
     const fe = `${p.anio}-${String(p.mes).padStart(2, '0')}`
