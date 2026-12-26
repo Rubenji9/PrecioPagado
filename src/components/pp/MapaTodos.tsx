@@ -8,6 +8,7 @@ import { nombreProvincia, ccaaDeProvincia, CCAA } from '@/lib/geo'
 import { ir } from '@/lib/ruta'
 import { ICONOS_SECTOR } from './comun'
 import { cn } from '@/lib/utils'
+import { Cuenta } from './Animados'
 
 type Forma = { c: string; n: string; d: string; x: number; y: number }
 const M = MAPA as unknown as { vb: string; prov: Forma[]; limites: string; canarias: string; ceutaMelilla: Forma[] }
@@ -42,18 +43,6 @@ export function colorCantidad(n: number, max: number) {
   const t = Math.min(1, Math.log1p(n) / Math.log1p(max)) * (PARADAS.length - 1), i = Math.min(PARADAS.length - 2, Math.floor(t)), f = t - i
   const [a, b] = [hex(PARADAS[i]), hex(PARADAS[i + 1])]
   return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * f)).join(',')})`
-}
-
-// Número que sube hasta su valor
-function Cuenta({ v, ms = 900 }: { v: number; ms?: number }) {
-  const [x, setX] = useState(0)
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setX(v); return }
-    const t0 = performance.now(); let id = 0
-    const paso = (t: number) => { const k = Math.min(1, (t - t0) / ms); setX(Math.round(v * (1 - Math.pow(1 - k, 3)))); if (k < 1) id = requestAnimationFrame(paso) }
-    id = requestAnimationFrame(paso); return () => cancelAnimationFrame(id)
-  }, [v, ms])
-  return <>{num(x)}</>
 }
 
 type Vista = { vb: [number, number, number, number]; centrar: (x: number, y: number, w: number) => void; zoom: (f: number) => void; todo: () => void }
