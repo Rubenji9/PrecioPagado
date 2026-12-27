@@ -37,3 +37,5 @@ videos/.venv/
 
 .cache-paginas.json
 .cache-redirecciones.json
+
+.indexnow.json

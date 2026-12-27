@@ -37,7 +37,7 @@ if not s.lstrip().lower().startswith('<!doctype'): s='<!DOCTYPE html>'+s
 open('bundle.html','w').write(s)
 PY
 echo bundle ok
-mkdir -p publico && cp bundle.html publico/index.html && cp public/og.jpg public/municipios.json public/manifest.webmanifest public/sw.js public/icono-*.png public/apple-touch-icon.png public/*.webp public/dominio.txt publico/ && (cp public/tiktok*.txt publico/ 2>/dev/null || true) && mkdir -p publico/pdfjs && cp public/pdfjs/* publico/pdfjs/ && rm -rf publico/ocr && cp -r public/ocr publico/ocr
+mkdir -p publico && cp bundle.html publico/index.html && cp public/og.jpg public/municipios.json public/manifest.webmanifest public/sw.js public/icono-*.png public/apple-touch-icon.png public/*.webp public/dominio.txt public/d2f2f3e9d0fb14f1b454d19409262691.txt publico/ && (cp public/tiktok*.txt publico/ 2>/dev/null || true) && mkdir -p publico/pdfjs && cp public/pdfjs/* publico/pdfjs/ && rm -rf publico/ocr && cp -r public/ocr publico/ocr
 # La web en archivos aparte (app-<huella>.js y .css): cada página HTML queda pequeña y el navegador guarda la web una vez
 rm -f publico/app-*.js publico/app-*.css
 python3 - <<'PY'

@@ -202,7 +202,8 @@
         "destination": "/talleres/llaves",
         "type": 301
       }
-    ]
+    ],
+    "postdeploy": "node scripts/indexnow.mjs"
   },
   "firestore": {
     "rules": "firestore.rules",
