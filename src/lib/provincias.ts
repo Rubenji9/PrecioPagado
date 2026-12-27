@@ -4,7 +4,7 @@
 // Lo usan la web y el generador de páginas para Google (scripts/paginas.ts), así los números son siempre los mismos.
 import { todos, nombreSector, type Punto } from './todo'
 import { OPCIONES, analizar, anoDe } from './comprobar'
-import { SECTORES, cuantil } from './datos'
+import { SECTORES, cuantil, redondo } from './datos'
 import { PROVINCIAS, CCAA, nombreProvincia, ccaaDeProvincia } from './geo'
 
 export const MINIMO_LUGAR = 3      // precios para dar un número propio de la provincia o la comunidad
@@ -137,10 +137,10 @@ export function listadoProvincias() {
 }
 
 // ---------- Textos que se reutilizan en la web y en el HTML para Google ----------
-const mil = (n: number) => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions)
+const mil = (n: number) => redondo(n).toLocaleString('es-ES', { useGrouping: 'always', maximumFractionDigits: 4 } as Intl.NumberFormatOptions)
 export const eur = (n: number) => `${mil(n)} €`
-export const rango = (lo: number, hi: number) => Math.round(lo) === Math.round(hi) ? eur(lo) : `${mil(lo)}–${eur(hi)}`
-const entre = (lo: number, hi: number) => Math.round(lo) === Math.round(hi) ? eur(lo) : `entre ${mil(lo)} y ${eur(hi)}`
+export const rango = (lo: number, hi: number) => redondo(lo) === redondo(hi) ? eur(lo) : `${mil(lo)}–${eur(hi)}`
+const entre = (lo: number, hi: number) => redondo(lo) === redondo(hi) ? eur(lo) : `entre ${mil(lo)} y ${eur(hi)}`
 export const pct = (r: number) => Math.round(Math.abs(r - 1) * 100)
 export function textoIndice(nombre: string, i: { ratio: number } | null) {
   if (!i) return ''

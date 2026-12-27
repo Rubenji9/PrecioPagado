@@ -1,6 +1,6 @@
 // Catálogo común de todos los sectores (talleres incluido) para las páginas de sector y las tarjetas:
 // cada trabajo con lo habitual, sus precios agrupados por tipo y cada precio con su fuente.
-import { SECTORES, TRABAJOS, cuantil } from './datos'
+import { SECTORES, TRABAJOS, cuantil, redondo } from './datos'
 import { FUENTES } from './fuentes'
 import { todos, type Punto } from './todo'
 import { OPCIONES, analizar, type Opcion, type Analisis } from './comprobar'
@@ -71,5 +71,5 @@ export const sectoresConPagina = () => SECTORES.filter(s => s.k === 'talleres' |
 export const ITV_FICHA = { nombre: 'ITV', nota: NOTA_ITV.incluye }
 export const mediana = (v: number[]) => cuantil(v, 0.5)
 
-const miles = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' } as Intl.NumberFormatOptions)
-export const numero = (v: number) => miles.format(Math.round(v))
+const miles = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 4, useGrouping: 'always' } as Intl.NumberFormatOptions)
+export const numero = (v: number) => miles.format(redondo(v))

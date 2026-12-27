@@ -41,7 +41,9 @@ export const TALLER: Record<string, string> = { oficial: 'Taller oficial', indep
 export const valor = (r: Registro) => (r.g === 'hora' ? r.ph : r.p)
 export const anio = (r: Registro) => parseInt((r.fe || '').slice(0, 4)) || 0
 export const aprox = (r: Registro) => /estimad|aproxim|desconoc/.test(r.fp || '')
-export const eur = (v: number) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: v < 100 && v % 1 ? 2 : 0, useGrouping: 'always' } as Intl.NumberFormatOptions).format(v)
+// Redondeo para enseñar un precio: euros enteros a partir de 10 €, céntimos por debajo y 4 decimales si no llega a 1 € (el kWh de la luz)
+export const redondo = (v: number) => (Math.abs(v) >= 10 ? Math.round(v) : Math.abs(v) >= 1 ? Math.round(v * 100) / 100 : Math.round(v * 10000) / 10000)
+export const eur = (v: number) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: Math.abs(v) < 1 && v ? 4 : v < 100 && v % 1 ? 2 : 0, useGrouping: 'always' } as Intl.NumberFormatOptions).format(v)
 
 export function cuantil(s: number[], q: number) {
   const a = [...s].sort((x, y) => x - y); const i = (a.length - 1) * q; const lo = Math.floor(i)
@@ -84,12 +86,17 @@ const TODOS_SECTORES: Sector[] = [
   { k: 'electronica', nombre: 'Móviles y ordenadores', ejemplo: 'Pantalla, batería, formatear…', pagina: true, claves: ['movil', 'iphone', 'samsung', 'xiaomi', 'pantalla del movil', 'pantalla rota', 'bateria del movil', 'portatil', 'ordenador', 'formatear', 'tablet', 'ipad', 'servicio tecnico del movil'] },
   { k: 'electrodomesticos', nombre: 'Electrodomésticos', ejemplo: 'Lavadora, frigorífico, horno…', pagina: true, claves: ['lavadora', 'frigorifico', 'nevera', 'lavavajillas', 'secadora', 'horno', 'vitroceramica', 'placa de induccion', 'microondas', 'electrodomestico', 'servicio tecnico de la lavadora'] },
   { k: 'tramites', nombre: 'Notaría y gestoría', ejemplo: 'Transferencia, testamento…', pagina: true, claves: ['notario', 'notaria', 'gestoria', 'gestor', 'testamento', 'poder notarial', 'transferencia', 'cambio de nombre del coche', 'cambio de titularidad', 'escritura'] },
+  { k: 'luz', nombre: 'Luz', ejemplo: 'Precio del kWh, potencia, factura…', pagina: true, claves: ['luz', 'factura de la luz', 'recibo de la luz', 'kwh', 'kilovatio', 'electricidad de casa', 'pvpc', 'compania de luz', 'tarifa de luz', 'potencia contratada', 'iberdrola', 'endesa', 'naturgy', 'holaluz', 'octopus'] },
+  { k: 'gas', nombre: 'Gas y butano', ejemplo: 'Gas natural, TUR, bombona…', pagina: true, claves: ['gas natural', 'factura del gas', 'recibo del gas', 'tarifa de gas', 'tarifa tur', 'ultimo recurso', 'bombona', 'butano', 'propano'] },
+  { k: 'telecos', nombre: 'Fibra y móvil', ejemplo: 'Fibra, tarifa móvil, packs…', pagina: true, claves: ['fibra', 'internet', 'wifi', 'router', 'tarifa movil', 'linea movil', 'datos moviles', 'gigas', 'movistar', 'vodafone', 'orange', 'digi', 'lowi', 'o2', 'masmovil', 'pepephone', 'simyo', 'jazztel', 'yoigo', 'finetwork', 'operadora', 'compania de telefono'] },
+  { k: 'agua', nombre: 'Agua', ejemplo: 'Recibo del agua por ciudad…', pagina: true, claves: ['agua', 'recibo del agua', 'factura del agua', 'canal de isabel ii', 'aguas de', 'saneamiento', 'metros cubicos', 'm3 de agua'] },
   { k: 'salud', nombre: 'Fisio, podólogo y psicólogo', ejemplo: 'Sesión de fisio, quiropodia…', pagina: true, claves: ['fisio', 'fisioterapia', 'fisioterapeuta', 'podologo', 'podologia', 'quiropodia', 'psicologo', 'psicologa', 'terapia', 'osteopata'] },
 ]
 export const SECTORES = TODOS_SECTORES.filter(s => SEGUROS_ACTIVO || s.k !== 'seguros')
 // Sectores agrupados para menús y pie: así crecen sin que la lista se haga eterna.
 // Un sector nuevo que no esté en ningún grupo cae solo en «Trámites y más».
 const GRUPOS: { k: string; nombre: string; sectores: string[] }[] = [
+  { k: 'facturas', nombre: 'Facturas de casa', sectores: ['luz', 'gas', 'telecos', 'agua'] },
   { k: 'casa', nombre: 'Casa', sectores: ['reformas', 'hogar', 'cerrajeros', 'climatizacion', 'electrodomesticos', 'mudanzas'] },
   { k: 'coche', nombre: 'Coche', sectores: ['talleres', 'autoescuelas'] },
   { k: 'salud', nombre: 'Salud', sectores: ['dentistas', 'salud'] },

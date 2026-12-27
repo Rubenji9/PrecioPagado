@@ -6,7 +6,7 @@ import { X, FileUp, ArrowRight, RotateCcw, Check } from 'lucide-react'
 import { subirFactura, leerFactura, validarFichero, firebaseActivo, type Lectura } from '@/lib/firebase'
 import { repartir, aTexto, type TrabajoF } from '@/lib/reparto'
 import { OPCIONES, analizar, abrirResultado, nombreSector, type Opcion } from '@/lib/comprobar'
-import { eur } from '@/lib/datos'
+import { eur, redondo } from '@/lib/datos'
 import { medir } from '@/lib/medir'
 import { Procesando } from './Procesando'
 import { LED_FUENTE } from './Led'
@@ -97,7 +97,7 @@ export function RevisarPresupuesto({ fichero, cerrar }: { fichero: File; cerrar:
           )}
           {res && fase === 'listo' && <>
             <h2 className="display text-[30px] sm:text-[40px]">{caros ? `${caros === 1 ? 'Un trabajo está' : `${caros} trabajos están`} por encima de lo habitual` : 'Nada se sale de lo habitual'}</h2>
-            <p className="mt-2 text-[15.5px] text-[#5f594d]">{nombreSector(res.sector)} · {res.filas.length === 1 ? '1 trabajo' : `${res.filas.length} trabajos`} · total {eur(Math.round(res.total * 100) / 100)}. Toca uno para ver todos sus precios.</p>
+            <p className="mt-2 text-[15.5px] text-[#5f594d]">{nombreSector(res.sector)} · {res.filas.length === 1 ? '1 trabajo' : `${res.filas.length} trabajos`} · total {eur(redondo(res.total * 100) / 100)}. Toca uno para ver todos sus precios.</p>
             {cuenta.length > 0 && <ul className="mt-4 flex flex-wrap gap-2">{cuenta.map(([k, n]) => <li key={k} className={cn('rounded-full px-3 py-1 text-[13.5px] font-semibold', NIVEL[k].c)}>{n} {NIVEL[k].t.toLowerCase()}</li>)}</ul>}
             <ul className="mt-6 space-y-3">
               {res.filas.map((f, i) => (
@@ -110,8 +110,8 @@ export function RevisarPresupuesto({ fichero, cerrar }: { fichero: File; cerrar:
                         <span className={cn('mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[12.5px] font-semibold', NIVEL[f.nivel].c)}>{NIVEL[f.nivel].t}</span>
                       </div>
                       <div className="shrink-0 text-right">
-                        <p className="text-[26px] leading-none" style={LED_FUENTE}>{eur(Math.round(f.precio))}</p>
-                        {f.med != null && <p className="mt-1.5 text-[12.5px] text-[#8a7f6e]">Lo habitual: {eur(Math.round(f.med))}</p>}
+                        <p className="text-[26px] leading-none" style={LED_FUENTE}>{eur(redondo(f.precio))}</p>
+                        {f.med != null && <p className="mt-1.5 text-[12.5px] text-[#8a7f6e]">Lo habitual: {eur(redondo(f.med))}</p>}
                       </div>
                     </div>
                     <Banda f={f} />

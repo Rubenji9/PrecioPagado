@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { ArrowRight, Search, SquarePlus, X } from 'lucide-react'
 import { fichas, resumenSector, sectoresConPagina, numero } from '@/lib/catalogo'
-import { eur } from '@/lib/datos'
+import { eur, redondo } from '@/lib/datos'
 import { ir, url } from '@/lib/ruta'
 import { ICONOS_SECTOR } from './comun'
 import { LED_FUENTE } from './Led'
@@ -11,8 +11,8 @@ import { PideSector } from './PideSector'
 import { cn } from '@/lib/utils'
 
 const corto = (f: ReturnType<typeof fichas>[number]) => f.habitual
-  ? (f.habitual.pocos && Math.round(f.habitual.lo) !== Math.round(f.habitual.hi) ? `${numero(f.habitual.lo)}–${eur(Math.round(f.habitual.hi))}` : eur(Math.round(f.habitual.med)))
-  : `${numero(f.orientativo!.lo)}–${eur(Math.round(f.orientativo!.hi))}`
+  ? (f.habitual.pocos && Math.round(f.habitual.lo) !== Math.round(f.habitual.hi) ? `${numero(f.habitual.lo)}–${eur(redondo(f.habitual.hi))}` : eur(redondo(f.habitual.med)))
+  : `${numero(f.orientativo!.lo)}–${eur(redondo(f.orientativo!.hi))}`
 
 export function TarjetasSectores({ className, conPedir = true, carrusel }: { className?: string; conPedir?: boolean; carrusel?: boolean }) {
   const lista = sectoresConPagina()

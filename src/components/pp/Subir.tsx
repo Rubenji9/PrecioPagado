@@ -14,7 +14,7 @@ import { facturaPendiente } from '@/lib/comprobar'
 import { precioComparable } from '@/lib/fuentes'
 import { FileUp, X, Check, FileText, ArrowLeft, Plus, Trash2, Pencil, SquarePlus, Mail, LockOpen } from 'lucide-react'
 import { darAcceso } from '@/lib/acceso'
-import { TRABAJOS, SECTORES, SEGUROS_ACTIVO, eur } from '@/lib/datos'
+import { TRABAJOS, SECTORES, SEGUROS_ACTIVO, eur, redondo } from '@/lib/datos'
 import { ICONOS_SECTOR, ir } from './comun'
 import { cn } from '@/lib/utils'
 import { PROVINCIAS, nombreProvincia, ubicar } from '@/lib/geo'
@@ -28,7 +28,7 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 let turnoLectura = 0
 const TALLERES = [['independiente', 'Independiente'], ['oficial', 'Oficial de la marca'], ['cadena', 'Cadena'], ['nose', 'No lo sé']]
 const TIPO_LINEA: [TipoLinea, string][] = [['pieza', 'Pieza'], ['mano_obra', 'Mano obra'], ['otro', 'Otro']]
-const EJEMPLO: Record<string, string> = { otro: 'Clases de conducir (pack de 10)', cerrajeros: 'Abrir la puerta de casa', funerarias: 'Servicio de incineración', autoescuelas: 'Bono de 10 clases prácticas', peluqueria_canina: 'Baño y corte de un perro mediano', climatizacion: 'Revisión de la caldera', seguros: 'Recibo anual del seguro del coche', talleres: 'Cambio de aceite y filtro', reformas: 'Pintar la pared del baño', hogar: 'Arreglar una fuga bajo el fregadero', dentistas: 'Empaste', veterinarios: 'Castración de un gato', mudanzas: 'Mudanza de un piso de 2 habitaciones', electronica: 'Cambiar la pantalla del móvil', electrodomesticos: 'Reparar la lavadora', tramites: 'Cambiar el coche de nombre en la gestoría', salud: 'Sesión de fisioterapia' }
+const EJEMPLO: Record<string, string> = { luz: 'Factura de la luz de noviembre', gas: 'Factura del gas', telecos: 'Fibra y móvil', agua: 'Recibo del agua', otro: 'Clases de conducir (pack de 10)', cerrajeros: 'Abrir la puerta de casa', funerarias: 'Servicio de incineración', autoescuelas: 'Bono de 10 clases prácticas', peluqueria_canina: 'Baño y corte de un perro mediano', climatizacion: 'Revisión de la caldera', seguros: 'Recibo anual del seguro del coche', talleres: 'Cambio de aceite y filtro', reformas: 'Pintar la pared del baño', hogar: 'Arreglar una fuga bajo el fregadero', dentistas: 'Empaste', veterinarios: 'Castración de un gato', mudanzas: 'Mudanza de un piso de 2 habitaciones', electronica: 'Cambiar la pantalla del móvil', electrodomesticos: 'Reparar la lavadora', tramites: 'Cambiar el coche de nombre en la gestoría', salud: 'Sesión de fisioterapia' }
 
 const campo = 'h-12 w-full rounded-[14px] border border-[#e4d9c7] bg-white px-4 text-[16px] outline-none transition-colors placeholder:text-[#a89d8a] focus:border-azul focus:ring-2 focus:ring-azul/15'
 const chip = (on: boolean) => cn('inline-flex h-10 items-center gap-2 rounded-full px-4 text-[14px] font-medium ring-1 transition-colors', on ? 'bg-azul text-white ring-azul' : 'bg-white ring-[#e4d9c7] hover:ring-azul/40')
@@ -199,7 +199,7 @@ export function Subir() {
       : sinNombre >= 0 ? `Indica qué es el trabajo ${sinNombre + 1}.`
       : !(total > 0 && total < 100000) ? (manual ? 'Escribe el precio de cada trabajo, por ejemplo 245,50.' : 'Escribe el total que pagaste, por ejemplo 245,50.')
       : sinPrecio >= 0 ? `Falta el precio del trabajo ${sinPrecio + 1}.`
-      : !pide && raro >= 0 ? `El precio del trabajo ${raro + 1} es muy distinto de lo habitual (entre ${eur(Math.round(raros[raro]!.lo))} y ${eur(Math.round(raros[raro]!.hi))}). Revisa el importe o, si es correcto, envíalo para revisión.`
+      : !pide && raro >= 0 ? `El precio del trabajo ${raro + 1} es muy distinto de lo habitual (entre ${eur(redondo(raros[raro]!.lo))} y ${eur(redondo(raros[raro]!.hi))}). Revisa el importe o, si es correcto, envíalo para revisión.`
       : !pide && Math.abs(r.descuadre) > Math.max(1, total * 0.02) ? `Los trabajos suman ${euros(total - r.descuadre)} y el total es ${euros(total)}. Revisa los precios o añade lo que falta.`
       : !f.mes || !f.anio ? 'Indica el mes y el año.'
       : !f.provincia && !pide ? 'Elige la provincia: sirve para comparar precios entre zonas.'
@@ -271,7 +271,7 @@ export function Subir() {
                         <label className="flex items-center gap-2 text-[14px] text-[#8a7f6e]">Precio con IVA<span className="relative"><input inputMode="decimal" value={t.precio} onChange={e => cambiaT(i, { precio: solo(e.target.value) })} placeholder="0,00" className={cn(campo, 'h-10 w-32 pr-7 text-right text-[16px] font-semibold text-azul')} /><span className="absolute right-3 top-1/2 -translate-y-1/2 text-[13px]">€</span></span></label>
                       )}
                     </div>
-                    {raros[i] && <p className="rounded-[12px] bg-melocoton/25 px-3 py-2 text-[13.5px] leading-snug text-[#9a4f1c]">Este precio es muy distinto de lo habitual para este trabajo (entre {eur(Math.round(raros[i]!.lo))} y {eur(Math.round(raros[i]!.hi))}). Revisa el importe, que no falte o sobre una línea.</p>}
+                    {raros[i] && <p className="rounded-[12px] bg-melocoton/25 px-3 py-2 text-[13.5px] leading-snug text-[#9a4f1c]">Este precio es muy distinto de lo habitual para este trabajo (entre {eur(redondo(raros[i]!.lo))} y {eur(redondo(raros[i]!.hi))}). Revisa el importe, que no falte o sobre una línea.</p>}
                   </div>
     )
   }
@@ -468,7 +468,7 @@ export function Subir() {
                         : <input aria-label={`Trabajo ${i + 1}`} value={t.nombre} onChange={e => cambiaT(i, { nombre: e.target.value })} placeholder={EJEMPLO[f.sector] ?? 'Qué te hicieron'} className={cn(campo, 'px-3')} />}
                       <span className="relative"><input aria-label={`Precio del trabajo ${i + 1}, con IVA`} inputMode="decimal" value={t.precio} onChange={e => cambiaT(i, { precio: solo(e.target.value) })} placeholder="0,00" className={cn(campo, 'pl-2 pr-7 text-right font-semibold')} /><span className="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-[#8a7f6e]">€</span></span>
                       {trabajos.length > 1 ? <button type="button" onClick={() => setTrabajos(x => x.filter((_, j) => j !== i))} aria-label={`Quitar trabajo ${i + 1}`} className="grid h-10 w-9 place-items-center rounded-full hover:bg-suave"><X className="h-4 w-4" /></button> : <span />}
-                      {raros[i] && <p className="col-span-3 rounded-[12px] bg-melocoton/25 px-3 py-2 text-[13.5px] leading-snug text-[#9a4f1c]">Es muy distinto de lo habitual (entre {eur(Math.round(raros[i]!.lo))} y {eur(Math.round(raros[i]!.hi))}). Revisa el importe.</p>}
+                      {raros[i] && <p className="col-span-3 rounded-[12px] bg-melocoton/25 px-3 py-2 text-[13.5px] leading-snug text-[#9a4f1c]">Es muy distinto de lo habitual (entre {eur(redondo(raros[i]!.lo))} y {eur(redondo(raros[i]!.hi))}). Revisa el importe.</p>}
                     </div>))}
                   <div className="flex flex-wrap gap-2">
                     <button type="button" onClick={() => setTrabajos(x => [...x, trabajoVacio()])} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13.5px] font-medium ring-1 ring-[#e4d9c7] hover:ring-azul/40"><Plus className="h-3.5 w-3.5" />Otro trabajo</button>

@@ -5,7 +5,7 @@ import { ArrowLeft, Check, Clock, Share2, FileUp, Search, X, Info } from 'lucide
 import { verImpacto, misEnvios, type Impacto } from '@/lib/firebase'
 import { nombreSector } from '@/lib/todo'
 import { nombreProvincia } from '@/lib/geo'
-import { eur } from '@/lib/datos'
+import { eur, redondo } from '@/lib/datos'
 import { ir, url, enlaceCompleto } from '@/lib/ruta'
 import { LED_FUENTE } from './Led'
 import { SeguirFactura, PedirMisFacturas } from './Seguimiento'
@@ -107,7 +107,7 @@ export function MiFactura({ id }: { id: string }) {
               <section className="overflow-hidden rounded-[24px] bg-white ring-1 ring-[#EADFCF]">
                 <div className="flex items-baseline justify-between gap-3 px-6 pb-3 pt-5">
                   <h2 className="text-[17px] font-semibold">{d.trabajos.length === 1 ? 'El precio que aportaste' : `Los ${d.trabajos.length} precios que aportaste`}</h2>
-                  <span className="text-[14px] text-[#8a7f6e]">{eur(Math.round(total * 100) / 100)}</span>
+                  <span className="text-[14px] text-[#8a7f6e]">{eur(redondo(total * 100) / 100)}</span>
                 </div>
                 <ul className="divide-y divide-[#F2EBE0] border-t border-[#F2EBE0]">
                   {d.trabajos.map((t, i) => (

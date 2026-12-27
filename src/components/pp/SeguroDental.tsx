@@ -5,7 +5,7 @@ import { ArrowLeft, Minus, Plus, ExternalLink, Info, Check } from 'lucide-react'
 import SEGUROS from '@/data/seguros_dentales.json'
 import { FUENTES } from '@/lib/fuentes'
 import { fichas } from '@/lib/catalogo'
-import { eur } from '@/lib/datos'
+import { eur, redondo } from '@/lib/datos'
 import { ir } from '@/lib/ruta'
 import { LED_FUENTE } from './Led'
 import { cn } from '@/lib/utils'
@@ -65,7 +65,7 @@ export function SeguroDental() {
             <ul className="divide-y divide-[#f0e7d9]">
               {tratamientos.map(t => (
                 <li key={t.k} className="flex items-center gap-3 py-3">
-                  <span className="min-w-0 flex-1"><span className="block text-[15px] font-medium">{t.nombre}</span><span className="text-[12.5px] text-[#8a7f6e]">Sin seguro, unos {eur(Math.round(sinSeguro[t.k]!))}</span></span>
+                  <span className="min-w-0 flex-1"><span className="block text-[15px] font-medium">{t.nombre}</span><span className="text-[12.5px] text-[#8a7f6e]">Sin seguro, unos {eur(redondo(sinSeguro[t.k]!))}</span></span>
                   <Contador etiqueta={t.nombre} v={n[t.k] ?? 0} cambia={d => cambia(t.k, d)} />
                 </li>))}
             </ul>
@@ -76,13 +76,13 @@ export function SeguroDental() {
               {!marcados.length ? <p className="text-[15px] text-white/70">Marca al menos un tratamiento para comparar.</p> : <>
                 <p className="text-[13px] font-medium text-white/60">Te sale más barato</p>
                 <p className="mt-1 text-[24px] font-semibold leading-tight">{ahorro > 0 ? mejor.seg.nombre : 'Sin seguro'}</p>
-                <p className="mt-3 text-[44px] leading-none text-melocoton" style={{ ...LED_FUENTE, textShadow: '0 0 22px rgba(240,169,121,.45)' }}>{eur(Math.round(Math.abs(ahorro)))}</p>
+                <p className="mt-3 text-[44px] leading-none text-melocoton" style={{ ...LED_FUENTE, textShadow: '0 0 22px rgba(240,169,121,.45)' }}>{eur(redondo(Math.abs(ahorro)))}</p>
                 <p className="mt-2 text-[14px] text-white/70">{ahorro > 0 ? 'de ahorro en el año frente a pagarlo todo sin seguro.' : `menos que con el seguro más barato (${mejor.seg.nombre}).`}</p>
                 <ul className="mt-5 space-y-2.5">
-                  {[{ k: 'sin', nombre: 'Sin seguro', total: totalSin, detalle: 'Lo habitual en clínicas', sinDato: [] as string[] }, ...opciones.map(o => ({ k: o.seg.k, nombre: o.seg.nombre, total: o.total, detalle: `${eur(Math.round(o.cuotaAnual))} de cuota + ${eur(Math.round(o.trat))} en tratamientos`, sinDato: o.sinDato }))]
+                  {[{ k: 'sin', nombre: 'Sin seguro', total: totalSin, detalle: 'Lo habitual en clínicas', sinDato: [] as string[] }, ...opciones.map(o => ({ k: o.seg.k, nombre: o.seg.nombre, total: o.total, detalle: `${eur(redondo(o.cuotaAnual))} de cuota + ${eur(redondo(o.trat))} en tratamientos`, sinDato: o.sinDato }))]
                     .sort((a, b) => a.total - b.total).map((o, i) => (
                     <li key={o.k}>
-                      <div className="flex items-baseline justify-between gap-3 text-[14px]"><span className={cn('min-w-0 truncate', i === 0 && 'font-semibold')}>{i === 0 && <Check className="mr-1 inline h-4 w-4 text-melocoton" />}{o.nombre}</span><b className="shrink-0 tabular-nums">{eur(Math.round(o.total))}</b></div>
+                      <div className="flex items-baseline justify-between gap-3 text-[14px]"><span className={cn('min-w-0 truncate', i === 0 && 'font-semibold')}>{i === 0 && <Check className="mr-1 inline h-4 w-4 text-melocoton" />}{o.nombre}</span><b className="shrink-0 tabular-nums">{eur(redondo(o.total))}</b></div>
                       <span className="mt-1 block h-2 rounded-full bg-white/10"><span className="block h-full rounded-full" style={{ width: `${(o.total / max) * 100}%`, background: i === 0 ? '#F0A979' : 'rgba(246,240,230,.45)' }} /></span>
                       <span className="mt-1 block text-[12px] text-white/50">{o.detalle}{o.sinDato.length ? ` · sin tarifa publicada de ${o.sinDato.join(', ').toLowerCase()}: contamos el precio sin seguro` : ''}</span>
                     </li>))}

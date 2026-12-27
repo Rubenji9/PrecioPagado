@@ -10,7 +10,7 @@ import { pendienteSeguros } from '@/lib/asesorSeguros'
 import { plan as planSeguros, NIVELES as NIVELES_SEG, TIPOS as TIPOS_SEG, PERFIL_VACIO as PERFIL_SEG } from '@/lib/planSeguros'
 import { BANCO_ACTIVO } from '@/lib/banco'
 import { AvanceLoQueViene } from './LoQueViene'
-import { SECTORES, eur } from '@/lib/datos'
+import { SECTORES, eur, redondo } from '@/lib/datos'
 import { IndiceSectores } from './TarjetasSectores'
 import { SeccionApp } from './InstalarApp'
 import { totales, nombreSector, brechas } from '@/lib/todo'
@@ -232,9 +232,9 @@ export function Inicio() {
                 <button onClick={() => { scrollTo({ top: 0, behavior: 'smooth' }); setModo('comprobar'); abrirResultado(x.op) }} className="group flex h-full w-full flex-col rounded-[22px] bg-[#131a2e] p-5 text-left text-suave transition-transform hover:-translate-y-0.5">
                   <span className="flex items-center gap-2 text-[12.5px] text-white/60"><I className="h-3.5 w-3.5" />{nombreSector(x.op.sector)}</span>
                   <span className="mt-2 text-[17px] font-semibold leading-snug">{x.op.nombre}</span>
-                  <span className="mt-4 text-[34px] leading-none text-melocoton" style={LED_FUENTE}>{eur(Math.round(x.med))}</span>
+                  <span className="mt-4 text-[34px] leading-none text-melocoton" style={LED_FUENTE}>{eur(redondo(x.med))}</span>
                   <span className="pointer-events-none mt-3 block h-[46px]"><CurvaLed mini puntos={x.valores} lo={Math.min(...x.valores.map(p => p.v)) * 0.8} hi={Math.max(...x.valores.map(p => p.v)) * 1.1} p25={x.p25} p75={x.p75} alto={46} /></span>
-                  <span className="mt-2 text-[13px] text-white/60">Entre {numero(Math.round(x.p25))} y {eur(Math.round(x.p75))} · {x.n} precios</span>
+                  <span className="mt-2 text-[13px] text-white/60">Entre {numero(Math.round(x.p25))} y {eur(redondo(x.p75))} · {x.n} precios</span>
                   <span className="mt-auto inline-flex items-center gap-1 pt-4 text-[13.5px] font-medium text-white/80 group-hover:text-white">Comprobar el mío<ArrowRight className="h-3.5 w-3.5" /></span>
                 </button>
               </li>) })}

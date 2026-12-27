@@ -2,7 +2,7 @@
 // con lo que se suele pagar por ese trabajo. Un toque lleva a la página del trabajo.
 import { useMemo } from 'react'
 import { ArrowRight, FileUp } from 'lucide-react'
-import { eur } from '@/lib/datos'
+import { eur, redondo } from '@/lib/datos'
 import { todos, nombreSector, type Punto } from '@/lib/todo'
 import { OPCIONES, analizar } from '@/lib/comprobar'
 import { ICONOS_SECTOR, ir } from './comun'
@@ -57,7 +57,7 @@ function Veredicto({ p, habitual }: { p: number; habitual: number | null }) {
   if (!habitual) return <span className="text-[12.5px] text-[#8a7f6e]">Aún sin precio habitual</span>
   const r = p / habitual - 1, v = Math.round(Math.abs(r) * 100)
   const [t, c] = Math.abs(r) <= 0.15 ? ['En lo habitual', 'text-[#6b6455]'] : r > 0 ? [`${v} % más caro`, 'text-[#b9542b]'] : [`${v} % más barato`, 'text-[#2F7D58]']
-  return <span className="text-[12.5px]"><span className={cn('font-semibold', c)}>{t}</span><span className="text-[#8a7f6e]"> · se suele pagar {eur(Math.round(habitual))}</span></span>
+  return <span className="text-[12.5px]"><span className={cn('font-semibold', c)}>{t}</span><span className="text-[#8a7f6e]"> · se suele pagar {eur(redondo(habitual))}</span></span>
 }
 
 export function Ultimos({ alSubir }: { alSubir: () => void }) {
@@ -87,7 +87,7 @@ export function Ultimos({ alSubir }: { alSubir: () => void }) {
                   <span className="mt-1 block sm:hidden"><Veredicto p={x.p} habitual={x.habitual} /></span>
                 </span>
                 <span className="flex flex-col items-end gap-1 text-right">
-                  <span className="inline-flex items-center gap-1.5 text-[18px] font-semibold tabular-nums">{eur(Math.round(x.p))}<ArrowRight className="h-4 w-4 text-azul/30 transition-transform group-hover:translate-x-0.5 group-hover:text-azul" /></span>
+                  <span className="inline-flex items-center gap-1.5 text-[18px] font-semibold tabular-nums">{eur(redondo(x.p))}<ArrowRight className="h-4 w-4 text-azul/30 transition-transform group-hover:translate-x-0.5 group-hover:text-azul" /></span>
                   <span className="hidden sm:block"><Veredicto p={x.p} habitual={x.habitual} /></span>
                 </span>
               </a>

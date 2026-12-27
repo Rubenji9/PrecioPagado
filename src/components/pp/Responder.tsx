@@ -2,7 +2,7 @@
 // y pedir que te recordemos subir la factura cuando lo pagues.
 import { useState } from 'react'
 import { Check, Copy, Mail, MessageCircle, BellRing } from 'lucide-react'
-import { eur } from '@/lib/datos'
+import { eur, redondo } from '@/lib/datos'
 import type { Analisis } from '@/lib/comprobar'
 import { emailValido, firebaseActivo, guardarRecordatorio } from '@/lib/firebase'
 import { medir } from '@/lib/medir'
@@ -14,7 +14,7 @@ type Tono = 'desglose' | 'ajustar' | 'no'
 const TONOS: [Tono, string][] = [['desglose', 'Pedir el desglose'], ['ajustar', 'Pedir que lo ajusten'], ['no', 'Decir que no']]
 
 function mensaje(tono: Tono, a: Analisis, precio: number) {
-  const s = a.s!, t = a.op.nombre.toLowerCase(), habitual = `entre ${eur(Math.round(s.p25))} y ${eur(Math.round(s.p75))}`
+  const s = a.s!, t = a.op.nombre.toLowerCase(), habitual = `entre ${eur(redondo(s.p25))} y ${eur(redondo(s.p75))}`
   const preguntas = a.preguntas.slice(0, 2).map(p => `- ${p}`).join('\n')
   if (tono === 'desglose') return `Hola, gracias por el presupuesto de ${t} (${eur(precio)}).\n\nAntes de decidir, ¿me podéis mandar el desglose por escrito? Piezas o material, horas de mano de obra y precio por hora, y si lleva IVA.${preguntas ? `\n\nTambién me gustaría saber:\n${preguntas}` : ''}\n\nMuchas gracias.`
   if (tono === 'ajustar') return `Hola, gracias por el presupuesto de ${t}.\n\nHe estado mirando y lo habitual por este trabajo está ${habitual} (según ${s.n} precios reales en preciopagado.es). Vuestro precio, ${eur(precio)}, queda por encima.\n\n¿Hay margen para ajustarlo? Si hay algo que lo encarezca en mi caso, ¿me podéis explicar qué es?\n\nGracias.`

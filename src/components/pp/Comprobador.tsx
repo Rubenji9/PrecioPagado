@@ -1,7 +1,7 @@
 import { colorGrupo, useTema } from '@/lib/tema'
 import { rutaActual } from '@/lib/ruta'
 import { pendienteSeguros, ASESOR_ACTIVO } from '@/lib/asesorSeguros'
-import { SEGUROS_ACTIVO } from '@/lib/datos'
+import { SEGUROS_ACTIVO, redondo } from '@/lib/datos'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Search, X, ArrowRight, FileUp, CircleHelp, Share2, Check, LoaderCircle, Smartphone } from 'lucide-react'
@@ -53,8 +53,8 @@ function BarraLed({ valores, marcador, onElegir }: { valores: { v: number; fuert
         </button>))}
       {activo != null && <span className="pointer-events-none absolute -top-1 z-10 -translate-x-1/2 whitespace-nowrap rounded-[10px] bg-[#F6F0E6] px-2.5 py-1 text-[12.5px] text-azul" style={{ left: x(valores[activo].v) }}><b style={LED_FUENTE}>{eur(valores[activo].v)}</b> · {valores[activo].fuerte ? 'pagado' : 'presupuesto'}</span>}
       {marcador != null && <span className="pointer-events-none absolute inset-y-3 w-[2px] -translate-x-1/2 rounded bg-white shadow-[0_0_14px_rgba(255,255,255,.9)] transition-[left] duration-300" style={{ left: x(marcador) }} />}
-      <span className="absolute bottom-0 left-0 text-[12px] text-white/45" style={LED_FUENTE}>{eur(Math.round(Math.min(...v)))}</span>
-      <span className="absolute bottom-0 right-0 text-[12px] text-white/45" style={LED_FUENTE}>{eur(Math.round(Math.max(...v)))}</span>
+      <span className="absolute bottom-0 left-0 text-[12px] text-white/45" style={LED_FUENTE}>{eur(redondo(Math.min(...v)))}</span>
+      <span className="absolute bottom-0 right-0 text-[12px] text-white/45" style={LED_FUENTE}>{eur(redondo(Math.max(...v)))}</span>
     </div>
   )
 }
@@ -74,8 +74,8 @@ export function Resultado({ a, precio, setPrecio, cerrar }: { a: Analisis; preci
   const compartir = async () => {
     const url = enlaceDe(a.op, precio)
     const texto = precio && v && s && !s.pocos && !rara
-      ? `${a.op.nombre}: me piden ${eur(precio)} y según Precio Pagado es ${titulo === 'BUEN PRECIO' ? 'buen precio' : titulo === 'CARO' ? 'caro' : 'un precio normal'} (lo habitual ronda ${eur(Math.round(s.med))}). Compruébalo tú:`
-      : s ? `${a.op.nombre}: lo habitual ronda ${eur(Math.round(s.med))}, según lo que ha pagado la gente de verdad. Compruébalo tú:` : `${a.op.nombre}: mira lo que ha pagado la gente de verdad:`
+      ? `${a.op.nombre}: me piden ${eur(precio)} y según Precio Pagado es ${titulo === 'BUEN PRECIO' ? 'buen precio' : titulo === 'CARO' ? 'caro' : 'un precio normal'} (lo habitual ronda ${eur(redondo(s.med))}). Compruébalo tú:`
+      : s ? `${a.op.nombre}: lo habitual ronda ${eur(redondo(s.med))}, según lo que ha pagado la gente de verdad. Compruébalo tú:` : `${a.op.nombre}: mira lo que ha pagado la gente de verdad:`
     medir('compartir', { sector: a.op.sector, k: a.op.k })
     try {
       if (navigator.share) { await navigator.share({ title: 'Precio Pagado', text: texto, url }); return }
@@ -145,7 +145,7 @@ export function Resultado({ a, precio, setPrecio, cerrar }: { a: Analisis; preci
             <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-white/80 min-h-[calc(3*1.625em)] sm:min-h-[calc(2*1.625em)]">
               {!s ? 'Aún no tenemos precios pagados ni tarifas publicadas de este trabajo. Abajo ves cómo queda tu precio frente a las referencias que sí hay.'
                 : !precio ? `Es lo que se paga normalmente, con ${s.n} ${s.n === 1 ? 'precio' : 'precios'}. Escribe cuánto te piden para compararlo.`
-                : rara ? `¿Seguro que son ${eur(precio)}? Lo que se paga por esto va de ${eur(Math.round(s.min))} a ${eur(Math.round(s.max))}. Si es un error, corrígelo aquí al lado.`
+                : rara ? `¿Seguro que son ${eur(precio)}? Lo que se paga por esto va de ${eur(redondo(s.min))} a ${eur(redondo(s.max))}. Si es un error, corrígelo aquí al lado.`
                 : v!.texto}
             </p>
             {s && (s.n >= 5
@@ -165,7 +165,7 @@ export function Resultado({ a, precio, setPrecio, cerrar }: { a: Analisis; preci
               {a.rangos.map(r => (
                 <li key={r.g.k} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 py-3 text-[14.5px]">
                   <span className="flex min-w-0 items-center gap-2"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: colorGrupo(r.g.color, tema) }} /><span className="truncate">{r.g.nombre}</span><span className="shrink-0 text-[12.5px] text-[#8a7f6e]">{r.n}</span></span>
-                  <span className="text-right tabular-nums">{r.min === r.max ? eur(r.min) : `${Math.round(r.min).toLocaleString('es-ES')}–${eur(Math.round(r.max))}`}</span>
+                  <span className="text-right tabular-nums">{r.min === r.max ? eur(r.min) : `${redondo(r.min).toLocaleString('es-ES')}–${eur(redondo(r.max))}`}</span>
                   {precio && <span className={cn('col-span-2 text-[13px]', frente(precio, r) === 'por encima' ? 'text-[#c46a2f]' : frente(precio, r) === 'por debajo' ? 'text-[#3f7d5c]' : 'text-[#6b6455]')}>Tu precio está {frente(precio, r)}{frente(precio, r) === 'dentro' ? ' de este rango' : ''}</span>}
                 </li>
               ))}

@@ -1,5 +1,5 @@
 // Título, descripción y dirección canónica de cada página: lo que lee Google y lo que se ve en la pestaña.
-import { SECTORES, TRABAJOS } from './datos'
+import { SECTORES, TRABAJOS, redondo } from './datos'
 import { leerEnlace, OPCIONES } from './comprobar'
 import { conRutas, url } from './ruta'
 import { cabeceraProvincia } from './provincias'
@@ -30,8 +30,8 @@ function meta(sel: string, crear: () => HTMLElement, attr: string, valor: string
   el.setAttribute(attr, valor)
 }
 
-const mil = (n: number) => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions)
-const entre = (lo: number, hi: number) => Math.round(lo) === Math.round(hi) ? `${mil(lo)} €` : `entre ${mil(lo)} y ${mil(hi)} €`
+const mil = (n: number) => redondo(n).toLocaleString('es-ES', { useGrouping: 'always', maximumFractionDigits: 4 } as Intl.NumberFormatOptions)
+const entre = (lo: number, hi: number) => redondo(lo) === redondo(hi) ? `${mil(lo)} €` : `entre ${mil(lo)} y ${mil(hi)} €`
 const TITULO_TALLER = Object.fromEntries(TRABAJOS.map(t => [t.k, t.titulo]))
 
 // Título, descripción, robots y dirección canónica de una ruta. Sin tocar la página: lo usan la web y el generador de HTML.

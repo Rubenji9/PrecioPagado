@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Check, Clock, FileUp, X, Users, Receipt, Layers,
 import { verImpacto, misEnvios, recordarEnvio, type Impacto, type MiEnvio } from '@/lib/firebase'
 import { nombreSector } from '@/lib/todo'
 import { nombreProvincia } from '@/lib/geo'
-import { eur } from '@/lib/datos'
+import { eur, redondo } from '@/lib/datos'
 import { ir, url } from '@/lib/ruta'
 import { LED_FUENTE } from './Led'
 import { ICONOS_SECTOR } from './comun'
@@ -217,7 +217,7 @@ export function MisFacturas() {
                         <p className={cn('text-[34px] leading-none', pub ? 'text-azul' : 'text-azul/25')} style={LED_FUENTE}>{pub ? <Cuenta v={f.d.consultas} retraso={200 + i * 80} /> : '—'}</p>
                       </div>
                       <p className="mt-4 flex items-center justify-between border-t border-[#f1e8da] pt-3 text-[13.5px] text-[#6b6455]">
-                        <span>{t.length} {t.length === 1 ? 'precio' : 'precios'} · {eur(Math.round(t.reduce((a, x) => a + (x.precio ?? 0), 0)))}</span>
+                        <span>{t.length} {t.length === 1 ? 'precio' : 'precios'} · {eur(redondo(t.reduce((a, x) => a + (x.precio ?? 0), 0)))}</span>
                         <span className="inline-flex items-center gap-1 font-medium text-azul">Ver detalle<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
                       </p>
                     </a>

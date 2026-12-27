@@ -8,7 +8,7 @@ import { BotonInsertar } from '@/components/pp/Insertar'
 import { ArrowRight, Check, ChevronDown, ExternalLink, FileUp, Map as MapaIcono, Share2, X, CircleHelp, Scale } from 'lucide-react'
 import { fichas, resumenSector, sectoresConPagina, numero, type Ficha } from '@/lib/catalogo'
 import { FUENTES } from '@/lib/fuentes'
-import { eur, SEGUROS_ACTIVO, cuantil } from '@/lib/datos'
+import { eur, SEGUROS_ACTIVO, cuantil, redondo } from '@/lib/datos'
 import type { Punto } from '@/lib/todo'
 import { textoPeriodo, anoCorte, anoDe } from '@/lib/comprobar'
 import { enlaceCompleto, ir, rutaActual } from '@/lib/ruta'
@@ -22,8 +22,8 @@ import { DetalleFactura, AvisoAcceso } from './Desbloquear'
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 const fecha = (f: string) => { const m = /^(\d{4})(?:-(\d{2}))?/.exec(f); return m ? (m[2] ? `${MESES[+m[2] - 1]} ${m[1]}` : m[1]) : '' }
-const techo = (v: number) => { const paso = v > 2000 ? 1000 : v > 600 ? 200 : v > 200 ? 100 : v > 60 ? 20 : 10; return Math.ceil(v / paso) * paso }
-const rango = (lo: number, hi: number) => Math.round(lo) === Math.round(hi) ? eur(Math.round(lo)) : `${numero(lo)}–${eur(Math.round(hi))}`
+const techo = (v: number) => { const paso = v > 2000 ? 1000 : v > 600 ? 200 : v > 200 ? 100 : v > 60 ? 20 : v > 10 ? 10 : v > 1 ? 1 : v > 0.2 ? 0.1 : 0.05; return Math.round(Math.ceil(v / paso - 1e-9) * paso * 100) / 100 }
+const rango = (lo: number, hi: number) => redondo(lo) === redondo(hi) ? eur(redondo(lo)) : `${numero(lo)}–${eur(redondo(hi))}`
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
 const num = (t: string) => { const v = parseFloat(t.replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isFinite(v) && v > 0 ? v : null }
 
@@ -168,7 +168,7 @@ function Fila({ f, activa, elegir }: { f: Ficha; activa: boolean; elegir: () => 
           <span className="text-[13px] text-[#8a7f6e]">{plural(f.total, 'precio', 'precios')} · {f.pagados ? <span className="font-medium text-[#b85d24]">{plural(f.pagados, 'pagado', 'pagados')}</span> : 'ninguno pagado aún'}{f.a.periodo.hasta ? ` · hasta ${f.a.periodo.hasta}` : ''}</span>
         </span>
         <span className="text-right">
-          <span className="block whitespace-nowrap text-[20px] leading-none tracking-[0.02em]" style={LED_FUENTE}>{f.habitual ? eur(Math.round(f.habitual.med)) : rango(f.orientativo!.lo, f.orientativo!.hi)}{f.porHora ? '/h' : ''}</span>
+          <span className="block whitespace-nowrap text-[20px] leading-none tracking-[0.02em]" style={LED_FUENTE}>{f.habitual ? eur(redondo(f.habitual.med)) : rango(f.orientativo!.lo, f.orientativo!.hi)}{f.porHora ? '/h' : ''}</span>
           <span className="mt-1 block text-[12px] text-[#8a7f6e]">{f.habitual ? (f.habitual.pocos ? 'pocos casos' : 'lo habitual') : f.orientativo?.soloReclamaciones ? 'solo reclamaciones' : 'orientativo'}</span>
         </span>
         <span aria-hidden className="relative col-span-2 h-3">
@@ -233,14 +233,14 @@ function Detalle({ f, enHoja }: { f: Ficha; enHoja?: boolean }) {
       {filtro ? <div key={fSub + fTaller} className="mt-4 animate-[entra_.35s_cubic-bezier(.16,1,.3,1)_both] rounded-[20px] bg-[#131a2e] p-5 text-suave">
         <p className="text-[13px] font-medium text-white/60">{[fSub, fTaller && TALLER_CORTO[fTaller]].filter(Boolean).join(' · ')}{hab ? ` · ${plural(hab.n, 'caso', 'casos')}` : ''}</p>
         {hab ? <>
-          <p className="mt-1.5 text-[40px] leading-none text-melocoton" style={{ ...LED_FUENTE, textShadow: '0 0 22px rgba(240,169,121,.45)' }}>{hab.pocos ? rango(hab.lo, hab.hi) : eur(Math.round(hab.med))}{f.porHora ? '/h' : ''}</p>
+          <p className="mt-1.5 text-[40px] leading-none text-melocoton" style={{ ...LED_FUENTE, textShadow: '0 0 22px rgba(240,169,121,.45)' }}>{hab.pocos ? rango(hab.lo, hab.hi) : eur(redondo(hab.med))}{f.porHora ? '/h' : ''}</p>
           <p className="mt-2 text-[14px] text-white/70">{hab.pocos ? 'Con pocos casos: es el rango de lo pagado' : `La mitad paga entre ${rango(hab.lo, hab.hi)}`}</p>
         </> : <p className="mt-2 text-[15px] text-white/80">{filtrados.length ? `Con este filtro hay ${plural(filtrados.length, 'precio', 'precios')}: pocos para dar lo habitual. Míralos uno a uno abajo.` : 'No hay precios con este filtro.'}</p>}
         <button type="button" onClick={() => { setFSub(''); setFTaller('') }} className="mt-3 text-[13px] font-medium text-white/70 underline decoration-white/30 underline-offset-4 hover:text-white">Quitar el filtro</button>
       </div> : <div className="mt-4 rounded-[20px] bg-[#131a2e] p-5 text-suave">
         <p className="text-[13px] font-medium text-white/60">{f.habitual ? (f.habitual.pocos ? `Con ${plural(f.a.n, 'caso', 'casos')} se ha pagado` : 'Lo habitual') : f.orientativo?.soloReclamaciones ? 'Solo hay reclamaciones (casos caros, no lo habitual)' : 'Referencias (sin precios pagados aún)'}</p>
         <p className="mt-1.5 text-[40px] leading-none text-melocoton" style={{ ...LED_FUENTE, textShadow: '0 0 22px rgba(240,169,121,.45)' }}>
-          {f.habitual ? (f.habitual.pocos ? rango(f.habitual.lo, f.habitual.hi) : eur(Math.round(f.habitual.med))) : rango(f.orientativo!.lo, f.orientativo!.hi)}{f.porHora ? '/h' : ''}
+          {f.habitual ? (f.habitual.pocos ? rango(f.habitual.lo, f.habitual.hi) : eur(redondo(f.habitual.med))) : rango(f.orientativo!.lo, f.orientativo!.hi)}{f.porHora ? '/h' : ''}
         </p>
         {f.habitual && !f.habitual.pocos && <p className="mt-2 text-[14px] text-white/70">La mitad paga entre {rango(f.habitual.lo, f.habitual.hi)}</p>}
         {f.habitual && textoPeriodo(f.a) && <p className="mt-1 text-[12.5px] text-white/50">Con precios {textoPeriodo(f.a)}</p>}
@@ -263,7 +263,7 @@ function Detalle({ f, enHoja }: { f: Ficha; enHoja?: boolean }) {
             <span className="text-[12.5px] font-semibold">Lo normal</span>
             <span className="relative h-5 rounded-full bg-[#f6f0e6]">
               <span className="absolute inset-y-0.5 rounded-full bg-melocoton/45" style={{ left: pos(f.habitual.lo), width: `calc(${pos(f.habitual.hi)} - ${pos(f.habitual.lo)})` }} />
-              <span className="absolute inset-y-0 w-[3px] -translate-x-1/2 rounded-full bg-azul dark:bg-[#E3E9F9]" style={{ left: pos(f.habitual.med) }} title={`Mediana: ${eur(Math.round(f.habitual.med))}`} />
+              <span className="absolute inset-y-0 w-[3px] -translate-x-1/2 rounded-full bg-azul dark:bg-[#E3E9F9]" style={{ left: pos(f.habitual.med) }} title={`Mediana: ${eur(redondo(f.habitual.med))}`} />
             </span>
           </div>}
           {f.tipos.map(t => (

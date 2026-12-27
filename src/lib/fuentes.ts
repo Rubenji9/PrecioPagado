@@ -15,6 +15,10 @@ import ELE from '@/data/electronica.json'
 import ELD from '@/data/electrodomesticos.json'
 import TRA from '@/data/tramites.json'
 import SAL from '@/data/salud.json'
+import LUZ from '@/data/luz.json'
+import GAS from '@/data/gas.json'
+import TEL from '@/data/telecos.json'
+import AGU from '@/data/agua.json'
 import { SEGUROS_ACTIVO } from './datos'
 
 export type Grupo = 'pagado' | 'sin' | 'seguro' | 'docente' | 'estudio' | 'guia'
@@ -244,6 +248,51 @@ export const FUENTES: Record<string, Sector> = {
       { k: 'informe_dgt', nombre: 'Informe del vehículo (DGT)', nota: 'Antes de comprar un usado: dice si tiene cargas, embargos o la ITV caducada. Se pide en la sede de la DGT.', claves: ['informe dgt', 'informe del vehiculo', 'informe de trafico'] },
       { k: 'testamento', nombre: 'Testamento ante notario', nota: 'El acto notarial más barato. El precio no depende de lo que tengas, sino de los folios y las copias.', claves: ['testamento', 'hacer testamento', 'testamento abierto'] },
       { k: 'poder', nombre: 'Poder notarial', nota: 'El arancel es el mismo en toda España; un poder general suele ser algo más largo y cuesta un poco más.', claves: ['poder notarial', 'poder general', 'poder especial', 'apoderamiento'] },
+    ],
+  },
+  luz: {
+    k: 'luz', nombre: 'Luz', datos: LUZ as Precio[], cta: '¿Tienes a mano tu última factura de la luz?',
+    grupos: {
+      sin: { nombre: 'Tarifa publicada', corto: 'Tarifa', texto: 'Precio que publica cada compañía para cualquier cliente nuevo (mercado libre), según comparadores con fecha.' },
+      docente: { nombre: 'Tarifa regulada (PVPC)', corto: 'PVPC', color: '#4F9A72', texto: 'La tarifa del Gobierno: cambia cada hora con el mercado. Se enseña aparte.' },
+      estudio: { texto: 'Lo que pagó de luz un hogar tipo cada mes, según OCU y FACUA (con la tarifa regulada).' },
+      guia: { nombre: 'Factura estimada', corto: 'Estimada', texto: 'Lo que saldría al mes con cada tarifa para un consumo tipo, según comparadores.' },
+    },
+    items: [
+      { k: 'kwh_luz', nombre: 'Precio del kWh de luz', nota: 'Lo que te cobran por cada kWh, sin impuestos. Míralo en tu factura en «término de energía». Si pasa de 0,18 €, casi seguro que hay algo más barato.', claves: ['precio del kwh', 'kwh', 'kilovatio hora', 'termino de energia', 'precio de la luz', 'euros el kwh', 'cuanto me cobran el kwh'] },
+      { k: 'potencia_luz', nombre: 'Precio de la potencia (por kW y día)', nota: 'Lo que pagas cada día solo por tener la luz contratada, por cada kW. Sale en la factura como «término de potencia». Con 3,45 kW, 0,10 € al kW y día son unos 10 € al mes.', claves: ['potencia', 'termino de potencia', 'kw dia', 'potencia contratada'] },
+      { k: 'factura_luz', nombre: 'Factura de la luz al mes', nota: 'Depende sobre todo de cuánto gastas: compara también el precio del kWh. Un hogar de 2-3 personas gasta unos 250-300 kWh al mes.', claves: ['factura de la luz', 'recibo de la luz', 'factura luz', 'cuanto pago de luz', 'luz al mes'] },
+    ],
+  },
+  gas: {
+    k: 'gas', nombre: 'Gas y butano', datos: GAS as Precio[], cta: '¿Tienes a mano tu factura del gas?',
+    grupos: {
+      sin: { nombre: 'Tarifa publicada', corto: 'Tarifa', texto: 'Precio que publica cada compañía para clientes nuevos (mercado libre).' },
+      docente: { nombre: 'Precio regulado (TUR y butano)', corto: 'Regulado', color: '#4F9A72', texto: 'Precios que fija el Gobierno y publica el BOE: la tarifa de último recurso del gas y la bombona de butano.' },
+    },
+    items: [
+      { k: 'kwh_gas', nombre: 'Precio del kWh de gas natural', nota: 'Sin impuestos. La tarifa regulada (TUR) suele salir bastante más barata que el mercado libre: cualquiera con menos de 50.000 kWh al año puede pedirla.', claves: ['kwh de gas', 'precio del gas', 'termino variable', 'gas natural', 'tarifa de gas', 'tarifa tur', 'tur 1', 'tur 2', 'ultimo recurso'] },
+      { k: 'fijo_gas', nombre: 'Término fijo del gas (al mes)', nota: 'Lo que pagas cada mes aunque no gastes nada. En la TUR depende del tramo de consumo; en el mercado libre suele cobrarse por día.', claves: ['termino fijo del gas', 'cuota fija del gas', 'fijo del gas'] },
+      { k: 'butano', nombre: 'Bombona de butano (12,5 kg)', nota: 'Precio máximo regulado: lo fija el Gobierno cada dos meses y el repartidor no puede cobrar más (sí cobrar menos).', claves: ['bombona', 'butano', 'bombona de butano', 'bombona naranja', 'propano'] },
+    ],
+  },
+  telecos: {
+    k: 'telecos', nombre: 'Fibra y móvil', datos: TEL as Precio[], cta: '¿Cuánto pagas de fibra y móvil al mes?',
+    grupos: { sin: { nombre: 'Tarifa publicada', corto: 'Tarifa', texto: 'Precio con IVA que publica cada operadora para clientes nuevos, según comparadores con fecha. Si hay promoción, se cuenta el precio de después.' } },
+    items: [
+      { k: 'fibra', nombre: 'Solo fibra (300 a 750 Mb)', nota: 'Con IVA. Si tienes un precio de promoción, mira cuánto pagarás cuando acabe: es lo que se compara aquí. Para casa, 300-600 Mb sobran casi siempre.', claves: ['fibra', 'solo fibra', 'internet en casa', 'wifi', 'fibra optica', 'fibra 300', 'fibra 600'] },
+      { k: 'fibra_1gb', nombre: 'Solo fibra de 1 Gb o más', nota: 'Con IVA. Solo compensa si en casa se descargan muchas cosas a la vez; la diferencia con 600 Mb casi no se nota.', claves: ['fibra 1 gb', 'fibra de 1 gb', '1 gb', '1000 mb', 'fibra 1000'] },
+      { k: 'fibra_movil', nombre: 'Fibra y una línea móvil', nota: 'Pack de fibra con una línea móvil. Las grandes operadoras suelen meter televisión o fútbol y por eso salen más caras: mira qué incluye el tuyo.', claves: ['fibra y movil', 'fibra mas movil', 'pack de fibra', 'fibra y linea', 'paquete fibra movil', 'convergente'] },
+      { k: 'movil_50gb', nombre: 'Línea móvil con unos 50 GB', nota: 'Con llamadas ilimitadas y sin permanencia. Las marcas de bajo coste usan las mismas antenas que las grandes.', claves: ['tarifa movil', 'linea movil', '50 gb', 'gigas', 'datos moviles', 'contrato movil'] },
+      { k: 'movil_100gb', nombre: 'Línea móvil con 100 GB', nota: 'Con llamadas ilimitadas. Si gastas menos de 50 GB al mes, estás pagando gigas que no usas.', claves: ['100 gb', 'cien gigas', 'movil 100'] },
+      { k: 'movil_ilimitado', nombre: 'Línea móvil con gigas ilimitados', nota: 'Con llamadas ilimitadas. Pregunta si hay límite de uso razonable o si baja la velocidad a partir de cierto consumo.', claves: ['gigas ilimitados', 'datos ilimitados', 'movil ilimitado', 'ilimitada'] },
+    ],
+  },
+  agua: {
+    k: 'agua', nombre: 'Agua', datos: AGU as Precio[], cta: '¿Tienes a mano tu recibo del agua?',
+    grupos: { sin: { nombre: 'Tarifa de la ciudad', corto: 'Tarifa', texto: 'Lo que sale al año con la tarifa de cada ciudad para el mismo consumo, según OCU.' } },
+    items: [
+      { k: 'agua_anual', nombre: 'Agua del grifo al año (3 personas)', nota: '150 m³ al año, lo que gastan unas tres personas. Incluye cuota fija, consumo y saneamiento. No puedes cambiar de compañía: depende de tu ayuntamiento, pero sí pedir la bonificación social si te corresponde.', claves: ['agua', 'recibo del agua', 'factura del agua', 'agua al año', 'agua del grifo', 'm3', 'metros cubicos'] },
     ],
   },
   salud: {

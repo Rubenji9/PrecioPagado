@@ -18,7 +18,8 @@ for s in ref['catalogo']:
     f = raiz / f'src/data/{s}.json'
     if s == 'seguros' or not f.exists(): continue  # seguros: solo informativo
     for r in json.load(open(f)):
-        if not (r.get('p') or 0) > 0 or r.get('g') not in ('pagado', 'sin') or re.search(r'reclamaci|laudo|arbitra', r.get('fu') or '', re.I): continue
+        # Los precios por kWh o por día (menos de 1 €) no salen en los vídeos: el vídeo redondea a euros
+        if not (r.get('p') or 0) >= 1 or r.get('g') not in ('pagado', 'sin') or re.search(r'reclamaci|laudo|arbitra', r.get('fu') or '', re.I): continue
         c = (r.get('c') or '').lower()
         x = 'universitaria' if 'universitari' in c else 'con seguro' if 'asegurado' in c else ''
         # gr: «tarifa» si es un precio que anuncia el negocio; «gente» si es lo que contó alguien que lo pagó o se lo presupuestaron

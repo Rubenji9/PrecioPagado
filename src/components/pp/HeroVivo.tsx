@@ -2,7 +2,7 @@
 // pasando de uno en uno, cada uno con su veredicto frente a lo que se suele pagar.
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
-import { eur } from '@/lib/datos'
+import { eur, redondo } from '@/lib/datos'
 import { nombreSector } from '@/lib/todo'
 import { ultimos, lugar } from './Ultimos'
 import { ICONOS_SECTOR } from './comun'
@@ -36,7 +36,7 @@ export function HeroVivo() {
                 </div>
                 <div className="mt-1.5 flex items-end justify-between gap-3">
                   <span className="min-w-0 truncate text-[15px] font-semibold">{x.trabajo}</span>
-                  <span className={cn('shrink-0 text-[24px] leading-none', k === 0 ? 'text-azul' : 'text-melocoton')} style={LED_FUENTE}>{eur(Math.round(x.p))}</span>
+                  <span className={cn('shrink-0 text-[24px] leading-none', k === 0 ? 'text-azul' : 'text-melocoton')} style={LED_FUENTE}>{eur(redondo(x.p))}</span>
                 </div>
               </a>
             </li>)
