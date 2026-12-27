@@ -4,10 +4,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { BotonInsertar } from '@/components/pp/Insertar'
-import { ArrowRight, Check, ChevronDown, ExternalLink, FileUp, Map as MapaIcono, Share2, X, CircleHelp } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, ExternalLink, FileUp, Map as MapaIcono, Share2, X, CircleHelp, Scale } from 'lucide-react'
 import { fichas, resumenSector, sectoresConPagina, numero, type Ficha } from '@/lib/catalogo'
 import { FUENTES } from '@/lib/fuentes'
-import { eur, SEGUROS_ACTIVO } from '@/lib/datos'
+import { eur, SEGUROS_ACTIVO, cuantil } from '@/lib/datos'
+import type { Punto } from '@/lib/todo'
 import { textoPeriodo, anoCorte, anoDe } from '@/lib/comprobar'
 import { enlaceCompleto, ir, rutaActual } from '@/lib/ruta'
 import { medir } from '@/lib/medir'
@@ -178,6 +179,24 @@ function Fila({ f, activa, elegir }: { f: Ficha; activa: boolean; elegir: () => 
   )
 }
 
+// Talleres: filtrar por variante (con o sin bimasa…) y tipo de taller, con lo habitual recalculado
+const TALLER_CORTO: Record<string, string> = { oficial: 'Oficial', independiente: 'Independiente', cadena: 'Cadena' }
+function habitualDe(ps: Punto[]) {
+  const v = ps.filter(p => p.comparable).map(p => p.p)
+  if (v.length >= 5) return { med: cuantil(v, 0.5), lo: cuantil(v, 0.25), hi: cuantil(v, 0.75), pocos: false, n: v.length }
+  if (v.length >= 3) return { med: cuantil(v, 0.5), lo: Math.min(...v), hi: Math.max(...v), pocos: true, n: v.length }
+  return null
+}
+// Mano de obra, horas y piezas de un precio de taller, en una línea
+const desglose = (p: Punto) => [p.mo != null && `Mano de obra ${eur(p.mo)}`, p.h != null && `${String(p.h).replace('.', ',')} h`, p.ph != null && `${eur(p.ph)}/h`, p.pz != null && `Piezas ${eur(p.pz)}`].filter(Boolean).join(' · ')
+function Chips<T extends string>({ valor, opciones, cambiar, etiqueta }: { valor: T; opciones: [T, string][]; cambiar: (v: T) => void; etiqueta: string }) {
+  return (
+    <div role="radiogroup" aria-label={etiqueta} className="flex flex-wrap gap-1.5">
+      {opciones.map(([v, n]) => <button key={v || 'todo'} type="button" role="radio" aria-checked={valor === v} onClick={() => cambiar(v)} className={cn('h-8 rounded-full px-3 text-[13px] font-medium transition-colors', valor === v ? 'bg-azul text-white' : 'bg-suave hover:bg-[#efe5d4]')}>{n}</button>)}
+    </div>
+  )
+}
+
 // El detalle de un trabajo
 function Detalle({ f, enHoja }: { f: Ficha; enHoja?: boolean }) {
   const [todosVer, setTodosVer] = useState(false), [ptxt, setPtxt] = useState(''), [res, setRes] = useState<number | null | undefined>(undefined)
@@ -186,7 +205,11 @@ function Detalle({ f, enHoja }: { f: Ficha; enHoja?: boolean }) {
   const pos = (v: number) => `${Math.max(1, Math.min(99, (v / max) * 100))}%`
   const [porFecha, setPorFecha] = useState(true)
   const corte = anoCorte(f.a)
-  const ordenados = porFecha ? [...f.puntos].sort((x, y) => (y.fe || '0').localeCompare(x.fe || '0')) : f.puntos
+  const subs = [...new Set(f.puntos.map(p => p.sub || '').filter(Boolean))], talleres = [...new Set(f.puntos.map(p => p.taller || '').filter(t => TALLER_CORTO[t]))]
+  const [fSub, setFSub] = useState(''), [fTaller, setFTaller] = useState('')
+  const filtro = !!(fSub || fTaller), filtrados = filtro ? f.puntos.filter(p => (!fSub || p.sub === fSub) && (!fTaller || p.taller === fTaller)) : f.puntos
+  const hab = filtro ? habitualDe(filtrados) : null
+  const ordenados = porFecha ? [...filtrados].sort((x, y) => (y.fe || '0').localeCompare(x.fe || '0')) : filtrados
   const visibles = todosVer ? ordenados : ordenados.slice(0, 5)
   const compartir = async () => {
     const u = enlaceCompleto(`${f.sector}/${f.k}`, 'ref=compartido')
@@ -198,8 +221,20 @@ function Detalle({ f, enHoja }: { f: Ficha; enHoja?: boolean }) {
       <h2 className="pr-10 text-[24px] font-semibold leading-tight">{f.nombre}</h2>
       <p className="mt-1 text-[13.5px] text-[#8a7f6e]">{plural(f.total, 'precio', 'precios')} · {f.pagados ? plural(f.pagados, 'pagado de verdad', 'pagados de verdad') : 'ninguno pagado aún'}</p>
 
-      {/* Lo habitual */}
-      <div className="mt-4 rounded-[20px] bg-[#131a2e] p-5 text-suave">
+      {(subs.length > 1 || talleres.length > 1) && <div className="mt-4 space-y-2">
+        {subs.length > 1 && <Chips etiqueta="Variante" valor={fSub} cambiar={setFSub} opciones={[['', 'Todo'], ...subs.map(x => [x, x] as [string, string])]} />}
+        {talleres.length > 1 && <Chips etiqueta="Tipo de taller" valor={fTaller} cambiar={setFTaller} opciones={[['', 'Cualquier taller'], ...talleres.map(x => [x, TALLER_CORTO[x]] as [string, string])]} />}
+      </div>}
+
+      {/* Lo habitual (con el filtro, recalculado con esos precios) */}
+      {filtro ? <div key={fSub + fTaller} className="mt-4 animate-[entra_.35s_cubic-bezier(.16,1,.3,1)_both] rounded-[20px] bg-[#131a2e] p-5 text-suave">
+        <p className="text-[13px] font-medium text-white/60">{[fSub, fTaller && TALLER_CORTO[fTaller]].filter(Boolean).join(' · ')}{hab ? ` · ${plural(hab.n, 'caso', 'casos')}` : ''}</p>
+        {hab ? <>
+          <p className="mt-1.5 text-[40px] leading-none text-melocoton" style={{ ...LED_FUENTE, textShadow: '0 0 22px rgba(240,169,121,.45)' }}>{hab.pocos ? rango(hab.lo, hab.hi) : eur(Math.round(hab.med))}{f.porHora ? '/h' : ''}</p>
+          <p className="mt-2 text-[14px] text-white/70">{hab.pocos ? 'Con pocos casos: es el rango de lo pagado' : `La mitad paga entre ${rango(hab.lo, hab.hi)}`}</p>
+        </> : <p className="mt-2 text-[15px] text-white/80">{filtrados.length ? `Con este filtro hay ${plural(filtrados.length, 'precio', 'precios')}: pocos para dar lo habitual. Míralos uno a uno abajo.` : 'No hay precios con este filtro.'}</p>}
+        <button type="button" onClick={() => { setFSub(''); setFTaller('') }} className="mt-3 text-[13px] font-medium text-white/70 underline decoration-white/30 underline-offset-4 hover:text-white">Quitar el filtro</button>
+      </div> : <div className="mt-4 rounded-[20px] bg-[#131a2e] p-5 text-suave">
         <p className="text-[13px] font-medium text-white/60">{f.habitual ? (f.habitual.pocos ? `Con ${plural(f.a.n, 'caso', 'casos')} se ha pagado` : 'Lo habitual') : f.orientativo?.soloReclamaciones ? 'Solo hay reclamaciones (casos caros, no lo habitual)' : 'Referencias (sin precios pagados aún)'}</p>
         <p className="mt-1.5 text-[40px] leading-none text-melocoton" style={{ ...LED_FUENTE, textShadow: '0 0 22px rgba(240,169,121,.45)' }}>
           {f.habitual ? (f.habitual.pocos ? rango(f.habitual.lo, f.habitual.hi) : eur(Math.round(f.habitual.med))) : rango(f.orientativo!.lo, f.orientativo!.hi)}{f.porHora ? '/h' : ''}
@@ -213,7 +248,7 @@ function Detalle({ f, enHoja }: { f: Ficha; enHoja?: boolean }) {
           </label>
           <button className="pildora h-11 shrink-0 bg-melocoton px-4 text-[14.5px] font-semibold text-azul hover:bg-[#f4b98f]">Comprobar</button>
         </form>
-      </div>
+      </div>}
 
       <ZonasTrabajo sector={f.sector} k={f.k} compacta />
 
@@ -243,12 +278,13 @@ function Detalle({ f, enHoja }: { f: Ficha; enHoja?: boolean }) {
       {(f.nota || f.preguntas.length > 0) && <div className="mt-5 space-y-3">
         {f.nota && <div className="rounded-[16px] bg-[#f7f1e7] p-4"><h3 className="text-[14px] font-semibold">Qué suele incluir</h3><p className="mt-1 text-[14px] leading-relaxed text-[#5f594d]">{f.nota}</p></div>}
         {f.preguntas.length > 0 && <div className="rounded-[16px] bg-[#f7f1e7] p-4"><h3 className="flex items-center gap-1.5 text-[14px] font-semibold"><CircleHelp className="h-4 w-4" />Pregunta antes de aceptar</h3><ul className="mt-1.5 list-disc space-y-1 pl-5 text-[14px] leading-snug text-[#5f594d]">{f.preguntas.map(p => <li key={p}>{p}</li>)}</ul></div>}
+        {f.sector === 'talleres' && <div className="rounded-[16px] bg-[#f7f1e7] p-4"><h3 className="flex items-center gap-1.5 text-[14px] font-semibold"><Scale className="h-4 w-4" />Tus derechos en el taller</h3><ul className="mt-1.5 list-disc space-y-1 pl-5 text-[14px] leading-snug text-[#5f594d]"><li>Puedes pedir un presupuesto por escrito antes de que toquen el coche.</li><li>La reparación tiene garantía de 3 meses o 2.000 km.</li></ul></div>}
       </div>}
 
       {/* Cada precio con su fuente */}
       <div className="mt-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-[14.5px] font-semibold">Cada precio, con su fuente</h3>
+          <h3 className="text-[14.5px] font-semibold">Cada precio, con su fuente{filtro ? <span className="font-normal text-[#8a7f6e]"> · {filtrados.length} con el filtro</span> : null}</h3>
           <div role="radiogroup" aria-label="Ordenar precios" className="flex gap-1 rounded-full bg-suave p-0.5 text-[12.5px]">
             {([[true, 'Más recientes'], [false, 'Por precio']] as const).map(([v, n]) => <button key={n} role="radio" aria-checked={porFecha === v} onClick={() => setPorFecha(v)} className={cn('h-7 rounded-full px-2.5 font-medium', porFecha === v ? 'bg-white shadow-sm' : 'text-[#6b6455]')}>{n}</button>)}
           </div>
@@ -259,18 +295,18 @@ function Detalle({ f, enHoja }: { f: Ficha; enHoja?: boolean }) {
               <span><span className="block text-[17px] leading-tight tracking-[0.02em]" style={LED_FUENTE}>{eur(p.p)}</span>{anoDe(p.fe) && <span className={cn('mt-1 inline-block rounded-full px-2 py-0.5 text-[11.5px] font-semibold tabular-nums', corte && p.comparable && anoDe(p.fe)! < corte ? 'bg-[#f1ebe0] text-[#a89d8a]' : 'bg-azul/[.07] text-azul')}>{anoDe(p.fe)}</span>}</span>
               <span className="min-w-0">
                 <span className="block text-[14px] font-medium leading-snug">{p.d}</span>
-                {p.com ? <><span className="mt-0.5 block text-[12.5px] leading-snug text-[#8a7f6e]">{p.tipo} · subida a Precio Pagado</span><DetalleFactura x={p} compacta /></> : <><span className="mt-0.5 block text-[12.5px] leading-snug text-[#8a7f6e]">{p.tipo}{p.l && !/^(No consta|España)$/.test(p.l) ? ` · ${p.l}` : ''}{fecha(p.fe) ? ` · ${fecha(p.fe)}` : ''}{corte && p.comparable && (anoDe(p.fe) ?? 0) < corte ? (anoDe(p.fe) ? ' · no cuenta para lo habitual: es antiguo' : ' · no cuenta para lo habitual: sin fecha') : ''}</span>
+                {!p.com && desglose(p) && <span className="mt-1 block rounded-[8px] bg-suave px-2 py-1 text-[12.5px] tabular-nums text-[#4a4538]">{desglose(p)}</span>}
+                {p.com ? <><span className="mt-0.5 block text-[12.5px] leading-snug text-[#8a7f6e]">{p.tipo} · subida a Precio Pagado</span><DetalleFactura x={p} compacta /></> : <><span className="mt-0.5 block text-[12.5px] leading-snug text-[#8a7f6e]">{p.tipo}{TALLER_CORTO[p.taller || ''] ? ` · ${TALLER_CORTO[p.taller!].toLowerCase()}` : ''}{p.coche ? ` · ${/^\d{4}$/.test(p.coche) ? `coche de ${p.coche}` : p.coche}` : ''}{p.l && !/^(No consta|España)$/.test(p.l) ? ` · ${p.l}` : ''}{fecha(p.fe) ? ` · ${fecha(p.fe)}` : ''}{corte && p.comparable && (anoDe(p.fe) ?? 0) < corte ? (anoDe(p.fe) ? ' · no cuenta para lo habitual: es antiguo' : ' · no cuenta para lo habitual: sin fecha') : ''}</span>
                 {p.u ? <a href={p.u} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-[12.5px] font-medium text-azul/80 underline decoration-azul/25 underline-offset-2 hover:text-azul">{p.fu || 'Ver la fuente'}<ExternalLink className="h-3 w-3" /></a> : p.fu ? <span className="mt-1 block text-[12.5px] text-[#6b6455]">{p.fu}</span> : null}</>}
               </span>
             </li>))}
         </ul>
         {f.puntos.some(p => p.com) && <AvisoAcceso compacta n={f.puntos.filter(p => p.com).length} className="mt-3" />}
-        {f.puntos.length > 5 && <button onClick={() => setTodosVer(v => !v)} aria-expanded={todosVer} className="mt-1 inline-flex items-center gap-1.5 text-[14px] font-semibold underline decoration-azul/25 underline-offset-4">{todosVer ? 'Ver menos' : `Ver los ${f.puntos.length} precios`}<ChevronDown className={cn('h-4 w-4 transition-transform', todosVer && 'rotate-180')} /></button>}
+        {filtrados.length > 5 && <button onClick={() => setTodosVer(v => !v)} aria-expanded={todosVer} className="mt-1 inline-flex items-center gap-1.5 text-[14px] font-semibold underline decoration-azul/25 underline-offset-4">{todosVer ? 'Ver menos' : `Ver los ${filtrados.length} precios`}<ChevronDown className={cn('h-4 w-4 transition-transform', todosVer && 'rotate-180')} /></button>}
       </div>
 
       <div className="mt-5 flex flex-wrap gap-2 border-t border-[#f0e7d9] pt-4">
         <button onClick={compartir} className="pildora h-10 gap-2 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-suave">{copiado ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}{copiado ? 'Enlace copiado' : 'Compartir'}</button>
-        {f.sector === 'talleres' && <button onClick={() => ir(f.k)} className="pildora h-10 gap-2 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-suave">Ver la página completa<ArrowRight className="h-4 w-4" /></button>}
         <button onClick={() => ir('subir')} className="pildora h-10 gap-2 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-suave"><FileUp className="h-4 w-4" />¿Lo has pagado? Súbelo</button>
         {f.total >= 3 && <BotonInsertar sector={f.sector} k={f.k} nombre={f.nombre} />}
       </div>

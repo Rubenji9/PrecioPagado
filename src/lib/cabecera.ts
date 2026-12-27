@@ -3,6 +3,7 @@ import { SECTORES, TRABAJOS } from './datos'
 import { leerEnlace, OPCIONES } from './comprobar'
 import { conRutas, url } from './ruta'
 import { cabeceraProvincia } from './provincias'
+import { fichas, resumenSector } from './catalogo'
 
 const MARCA = 'Precio Pagado'
 const BASE = '¿Te han dado un presupuesto? Compáralo con lo que otras personas han pagado por lo mismo. Precios reales con su fuente.'
@@ -29,37 +30,59 @@ function meta(sel: string, crear: () => HTMLElement, attr: string, valor: string
   el.setAttribute(attr, valor)
 }
 
-// Páginas que no deben salir en Google: las privadas (tu factura, darte de baja) y las que no existen
-export function ponerCabecera(h: string, existe = true) {
+const mil = (n: number) => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions)
+const entre = (lo: number, hi: number) => Math.round(lo) === Math.round(hi) ? `${mil(lo)} €` : `entre ${mil(lo)} y ${mil(hi)} €`
+const TITULO_TALLER = Object.fromEntries(TRABAJOS.map(t => [t.k, t.titulo]))
+
+// Título, descripción, robots y dirección canónica de una ruta. Sin tocar la página: lo usan la web y el generador de HTML.
+export function cabeceraDe(h: string, existe = true): { t: string; d: string; robots: string; canon: string } {
   let [t, d] = FIJAS[h] ?? FIJAS['']
-  const privada = !existe || /^(mi-factura|baja|boletin)\//.test(h) || h === 'mis-facturas'
+  let robots = !existe || /^(mi-factura|baja|boletin)\//.test(h) || h === 'mis-facturas' ? 'noindex' : ''
   if (!existe) [t, d] = [`Página no encontrada | ${MARCA}`, BASE]
-  let rb = document.querySelector<HTMLMetaElement>('meta[name="robots"]')
-  if (privada) { if (!rb) { rb = document.createElement('meta'); rb.name = 'robots'; document.head.appendChild(rb) } rb.content = 'noindex' } else rb?.remove()
-  const sec = h === 'seguros' ? undefined : SECTORES.find(x => x.k === h), tr = TRABAJOS.find(x => x.k === h)
-  if (sec) [t, d] = [`Precios de ${sec.nombre.toLowerCase()}: lo que paga la gente | ${MARCA}`, `Cuánto se paga de verdad en ${sec.nombre.toLowerCase()} (${sec.ejemplo.toLowerCase()}). Precios reales, cada uno con su fuente.`]
-  if (tr) [t, d] = [`${tr.nombre}: cuánto se paga en el taller | ${MARCA}`, `Lo que paga la gente por ${tr.nombre.toLowerCase()} en talleres de España: precio habitual, rango y cada caso con su fuente.`]
+  const sec = h === 'seguros' ? undefined : SECTORES.find(x => x.k === h)
+  if (sec) {
+    const r = resumenSector(sec.k)
+    ;[t, d] = [`Precios de ${sec.nombre.toLowerCase()}: lo que paga la gente | ${MARCA}`, r.total ? `${r.total} precios de ${r.trabajos} trabajos de ${sec.nombre.toLowerCase()} (${sec.ejemplo.toLowerCase()})${r.pagados ? `, ${r.pagados} pagados de verdad` : ''}. Lo habitual de cada uno y cada precio con su fuente.` : `Cuánto se paga de verdad en ${sec.nombre.toLowerCase()} (${sec.ejemplo.toLowerCase()}). Precios reales, cada uno con su fuente.`]
+  }
+  if (h === 'itv') [t, d] = [`${TITULO_TALLER.itv}: precio en cada comunidad | ${MARCA}`, 'La tarifa oficial de la ITV de un turismo en cada comunidad autónoma, gasolina y diésel, con la media de España y la fuente de cada precio.']
+  // Las páginas antiguas de taller (/embrague) apuntan a la nueva (/talleres/embrague)
+  const antigua = h !== 'itv' && TITULO_TALLER[h] ? `talleres/${h}` : ''
   if (/^indice\/(\d{4})-(\d{2})$/.test(h)) { const [, a, m] = /^indice\/(\d{4})-(\d{2})$/.exec(h)!; const mes = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][+m - 1]; [t, d] = [`Índice Precio Pagado de ${mes} de ${a} | ${MARCA}`, `Lo que se pagó en ${mes} de ${a}: la cesta de precios, lo más buscado y el precio del mes, con facturas reales.`] }
-  if (h.includes('/') && !h.startsWith('c=') && !h.startsWith('indice/') && !h.startsWith('precios-en')) {
-    const [a, b] = h.split('/'), sc = SECTORES.find(x => x.k === a), op = OPCIONES.find(o => o.sector === a && o.k === b)
-    if (sc && op) [t, d] = [`${op.nombre}: cuánto se paga | ${sc.nombre} | ${MARCA}`, `Lo que paga la gente por ${op.nombre.toLowerCase()}: precio habitual, rango y cada caso con su fuente.`]
+  const ficha = antigua || (h.includes('/') && !h.startsWith('c=') && !h.startsWith('indice/') && !h.startsWith('precios-en') && !h.startsWith('mapa/') ? h : '')
+  if (ficha) {
+    const [a, b] = ficha.split('/'), sc = SECTORES.find(x => x.k === a), op = OPCIONES.find(o => o.sector === a && o.k === b)
+    if (sc && op) {
+      const f = fichas(a).find(x => x.k === b), titulo = a === 'talleres' && TITULO_TALLER[b] ? TITULO_TALLER[b] : `${op.nombre}: cuánto cuesta y lo que paga la gente`
+      const datos = !f ? '' : f.habitual
+        ? `Lo habitual: ${mil(f.habitual.med)} €${f.porHora ? ' la hora' : ''}${f.habitual.pocos ? ` (${entre(f.habitual.lo, f.habitual.hi)} con pocos casos)` : ` (la mitad paga ${entre(f.habitual.lo, f.habitual.hi)})`}. `
+        : f.orientativo ? `Orientativo: ${entre(f.orientativo.lo, f.orientativo.hi)}. ` : ''
+      ;[t, d] = [`${titulo} | ${MARCA}`, `${datos}${f ? `${f.total} ${f.total === 1 ? 'precio' : 'precios'} con su fuente${f.pagados ? `, ${f.pagados} ${f.pagados === 1 ? 'pagado' : 'pagados'} de verdad` : ''}` : 'Precios reales con su fuente'}. Compara tu presupuesto gratis.`]
+    }
   }
   if (h.startsWith('mapa/')) {
     const [, a, b] = h.split('/'), op = a === 'talleres' ? TRABAJOS.find(x => x.k === b) : OPCIONES.find(o => o.sector === a && o.k === b)
     if (op) [t, d] = [`${op.nombre} por zonas: mapa de precios | ${MARCA}`, `Cuánto se paga por ${op.nombre.toLowerCase()} en cada zona de España, comparado con lo normal. Cada zona junta precios de al menos 3 negocios.`]
   }
   const pv = h.startsWith('precios-en') ? cabeceraProvincia(h) : null
-  if (pv) { [t, d] = [`${pv.t} | ${MARCA}`, pv.d]; if (!pv.indexar) { if (!rb) { rb = document.createElement('meta'); rb.name = 'robots'; document.head.appendChild(rb) } rb.content = 'noindex, follow' } }
+  if (pv) { [t, d] = [`${pv.t} | ${MARCA}`, pv.d]; if (!pv.indexar) robots = 'noindex, follow' }
   if (h.startsWith('c=')) { const e = leerEnlace(h); if (e) [t, d] = [`${e.op.nombre}: ¿es buen precio? | ${MARCA}`, `Comprueba si lo que te piden por ${e.op.nombre.toLowerCase()} es buen precio, lo habitual o caro.`] }
+  // Los resultados compartidos y las secciones de la portada apuntan a la portada para Google
+  const canon = h.startsWith('c=') || ['comprobar', 'como-funciona', 'que-hacemos', 'preguntas', 'precios', 'sectores', 'explorar'].includes(h) ? '' : antigua || h
+  return { t, d, robots, canon }
+}
+
+// Páginas que no deben salir en Google: las privadas (tu factura, darte de baja) y las que no existen
+export function ponerCabecera(h: string, existe = true) {
+  const { t, d, robots, canon } = cabeceraDe(h, existe)
+  let rb = document.querySelector<HTMLMetaElement>('meta[name="robots"]')
+  if (robots) { if (!rb) { rb = document.createElement('meta'); rb.name = 'robots'; document.head.appendChild(rb) } rb.content = robots } else rb?.remove()
   document.title = t
   meta('meta[name="description"]', () => Object.assign(document.createElement('meta'), { name: 'description' }), 'content', d)
   meta('meta[property="og:title"]', () => { const m = document.createElement('meta'); m.setAttribute('property', 'og:title'); return m }, 'content', t)
   meta('meta[property="og:description"]', () => { const m = document.createElement('meta'); m.setAttribute('property', 'og:description'); return m }, 'content', d)
   if (conRutas) {
-    // Los resultados compartidos apuntan a la portada para Google (no son páginas distintas)
-    // Las secciones de la portada (cómo funciona, preguntas, sectores) también apuntan a la portada
-    const canon = 'https://preciopagado.es' + url(h.startsWith('c=') || ['comprobar', 'como-funciona', 'que-hacemos', 'preguntas', 'precios', 'sectores', 'explorar'].includes(h) ? '' : h)
-    meta('link[rel="canonical"]', () => Object.assign(document.createElement('link'), { rel: 'canonical' }), 'href', canon)
-    meta('meta[property="og:url"]', () => { const m = document.createElement('meta'); m.setAttribute('property', 'og:url'); return m }, 'content', canon)
+    const u = 'https://preciopagado.es' + url(canon)
+    meta('link[rel="canonical"]', () => Object.assign(document.createElement('link'), { rel: 'canonical' }), 'href', u)
+    meta('meta[property="og:url"]', () => { const m = document.createElement('meta'); m.setAttribute('property', 'og:url'); return m }, 'content', u)
   }
 }

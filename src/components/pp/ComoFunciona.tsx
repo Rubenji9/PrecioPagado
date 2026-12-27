@@ -44,7 +44,7 @@ export function SeccionComoFunciona() {
           <ul className="divide-y divide-[#ece2d2] border-y border-[#ece2d2]">
             {brecha.map(r => (
               <li key={r.sector + r.k + r.grupo}>
-                <a href={url(r.sector === 'talleres' ? r.k : `${r.sector}/${r.k}`)} onClick={e => { e.preventDefault(); ir(r.sector === 'talleres' ? r.k : `${r.sector}/${r.k}`) }} className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-4">
+                <a href={url(`${r.sector}/${r.k}`)} onClick={e => { e.preventDefault(); ir(`${r.sector}/${r.k}`) }} className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-4">
                   <span className="min-w-0">
                     <span className="block truncate text-[16px] font-medium group-hover:underline">{r.nombre}</span>
                     <span className="mt-0.5 block text-[13.5px] text-[#8a7f6e]">{nombreSector(r.sector)} · de <span className="text-[#4f7d63]">{eur(r.bajo)}</span> a <span className="text-[#c76f3f]">{eur(r.alto)}</span></span>

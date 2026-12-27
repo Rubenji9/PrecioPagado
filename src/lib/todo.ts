@@ -13,6 +13,9 @@ export type Punto = {
   zi: string             // zona aproximada que le ha puesto el servidor (precios de facturas); vacío en los de referencia
   n: string              // nota: en las facturas de la comunidad, el desglose («Incluye: …»)
   com: boolean           // subido por la comunidad (factura en Precio Pagado o recibo leído en Tus seguros)
+  // Solo en talleres: variante del trabajo, tipo de taller, coche y desglose (mano de obra, horas, precio hora, piezas)
+  sub?: string; taller?: string; coche?: string
+  mo?: number | null; h?: number | null; ph?: number | null; pz?: number | null
 }
 export const DE_COMUNIDAD = /^(Factura subida a Precio Pagado|Recibo leído en Tus seguros)$/
 
@@ -26,7 +29,7 @@ export function todos(): Punto[] {
     const p = valor(r) ?? r.p
     if (p == null || r.g === 'itv') continue
     const u = ubicar(r.l)
-    v.push({ sector: 'talleres', k: r.g, trabajo: TRABAJOS.find(t => t.k === r.g)?.nombre ?? r.g, d: r.d, p, tipo: TIPO[r.tr] ?? 'Referencia', pagado: PAGADO.includes(r.tr), comparable: CUENTA.includes(r.tr) && r.g !== 'hora', l: r.l, prov: u?.prov ?? '', ccaa: u?.ccaa ?? '', fe: r.fe, fu: r.fu, u: r.u, zi: r.zi ?? '', n: r.n ?? '', com: DE_COMUNIDAD.test(r.fu ?? '') })
+    v.push({ sector: 'talleres', k: r.g, trabajo: TRABAJOS.find(t => t.k === r.g)?.nombre ?? r.g, d: r.d, p, tipo: TIPO[r.tr] ?? 'Referencia', pagado: PAGADO.includes(r.tr), comparable: CUENTA.includes(r.tr) && r.g !== 'hora', l: r.l, prov: u?.prov ?? '', ccaa: u?.ccaa ?? '', fe: r.fe, fu: r.fu, u: r.u, zi: r.zi ?? '', n: r.n ?? '', com: DE_COMUNIDAD.test(r.fu ?? ''), sub: r.t || '', taller: r.tt || '', coche: r.c || '', mo: r.mo, h: r.h, ph: r.ph, pz: r.pz })
   }
   for (const s of Object.values(FUENTES)) for (const x of s.datos) {
     const u = ubicar(x.l)

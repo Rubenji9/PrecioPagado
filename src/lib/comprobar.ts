@@ -188,7 +188,8 @@ export function juzgar(a: Analisis, precio: number | null): Veredicto | null {
 export const frente = (p: number, r: { min: number; max: number }) => p < r.min ? 'por debajo' : p > r.max ? 'por encima' : 'dentro'
 
 // Para saltar a la página con todos los casos
-export const paginaDe = (op: Opcion) => op.sector === 'talleres' ? op.k : `${op.sector}/${op.k}`
+// La ITV tiene página propia (/itv); el resto, /sector/trabajo (talleres incluido)
+export const paginaDe = (op: Opcion) => op.sector === 'talleres' && op.k === 'itv' ? 'itv' : `${op.sector}/${op.k}`
 
 // ---------- Enlaces compartidos: #c=sector.trabajo.precio ----------
 export const compartido: { v: { op: Opcion; precio: number | null } | null } = { v: null }

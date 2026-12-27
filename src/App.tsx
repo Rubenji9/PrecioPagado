@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { TRABAJOS } from '@/lib/datos'
 import { Nav, Pie } from '@/components/pp/Marco'
 import { Inicio } from '@/components/pp/Inicio'
-import { Trabajo } from '@/components/pp/Trabajo'
+import { Itv } from '@/components/pp/Itv'
 import { Subir } from '@/components/pp/Subir'
 import { PaginaSector } from '@/components/pp/PaginaSector'
 import { FUENTES } from '@/lib/fuentes'
@@ -107,7 +107,9 @@ export default function App() {
   // Enlace compartido de un resultado: se abre la portada con ese resultado
   const enlace = h.startsWith('c=') ? leerEnlace(h) : null
   if (enlace && compartido.v?.op !== enlace.op) compartido.v = enlace
-  const trabajo = TRABAJOS.some(t => t.k === h)
+  // Las páginas antiguas de cada trabajo de taller (/embrague) son ahora /talleres/embrague, como el resto de sectores
+  const antiguaTaller = h !== 'itv' && TRABAJOS.some(t => t.k === h)
+  useEffect(() => { if (antiguaTaller) ir(`talleres/${h}`, { arriba: false, reemplazar: true }) }, [antiguaTaller, h])
   // Páginas de sector: /dentistas y /dentistas/empaste (talleres incluido)
   const [sec, sub] = h.split('/')
   const esSector = !h.startsWith('c=') && (sec === 'talleres' || !!FUENTES[sec]) && (!sub || /^[a-z0-9_]+$/.test(sub))
@@ -115,7 +117,7 @@ export default function App() {
     <div className="min-h-screen bg-suave">
       <Nav ruta={h} />
       <div key={datos} className="contents">
-      {!SEGUROS_ACTIVO && (h === 'seguros' || h === 'seguro-dental' || h.startsWith('seguros/') || h.startsWith('c=seguros')) ? <LoQueViene destacar="seguros" /> : h === 'seguros' ? <TusSeguros /> : h === 'precios-en' ? <ListadoProvincias /> : h.startsWith('precios-en/') ? <PaginaProvincia key={h} slug={h.split('/')[1]} sector={h.split('/')[2]} /> : h === 'banco' ? (BANCO_ACTIVO ? <Banco /> : <LoQueViene destacar="banco" />) : h === 'lo-que-viene' ? <LoQueViene /> : h === 'mapa' || h.startsWith('mapa/') ? <MapaPrecios ruta={h} /> : h === 'seguro-dental' ? <SeguroDental /> : h === 'indice' || /^indice\/\d{4}-\d{2}$/.test(h) ? <Indice key={h} id={h.slice(7) || undefined} /> : /^boletin\/(confirmar|baja)\//.test(h) ? <BoletinEnlace key={h} accion={h.split('/')[1] as 'confirmar' | 'baja'} clave={h.split('/')[2]} /> : h.startsWith('baja/') ? <Baja key={h} id={h.slice(5)} /> : h === 'mis-facturas' ? <MisFacturas /> : h === 'ejemplo-factura' && previa ? <EjemploFacturaReal /> : h.startsWith('mi-factura/') ? <MiFactura key={h} id={h.slice(11)} /> : trabajo ? <Trabajo key={h} k={h} /> : h === 'subir' ? <Subir /> : esSector ? <PaginaSector key={sec} k={sec} t={sub || undefined} /> : LEGALES[h] ? (() => { const L = LEGALES[h]; return <L /> })() : existeH ? <Inicio /> : <NoEncontrada />}
+      {!SEGUROS_ACTIVO && (h === 'seguros' || h === 'seguro-dental' || h.startsWith('seguros/') || h.startsWith('c=seguros')) ? <LoQueViene destacar="seguros" /> : h === 'seguros' ? <TusSeguros /> : h === 'precios-en' ? <ListadoProvincias /> : h.startsWith('precios-en/') ? <PaginaProvincia key={h} slug={h.split('/')[1]} sector={h.split('/')[2]} /> : h === 'banco' ? (BANCO_ACTIVO ? <Banco /> : <LoQueViene destacar="banco" />) : h === 'lo-que-viene' ? <LoQueViene /> : h === 'mapa' || h.startsWith('mapa/') ? <MapaPrecios ruta={h} /> : h === 'seguro-dental' ? <SeguroDental /> : h === 'indice' || /^indice\/\d{4}-\d{2}$/.test(h) ? <Indice key={h} id={h.slice(7) || undefined} /> : /^boletin\/(confirmar|baja)\//.test(h) ? <BoletinEnlace key={h} accion={h.split('/')[1] as 'confirmar' | 'baja'} clave={h.split('/')[2]} /> : h.startsWith('baja/') ? <Baja key={h} id={h.slice(5)} /> : h === 'mis-facturas' ? <MisFacturas /> : h === 'ejemplo-factura' && previa ? <EjemploFacturaReal /> : h.startsWith('mi-factura/') ? <MiFactura key={h} id={h.slice(11)} /> : h === 'itv' ? <Itv /> : antiguaTaller ? <PaginaSector key="talleres" k="talleres" t={h} /> : h === 'subir' ? <Subir /> : esSector ? <PaginaSector key={sec} k={sec} t={sub || undefined} /> : LEGALES[h] ? (() => { const L = LEGALES[h]; return <L /> })() : existeH ? <Inicio /> : <NoEncontrada />}
       </div>
       <Pie />
       <VolverFactura ruta={h} />

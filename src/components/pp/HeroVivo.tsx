@@ -29,7 +29,7 @@ export function HeroVivo() {
           const [t, c] = !h ? ['Nuevo', 'bg-white/10 text-white/70'] : Math.abs(r) <= 0.15 ? ['Lo habitual', 'bg-[#E9D9B8]/20 text-[#f1e4c8]'] : r > 0 ? [`${Math.round(r * 100)} % más caro`, 'bg-[#E2774A]/25 text-[#ffb18c]'] : [`${Math.round(-r * 100)} % más barato`, 'bg-[#4f9a72]/30 text-[#a8e3c1]']
           return (
             <li key={`${x.sector}/${x.k}/${x.p}/${(i + k) % filas.length}`} className={cn('animate-[entra_.6s_cubic-bezier(.16,1,.3,1)_both] rounded-[18px] p-3.5', k === 0 ? 'bg-[#FBF7F0] text-azul' : 'bg-white/[.05]')} style={{ animationDelay: `${k * 70}ms` }}>
-              <a href={url(x.sector === 'talleres' ? x.k : `${x.sector}/${x.k}`)} className="block outline-none focus-visible:ring-2 focus-visible:ring-melocoton">
+              <a href={url(`${x.sector}/${x.k}`)} className="block outline-none focus-visible:ring-2 focus-visible:ring-melocoton">
                 <div className="flex items-center justify-between gap-2">
                   <span className={cn('inline-flex min-w-0 items-center gap-1.5 text-[12px]', k === 0 ? 'text-[#8a7f6e]' : 'text-white/50')}>{I && <I className="h-3.5 w-3.5 shrink-0" />}<span className="truncate">{nombreSector(x.sector)}{lugar(x.l) ? ` · ${lugar(x.l)}` : ''}</span></span>
                   <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-[11.5px] font-semibold', k === 0 ? (!h ? 'bg-suave' : Math.abs(r) <= 0.15 ? 'bg-[#efe5d4]' : r > 0 ? 'bg-[#E2774A]/15 text-[#9b3b14]' : 'bg-[#e6f0e8] text-[#2f5d43]') : c)}>{t}</span>

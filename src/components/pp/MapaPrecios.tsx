@@ -301,7 +301,7 @@ function FichaZona({ c, nacional, trabajo, onCerrar }: { c: Celda; nacional: num
           </li>))}
       </ul>
       <div className="mt-auto flex flex-wrap gap-2 pt-6">
-        <button type="button" onClick={() => ir(`${trabajo.sector === 'talleres' ? trabajo.k : `${trabajo.sector}/${trabajo.k}`}`)} className="inline-flex h-11 items-center gap-2 rounded-full bg-azul px-5 text-[14.5px] font-medium text-white hover:bg-noche">Comprobar mi presupuesto<ArrowRight className="h-4 w-4" /></button>
+        <button type="button" onClick={() => ir(`${trabajo.sector}/${trabajo.k}`)} className="inline-flex h-11 items-center gap-2 rounded-full bg-azul px-5 text-[14.5px] font-medium text-white hover:bg-noche">Comprobar mi presupuesto<ArrowRight className="h-4 w-4" /></button>
         <button type="button" onClick={() => ir('subir')} className="inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14.5px] font-medium ring-1 ring-[#E1D7C7] hover:ring-azul/40"><FileUp className="h-4 w-4" />Subir mi factura</button>
       </div>
     </div>

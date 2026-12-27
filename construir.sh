@@ -52,9 +52,26 @@ open('publico/index.html', 'w').write(s)
 print('web en archivos aparte; index.html', len(s) // 1024, 'KB')
 PY
 
-# Páginas por provincia con su HTML para Google (mismos datos que la web)
+# Páginas con su HTML para Google (sectores, cada trabajo, ITV y provincias; mismos datos que la web)
+python3 - <<'PY'
+import json, os
+# Se borran las generadas la vez anterior (por si alguna ya no existe)
+if os.path.exists('.cache-paginas.json'):
+    for p in json.load(open('.cache-paginas.json')):
+        f = 'publico/' + p['ruta'] + '.html'
+        if os.path.exists(f): os.remove(f)
+PY
 rm -rf publico/precios-en publico/precios-en.html
 npx --yes tsx scripts/paginas.mts
+# Las páginas antiguas de taller (/embrague) redirigen a /talleres/embrague
+python3 - <<'PY'
+import json
+f = json.load(open('firebase.json')); h = f['hosting']
+nuevas = json.load(open('.cache-redirecciones.json')); fuentes = {r['source'] for r in nuevas}
+h['redirects'] = [r for r in h.get('redirects', []) if r.get('source') not in fuentes] + nuevas
+open('firebase.json', 'w').write(json.dumps(f, indent=2, ensure_ascii=False) + '\n')
+print('redirecciones', len(nuevas))
+PY
 python3 - <<'PY'
 import json, os, re, html
 base = open('publico/index.html').read()
@@ -99,7 +116,13 @@ trabajos = re.findall(r"\{ k: '([a-z]+)'", d[i:j])
 import json, collections
 ref = json.load(open('functions/referencias.json'))
 fichas = [k for k, v in ref['valores'].items() if not k.startswith('talleres/') and len(v) >= 2 and (seg or not k.startswith('seguros/'))]
-rutas = [('', '1.0'), ('subir', '0.9'), ('mapa', '0.3'), ('lo-que-viene', '0.5'), ('indice', '0.8')] + ([('seguro-dental', '0.7')] if seg else []) + [(s, '0.8') for s in sectores] + [(t, '0.7') for t in trabajos] + [(x, '0.6') for x in sorted(fichas)] + [(x['ruta'], '0.7' if x['ruta'].count('/') == 1 else '0.6') for x in json.load(open('.cache-paginas.json'))] + [(x, '0.2') for x in ('aviso-legal', 'privacidad', 'cookies')]
+# Las páginas con HTML propio (sectores, trabajos, ITV, provincias) salen de lo que ha generado scripts/paginas.mts
+def prioridad(r):
+    if r.startswith('precios-en'): return '0.7' if r.count('/') <= 1 else '0.6'
+    return '0.8' if '/' not in r and r != 'itv' else '0.7' if '/' in r else '0.6'
+generadas = [(x['ruta'], prioridad(x['ruta'])) for x in json.load(open('.cache-paginas.json'))]
+rutas = [('', '1.0'), ('subir', '0.9'), ('mapa', '0.3'), ('lo-que-viene', '0.5'), ('indice', '0.8')] + ([('seguros', '0.8'), ('seguro-dental', '0.7')] if seg else []) + generadas + [(x, '0.2') for x in ('aviso-legal', 'privacidad', 'cookies')]
+vistas = set(); rutas = [r for r in rutas if not (r[0] in vistas or vistas.add(r[0]))]
 hoy = datetime.date.today().isoformat()
 xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITIO}/{r}</loc><lastmod>{hoy}</lastmod><priority>{p}</priority></url>\n' for r, p in rutas) + '</urlset>\n'
 open('publico/sitemap.xml', 'w').write(xml)

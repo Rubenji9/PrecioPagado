@@ -4,7 +4,9 @@
 // Solo salen las páginas con datos propios suficientes; las demás existen en la web pero con «noindex».
 ;(globalThis as Record<string, unknown>).location = { protocol: 'http:', hostname: 'build', hash: '', pathname: '/', search: '' }
 const P = await import('../src/lib/provincias.ts')
-const { SECTORES } = await import('../src/lib/datos.ts')
+const { SECTORES, REGISTROS, TRABAJOS, SEGUROS_ACTIVO } = await import('../src/lib/datos.ts')
+const { fichas, resumenSector, sectoresConPagina } = await import('../src/lib/catalogo.ts')
+const { cabeceraDe } = await import('../src/lib/cabecera.ts')
 const { writeFileSync } = await import('node:fs')
 
 const SITIO = 'https://preciopagado.es'
@@ -60,5 +62,61 @@ for (const p of l) {
   }
 }
 
+// ---------- Sectores, cada trabajo y la ITV ----------
+const sinMarca = (t: string) => t.replace(/ \| Precio Pagado$/, '')
+const mes = (fe: string) => fe ? ` · ${fe}` : ''
+const lo = (f: { habitual: { med: number; lo: number; hi: number; pocos: boolean } | null; orientativo: { lo: number; hi: number } | null; porHora: boolean }) =>
+  f.habitual ? (f.habitual.pocos ? P.rango(f.habitual.lo, f.habitual.hi) : P.eur(f.habitual.med)) + (f.porHora ? '/h' : '') : f.orientativo ? P.rango(f.orientativo.lo, f.orientativo.hi) : '—'
+for (const sc of sectoresConPagina()) {
+  if (sc.k === 'seguros' && !SEGUROS_ACTIVO) continue
+  const fs = fichas(sc.k), r = resumenSector(sc.k)
+  // La página del sector (la de seguros es «Tus seguros», con su propia cabecera)
+  if (sc.k !== 'seguros') {
+    const c = cabeceraDe(sc.k), qs = fs.filter(f => f.habitual).slice(0, 3).map(f => ({ p: `¿Cuánto cuesta ${f.nombre.toLowerCase()}?`, r: `Lo habitual es ${P.eur(f.habitual!.med)}${f.porHora ? ' la hora' : ''}${f.habitual!.pocos ? ', con pocos casos' : ` y la mitad paga entre ${P.rango(f.habitual!.lo, f.habitual!.hi)}`}, según ${f.total} precios con su fuente.` }))
+    const provs = l.filter(p => P.datosProvinciaSector(p.c, sc.k)?.indexar)
+    paginas.push({ ruta: sc.k, t: sinMarca(c.t), d: c.d,
+      ld: [migas([['Precio Pagado', ''], ['Precios', 'precios'], [sc.nombre, sc.k]]), ...(qs.length ? [faq(qs)] : [])],
+      html: `<main><nav>${a('precios', 'Precios')} › ${esc(sc.nombre)}</nav><h1>${esc(sc.nombre)}</h1><p>${esc(c.d)}</p>`
+        + `<table><thead><tr><th>Trabajo</th><th>Lo habitual</th><th>Precios</th></tr></thead><tbody>${fs.map(f => `<tr><td>${a(`${sc.k}/${f.k}`, f.nombre)}</td><td>${esc(lo(f))}</td><td>${f.total}${f.pagados ? ` (${f.pagados} pagados)` : ''}</td></tr>`).join('')}</tbody></table>`
+        + (sc.k === 'talleres' ? `<p>${a('itv', 'Precio de la ITV en cada comunidad')}</p>` : '')
+        + (provs.length ? `<h2>${esc(sc.nombre)} por provincia</h2><ul>${provs.map(p => `<li>${a(P.rutaProvincia(p.c, sc.k), `${sc.nombre} en ${p.nombre}`)}</li>`).join('')}</ul>` : '')
+        + (qs.length ? preguntas(qs) : '') + `<p>${r.total} precios en total. ${a('subir', 'Sube tu factura')}</p></main>` })
+  }
+  // Cada trabajo con al menos 2 precios (los de 1 no aportan a Google)
+  for (const f of fs.filter(x => x.total >= 2)) {
+    const ruta = `${sc.k}/${f.k}`, c = cabeceraDe(ruta)
+    const qs = [
+      { p: `¿Cuánto cuesta ${f.nombre.toLowerCase()}?`, r: f.habitual ? `Lo habitual es ${P.eur(f.habitual.med)}${f.porHora ? ' la hora' : ''}${f.habitual.pocos ? `; con pocos casos, se ha pagado entre ${P.rango(f.habitual.lo, f.habitual.hi)}` : ` y la mitad paga entre ${P.rango(f.habitual.lo, f.habitual.hi)}`}. Lo calculamos con ${f.a.n} precios comparables, cada uno con su fuente.` : `Aún no hay bastantes precios pagados para dar lo habitual. Las referencias que tenemos van de ${P.rango(f.orientativo!.lo, f.orientativo!.hi)}.` },
+      ...(f.nota ? [{ p: `¿Qué suele incluir ${f.nombre.toLowerCase()}?`, r: f.nota }] : []),
+      ...(f.preguntas.length ? [{ p: '¿Qué preguntar antes de aceptar el presupuesto?', r: f.preguntas.join(' ') }] : []),
+    ]
+    const provs = l.filter(p => P.datosProvinciaSector(p.c, sc.k)?.indexar)
+    const precios = [...f.puntos].sort((x, y) => (y.fe || '').localeCompare(x.fe || '')).slice(0, 40)
+    const otros = fs.filter(x => x.k !== f.k).slice(0, 12)
+    paginas.push({ ruta, t: sinMarca(c.t), d: c.d,
+      ld: [migas([['Precio Pagado', ''], ['Precios', 'precios'], [sc.nombre, sc.k], [f.nombre, ruta]]), faq(qs)],
+      html: `<main><nav>${a('precios', 'Precios')} › ${a(sc.k, sc.nombre)} › ${esc(f.nombre)}</nav><h1>${esc(sinMarca(c.t))}</h1><p>${esc(c.d)}</p>`
+        + `<h2>Lo habitual</h2><p>${esc(qs[0].r)}</p>`
+        + (f.nota ? `<h2>Qué suele incluir</h2><p>${esc(f.nota)}</p>` : '')
+        + (f.preguntas.length ? `<h2>Pregunta antes de aceptar</h2><ul>${f.preguntas.map(q => `<li>${esc(q)}</li>`).join('')}</ul>` : '')
+        + (sc.k === 'talleres' ? '<h2>Tus derechos en el taller</h2><ul><li>Puedes pedir un presupuesto por escrito antes de que toquen el coche.</li><li>La reparación tiene garantía de 3 meses o 2.000 km.</li></ul>' : '')
+        + `<h2>Cada precio, con su fuente</h2><ul>${precios.map(y => y.com
+            ? `<li>${esc(P.eur(y.p))}: ${esc(y.trabajo)} (factura subida a Precio Pagado${y.fe ? `, ${esc(y.fe.slice(0, 4))}` : ''})</li>`
+            : `<li>${esc(P.eur(y.p))}: ${esc(y.d || y.trabajo)} (${esc(y.tipo)}${y.l && !/^(No consta|España)$/.test(y.l) ? `, ${esc(y.l)}` : ''}${esc(mes(y.fe))})${y.u ? ` · <a href="${esc(y.u)}" rel="nofollow noopener">${esc(y.fu || 'fuente')}</a>` : y.fu ? ` · ${esc(y.fu)}` : ''}</li>`).join('')}</ul>`
+        + (provs.length ? `<h2>${esc(sc.nombre)} por provincia</h2><ul>${provs.map(p => `<li>${a(P.rutaProvincia(p.c, sc.k), `${sc.nombre} en ${p.nombre}`)}</li>`).join('')}</ul>` : '')
+        + preguntas(qs)
+        + (otros.length ? `<h2>Otros trabajos de ${esc(sc.nombre.toLowerCase())}</h2><ul>${otros.map(x => `<li>${a(`${sc.k}/${x.k}`, x.nombre)} (${esc(lo(x))})</li>`).join('')}</ul>` : '')
+        + `<p>${a('subir', '¿Lo has pagado? Sube tu factura')}</p></main>` })
+  }
+}
+// ITV: tarifa oficial de cada comunidad
+{
+  const c = cabeceraDe('itv'), rs = REGISTROS.filter(r => r.g === 'itv' && (r.p ?? r.mn) != null)
+  paginas.push({ ruta: 'itv', t: sinMarca(c.t), d: c.d, ld: [migas([['Precio Pagado', ''], ['Precios', 'precios'], ['Talleres', 'talleres'], ['ITV', 'itv']])],
+    html: `<main><nav>${a('precios', 'Precios')} › ${a('talleres', 'Talleres')} › ITV</nav><h1>${esc(TRABAJOS.find(t => t.k === 'itv')!.titulo)}</h1><p>${esc(c.d)}</p><table><thead><tr><th>Comunidad y combustible</th><th>Precio</th><th>Fuente</th></tr></thead><tbody>${rs.map(r => `<tr><td>${esc(r.d.replace('ITV turismo ', ''))}</td><td>${esc(P.eur((r.p ?? r.mn)!))}</td><td>${r.u ? `<a href="${esc(r.u)}" rel="nofollow noopener">${esc(r.fu)}</a>` : esc(r.fu)}</td></tr>`).join('')}</tbody></table></main>` })
+}
+
 writeFileSync(new URL('../.cache-paginas.json', import.meta.url), JSON.stringify(paginas))
-console.log('páginas por provincia', paginas.length)
+// Redirecciones de las páginas antiguas de taller (/embrague → /talleres/embrague), para firebase.json
+writeFileSync(new URL('../.cache-redirecciones.json', import.meta.url), JSON.stringify(TRABAJOS.filter(t => t.k !== 'itv').map(t => ({ source: `/${t.k}`, destination: `/talleres/${t.k}`, type: 301 }))))
+console.log('páginas con HTML para Google', paginas.length)

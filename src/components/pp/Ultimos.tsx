@@ -74,7 +74,7 @@ export function Ultimos({ alSubir }: { alSubir: () => void }) {
           {nuevos > 0 && <p className="text-[14px] text-[#6b6455]"><b className="font-semibold text-azul">{nuevos} precios nuevos</b> en los últimos 3 meses, de {sectores} {sectores === 1 ? 'sector' : 'sectores'}</p>}
         </div>
         <ul className="mt-6 divide-y divide-[#efe6d8] border-y border-[#efe6d8]">
-          {filas.map((x, i) => { const I = ICONOS_SECTOR[x.sector]; const destino = x.sector === 'talleres' ? x.k : `${x.sector}/${x.k}`; const l = lugar(x.l); return (
+          {filas.map((x, i) => { const I = ICONOS_SECTOR[x.sector]; const destino = `${x.sector}/${x.k}`; const l = lugar(x.l); return (
             <li key={i}>
               <a href={url(destino)} onClick={e => { e.preventDefault(); ir(destino) }} className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 sm:grid-cols-[40px_minmax(0,1fr)_auto] gap-y-1 py-4 hover:bg-suave/60 sm:px-2">
                 <span className="hidden h-10 w-10 place-items-center rounded-full bg-suave text-azul sm:grid">{I && <I className="h-[18px] w-[18px]" />}</span>

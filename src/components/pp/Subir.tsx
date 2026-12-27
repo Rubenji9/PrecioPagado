@@ -372,7 +372,7 @@ export function Subir() {
               <p className="mx-auto mt-3 max-w-md text-[14px] text-[#6b6455]">O guarda <a href={url(`mi-factura/${envioId}`)} className="font-medium text-azul underline underline-offset-4">la página de tu factura</a>: ahí verás cuándo se publica y cuánta gente usa tus precios.</p>
             </>}
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <button onClick={() => ir(taller && primero ? primero : 'precios')} className="pildora h-12 bg-azul px-6 text-[15px] text-white hover:bg-noche">{taller && primero ? `Ver precios de ${TRABAJOS.find(t => t.k === primero)?.nombre.toLowerCase()}` : 'Ver todos los precios'}</button>
+              <button onClick={() => ir(taller && primero ? `talleres/${primero}` : 'precios')} className="pildora h-12 bg-azul px-6 text-[15px] text-white hover:bg-noche">{taller && primero ? `Ver precios de ${TRABAJOS.find(t => t.k === primero)?.nombre.toLowerCase()}` : 'Ver todos los precios'}</button>
               <button onClick={() => ir('')} className="pildora h-12 px-6 text-[15px] ring-1 ring-azul/20 hover:bg-suave">Volver al inicio</button>
             </div>
           </div>

@@ -36,3 +36,4 @@ videos/salida/
 videos/.venv/
 
 .cache-paginas.json
+.cache-redirecciones.json

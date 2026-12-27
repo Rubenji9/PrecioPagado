@@ -1900,7 +1900,7 @@ export const insertar = onRequest({ region: REGION, maxInstances: 10, memory: '2
   const pc = q => o[Math.min(n - 1, Math.max(0, Math.round(q * (n - 1))))]?.v ?? 0
   const oscuro = req.query.tema === 'oscuro', sec = REF.sectores?.[sector] || sector
   const T = oscuro ? { fondo: '#131a2e', texto: '#F6F0E6', suave: 'rgba(246,240,230,.62)', linea: 'rgba(255,255,255,.12)', punto: '#F6F0E6', caja: 'rgba(255,255,255,.06)' } : { fondo: '#FBF7F0', texto: '#1F2A48', suave: '#6b6455', linea: '#E7DDCB', punto: '#1F2A48', caja: '#ffffff' }
-  const enlace = `${SITIO}/${sector === 'talleres' ? k : `${sector}/${k}`}?utm_source=insertar&utm_medium=grafico`
+  const enlace = `${SITIO}/${sector === 'talleres' && k === 'itv' ? 'itv' : `${sector}/${k}`}?utm_source=insertar&utm_medium=grafico`
   let svg = ''
   if (n >= 3) {
     const lo = o[0].v * 0.9, hi = o[n - 1].v * 1.05, X = v => 16 + (v - lo) / (hi - lo || 1) * 568

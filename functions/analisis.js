@@ -14,7 +14,7 @@ export function analizarTrabajos(REF, sector, trabajos, presupuesto) {
     const k = `${sector}/${t.clave}`
     const precio = REF.porUnidad?.includes(k) && t.unidades > 1 ? Math.round(t.precio / t.unidades * 100) / 100 : t.precio
     const v = recientes(REF.comparables?.[k] ?? []).map(x => x[0]).filter(x => x > 0)
-    const pagina = t.clave && t.clave !== 'otro' ? (sector === 'talleres' ? t.clave : `${sector}/${t.clave}`) : ''
+    const pagina = t.clave && t.clave !== 'otro' ? (sector === 'talleres' && t.clave === 'itv' ? 'itv' : `${sector}/${t.clave}`) : ''
     const base = { nombre: t.nombre, precio, pagina }
     if (!v.length) return { ...base, nivel: 'sin', consejo: 'Todavía no tenemos precios de este trabajo. El tuyo será de los primeros.' }
     const med = cuantil(v, .5), p25 = cuantil(v, .25), p75 = cuantil(v, .75), max = Math.max(...v)

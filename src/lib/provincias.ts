@@ -179,7 +179,7 @@ export function cabeceraProvincia(h: string): { t: string; d: string; indexar: b
   const top = d.filas.filter(f => f.nivel !== 'espana').slice(0, 3).map(f => f.nombre.toLowerCase())
   return {
     t: `Precios en ${d.nombre}: lo que paga la gente de verdad`,
-    d: `${d.total ? `${d.total} precios de ${d.nombre}` : `Lo que se paga en ${d.nombre}`}${top.length ? ` (${top.join(', ')}…)` : ''} comparados con el resto de España. ${textoIndice(d.nombre, d.indice)} Cada precio con su fuente.`.replace(/\s+/g, ' ').trim(),
+    d: `${d.total ? `${d.total} precios de ${d.nombre}${top.length ? ` (${top.join(', ')}…)` : ''} comparados` : `Lo que se paga en ${d.nombre}, comparado`} con el resto de España. ${textoIndice(d.nombre, d.indice)} Cada precio con su fuente.`.replace(/\s+/g, ' ').trim(),
     indexar: d.indexar,
   }
 }

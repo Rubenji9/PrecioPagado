@@ -125,6 +125,83 @@
         "source": "**",
         "destination": "/index.html"
       }
+    ],
+    "redirects": [
+      {
+        "source": "/embrague",
+        "destination": "/talleres/embrague",
+        "type": 301
+      },
+      {
+        "source": "/distribucion",
+        "destination": "/talleres/distribucion",
+        "type": 301
+      },
+      {
+        "source": "/aceite",
+        "destination": "/talleres/aceite",
+        "type": 301
+      },
+      {
+        "source": "/frenos",
+        "destination": "/talleres/frenos",
+        "type": 301
+      },
+      {
+        "source": "/amortiguadores",
+        "destination": "/talleres/amortiguadores",
+        "type": 301
+      },
+      {
+        "source": "/aire",
+        "destination": "/talleres/aire",
+        "type": 301
+      },
+      {
+        "source": "/neumaticos",
+        "destination": "/talleres/neumaticos",
+        "type": 301
+      },
+      {
+        "source": "/bateria",
+        "destination": "/talleres/bateria",
+        "type": 301
+      },
+      {
+        "source": "/motor",
+        "destination": "/talleres/motor",
+        "type": 301
+      },
+      {
+        "source": "/diagnosis",
+        "destination": "/talleres/diagnosis",
+        "type": 301
+      },
+      {
+        "source": "/hora",
+        "destination": "/talleres/hora",
+        "type": 301
+      },
+      {
+        "source": "/lunas",
+        "destination": "/talleres/lunas",
+        "type": 301
+      },
+      {
+        "source": "/chapa",
+        "destination": "/talleres/chapa",
+        "type": 301
+      },
+      {
+        "source": "/electricidad",
+        "destination": "/talleres/electricidad",
+        "type": 301
+      },
+      {
+        "source": "/llaves",
+        "destination": "/talleres/llaves",
+        "type": 301
+      }
     ]
   },
   "firestore": {
