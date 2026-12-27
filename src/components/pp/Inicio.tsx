@@ -2,7 +2,8 @@
 // paga la gente y, si quiere, sus precios alimentan la base. Buscar un precio sin papel queda en segundo plano.
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { medir } from '@/lib/medir'
-import { ArrowRight, FileUp, ShieldCheck, Mail, Camera, EyeOff, Sparkles, Check } from 'lucide-react'
+import { ArrowRight, FileUp, ShieldCheck, Mail, Camera, EyeOff, Sparkles, Check, Grid2X2, Box } from 'lucide-react'
+import { SkylinePrecios, type Vista } from '@/components/ui/skyline-precios'
 import { AvanceIndice } from './Indice'
 import { DemoFactura } from './DemoFactura'
 import { PanelAcciones } from './PanelAcciones'
@@ -17,7 +18,6 @@ import { totales, nombreSector, brechas } from '@/lib/todo'
 import { OPCIONES, analizar, abrirResultado, facturaPendiente, type Opcion } from '@/lib/comprobar'
 import { validarFichero } from '@/lib/firebase'
 import { Comprobador } from './Comprobador'
-import { CurvaLed } from './Curva'
 import { Ultimos } from './Ultimos'
 import { numero } from '@/lib/catalogo'
 import { EjemploFactura } from './Confianza'
@@ -45,6 +45,70 @@ function populares(): { op: Opcion; med: number; p25: number; p75: number; n: nu
     .sort((a, b) => b.s!.n - a.s!.n))
   const orden = [...por.map(l => l[0]), ...por.flatMap(l => l.slice(1))].filter(Boolean)
   return orden.slice(0, 8).map(x => ({ op: x.op, med: x.s!.med, p25: x.s!.p25, p75: x.s!.p75, n: x.s!.n, valores: x.valores }))
+}
+
+// «Lo que se suele pagar»: cada fila es un trabajo y cada columna un tramo de precio frente a lo habitual.
+// Cuanto más alto y más naranja, más gente ha pagado ese precio. Plano o en 3D, sin scroll de tarjetas.
+const COLS = 26, DESDE = -1, RANGO = 2.6 // de la mitad (2^-1) al triple (2^1,6) de lo habitual
+const colDe = (x: number) => Math.max(0, Math.min(COLS - 1, Math.floor(((x - DESDE) / RANGO) * COLS)))
+const PALETA_HABITUAL = { light: ['#F6DCC6', '#F0B48A', '#E3824F', '#B9562B'], dark: ['#4A2E22', '#8E4E2E', '#DF8150', '#FFC39B'] }
+const COLUMNAS_HABITUAL = [{ x: -1, label: 'La mitad' }, { x: 0, label: 'Lo habitual' }, { x: Math.log2(1.5), label: '+50 %' }, { x: 1, label: 'El doble' }, { x: Math.log2(2.8), label: 'El triple' }].map(c => ({ col: colDe(c.x), label: c.label }))
+type Pop = ReturnType<typeof populares>[number]
+function SeccionHabitual({ pop, abrir }: { pop: Pop[]; abrir: (op: Opcion) => void }) {
+  const [vista, setVista] = useState<Vista>('2d'), [fila, setFila] = useState(-1)
+  const datos = useMemo(() => pop.map(x => {
+    const ls = x.valores.map(p => Math.log2(p.v / x.med)).filter(Number.isFinite)
+    const h = 0.17, dens = Array.from({ length: COLS }, (_, c) => { const xc = DESDE + ((c + 0.5) / COLS) * RANGO; return ls.reduce((a, l) => a + Math.exp(-((l - xc) ** 2) / (2 * h * h)), 0) })
+    const max = Math.max(...dens, 1e-9)
+    const cuenta = Array.from({ length: COLS }, (_, c) => ls.filter(l => colDe(l) === c).length)
+    return { dens: dens.map(d => d / max), cuenta }
+  }), [pop])
+  const filas = useMemo(() => pop.map(x => x.op.nombre.length > 26 ? x.op.nombre.slice(0, 25).trimEnd() + '…' : x.op.nombre), [pop])
+  const valores = useMemo(() => datos.map(d => d.dens), [datos])
+  const tramo = (f: number, c: number) => { const x = pop[f]; return [x.med * 2 ** (DESDE + (c / COLS) * RANGO), x.med * 2 ** (DESDE + ((c + 1) / COLS) * RANGO)] }
+  const tip = (f: number, c: number) => {
+    const x = pop[f], [lo, hi] = tramo(f, c), k = datos[f].cuenta[c]
+    return `${x.op.nombre} · ${numero(lo)}–${eur(redondo(hi))} · ${k ? `${k} de ${x.n} ${x.n === 1 ? 'precio' : 'precios'}` : 'nadie en este tramo'}`
+  }
+  const sel = fila >= 0 ? pop[fila] : null
+  return (
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-[24px] font-semibold sm:text-[30px]">Lo que se suele pagar</h2>
+          <p className="mt-1 text-[14.5px] text-[#6b6455]">Cada fila es un trabajo. Cuanto más alto y más naranja, más gente ha pagado ese precio.</p>
+        </div>
+        <div role="group" aria-label="Cómo verlo" className="relative inline-grid grid-cols-2 rounded-full bg-white p-1 ring-1 ring-[#e3d6c0]">
+          <span aria-hidden className="absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-full bg-azul transition-transform duration-500 ease-[cubic-bezier(.65,0,.35,1)]" style={{ transform: vista === '3d' ? 'translateX(100%)' : 'none' }} />
+          {([['2d', 'Plano', Grid2X2], ['3d', 'En 3D', Box]] as const).map(([k, t, I]) => (
+            <button key={k} type="button" aria-pressed={vista === k} onClick={() => setVista(k)} className={cn('relative z-10 inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-4 text-[13.5px] font-medium transition-colors duration-500', vista === k ? 'text-white' : 'text-[#6b6455] hover:text-azul')}><I className="h-4 w-4" />{t}</button>))}
+        </div>
+      </div>
+      <div className="mt-6 rounded-[26px] bg-white p-4 ring-1 ring-[#EADFCF] sm:p-6">
+        <SkylinePrecios filas={filas} valores={valores} columnas={COLUMNAS_HABITUAL} tip={tip} paleta={PALETA_HABITUAL} vista={vista} fila={fila} alto3d={0.85}
+          etiqueta="Lo que se suele pagar" onEncima={setFila} onCasilla={f => abrir(pop[f].op)} />
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#F0E8DC] pt-4 text-[12.5px] text-[#8a7f6e]">
+          <span>{vista === '3d' ? 'Arrastra para girarlo · toca una casilla para ver el tramo' : 'Pasa por una casilla para ver el tramo · toca para comprobar el tuyo'}</span>
+          <span className="inline-flex items-center gap-1.5">Pocos precios{PALETA_HABITUAL.light.map(c => <i key={c} className="h-[11px] w-[11px] rounded-[3px]" style={{ background: c }} />)}Muchos</span>
+        </div>
+        <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden" onMouseLeave={() => setFila(-1)}>
+          {pop.map((x, i) => { const I = ICONOS_SECTOR[x.op.sector]; return (
+            <button key={x.op.sector + x.op.k} type="button" aria-pressed={fila === i} onMouseEnter={() => setFila(i)} onFocus={() => setFila(i)} onClick={() => setFila(f => f === i ? -1 : i)}
+              className={cn('inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-medium ring-1 transition-colors', fila === i ? 'bg-azul text-white ring-azul' : 'bg-[#FBF7F0] ring-[#EADFCF] hover:ring-[#d9c9ad]')}>
+              {I && <I className="h-3.5 w-3.5 opacity-70" />}{x.op.nombre}</button>) })}
+        </div>
+        <div className="mt-4 grid min-h-[76px] items-center gap-3 rounded-[18px] bg-[#FBF7F0] px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-5">
+          {sel ? <>
+            <div className="min-w-0">
+              <p className="text-[12.5px] text-[#8a7f6e]">{nombreSector(sel.op.sector)} · {sel.op.nombre}</p>
+              <p className="mt-0.5 text-[15px]"><span className="text-[26px] leading-none text-[#B4552A] dark:text-melocoton" style={LED_FUENTE}>{eur(redondo(sel.med))}</span><span className="ml-2 text-[#5f594d]">lo habitual · la mitad paga entre {numero(sel.p25)} y {eur(redondo(sel.p75))} · {sel.n} precios</span></p>
+            </div>
+            <button type="button" onClick={() => abrir(sel.op)} className="pildora h-11 gap-2 justify-self-start bg-azul px-5 text-[14.5px] text-white hover:bg-noche">Comprobar el mío<ArrowRight className="h-4 w-4" /></button>
+          </> : <p className="text-[14px] text-[#6b6455]">Elige un trabajo para ver lo habitual, lo que paga la mitad de la gente y comprobar tu precio.</p>}
+        </div>
+      </div>
+    </>
+  )
 }
 
 function SubirAqui() {
@@ -219,26 +283,10 @@ export function Inicio() {
       </section>
 
 
-      {/* Lo habitual en los trabajos más buscados: un toque abre el resultado completo */}
+      {/* Lo habitual en los trabajos más buscados, todos a la vez: mapa de calor que se levanta en 3D */}
       <section className="bloque crema px-4 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto max-w-[1040px]">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 className="text-[24px] font-semibold sm:text-[30px]">Lo que se suele pagar</h2>
-            <p className="text-[14.5px] text-[#6b6455]">Precio habitual y lo que paga la mitad de la gente</p>
-          </div>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {pop.map(x => { const I = ICONOS_SECTOR[x.op.sector]; return (
-              <li key={x.op.sector + x.op.k}>
-                <button onClick={() => { scrollTo({ top: 0, behavior: 'smooth' }); setModo('comprobar'); abrirResultado(x.op) }} className="group flex h-full w-full flex-col rounded-[22px] bg-[#131a2e] p-5 text-left text-suave transition-transform hover:-translate-y-0.5">
-                  <span className="flex items-center gap-2 text-[12.5px] text-white/60"><I className="h-3.5 w-3.5" />{nombreSector(x.op.sector)}</span>
-                  <span className="mt-2 text-[17px] font-semibold leading-snug">{x.op.nombre}</span>
-                  <span className="mt-4 text-[34px] leading-none text-melocoton" style={LED_FUENTE}>{eur(redondo(x.med))}</span>
-                  <span className="pointer-events-none mt-3 block h-[46px]"><CurvaLed mini puntos={x.valores} lo={Math.min(...x.valores.map(p => p.v)) * 0.8} hi={Math.max(...x.valores.map(p => p.v)) * 1.1} p25={x.p25} p75={x.p75} alto={46} /></span>
-                  <span className="mt-2 text-[13px] text-white/60">Entre {numero(Math.round(x.p25))} y {eur(redondo(x.p75))} · {x.n} precios</span>
-                  <span className="mt-auto inline-flex items-center gap-1 pt-4 text-[13.5px] font-medium text-white/80 group-hover:text-white">Comprobar el mío<ArrowRight className="h-3.5 w-3.5" /></span>
-                </button>
-              </li>) })}
-          </ul>
+          <SeccionHabitual pop={pop} abrir={op => { scrollTo({ top: 0, behavior: 'smooth' }); setModo('comprobar'); abrirResultado(op) }} />
         </div>
       </section>
 
