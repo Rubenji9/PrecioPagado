@@ -91,7 +91,7 @@ function SeccionHabitual({ pop, abrir }: { pop: Pop[]; abrir: (op: Opcion) => vo
           <span>{vista === '3d' ? 'Arrastra para girarlo · toca una casilla para ver el tramo' : 'Pasa por una casilla para ver el tramo · toca para comprobar el tuyo'}</span>
           <span className="inline-flex items-center gap-1.5">Pocos precios{PALETA_HABITUAL.light.map(c => <i key={c} className="h-[11px] w-[11px] rounded-[3px]" style={{ background: c }} />)}Muchos</span>
         </div>
-        <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden" onMouseLeave={() => setFila(-1)}>
+        <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
           {pop.map((x, i) => { const I = ICONOS_SECTOR[x.op.sector]; return (
             <button key={x.op.sector + x.op.k} type="button" aria-pressed={fila === i} onMouseEnter={() => setFila(i)} onFocus={() => setFila(i)} onClick={() => setFila(f => f === i ? -1 : i)}
               className={cn('inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-medium ring-1 transition-colors', fila === i ? 'bg-azul text-white ring-azul' : 'bg-[#FBF7F0] ring-[#EADFCF] hover:ring-[#d9c9ad]')}>
@@ -101,9 +101,12 @@ function SeccionHabitual({ pop, abrir }: { pop: Pop[]; abrir: (op: Opcion) => vo
           {sel ? <>
             <div className="min-w-0">
               <p className="text-[12.5px] text-[#8a7f6e]">{nombreSector(sel.op.sector)} · {sel.op.nombre}</p>
-              <p className="mt-0.5 text-[15px]"><span className="text-[26px] leading-none text-[#B4552A] dark:text-melocoton" style={LED_FUENTE}>{eur(redondo(sel.med))}</span><span className="ml-2 text-[#5f594d]">lo habitual · la mitad paga entre {numero(sel.p25)} y {eur(redondo(sel.p75))} · {sel.n} precios</span></p>
+              <p className="mt-0.5 text-[15px]"><span className="text-[26px] leading-none text-[#B4552A] dark:text-melocoton" style={LED_FUENTE}>{eur(redondo(sel.med))}</span><span className="ml-2 text-[#5f594d]">lo habitual · {redondo(sel.p25) === redondo(sel.p75) ? `casi todos pagan ${eur(redondo(sel.med))}` : `la mitad paga entre ${numero(sel.p25)} y ${eur(redondo(sel.p75))}`} · {sel.n} precios</span></p>
             </div>
-            <button type="button" onClick={() => abrir(sel.op)} className="pildora h-11 gap-2 justify-self-start bg-azul px-5 text-[14.5px] text-white hover:bg-noche">Comprobar el mío<ArrowRight className="h-4 w-4" /></button>
+            <div className="flex items-center gap-2 justify-self-start">
+              <button type="button" onClick={() => abrir(sel.op)} className="pildora h-11 gap-2 bg-azul px-5 text-[14.5px] text-white hover:bg-noche">Comprobar el mío<ArrowRight className="h-4 w-4" /></button>
+              <button type="button" onClick={() => setFila(-1)} className="h-11 rounded-full px-3 text-[13.5px] font-medium text-[#6b6455] hover:text-azul">Ver todos</button>
+            </div>
           </> : <p className="text-[14px] text-[#6b6455]">Elige un trabajo para ver lo habitual, lo que paga la mitad de la gente y comprobar tu precio.</p>}
         </div>
       </div>
