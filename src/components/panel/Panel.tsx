@@ -1,5 +1,6 @@
 // Panel privado: cola de revisión (publicar o rechazar facturas) y cifras de la medición anónima.
 // Se entra con Google; el servidor solo responde a los emails de ADMIN_EMAILS.
+import { BotonTema } from '../pp/Tema'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut, type User } from 'firebase/auth'
@@ -109,6 +110,7 @@ export function Panel() {
               <button key={k} role="tab" aria-label={t} aria-selected={pestana === k} onClick={() => setPestana(k)} className={cn('inline-flex h-9 items-center gap-2 rounded-full px-3 text-[14px] font-medium lg:px-4', pestana === k ? 'bg-azul text-white' : 'hover:bg-white')}><I className="h-4 w-4" /><span className="hidden sm:inline">{t}</span></button>))}
           </nav>
           <span className="ml-auto hidden max-w-[30vw] truncate text-[13px] text-[#8a7f6e] sm:block">{usuario.email}</span>
+          <BotonTema className="h-9 w-9" />
           <button onClick={() => signOut(getAuth(appFirebase()))} aria-label="Salir" className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-azul/20 hover:bg-white"><LogOut className="h-4 w-4" /></button>
         </div>
       </header>

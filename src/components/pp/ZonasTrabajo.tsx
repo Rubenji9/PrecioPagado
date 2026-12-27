@@ -1,5 +1,6 @@
 // «Por zonas»: lo que se paga por un trabajo en cada zona (al menos 3 negocios por zona), con enlace al mapa.
 // Va en la ficha de cada trabajo (páginas de sector y de talleres).
+import { useTema } from '@/lib/tema'
 import { useEffect, useState } from 'react'
 import { ArrowRight, Map as MapaIcono, ShieldCheck } from 'lucide-react'
 import { preciosPorZona, MINIMO, type Celda } from '@/lib/zonasPrecios'
@@ -9,6 +10,7 @@ import { colorRatio, Comparativa } from './MapaPrecios'
 import { cn } from '@/lib/utils'
 
 export function ZonasTrabajo({ sector, k, compacta, oscura }: { sector: string; k: string; compacta?: boolean; oscura?: boolean }) {
+  useTema()
   const [c, setC] = useState<{ celdas: Celda[]; nacional: number } | null>(null)
   useEffect(() => { let vivo = true; setC(null); preciosPorZona(sector, k).then(d => { if (vivo) setC(d) }); return () => { vivo = false } }, [sector, k])
   const zonas = (c?.celdas ?? []).filter(x => x.zona.nivel !== 'pais').sort((a, b) => b.n - a.n).slice(0, compacta ? 4 : 6)

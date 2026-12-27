@@ -52,7 +52,7 @@ function Banda({ f }: { f: Fila }) {
     <div className="relative mt-3 h-6" aria-hidden>
       <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-[#e9dfcf]" />
       <div className="absolute top-1/2 h-[7px] -translate-y-1/2 rounded-full bg-[#7FB596]/60" style={{ left: x(f.p25!), width: `calc(${x(f.p75!)} - ${x(f.p25!)})` }} />
-      <div className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 animate-[aparece_.5s_ease-out_both] rounded-full border-[3px] border-white bg-azul shadow" style={{ left: x(f.precio) }} />
+      <div className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 animate-[aparece_.5s_ease-out_both] rounded-full border-[3px] border-white bg-azul dark:border-[#141824] dark:bg-[#E3E9F9] shadow" style={{ left: x(f.precio) }} />
     </div>
   )
 }

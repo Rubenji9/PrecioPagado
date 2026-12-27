@@ -1,3 +1,4 @@
+import { useTema } from '@/lib/tema'
 import { cn } from '@/lib/utils'
 
 export const ZONAS = { bien: '#7FB596', normal: '#F6F0E6', caro: '#F0A979' }
@@ -9,6 +10,8 @@ type Punto = { v: number; fuerte?: boolean }
 export function LedMatriz({ puntos, lo, hi, cols = 36, filas = 8, marcador, color, oscuro = true, className }: {
   puntos: Punto[]; lo: number; hi: number; cols?: number; filas?: number; marcador?: number | null; color: (v: number) => string; oscuro?: boolean; className?: string
 }) {
+  const tema = useTema()
+  oscuro = oscuro || tema === 'oscuro'
   const ancho = (hi - lo) / cols || 1
   const col = (v: number) => Math.min(cols - 1, Math.max(0, Math.floor((v - lo) / ancho)))
   const pilas: Punto[][] = Array.from({ length: cols }, () => [])
@@ -29,7 +32,8 @@ export function LedMatriz({ puntos, lo, hi, cols = 36, filas = 8, marcador, colo
 }
 
 // Barra de segmentos encendidos hasta un valor
-export function LedBarra({ valor, max, segmentos = 32, color, oscuro, className }: { valor: number; max: number; segmentos?: number; color: string | ((i: number) => string); oscuro?: boolean; className?: string }) {
+export function LedBarra({ valor, max, segmentos = 32, color, oscuro: oscuroPedido, className }: { valor: number; max: number; segmentos?: number; color: string | ((i: number) => string); oscuro?: boolean; className?: string }) {
+  const tema = useTema(), oscuro = oscuroPedido || tema === 'oscuro'
   const n = Math.round((valor / max) * segmentos)
   return (
     <div className={cn('flex gap-[3px]', className)} aria-hidden>

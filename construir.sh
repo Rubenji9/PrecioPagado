@@ -26,6 +26,9 @@ og=(f'<meta property="og:type" content="website"><meta property="og:site_name" c
     f'<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Precio Pagado">')
 s=s.replace('</title>','</title>'+og,1)
 s=s.replace('<html lang="en">','<html lang="es">',1)
+# Tema claro u oscuro antes de pintar nada (mismo criterio que src/lib/tema.ts)
+TEMA = "<script>(function(){try{var d=document.documentElement;if(!('CSSScopeRule' in window)||/^\\/(insertar|boletin)/.test(location.pathname))return;var t=localStorage.getItem('pp-tema');if(t==='oscuro'||(t!=='claro'&&matchMedia('(prefers-color-scheme: dark)').matches)){d.classList.add('dark');d.style.colorScheme='dark';var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#10141F'}}catch(e){}})()</script>"
+s=s.replace('</head>', TEMA+'</head>',1) if '</head>' in s else s.replace('<body', TEMA+'<body',1)
 # Pantalla de carga: va justo al principio del body para que se vea antes de que llegue el JavaScript
 import re as _re
 m=_re.search(r'<body[^>]*>', s)
@@ -43,6 +46,10 @@ s = open('publico/index.html').read()
 def sacar(s, ini, fin, ext, etiqueta):
     i = s.index(ini); j = s.rindex(fin) if ext == 'js' else s.index(fin, i)
     cuerpo = s[i + len(ini):j]
+    if ext == 'css':  # el modo oscuro se genera a partir del CSS compilado
+        import sys; sys.path.insert(0, 'scripts'); import oscuro
+        cuerpo, islas = oscuro.procesar(cuerpo)
+        print('modo oscuro:', len(islas['oscuras']), 'islas oscuras,', len(islas['claras']), 'claras')
     nombre = f"app-{hashlib.md5(cuerpo.encode()).hexdigest()[:10]}.{ext}"
     open('publico/' + nombre, 'w').write(cuerpo)
     return s[:i] + etiqueta.format(nombre) + s[j + len(fin):]
@@ -100,7 +107,7 @@ PY
 rm -rf dist-panel && pnpm exec parcel build panel.html --dist-dir dist-panel --no-source-maps >> bundle.log 2>&1 && pnpm exec html-inline dist-panel/panel.html > publico/panel.html && python3 -c "
 p='publico/panel.html'; s=open(p).read()
 s=s.replace('</title>','</title><link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link href=\"https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@400;500;600;700&family=Doto:wght@600..900&display=swap\" rel=\"stylesheet\">',1)
-open(p,'w').write(s)" && echo panel ok
+open(p,'w').write(s)" && python3 scripts/oscuro.py --html publico/panel.html && echo panel ok
 
 # Mapa del sitio y robots para Google (direcciones normales, sin #)
 python3 - <<'PY'

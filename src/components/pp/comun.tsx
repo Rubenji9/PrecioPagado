@@ -1,6 +1,7 @@
 import { Wrench, PaintRoller, Plug, Stethoscope, PawPrint, Truck, Cog, Timer, Droplet, Disc3, Activity, Snowflake, CircleDot, BatteryCharging, Gauge, ScanSearch, Clock, ClipboardCheck, KeyRound, Flower2, CarFront, Scissors, Heater, ShieldCheck, Smartphone, WashingMachine, Stamp, HeartPulse, Car, Sun, Key, PanelTop } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useTema } from '@/lib/tema'
 
 export const ICONOS: Record<string, LucideIcon> = { embrague: Cog, distribucion: Timer, aceite: Droplet, frenos: Disc3, amortiguadores: Activity, aire: Snowflake, neumaticos: CircleDot, bateria: BatteryCharging, motor: Gauge, diagnosis: ScanSearch, hora: Clock, itv: ClipboardCheck, lunas: PanelTop, chapa: Car, electricidad: Sun, llaves: Key }
 
@@ -8,12 +9,14 @@ export const ICONOS_SECTOR: Record<string, LucideIcon> = { talleres: Wrench, ref
 
 // Logo: una etiqueta de precio colgada de su cordel con un "pagado" (✓) dentro.
 // Al pasar por encima se balancea como una etiqueta de verdad y el ✓ se vuelve a dibujar.
-export function Logo({ className, claro = true, texto = 1, grande }: { className?: string; claro?: boolean; texto?: number; grande?: boolean }) {
+export function Logo({ className, claro: claroPedido = true, texto = 1, grande }: { className?: string; claro?: boolean; texto?: number; grande?: boolean }) {
+  // En el tema oscuro la etiqueta va siempre en crema
+  const tema = useTema(), claro = claroPedido || tema === 'oscuro'
   const fondo = claro ? '#F6F0E6' : '#1F2A48', hueco = claro ? '#1F2A48' : '#F6F0E6'
   const t = grande ? 52 : 36
   return (
     <span className={cn('group/logo inline-flex items-center gap-2.5 tracking-tight', grande ? 'text-[30px]' : 'text-[19px]', className)}>
-      <svg width={t} height={t} viewBox="0 0 40 40" aria-hidden className="shrink-0 overflow-visible">
+      <svg width={t} height={t} viewBox="0 0 40 40" aria-hidden data-tema-fijo className="shrink-0 overflow-visible">
         <path d="M6 9 C 2 4, 9 1, 12 6" fill="none" stroke={claro ? '#F6F0E6' : '#1F2A48'} strokeOpacity=".45" strokeWidth="1.6" strokeLinecap="round" className="origin-[12px_9px] transition-transform duration-500 group-hover/logo:rotate-[-14deg]" />
         <g className="origin-[12px_12px] group-hover/logo:animate-[columpio_1.1s_ease-in-out]">
           <path d="M11 4.5 L33 4.5 Q37 4.5 37 8.5 L37 31.5 Q37 35.5 33 35.5 L11 35.5 L3.5 26.5 L3.5 13.5 Z" transform="rotate(-8 20 20)" fill={fondo} />

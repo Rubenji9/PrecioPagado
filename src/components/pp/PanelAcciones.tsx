@@ -5,6 +5,7 @@
 //      (de crema con borde discontinuo a blanca con borde fino), y su icono vuela y se convierte en el otro,
 //   3. el panel cambia de alto a la vez y, al llegar, aparece el contenido nuevo.
 // Las dos vistas siguen montadas para que el buscador reciba los avisos de «abrir este resultado».
+import { enOscuro, temaActual } from '@/lib/tema'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { FileUp, Search, ShieldCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -79,7 +80,7 @@ export function PanelAcciones({ vista, cambiar, subir, buscar, seguros }: { vist
     op(c, [{ height: `${h0}px` }, { height: `${h1}px` }], { duration: VIAJE, delay: SALIDA, easing: CURVA })
 
     // La forma: de la caja de origen a la de destino, con un «despegue» (sombra) a mitad de camino
-    const rect = (q: Caja, s: typeof de) => ({ transform: `translate(${q.x}px, ${q.y}px)`, width: `${q.w}px`, height: `${q.h}px`, backgroundColor: s.fondo })
+    const rect = (q: Caja, s: typeof de) => ({ transform: `translate(${q.x}px, ${q.y}px)`, width: `${q.w}px`, height: `${q.h}px`, backgroundColor: temaActual() === 'oscuro' ? enOscuro(s.fondo) : s.fondo })
     op(f, [
       { ...rect(a, de), opacity: 1, boxShadow: '0 0 0 0 rgba(31,42,72,0)' },
       { offset: .5, boxShadow: '0 34px 60px -30px rgba(31,42,72,.4)' },

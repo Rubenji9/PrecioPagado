@@ -1,6 +1,7 @@
 // Mapa de precios (/mapa: todos los precios por provincia; /mapa/talleres/embrague: un trabajo por zonas). Cada zona junta precios de al menos 3 negocios
 // distintos: se ve cuánto se paga cerca de ti sin señalar a nadie. Arriba se elige el trabajo y tu municipio;
 // el mapa y la ficha de la zona van a la par (misma altura, sin columnas que se queden quietas); debajo, todas las zonas.
+import { temaActual, useTema } from '@/lib/tema'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, Search, MapPin, ShieldCheck, Plus, Minus, RotateCcw, ArrowRight, FileUp, X, Users, Layers, LocateFixed, ExternalLink } from 'lucide-react'
 import MAPA from '@/data/mapa.json'
@@ -22,7 +23,12 @@ const KM = 0.486 // unidades del mapa por km
 // Color: verde si se paga menos que en España, melocotón/teja si más; pleno a ±40 %
 const mezcla = (a: string, b: string, t: number) => { const h = (s: string) => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const [x, y] = [h(a), h(b)]; return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})` }
 const NEUTRO = '#E7D9BF', BARATO = '#2E8B64', CARO = '#D2553A'
-export const colorRatio = (r: number) => { const t = Math.max(-1, Math.min(1, Math.log(r) / Math.log(1.4))); return t < 0 ? mezcla(NEUTRO, BARATO, Math.pow(-t, 0.75)) : mezcla(NEUTRO, CARO, Math.pow(t, 0.75)) }
+// En oscuro el punto medio es un gris azulado y los extremos algo más luminosos
+const NEUTRO_OSC = '#3A4256', BARATO_OSC = '#4FB98A', CARO_OSC = '#EE7458'
+export const colorRatio = (r: number) => {
+  const t = Math.max(-1, Math.min(1, Math.log(r) / Math.log(1.4))), o = temaActual() === 'oscuro'
+  return t < 0 ? mezcla(o ? NEUTRO_OSC : NEUTRO, o ? BARATO_OSC : BARATO, Math.pow(-t, 0.75)) : mezcla(o ? NEUTRO_OSC : NEUTRO, o ? CARO_OSC : CARO, Math.pow(t, 0.75))
+}
 const frente = (r: number) => { const v = Math.round((r - 1) * 100); return Math.abs(v) < 3 ? 'Como en el resto de España' : `${Math.abs(v)} % ${v > 0 ? 'más caro' : 'más barato'} que en España` }
 
 // Zoom animado del mapa (viewBox)
@@ -47,6 +53,7 @@ type Opcion = ReturnType<typeof trabajosConLugar>[number]
 const TODOS: Opcion = { sector: 'todos', k: 'todos', nombre: 'Todos los precios', conLugar: 0, total: 0, zonas: new Set<string>(), sectorNombre: 'Todos los sectores', nZonas: 0 }
 
 export function MapaPrecios({ ruta = 'mapa' }: { ruta?: string }) {
+  useTema()
   const opciones = useMemo(() => trabajosConLugar(false), [])
   const resumen = useMemo(resumenProvincias, [])
   const [, s0, k0] = ruta.split('/')
@@ -386,6 +393,7 @@ function BuscadorMunicipio({ onElegir }: { onElegir: (t: string) => void }) {
 
 // Mapa pequeño para el inicio: las zonas de un trabajo, sin tocar nada (lleva al mapa grande)
 export function MiniMapaZonas({ sector, k, className }: { sector: string; k: string; className?: string }) {
+  useTema()
   const [celdas, setCeldas] = useState<Celda[] | null>(null)
   useEffect(() => { let vivo = true; preciosPorZona(sector, k).then(d => { if (vivo) setCeldas(d.celdas) }); return () => { vivo = false } }, [sector, k])
   const porProv = new Map<string, Celda>()

@@ -1,3 +1,4 @@
+import { colorGrupo, useTema } from '@/lib/tema'
 import { rutaActual } from '@/lib/ruta'
 import { pendienteSeguros, ASESOR_ACTIVO } from '@/lib/asesorSeguros'
 import { SEGUROS_ACTIVO } from '@/lib/datos'
@@ -59,6 +60,7 @@ function BarraLed({ valores, marcador, onElegir }: { valores: { v: number; fuert
 }
 
 export function Resultado({ a, precio, setPrecio, cerrar }: { a: Analisis; precio: number | null; setPrecio: (v: number | null) => void; cerrar: () => void }) {
+  const tema = useTema()
   const [txt, setTxt] = useState(precio ? fmt(precio) : '')
   const v = juzgar(a, precio)
   const s = a.s
@@ -162,7 +164,7 @@ export function Resultado({ a, precio, setPrecio, cerrar }: { a: Analisis; preci
             <ul className="mt-3 divide-y divide-[#efe6d8] rounded-[18px] bg-white px-4">
               {a.rangos.map(r => (
                 <li key={r.g.k} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 py-3 text-[14.5px]">
-                  <span className="flex min-w-0 items-center gap-2"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: r.g.color }} /><span className="truncate">{r.g.nombre}</span><span className="shrink-0 text-[12.5px] text-[#8a7f6e]">{r.n}</span></span>
+                  <span className="flex min-w-0 items-center gap-2"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: colorGrupo(r.g.color, tema) }} /><span className="truncate">{r.g.nombre}</span><span className="shrink-0 text-[12.5px] text-[#8a7f6e]">{r.n}</span></span>
                   <span className="text-right tabular-nums">{r.min === r.max ? eur(r.min) : `${Math.round(r.min).toLocaleString('es-ES')}–${eur(Math.round(r.max))}`}</span>
                   {precio && <span className={cn('col-span-2 text-[13px]', frente(precio, r) === 'por encima' ? 'text-[#c46a2f]' : frente(precio, r) === 'por debajo' ? 'text-[#3f7d5c]' : 'text-[#6b6455]')}>Tu precio está {frente(precio, r)}{frente(precio, r) === 'dentro' ? ' de este rango' : ''}</span>}
                 </li>

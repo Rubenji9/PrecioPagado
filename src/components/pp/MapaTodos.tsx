@@ -1,5 +1,6 @@
 // Mapa «Todos los precios»: cuántos precios hay en cada provincia, de todos los sectores. Sirve para ver de un
 // vistazo dónde se ha subido más y saltar a cualquier trabajo. Solo cuenta precios: no enseña negocios ni municipios.
+import { temaActual, useColor } from '@/lib/tema'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Plus, Minus, RotateCcw, ArrowRight, X, FileUp, Receipt, BookOpen, MapPin } from 'lucide-react'
 import MAPA from '@/data/mapa.json'
@@ -37,12 +38,15 @@ export function resumenProvincias() {
 }
 
 // Escala de crema a azul de la marca, en logaritmo (Madrid no se come al resto)
+// En oscuro va al revés: de la noche a un azul claro que brilla donde hay más precios
 const PARADAS = ['#F4ECDF', '#D6DDEE', '#9DAAD0', '#55669A', '#1F2A48']
+const PARADAS_OSCURO = ['#1D2436', '#26345A', '#3B5296', '#6A86D6', '#B8CAFA']
 const hex = (s: string) => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16))
 export function colorCantidad(n: number, max: number) {
-  if (!n) return '#F7F2E9'
-  const t = Math.min(1, Math.log1p(n) / Math.log1p(max)) * (PARADAS.length - 1), i = Math.min(PARADAS.length - 2, Math.floor(t)), f = t - i
-  const [a, b] = [hex(PARADAS[i]), hex(PARADAS[i + 1])]
+  const osc = temaActual() === 'oscuro', P = osc ? PARADAS_OSCURO : PARADAS
+  if (!n) return osc ? '#181D2A' : '#F7F2E9'
+  const t = Math.min(1, Math.log1p(n) / Math.log1p(max)) * (P.length - 1), i = Math.min(P.length - 2, Math.floor(t)), f = t - i
+  const [a, b] = [hex(P[i]), hex(P[i + 1])]
   return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * f)).join(',')})`
 }
 
@@ -50,6 +54,7 @@ type Vista = { vb: [number, number, number, number]; centrar: (x: number, y: num
 
 export function MapaTodos({ vista, provSel, setProvSel, onTrabajo }: { vista: Vista; provSel: string | null; setProvSel: (c: string | null) => void; onTrabajo: (sector: string, k: string) => void }) {
   const r = useMemo(resumenProvincias, [])
+  const col = useColor()
   const porC = useMemo(() => new Map(r.provs.map(p => [p.c, p])), [r])
   const [encima, setEncima] = useState<{ p: Prov | null; n: string; x: number; y: number } | null>(null)
   const [lleno, setLleno] = useState(false)
@@ -82,8 +87,8 @@ export function MapaTodos({ vista, provSel, setProvSel, onTrabajo }: { vista: Vi
                   const p = porC.get(f.c), activa = provSel === f.c, apagada = !!provSel && !activa
                   return (
                     <path key={f.c} d={f.d} vectorEffect="non-scaling-stroke" className="cursor-pointer"
-                      style={{ fill: lleno ? colorCantidad(p?.n ?? 0, r.max) : '#F7F2E9', opacity: apagada ? 0.45 : 1, transition: 'fill .9s cubic-bezier(.22,1,.36,1), opacity .5s ease', transitionDelay: lleno && !provSel ? `${Math.round(((f.x - VB[0]) / VB[2]) * 700)}ms` : '0ms' }}
-                      stroke={activa ? '#1F2A48' : '#fff'} strokeWidth={activa ? 2.4 : 1.1}
+                      style={{ fill: lleno ? colorCantidad(p?.n ?? 0, r.max) : col('#F7F2E9'), opacity: apagada ? 0.45 : 1, transition: 'fill .9s cubic-bezier(.22,1,.36,1), opacity .5s ease', transitionDelay: lleno && !provSel ? `${Math.round(((f.x - VB[0]) / VB[2]) * 700)}ms` : '0ms' }}
+                      stroke={activa ? col('#1F2A48', 'texto') : col('#fff', 'borde')} strokeWidth={activa ? 2.4 : 1.1}
                       onClick={() => elegir(activa ? null : f.c)}
                       onMouseMove={ev => { const b = (ev.currentTarget.ownerSVGElement as SVGSVGElement).getBoundingClientRect(); setEncima({ p: p ?? null, n: p?.nombre ?? (nombreProvincia(f.c) || f.n), x: ev.clientX - b.left, y: ev.clientY - b.top }) }} />)
                 })}

@@ -2,6 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { iniciarTema } from './lib/tema'
+
+iniciarTema()
 
 // La web vive en preciopagado.es: quien entre por la dirección antigua de Firebase pasa al dominio
 // (menos el panel). Solo si el dominio ya responde: mientras no esté conectado, la web sigue aquí.

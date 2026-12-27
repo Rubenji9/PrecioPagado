@@ -1,6 +1,7 @@
 // Página de un sector (la misma para todos, talleres incluido): pestañas para cambiar de sector,
 // lista compacta de trabajos con lo habitual y, al elegir uno, su detalle (fijo al lado en ordenador,
 // hoja que sube desde abajo en el móvil). Cada trabajo tiene su dirección: /dentistas/empaste.
+import { colorGrupo, useColor, useTema } from '@/lib/tema'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { BotonInsertar } from '@/components/pp/Insertar'
@@ -155,6 +156,7 @@ function Pestanas({ activo }: { activo: string }) {
 
 // Una fila de la lista: nombre, lo habitual y cómo se reparten los precios
 function Fila({ f, activa, elegir }: { f: Ficha; activa: boolean; elegir: () => void }) {
+  const tema = useTema()
   const lo = Math.min(...f.puntos.map(p => p.p)), hi = Math.max(...f.puntos.map(p => p.p)), anchoR = hi - lo || 1
   return (
     <li className="border-t border-[#f0e7d9] first:border-t-0">
@@ -172,7 +174,7 @@ function Fila({ f, activa, elegir }: { f: Ficha; activa: boolean; elegir: () => 
         <span aria-hidden className="relative col-span-2 h-3">
           <span className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-[#f1e9dc]" />
           {f.habitual && !f.habitual.pocos && <span className="absolute top-1/2 h-2 -translate-y-1/2 rounded-full bg-melocoton/45" style={{ left: `${((f.habitual.lo - lo) / anchoR) * 100}%`, width: `${Math.max(1.5, ((f.habitual.hi - f.habitual.lo) / anchoR) * 100)}%` }} />}
-          {f.puntos.map((p, i) => <span key={i} className="absolute top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: `${((p.p - lo) / anchoR) * 100}%`, background: p.pagado ? '#D9622B' : '#b9ad99' }} />)}
+          {f.puntos.map((p, i) => <span key={i} className="absolute top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: `${((p.p - lo) / anchoR) * 100}%`, background: p.pagado ? '#D9622B' : tema === 'oscuro' ? '#6b7283' : '#b9ad99' }} />)}
         </span>
       </button>
     </li>
@@ -199,6 +201,7 @@ function Chips<T extends string>({ valor, opciones, cambiar, etiqueta }: { valor
 
 // El detalle de un trabajo
 function Detalle({ f, enHoja }: { f: Ficha; enHoja?: boolean }) {
+  const tema = useTema(), col = useColor()
   const [todosVer, setTodosVer] = useState(false), [ptxt, setPtxt] = useState(''), [res, setRes] = useState<number | null | undefined>(undefined)
   const [copiado, setCopiado] = useState(false)
   const max = techo(Math.max(...f.puntos.map(p => p.p)))
@@ -260,14 +263,14 @@ function Detalle({ f, enHoja }: { f: Ficha; enHoja?: boolean }) {
             <span className="text-[12.5px] font-semibold">Lo normal</span>
             <span className="relative h-5 rounded-full bg-[#f6f0e6]">
               <span className="absolute inset-y-0.5 rounded-full bg-melocoton/45" style={{ left: pos(f.habitual.lo), width: `calc(${pos(f.habitual.hi)} - ${pos(f.habitual.lo)})` }} />
-              <span className="absolute inset-y-0 w-[3px] -translate-x-1/2 rounded-full bg-azul" style={{ left: pos(f.habitual.med) }} title={`Mediana: ${eur(Math.round(f.habitual.med))}`} />
+              <span className="absolute inset-y-0 w-[3px] -translate-x-1/2 rounded-full bg-azul dark:bg-[#E3E9F9]" style={{ left: pos(f.habitual.med) }} title={`Mediana: ${eur(Math.round(f.habitual.med))}`} />
             </span>
           </div>}
           {f.tipos.map(t => (
             <div key={t.nombre} className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
-              <span className="truncate text-[12.5px] font-medium" style={{ color: t.color === '#1F2A48' ? '#1F2A48' : t.color }}>{t.nombre}</span>
+              <span className="truncate text-[12.5px] font-medium" style={{ color: colorGrupo(t.color, tema) }}>{t.nombre}</span>
               <span className="relative h-5 rounded-full bg-[#f6f0e6]">
-                {t.valores.map((v, i) => <span key={i} title={eur(v)} className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: pos(v), background: t.nombre === 'Presupuesto' ? '#fff' : t.color, boxShadow: t.nombre === 'Presupuesto' ? `inset 0 0 0 2px ${t.color}` : '0 0 0 2px #fff' }} />)}
+                {t.valores.map((v, i) => <span key={i} title={eur(v)} className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: pos(v), background: t.nombre === 'Presupuesto' ? col('#fff') : colorGrupo(t.color, tema), boxShadow: t.nombre === 'Presupuesto' ? `inset 0 0 0 2px ${colorGrupo(t.color, tema)}` : `0 0 0 2px ${col('#fff')}` }} />)}
               </span>
               <span className="col-start-2 text-[12.5px] tabular-nums text-[#6b6455]">{rango(Math.min(...t.valores), Math.max(...t.valores))} · {plural(t.valores.length, 'precio', 'precios')}</span>
             </div>))}

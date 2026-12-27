@@ -1,6 +1,7 @@
 // «Tus seguros, según tu vida»: la persona cuenta cómo vive y lo que ya paga, y le decimos qué seguros le exige la ley,
 // cuáles le protegen de verdad, cuáles le sobran o se repiten y dónde está pagando de más. Cada dato con su fuente.
 // Información general: no vendemos seguros, no cobramos comisiones y nunca recomendamos una compañía concreta.
+import { useColor } from '@/lib/tema'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Car, Bike, Zap, Home, KeyRound, Sun, Building2, FileWarning, HeartHandshake, Bandage, Stethoscope, Smile, Flower2, Dog, PawPrint, Plane, Briefcase, Scale, Smartphone, CreditCard, Upload, Trash2, Plus, ChevronDown, ShieldCheck, Printer, RotateCcw, MessageCircleQuestion, ArrowRight, ArrowLeft, Check, ExternalLink, CircleAlert, PiggyBank, Sparkles, Info, ChevronRight, FileText } from 'lucide-react'
 import { plan as calcular, preguntasPara, leerTexto, TIPOS, FUENTES_SEG, NIVELES, ORDEN_NIVEL, DONDE, MODALIDADES, PERFIL_VACIO, ACTUALIZADO, ofertasDe, NOTA_OFERTAS, COMPANIAS, normCompania, type Perfil, type Contratado, type Tipo, type Item, type Nivel, type Donde, type Plan } from '@/lib/planSeguros'
@@ -403,6 +404,7 @@ type Aporte = { hecho: boolean; enviar: () => Promise<string>; hay: boolean }
 const VEREDICTO = { caro: { t: 'Caro', c: 'text-[#B4552A]' }, normal: { t: 'En lo normal', c: 'text-[#6b6455]' }, barato: { t: 'Buen precio', c: 'text-[#1F6B48]' } }
 
 function Resultado({ pl, perfil, contratados, consejo, pensando, est, aporte, alEmpezar, alEditar }: { pl: Plan; perfil: Perfil; contratados: Contratado[]; consejo: Consejo | null; pensando: boolean; est: EstadSeguros | null; aporte: Aporte; alEmpezar: () => void; alEditar: () => void }) {
+  const col = useColor()
   const [abierto, setAbierto] = useState<Tipo | null>(null), [faq, setFaq] = useState(false)
   const notas = Object.fromEntries((consejo?.notas ?? []).map(n => [n.k, n.texto]))
   const visibles = pl.items.filter(i => i.nivel !== 'no'), noHace = pl.items.filter(i => i.nivel === 'no')
@@ -446,7 +448,7 @@ function Resultado({ pl, perfil, contratados, consejo, pensando, est, aporte, al
             <div className="border-t border-[#F0E8DC] pt-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
             <div className="mb-4 grid grid-cols-3 gap-2">
               {([['Por ley', cuenta('obligatorio'), '#B4552A'], ['Te protegen', cuenta('imprescindible') + cuenta('recomendable'), '#1F2A48'], ['Te sobran', cuenta('sobra'), '#8a3a1c']] as const).map(([t, v, c], k) => (
-                <div key={t} className="animate-[pieza_.5s_cubic-bezier(.22,1,.36,1)_both] rounded-[14px] bg-[#FBF7F0] px-3 py-2.5" style={{ animationDelay: `${200 + k * 90}ms` }}><p className="text-[22px] font-semibold leading-none tabular-nums" style={{ color: v ? c : '#b3a893' }}>{v}</p><p className="mt-1 text-[12px] text-[#6b6455]">{t}</p></div>))}
+                <div key={t} className="animate-[pieza_.5s_cubic-bezier(.22,1,.36,1)_both] rounded-[14px] bg-[#FBF7F0] px-3 py-2.5" style={{ animationDelay: `${200 + k * 90}ms` }}><p className="text-[22px] font-semibold leading-none tabular-nums" style={{ color: col(v ? c : '#b3a893', 'texto') }}>{v}</p><p className="mt-1 text-[12px] text-[#6b6455]">{t}</p></div>))}
             </div>
               {pensando ? <>
                 <Pensando className="text-[13px] font-medium text-[#8a7f6e]" frases={['Repasando tu plan…', 'Mirando la guía de seguros…', 'Comprobando cada cifra…', 'Escribiendo tu resumen…']} />

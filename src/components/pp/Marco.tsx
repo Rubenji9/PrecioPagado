@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils'
 import { misEnvios } from '@/lib/firebase'
 import { correoCorreccion } from './Confianza'
 import { TITULAR } from './Legal'
+import { BotonTema, SelectorTema } from './Tema'
 
 
 // Cifra que cuenta desde 0 cuando aparece
@@ -85,8 +86,8 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 text-azul"
-        style={{ backgroundColor: 'rgba(255,255,255,.86)', backdropFilter: 'saturate(1.6) blur(14px)', WebkitBackdropFilter: 'saturate(1.6) blur(14px)', boxShadow: '0 1px 0 rgba(20,26,46,.07)' }}>
+      <header className="sticky top-0 z-40 bg-white/[.86] text-azul shadow-[0_1px_0_rgba(20,26,46,.07)]"
+        style={{ backdropFilter: 'saturate(1.6) blur(14px)', WebkitBackdropFilter: 'saturate(1.6) blur(14px)' }}>
         <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:px-8">
           <a href={url('')} aria-label="Precio Pagado, inicio" className="mr-3 shrink-0"><Logo claro={false} /></a>
 
@@ -121,6 +122,7 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
+            <BotonTema className="hidden sm:grid" />
             <a href={url('mis-facturas')} onClick={e => { e.preventDefault(); ir('mis-facturas') }} title="Tus aportaciones" className={cn('relative hidden h-10 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[14px] font-medium ring-1 ring-azul/15 hover:ring-azul/35 sm:inline-flex min-[1280px]:px-4', h === 'mis-facturas' && 'bg-white ring-azul/30')}>
               <Receipt className="h-4 w-4" /><span className="hidden min-[1280px]:inline">Mis facturas</span>
               {nMias > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-melocoton px-1 text-[11.5px] font-semibold text-azul">{nMias}</span>}
@@ -128,9 +130,9 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
             <button onClick={() => ir('subir')} className="pildora h-10 gap-2 whitespace-nowrap bg-azul px-4 text-[14px] text-white hover:bg-noche sm:px-5"><FileUp className="h-4 w-4" /><span className="hidden sm:inline">Subir factura</span><span className="sm:hidden">Subir</span></button>
             <button type="button" onClick={() => setMovil(m => !m)} aria-expanded={movil} aria-controls="menu-movil" aria-label={movil ? 'Cerrar menú' : 'Abrir menú'} className="relative grid h-10 w-10 place-items-center rounded-full ring-1 ring-azul/20 lg:hidden">
               <span aria-hidden className="relative block h-3.5 w-[18px]">
-                <span className={cn('absolute left-0 top-0 h-[2px] w-full rounded-full bg-azul transition-transform duration-300', movil && 'translate-y-[6px] rotate-45')} />
-                <span className={cn('absolute left-0 top-[6px] h-[2px] w-full rounded-full bg-azul transition-opacity duration-200', movil && 'opacity-0')} />
-                <span className={cn('absolute left-0 top-[12px] h-[2px] w-full rounded-full bg-azul transition-transform duration-300', movil && '-translate-y-[6px] -rotate-45')} />
+                <span className={cn('absolute left-0 top-0 h-[2px] w-full rounded-full bg-current transition-transform duration-300', movil && 'translate-y-[6px] rotate-45')} />
+                <span className={cn('absolute left-0 top-[6px] h-[2px] w-full rounded-full bg-current transition-opacity duration-200', movil && 'opacity-0')} />
+                <span className={cn('absolute left-0 top-[12px] h-[2px] w-full rounded-full bg-current transition-transform duration-300', movil && '-translate-y-[6px] -rotate-45')} />
               </span>
             </button>
           </div>
@@ -163,6 +165,10 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
               </div>))}
           </div>
 
+          <div className="mt-8 flex items-center justify-between gap-3 rounded-[18px] bg-white p-3 pl-4 ring-1 ring-[#eadfce]">
+            <span><b className="block text-[15px] font-semibold">Tema de la web</b><span className="text-[13px] text-[#8a7f6e]">Claro u oscuro, como prefieras</span></span>
+            <BotonTema />
+          </div>
           <a href={`mailto:${TITULAR.email}`} className="mt-8 inline-flex items-center gap-2 text-[14.5px] text-[#5f594d]"><Mail className="h-4 w-4" />{TITULAR.email}</a>
         </>}
       </div>
@@ -229,7 +235,7 @@ export function Pie() {
   const enl = 'text-white/65 transition-colors hover:text-white'
   const titulo = 'mb-4 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-melocoton'
   return (
-    <footer className="relative overflow-hidden text-suave" style={{ background: '#131a2e' }}>
+    <footer className="relative overflow-hidden bg-[#131a2e] text-suave">
       {/* Llamada a la acción */}
       <div className="mx-auto max-w-[1400px] px-5 pt-16 sm:px-8 sm:pt-20">
         <div className="flex flex-col gap-8 border-b border-white/10 pb-14 lg:flex-row lg:items-end lg:justify-between">
@@ -285,6 +291,8 @@ export function Pie() {
               <svg viewBox="0 0 28 20" className="h-[16px] w-[22px]" aria-hidden><rect width="28" height="20" rx="5.5" fill="#FF0000" /><path d="M11.2 5.8v8.4l7.2-4.2z" fill="#fff" /></svg>
               Vídeos en YouTube
             </a>
+            <p className="mb-2.5 mt-8 text-[13px] font-medium text-white/60">Tema</p>
+            <SelectorTema />
             <p className="mt-8 text-[13px] leading-relaxed text-white/45">{GA_ID ? 'Sin publicidad.' : 'Sin cookies, sin publicidad.'} Las facturas se borran a los 30 días.</p>
             {GA_ID && <button type="button" onClick={abrirAvisoCookies} className="mt-3 text-[13px] text-white/65 underline underline-offset-4 hover:text-white">Configurar cookies</button>}
           </nav>

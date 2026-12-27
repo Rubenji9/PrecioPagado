@@ -3,6 +3,7 @@
 // una sola tabla de líneas (la comparación y la corrección juntas, sin repetir la lista dos veces). Al final, publicar.
 // Al terminar la lectura, todo entra con una secuencia: se marcan los pasos, suben las cifras, la barra se reparte
 // y las líneas aparecen una a una con su marcador deslizándose hasta su sitio.
+import { useColor } from '@/lib/tema'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Check, ChevronDown, ArrowRight, Pencil, Plus, FileText, Undo2, RotateCcw } from 'lucide-react'
 import { filasDe, titularDe, NIVEL, type FilaA, type Nivel } from './AnalisisFactura'
@@ -39,7 +40,7 @@ function Rango({ f, i, animar }: { f: FilaA; i: number; animar: boolean }) {
     <div className="relative h-5 w-full" aria-hidden>
       <span className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-[#EEE7DB]" />
       <span className={cn('absolute top-1/2 h-[7px] -translate-y-1/2 rounded-full', f.nivel === 'ref' ? 'bg-[#cdbfa6]' : 'bg-[#7FB596]/45')} style={{ left: x(a), width: `calc(${x(b)} - ${x(a)})` }} />
-      <span className={cn('absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.5px] border-white bg-azul shadow-[0_2px_6px_rgba(31,42,72,.35)]', animar && 'pp-desliza')} style={{ left: x(f.precio), ['--i' as string]: i }} />
+      <span className={cn('absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.5px] border-white bg-azul dark:border-[#141824] dark:bg-[#E3E9F9] shadow-[0_2px_6px_rgba(31,42,72,.35)]', animar && 'pp-desliza')} style={{ left: x(f.precio), ['--i' as string]: i }} />
     </div>
   )
 }
@@ -54,6 +55,7 @@ export function ResultadoFactura(p: {
   deshacer?: { puede: boolean; cambiado: boolean; deshacer: () => void; restaurar: () => void }
   documento: ReactNode; publicar: ReactNode; soloComparar: () => void; animar: boolean
 }) {
+  const col = useColor()
   const filas = filasDe(p.sector, p.trabajos, p.precios, p.presupuesto)
   const t = titularDe(filas.filter(f => f.precio > 0), p.presupuesto)
   const comp = filas.filter(f => f.med != null && f.nivel !== 'pocos')
@@ -100,10 +102,10 @@ export function ResultadoFactura(p: {
           </dl>
           <div className="p-6 sm:px-7">
             <div className="flex h-2.5 overflow-hidden rounded-full bg-[#F3EEE6]" role="img" aria-label={grupos.map(([g, n]) => `${n} ${LEYENDA[g].toLowerCase()}`).join(', ')}>
-              {grupos.map(([g, n], k) => <span key={g} className={cn('h-full', p.animar && 'pp-reparte', k > 0 && 'border-l-2 border-white')} style={{ width: `${(n / filas.length) * 100}%`, background: COLOR[g], ['--i' as string]: k }} />)}
+              {grupos.map(([g, n], k) => <span key={g} className={cn('h-full', p.animar && 'pp-reparte', k > 0 && 'border-l-2 border-white')} style={{ width: `${(n / filas.length) * 100}%`, background: col(COLOR[g]), ['--i' as string]: k }} />)}
             </div>
             <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] text-[#6b6455]">
-              {grupos.map(([g, n]) => <li key={g} className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: COLOR[g] }} />{n} {LEYENDA[g].toLowerCase()}</li>)}
+              {grupos.map(([g, n]) => <li key={g} className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: col(COLOR[g]) }} />{n} {LEYENDA[g].toLowerCase()}</li>)}
             </ul>
             <dl className="mt-5 grid grid-cols-3 gap-3 rounded-[16px] bg-[#FBF8F3] p-3.5 text-[13px]">
               {p.meta.map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-[#8a7f6e]">{k}</dt><dd className={cn('mt-0.5 truncate text-[14px] font-medium', !v && 'text-[#b4552a]')}>{v ?? 'Falta'}</dd></div>)}

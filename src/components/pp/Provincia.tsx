@@ -1,6 +1,7 @@
 // Páginas por provincia: /precios-en (todas), /precios-en/madrid y /precios-en/madrid/dentistas.
 // Cada trabajo con el dato más cercano que sea fiable (provincia → comunidad → España), comparado con España,
 // las facturas que sube la gente (con el «da para recibir»), preguntas con datos y enlaces a las provincias de al lado.
+import { useColor, useTema } from '@/lib/tema'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, ChevronDown, ChevronRight, ExternalLink, FileUp, MapPin, Search, Receipt, Layers, LockOpen } from 'lucide-react'
 import MAPA from '@/data/mapa.json'
@@ -46,7 +47,7 @@ function Migas({ xs }: { xs: [string, string?][] }) {
 // Mapa pequeño: la provincia resaltada con un latido; tocar otra lleva a su página
 function MiniMapa({ sel, cuenta, max }: { sel?: string; cuenta: Map<string, number>; max: number }) {
   const [encima, setEncima] = useState<{ n: string; v: number; x: number; y: number } | null>(null)
-  const [listo, setListo] = useState(false)
+  const [listo, setListo] = useState(false), col = useColor(), osc = useTema() === 'oscuro'
   useEffect(() => { const id = requestAnimationFrame(() => setListo(true)); return () => cancelAnimationFrame(id) }, [])
   const f = FORMAS.find(x => x.c === sel)
   return (
@@ -54,7 +55,7 @@ function MiniMapa({ sel, cuenta, max }: { sel?: string; cuenta: Map<string, numb
       <svg viewBox={M.vb} className="block h-auto w-full select-none" role="img" aria-label={sel ? `Mapa de España con ${f?.n ?? ''} resaltada` : 'Mapa de España por provincias'}>
         {FORMAS.map(x => { const v = cuenta.get(x.c) ?? 0, activa = x.c === sel
           return <path key={x.c} d={x.d} vectorEffect="non-scaling-stroke" className="cursor-pointer transition-[fill,opacity] duration-700"
-            style={{ fill: activa ? '#1F2A48' : sel ? (listo ? (v ? '#EADFCB' : '#F4EEE4') : '#F4EEE4') : listo ? colorCantidad(v, max) : '#F7F2E9', transitionDelay: sel ? '0ms' : `${Math.round((x.x / 800) * 600)}ms` }}
+            style={{ fill: activa ? (osc ? '#B8CAFA' : '#1F2A48') : sel ? (osc ? (listo && v ? '#2A3350' : '#1D2335') : listo ? (v ? '#EADFCB' : '#F4EEE4') : '#F4EEE4') : listo ? colorCantidad(v, max) : col('#F7F2E9'), transitionDelay: sel ? '0ms' : `${Math.round((x.x / 800) * 600)}ms` }}
             stroke="#fff" strokeWidth={activa ? 1.6 : 1}
             onClick={() => { medir('provincia_mapa'); ir(rutaProvincia(x.c)) }}
             onMouseMove={ev => { const b = (ev.currentTarget.ownerSVGElement as SVGSVGElement).getBoundingClientRect(); setEncima({ n: x.n, v, x: ev.clientX - b.left, y: ev.clientY - b.top }) }} /> })}
@@ -106,7 +107,7 @@ function Indice({ nombre, i }: { nombre: string; i: { ratio: number; trabajos: n
       <p className="mt-2 text-[14.5px] leading-snug text-[#4a4538]">{textoIndice(nombre, i)}</p>
       <div className="relative mt-4 h-2 rounded-full bg-[linear-gradient(90deg,#CFE3D3,#F3ECE0_50%,#F2D2BF)]" aria-hidden>
         <span className="absolute left-1/2 top-1/2 h-4 w-[2px] -translate-x-1/2 -translate-y-1/2 bg-[#b3a893]" />
-        <span className="absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-azul shadow-[0_4px_12px_-4px_rgba(31,42,72,.6)] transition-[left] duration-[1200ms] ease-[cubic-bezier(.22,1,.36,1)]" style={{ left: `${50 + (listo ? x : 0) * 46}%` }} />
+        <span className="absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-azul dark:border-[#141824] dark:bg-[#E3E9F9] shadow-[0_4px_12px_-4px_rgba(31,42,72,.6)] transition-[left] duration-[1200ms] ease-[cubic-bezier(.22,1,.36,1)]" style={{ left: `${50 + (listo ? x : 0) * 46}%` }} />
       </div>
       <div className="mt-1.5 flex justify-between text-[11.5px] text-[#a79c89]"><span>Más barato</span><span>España</span><span>Más caro</span></div>
       <p className="mt-2 text-[12px] text-[#a79c89]">Con {i.trabajos} trabajos que tienen al menos {MINIMO_LUGAR} precios en la provincia.</p>
