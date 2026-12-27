@@ -1952,12 +1952,30 @@ export const lanzarReel5 = onSchedule({ schedule: '19 22 * * *', timeZone: 'Euro
 
 // ---------- TikTok a través de Buffer (gratis) ----------
 // Buffer ya está aprobado por TikTok, así que los vídeos salen públicos (con una app propia sin auditar saldrían en privado).
-// Plan gratis: 3 canales, 10 publicaciones en cola por canal y 600 llamadas a la API al día; aquí se usa 1 canal y ~4 llamadas por vídeo.
-// Se configura solo: busca la organización y el canal de TikTok de la cuenta y los guarda en config/videos (bufferOrg, bufferCanal).
+// Plan gratis: 1.000 llamadas a la API por canal cada 30 días (y 600 al día). Para no llegar nunca:
+// - cada vídeo hace UNA llamada si todo va bien (organización y canal se guardan; lo que no admite Buffer se recuerda y no se reintenta);
+// - el panel no llama a Buffer al abrirse, solo al pulsar «Actualizar», y solo por los vídeos que están en camino;
+// - se cuentan las llamadas de los últimos 30 días (config/bufferUso): el panel deja de consultar a partir de 600
+//   y la publicación se para a partir de 950, para no pasarse nunca. Con 6 vídeos al día se gastan unas 180.
 // En config/videos: tiktokAuto=false lo pausa; tiktokIA=false quita la marca de contenido hecho con IA (por defecto se marca).
 const BUFFER_API = 'https://api.buffer.com'
+const BUFFER_LIMITE = 1000, BUFFER_PANEL = 600, BUFFER_TOPE = 950
 const claveBuffer = () => { try { const k = BUFFER.value().trim(); return k && k.toLowerCase() !== 'no' ? k : '' } catch { return '' } }
-async function gqlBuffer(key, query, variables = {}) {
+const hoyDia = () => new Date().toISOString().slice(0, 10)
+// Llamadas a Buffer de los últimos 30 días (una cifra por día)
+async function usoBuffer(db) {
+  const d = (await db.doc('config/bufferUso').get()).data() || {}, desde = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)
+  return Object.entries(d).filter(([k]) => /^\d{4}-\d{2}-\d{2}$/.test(k) && k > desde).reduce((t, [, v]) => t + (Number(v) || 0), 0)
+}
+async function contarBuffer(db, tope) {
+  const usadas = await usoBuffer(db)
+  if (usadas >= tope) throw new Error(`Buffer: ya van ${usadas} llamadas en 30 días; se para aquí para no pasar de ${BUFFER_LIMITE}`)
+  const ref = db.doc('config/bufferUso'), d = (await ref.get()).data() || {}, desde = new Date(Date.now() - 31 * 864e5).toISOString().slice(0, 10)
+  const viejos = Object.keys(d).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k < desde)
+  await ref.set({ [hoyDia()]: FieldValue.increment(1), ...Object.fromEntries(viejos.map(k => [k, FieldValue.delete()])) }, { merge: true })
+}
+async function gqlBuffer(db, key, query, variables = {}, tope = BUFFER_TOPE) {
+  await contarBuffer(db, tope)
   const r = await fetch(BUFFER_API, { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ query, variables }) })
   const j = await r.json().catch(() => ({}))
   if (r.status === 401) throw new Error('Buffer no acepta la clave de la API (¿caducada o revocada?)')
@@ -1966,45 +1984,45 @@ async function gqlBuffer(key, query, variables = {}) {
   if (!r.ok) throw new Error(`Buffer respondió ${r.status}`)
   return j.data
 }
-// Organización y canal de TikTok (se guardan para no preguntarlo cada vez)
+// Organización y canal de TikTok: se buscan una vez y se guardan en config/videos
 async function canalBuffer(db, key, refrescar = false) {
   const cfgRef = db.doc('config/videos'), cfg = (await cfgRef.get()).data() || {}
   if (!refrescar && cfg.bufferOrg && cfg.bufferCanal) return { org: cfg.bufferOrg, canal: cfg.bufferCanal, nombre: cfg.bufferCanalNombre || '' }
-  const orgs = (await gqlBuffer(key, 'query { account { organizations { id name } } }')).account?.organizations ?? []
+  const orgs = (await gqlBuffer(db, key, 'query { account { organizations { id name } } }', {}, BUFFER_PANEL)).account?.organizations ?? []
   for (const o of orgs) {
-    const cs = (await gqlBuffer(key, 'query($o: OrganizationId!) { channels(input: { organizationId: $o }) { id name displayName service isQueuePaused } }', { o: o.id })).channels ?? []
+    const cs = (await gqlBuffer(db, key, 'query($o: OrganizationId!) { channels(input: { organizationId: $o }) { id name displayName service } }', { o: o.id }, BUFFER_PANEL)).channels ?? []
     const c = cs.find(x => String(x.service).toLowerCase() === 'tiktok')
     if (c) {
       await cfgRef.set({ bufferOrg: o.id, bufferCanal: c.id, bufferCanalNombre: c.displayName || c.name || '' }, { merge: true })
-      return { org: o.id, canal: c.id, nombre: c.displayName || c.name || '', pausado: !!c.isQueuePaused, canales: cs }
+      return { org: o.id, canal: c.id, nombre: c.displayName || c.name || '' }
     }
   }
-  return { org: orgs[0]?.id || '', canal: '', nombre: '', canales: [] }
+  return { org: orgs[0]?.id || '', canal: '', nombre: '' }
 }
 const CREAR_POST = 'mutation($input: CreatePostInput!) { createPost(input: $input) { ... on PostActionSuccess { post { id } } ... on MutationError { message } } }'
-async function crearPostBuffer(key, input) {
-  const d = await gqlBuffer(key, CREAR_POST, { input })
+async function crearPostBuffer(db, key, input) {
+  const d = await gqlBuffer(db, key, CREAR_POST, { input })
   if (d.createPost?.message) throw new Error(`Buffer: ${d.createPost.message}`)
   const post = d.createPost?.post?.id
   if (!post) throw new Error('Buffer no devolvió la publicación')
   return post
 }
-// Si Buffer no se baja el vídeo por su dirección, se sube a Buffer primero y se usa su id
-async function subirVideoBuffer(key, org, url, id) {
+// Si Buffer no se baja el vídeo por su dirección, se sube a Buffer (esperando hasta 55 s a que esté listo)
+async function subirVideoBuffer(db, key, org, url, id) {
+  await contarBuffer(db, BUFFER_TOPE)
   const r = await fetch('https://uploads.buffer.com/uploads/url', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'wait=55' }, body: JSON.stringify({ url, metadata: { filename: `${id}.mp4`, organizationId: org } }) })
   const j = await r.json().catch(() => ({}))
   if (!r.ok && r.status !== 202) throw new Error(`Buffer no pudo bajarse el vídeo (${r.status}${j.message ? `: ${j.message}` : ''})`)
   const a = j.asset || j
   if (!a?.id) throw new Error('Buffer no devolvió el vídeo subido')
   if (a.status === 'ready') return a.id
-  // Procesando: se espera (5 s, luego el doble cada vez, hasta 60 s) mirando su estado
-  for (let t = 5, n = 0; n < 6; n++, t = Math.min(60, t * 2)) {
+  // Aún procesando: como mucho dos consultas (a los 30 s y a los 60 s más); si no se puede saber, se intenta igualmente
+  for (const t of [30, 60]) {
     await new Promise(ok => setTimeout(ok, t * 1000))
-    const q = await gqlBuffer(key, 'query($o: OrganizationId!, $i: [AssetId!]!) { assets(input: { organizationId: $o, ids: $i }) { edges { node { ... on Asset { id status } } } } }', { o: org, i: [a.id] }).catch(() => null)
+    const q = await gqlBuffer(db, key, 'query($o: OrganizationId!, $i: [AssetId!]!) { assets(input: { organizationId: $o, ids: $i }) { edges { node { ... on Asset { id status } } } } }', { o: org, i: [a.id] }).catch(() => null)
     const st = q?.assets?.edges?.[0]?.node?.status
-    if (st === 'ready') return a.id
+    if (st === 'ready' || !q) return a.id
     if (st === 'failed') throw new Error('Buffer no pudo procesar el vídeo')
-    if (!q && n >= 2) return a.id // si no se puede consultar el estado, se intenta igualmente
   }
   return a.id
 }
@@ -2013,22 +2031,33 @@ const textoTikTok = c => String(c || '').replace(/\s*\n+\s*/g, ' ').replace(/\s{
 async function tiktokConBuffer(db, { id, url, caption }, forzar = false) {
   const key = claveBuffer(), ref = db.doc(`videos/${id}`)
   if (!key) return null
-  const cfg = (await db.doc('config/videos').get()).data() || {}
+  const cfgRef = db.doc('config/videos'), cfg = (await cfgRef.get()).data() || {}
   if (cfg.tiktokAuto === false && !forzar) return null
   let r
   try {
     const { org, canal } = await canalBuffer(db, key)
     if (!canal) throw new Error('No hay ninguna cuenta de TikTok conectada en Buffer')
     const base = { channelId: canal, mode: 'shareNow', schedulingType: 'automatic', text: textoTikTok(caption), source: 'preciopagado' }
-    const meta = cfg.tiktokIA === false ? null : { tiktok: { isAiGenerated: true } }
-    const probar = async video => {
-      try { return await crearPostBuffer(key, { ...base, assets: [{ video }], ...(meta ? { metadata: meta } : {}) }) }
-      // Si la marca de IA no encaja en el esquema de Buffer, se publica sin ella
-      catch (e) { if (meta && e.gql && /metadata|tiktok|isAiGenerated/i.test(e.message)) return crearPostBuffer(key, { ...base, assets: [{ video }] }); throw e }
+    // Lo aprendido de intentos anteriores (para no gastar llamadas en lo que Buffer no admite)
+    let conMeta = cfg.tiktokIA !== false && cfg.bufferSinMeta !== true, subir = cfg.bufferSubir === true
+    const crear = async video => {
+      try { return await crearPostBuffer(db, key, { ...base, assets: [{ video }], ...(conMeta ? { metadata: { tiktok: { isAiGenerated: true } } } : {}) }) }
+      catch (e) {
+        if (!(conMeta && e.gql && /metadata|tiktok|isAiGenerated/i.test(e.message))) throw e
+        conMeta = false; await cfgRef.set({ bufferSinMeta: true }, { merge: true })
+        return crearPostBuffer(db, key, { ...base, assets: [{ video }] })
+      }
     }
     let post
-    try { post = await probar({ url }) }
-    catch (e) { console.warn('Buffer con la dirección del vídeo falló, se sube primero:', e.message); post = await probar({ id: await subirVideoBuffer(key, org, url, id) }) }
+    if (!subir) {
+      try { post = await crear({ url }) }
+      catch (e) {
+        if (/llamadas en 30 días|clave de la API|demasiadas llamadas/.test(e.message)) throw e
+        console.warn('Buffer no acepta la dirección del vídeo; a partir de ahora se sube primero:', e.message)
+        subir = true; await cfgRef.set({ bufferSubir: true }, { merge: true })
+      }
+    }
+    if (!post) post = await crear({ id: await subirVideoBuffer(db, key, org, url, id) })
     r = { estado: 'enviado', post, fecha: new Date().toISOString() }
   } catch (e) {
     console.error('TikTok con Buffer', e); r = { estado: 'error', error: String(e.message).slice(0, 300), fecha: new Date().toISOString() }
@@ -2036,7 +2065,7 @@ async function tiktokConBuffer(db, { id, url, caption }, forzar = false) {
   await ref.set({ tiktokBuffer: r }, { merge: true })
   return r
 }
-// Panel: ver la conexión, comprobar el estado de cada vídeo en Buffer y reintentar
+// Panel. «estado» no llama a Buffer (lee lo guardado); «refrescar» mira en Buffer solo los vídeos de los últimos 3 días que están en camino.
 export const panelBuffer = onCall({ region: REGION, secrets: [BUFFER], timeoutSeconds: 300, memory: '512MiB', maxInstances: 2 }, async req => {
   soloAdmin(req)
   const db = getFirestore(), key = claveBuffer(), accion = String(req.data?.accion || 'estado')
@@ -2044,27 +2073,32 @@ export const panelBuffer = onCall({ region: REGION, secrets: [BUFFER], timeoutSe
   if (accion === 'reintentar') {
     const id = String(req.data?.id || ''), v = (await db.doc(`videos/${id}`).get()).data()
     if (!v?.url) throw new HttpsError('not-found', 'Ese vídeo ya no tiene archivo (se borran a los 7 días)')
+    if (v.tiktokBuffer?.estado === 'enviado' || v.tiktokBuffer?.estado === 'publicado') throw new HttpsError('already-exists', 'Ese vídeo ya está en TikTok o en camino')
     const r = await tiktokConBuffer(db, { id, url: v.url, caption: v.caption }, true)
     if (r?.estado === 'error') throw new HttpsError('failed-precondition', r.error)
     return { ok: true }
   }
-  if (accion === 'pausar' || accion === 'reanudar') { await db.doc('config/videos').set({ tiktokAuto: accion === 'reanudar' }, { merge: true }) }
-  let c, motivo = ''
-  try { c = await canalBuffer(db, key, accion === 'refrescar') } catch (e) { motivo = e.message }
+  if (accion === 'pausar' || accion === 'reanudar') await db.doc('config/videos').set({ tiktokAuto: accion === 'reanudar' }, { merge: true })
+  let motivo = ''
+  const cfg0 = (await db.doc('config/videos').get()).data() || {}
+  // Solo se busca el canal en Buffer si aún no se conoce o si se pide actualizar
+  if (accion === 'refrescar' || !cfg0.bufferCanal) { try { await canalBuffer(db, key, accion === 'refrescar') } catch (e) { motivo = e.message } }
   const cfg = (await db.doc('config/videos').get()).data() || {}
-  // Estado real de las últimas publicaciones en Buffer (enviado, publicado o con error)
-  const vs = (await db.collection('videos').orderBy('creado', 'desc').limit(8).get()).docs.map(d => ({ id: d.id, ...d.data() }))
-  for (const v of vs) {
-    if (!v.tiktokBuffer?.post || v.tiktokBuffer.estado === 'publicado') continue
-    try {
-      const p = (await gqlBuffer(key, 'query($i: PostId!) { post(input: { id: $i }) { id status } }', { i: v.tiktokBuffer.post })).post
-      if (p?.status === 'sent') { v.tiktokBuffer = { ...v.tiktokBuffer, estado: 'publicado' }; await db.doc(`videos/${v.id}`).set({ tiktokBuffer: v.tiktokBuffer }, { merge: true }) }
-      else if (p?.status === 'error') { v.tiktokBuffer = { ...v.tiktokBuffer, estado: 'error', error: 'Buffer no pudo publicarlo en TikTok (mira el motivo en Buffer)' }; await db.doc(`videos/${v.id}`).set({ tiktokBuffer: v.tiktokBuffer }, { merge: true }) }
-    } catch { /* si no se puede consultar, se deja como estaba */ }
+  const vs = (await db.collection('videos').orderBy('creado', 'desc').limit(12).get()).docs.map(d => ({ id: d.id, ...d.data() }))
+  if (accion === 'refrescar' && (await usoBuffer(db)) < BUFFER_PANEL) {
+    const hace3 = Date.now() - 3 * 864e5
+    for (const v of vs.filter(x => x.tiktokBuffer?.estado === 'enviado' && x.tiktokBuffer.post && new Date(x.tiktokBuffer.fecha || 0).getTime() > hace3).slice(0, 6)) {
+      try {
+        const p = (await gqlBuffer(db, key, 'query($i: PostId!) { post(input: { id: $i }) { id status } }', { i: v.tiktokBuffer.post }, BUFFER_PANEL)).post
+        const nuevo = p?.status === 'sent' ? { estado: 'publicado' } : p?.status === 'error' ? { estado: 'error', error: 'Buffer no pudo publicarlo en TikTok (mira el motivo en Buffer)' } : null
+        if (nuevo) { v.tiktokBuffer = { ...v.tiktokBuffer, ...nuevo }; await db.doc(`videos/${v.id}`).set({ tiktokBuffer: v.tiktokBuffer }, { merge: true }) }
+      } catch { /* si no se puede consultar, se deja como estaba */ }
+    }
   }
   return {
-    conectado: !!c?.canal, motivo: motivo || (c && !c.canal ? 'La clave funciona, pero no hay ninguna cuenta de TikTok conectada en Buffer.' : ''),
-    canal: c?.nombre || '', pausado: cfg.tiktokAuto === false, ia: cfg.tiktokIA !== false,
+    conectado: !!cfg.bufferCanal, motivo: motivo || (!cfg.bufferCanal ? 'La clave funciona, pero no hay ninguna cuenta de TikTok conectada en Buffer.' : ''),
+    canal: cfg.bufferCanalNombre || '', pausado: cfg.tiktokAuto === false, ia: cfg.tiktokIA !== false && cfg.bufferSinMeta !== true,
+    uso: await usoBuffer(db), limite: BUFFER_LIMITE,
     videos: vs.map(v => ({ id: v.id, caption: String(v.caption || '').slice(0, 140), url: v.url || '', tiktok: v.tiktokBuffer || null })),
   }
 })

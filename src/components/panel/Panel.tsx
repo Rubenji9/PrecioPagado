@@ -44,7 +44,7 @@ const EJEMPLO: Record<string, unknown> = {
     { id: '2026-12-23-3', url: '', caption: '¿Empaste a 40 € o a 120 €? Depende de dónde vivas. Compara tu presupuesto gratis (enlace en el perfil).\n\n#preciopagado #dentista #ahorro', serie: '¿Qué es más caro?', numero: 2, creado: new Date().toISOString(), tiktok: null },
     { id: '2026-12-23-0', url: '', caption: '¿Te dejas las llaves dentro en Navidad? La mitad paga entre 60 € y 115 €.', serie: '¿Caro o barato?', numero: 1, creado: new Date(Date.now() - 36e5 * 5).toISOString(), tiktok: { modo: 'borrador' } },
   ] },
-  panelBuffer: { conectado: true, canal: 'preciopagado', pausado: false, ia: true, motivo: '', videos: [
+  panelBuffer: { conectado: true, canal: 'preciopagado', pausado: false, ia: true, motivo: '', uso: 41, limite: 1000, videos: [
     { id: '2026-12-27-0', caption: 'Lo que de verdad cuesta cambiar el embrague 👇', url: '', tiktok: { estado: 'publicado', post: 'p1', fecha: new Date().toISOString() } },
     { id: '2026-12-26-1', caption: '¿Empaste a 40 € o a 120 €? Depende de dónde vivas', url: '', tiktok: { estado: 'enviado', post: 'p2', fecha: new Date(Date.now() - 864e5).toISOString() } },
     { id: '2026-12-26-0', caption: '¿Te dejas las llaves dentro en Navidad?', url: 'x', tiktok: { estado: 'error', error: 'Buffer: el vídeo dura más de 10 minutos', fecha: new Date(Date.now() - 864e5).toISOString() } },
@@ -598,7 +598,7 @@ function IndicePanel() {
 
 // TikTok automático con Buffer (plan gratis): estado de la conexión y de cada vídeo, pausar y reintentar
 type VideoBuffer = { id: string; caption: string; url: string; tiktok: { estado: string; post?: string; error?: string; fecha?: string } | null }
-type EstadoBuffer = { conectado: boolean; motivo?: string; canal?: string; pausado?: boolean; ia?: boolean; videos?: VideoBuffer[] }
+type EstadoBuffer = { conectado: boolean; motivo?: string; canal?: string; pausado?: boolean; ia?: boolean; uso?: number; limite?: number; videos?: VideoBuffer[] }
 const ESTADO_TT: Record<string, [string, string]> = { publicado: ['Publicado en TikTok', 'bg-[#e6f0e8] text-[#2f5d43]'], enviado: ['En Buffer, publicándose', 'bg-[#fbf0dc] text-[#8a5a12]'], error: ['No se publicó', 'bg-[#E2774A]/10 text-[#9b3b14]'] }
 function BufferTarjeta() {
   const [d, setD] = useState<EstadoBuffer | null>(null), [error, setError] = useState(''), [ocupado, setOcupado] = useState('')
@@ -622,6 +622,11 @@ function BufferTarjeta() {
         </div>}
       </div>
       {error && <p role="alert" className="mt-4 rounded-[14px] bg-[#E2774A]/10 px-4 py-3 text-[14px] text-[#9b3b14]">{error}</p>}
+      {d?.conectado && d.limite ? <div className="mt-4">
+        <div className="flex justify-between text-[12.5px] text-[#6b6455]"><span>Llamadas a Buffer en los últimos 30 días</span><b className="tabular-nums">{d.uso ?? 0} de {d.limite.toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions)}</b></div>
+        <div className="mt-1 h-2 overflow-hidden rounded-full bg-[#f3ece0]"><div className={cn('h-full rounded-full', (d.uso ?? 0) > 600 ? 'bg-[#E0A43A]' : 'bg-[#2E8B64]')} style={{ width: `${Math.min(100, ((d.uso ?? 0) / d.limite) * 100)}%` }} /></div>
+        <p className="mt-1 text-[12px] text-[#8a7f6e]">Cada vídeo gasta 1 (o 2). Abrir esta pestaña no gasta; «Actualizar» comprueba en Buffer los vídeos en camino.</p>
+      </div> : null}
       {d && !d.conectado && <div className="mt-4 rounded-[16px] bg-suave p-4 text-[14px] leading-relaxed">
         {d.motivo && <p className="mb-2 font-medium text-[#9b3b14]">{d.motivo}</p>}
         <ol className="list-decimal space-y-1 pl-5">
