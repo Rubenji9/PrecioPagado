@@ -180,22 +180,43 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
 // así caben muchos más sin que crezca hacia abajo. Se monta solo al abrirlo.
 function MenuPrecios() {
   const grupos = useMemo(gruposSector, [])
+  // «Facturas de casa» va destacado a la izquierda; el resto se reparte en dos columnas parejas
+  const destacado = grupos.find(g => g.k === 'facturas'), resto = grupos.filter(g => g !== destacado)
+  const alto = (gs: typeof resto) => gs.reduce((a, g) => a + g.sectores.length + 1.4, 0)
+  const corte = resto.reduce((m, _, k) => Math.abs(alto(resto.slice(0, k)) - alto(resto.slice(k))) < Math.abs(alto(resto.slice(0, m)) - alto(resto.slice(m))) ? k : m, 1)
+  const cols = [resto.slice(0, corte), resto.slice(corte)]
+  const enlace = (sec: (typeof resto)[number]['sectores'][number]) => { const I = ICONOS_SECTOR[sec.k]; return (
+    <li key={sec.k}><a href={url(sec.k)} className="group flex items-center gap-2.5 rounded-[10px] px-2 py-[7px] text-[14px] font-medium hover:bg-[#FBF7F0]">
+      {I && <I className="h-4 w-4 shrink-0 text-[#a3977f] transition-colors group-hover:text-azul" />}<span className="min-w-0 leading-snug">{sec.nombre}</span>
+    </a></li>) }
   return (
     <div id="menu-precios" className="absolute left-0 top-full z-50 pt-2">
-      <div className="w-[640px] animate-[entra_.25s_cubic-bezier(.16,1,.3,1)_both] rounded-[20px] bg-white p-5 shadow-[0_24px_50px_-20px_rgba(31,42,72,.35)] ring-1 ring-[#e8dcc8]">
-        <div className="columns-3 gap-6">
-          {grupos.map(g => (
-            <div key={g.k} className="mb-5 break-inside-avoid">
-              <p className="px-2 text-[12.5px] font-medium text-[#8a7f6e]">{g.nombre}</p>
-              <ul className="mt-1.5">
-                {g.sectores.map(sec => { const I = ICONOS_SECTOR[sec.k]; return (
-                  <li key={sec.k}><a href={url(sec.k)} className="group flex items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-[14px] font-medium hover:bg-[#FBF7F0]">
-                    {I && <I className="h-4 w-4 shrink-0 text-[#a3977f] transition-colors group-hover:text-azul" />}<span className="min-w-0 leading-snug">{sec.nombre}</span>
-                  </a></li>) })}
-              </ul>
+      <div className="w-[min(880px,calc(100vw-250px))] animate-[entra_.25s_cubic-bezier(.16,1,.3,1)_both] rounded-[22px] bg-white p-2.5 shadow-[0_24px_50px_-20px_rgba(31,42,72,.35)] ring-1 ring-[#e8dcc8]">
+        <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1fr)] gap-2">
+          {destacado && <div className="flex flex-col rounded-[16px] bg-[#FBF7F0] p-3">
+            <p className="px-1.5 text-[12.5px] font-semibold text-azul">{destacado.nombre}</p>
+            <p className="px-1.5 text-[12px] text-[#8a7f6e]">Lo que pagas cada mes en casa</p>
+            <ul className="mt-2.5 space-y-1.5">
+              {destacado.sectores.map(sec => { const I = ICONOS_SECTOR[sec.k]; return (
+                <li key={sec.k}><a href={url(sec.k)} className="group flex items-center gap-3 rounded-[12px] bg-white px-2.5 py-2 ring-1 ring-[#efe5d4] transition-[box-shadow,transform] hover:-translate-y-px hover:shadow-[0_8px_18px_-12px_rgba(31,42,72,.45)] hover:ring-[#e3d6c0]">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-[#F6F0E6] text-azul transition-colors group-hover:bg-azul group-hover:text-white">{I && <I className="h-4 w-4" />}</span>
+                  <span className="min-w-0"><span className="block text-[14px] font-semibold leading-tight">{sec.nombre}</span><span className="block truncate text-[12px] text-[#8a7f6e]">{sec.ejemplo}</span></span>
+                </a></li>) })}
+            </ul>
+            <a href={url('subir')} onClick={e => { e.preventDefault(); ir('subir') }} className="group mt-auto flex items-center gap-2 rounded-[12px] px-2 pb-0.5 pt-3 text-[13px] leading-snug text-[#5f594d] hover:text-azul">
+              <FileUp className="h-4 w-4 shrink-0 text-melocoton" /><span><b className="font-semibold text-azul">¿Tienes una factura de casa?</b> Súbela y mira si pagas de más</span><ArrowRight className="ml-auto h-4 w-4 shrink-0 opacity-50" />
+            </a>
+          </div>}
+          {cols.map((c, i) => (
+            <div key={i} className="space-y-3 px-2 py-3">
+              {c.map(g => (
+                <div key={g.k}>
+                  <p className="px-2 text-[12.5px] font-medium text-[#8a7f6e]">{g.nombre}</p>
+                  <ul className="mt-1">{g.sectores.map(enlace)}</ul>
+                </div>))}
             </div>))}
         </div>
-        <div className="flex items-center justify-between gap-2 border-t border-[#efe6d8] pt-3">
+        <div className="mt-1 flex items-center justify-between gap-2 border-t border-[#efe6d8] px-2 pt-2.5 pb-1">
           <a href={url('precios')} className="inline-flex items-center gap-2 rounded-[10px] px-2 py-1.5 text-[14px] font-semibold hover:bg-[#FBF7F0]"><List className="h-4 w-4" />Todos los precios<span className="font-normal text-[#8a7f6e]">· {SECTORES.length} sectores</span></a>
           <a href={url('lo-que-viene')} className="inline-flex items-center gap-2 rounded-[10px] px-2 py-1.5 text-[14px] font-medium hover:bg-[#FBF7F0]"><Sparkles className="h-4 w-4 text-melocoton" />Lo que viene</a>
         </div>
