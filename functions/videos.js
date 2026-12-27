@@ -56,7 +56,9 @@ const FUNCIONES = [
 // Elige el tema del día. historial: [{tipo, clave, creado(ms)}] de los últimos vídeos (más reciente primero)
 export function elegirTema(o) { return elegirTemas(o)[0] ?? null }
 // Series: cada tipo de vídeo pertenece a una serie con su propio número de episodio
-export const serieDe = tipo => ({ adivina: '¿Caro o barato?', quiz: '¿Qué es más caro?', ranking: 'Top precios', provincia: '¿Dónde se paga más?', consejos: 'Antes de pagar' })[tipo] || '¿Cuánto cuesta?'
+export const serieDe = tipo => ({ adivina: '¿Caro o barato?', quiz: '¿Qué es más caro?', ranking: 'Top precios', provincia: '¿Dónde se paga más?', consejos: 'Antes de pagar', factura: 'Factura real', trio: 'La barata, la normal y la cara', anuncio: 'Lo que anuncian y lo que se paga', antes: 'Antes y ahora' })[tipo] || '¿Cuánto cuesta?'
+// Series nuevas (dic. 2026): se prueban siempre en dos de los seis turnos, y en el resto entran con su peso normal
+export const SERIES_NUEVAS = ['factura', 'trio', 'anuncio', 'antes']
 const provinciaDe = l => { const x = String(l || '').split(',').pop().trim(); return /^(no consta|españa|)$/i.test(x) ? '' : x }
 // Generador pseudoaleatorio con semilla (cada día y turno sale una muestra distinta, pero repetible)
 const azar = semilla => () => { semilla = (semilla * 1103515245 + 12345) % 2147483648; return semilla / 2147483648 }
@@ -147,6 +149,38 @@ export function elegirTemas({ publicados, recientes, historial, nombres, sectore
   }
   // Antes de pagar: consejos prácticos con el rango real del trabajo
   for (const x of conN.filter(y => y.st.n >= 5)) { const c = `consejos:${x.c}`; if (usado(c) < 0) opciones.push({ tipo: 'consejos', clave: c, peso: 1.5, s: x.e.s, k: x.e.k, nombre: x.nombre, st: x.st }) }
+  // ---------- Series nuevas ----------
+  const nuevas = slot === 1 || slot === 3 ? 8 : 1
+  const sitio = l => /no consta|españa/i.test(String(l || '')) ? '' : lugar(l)
+  const filas = c => DATOS.map((d, i) => ({ d, i })).filter(({ d }) => `${d.s}/${d.k}` === c)
+  // Factura real nº X: una factura pagada de verdad, con su desglose si lo hay, frente a lo que paga el resto
+  const pagadas = DATOS.map((d, i) => ({ d, i })).filter(({ d }) => d.pg && (estad(trab.get(`${d.s}/${d.k}`)?.vs ?? [])?.n ?? 0) >= 6)
+  for (let j = 0; j < 30 && pagadas.length; j++) {
+    const { d, i } = pagadas[Math.floor(rnd() * pagadas.length)], c = `factura:${d.s}/${d.k}/${i}`
+    if (usado(c) >= 0 || opciones.some(o => o.clave === c)) continue
+    opciones.push({ tipo: 'factura', clave: c, peso: 2.5 * nuevas, s: d.s, k: d.k, nombre: nombre(d.s, d.k), precio: d.p, lugar: sitio(d.l), anio: d.a, mo: d.mo, h: d.h, pz: d.pz, st: estad(trab.get(`${d.s}/${d.k}`).vs) })
+  }
+  for (const x of conN) {
+    const fs = filas(x.c)
+    // La barata, la normal y la cara: tres precios reales del mismo trabajo, cada uno con su sitio y su año
+    if (fs.length >= 6) {
+      const o = [...fs].sort((a, b) => a.d.p - b.d.p), med = estad(o.map(f => f.d.p)).med
+      const normal = o.reduce((m, f) => Math.abs(f.d.p - med) < Math.abs(m.d.p - med) ? f : m, o[0])
+      const tres = [o[0], normal, o[o.length - 1]], veces = Math.round(tres[2].d.p / Math.max(1, tres[0].d.p) * 10) / 10, c = `trio:${x.c}`
+      if (veces >= 1.5 && veces <= 12 && new Set(tres.map(f => f.i)).size === 3 && usado(c) < 0)
+        opciones.push({ tipo: 'trio', clave: c, peso: 2.5 * nuevas, nombre: x.nombre, st: x.st, veces, items: tres.map((f, k) => ({ t: ['La barata', 'La normal', 'La cara'][k], v: Math.round(f.d.p), lugar: sitio(f.d.l), anio: f.d.a, pagado: f.d.pg })) })
+    }
+    // Lo que anuncian y lo que se paga: tarifas publicadas frente a lo que cuenta la gente que lo pagó
+    const tar = estad(fs.filter(f => f.d.gr === 'tarifa').map(f => f.d.p)), gen = estad(fs.filter(f => f.d.gr === 'gente').map(f => f.d.p))
+    if (tar && gen && tar.n >= 3 && gen.n >= 3 && Math.abs(gen.med / tar.med - 1) >= 0.15 && usado(`anuncio:${x.c}`) < 0)
+      opciones.push({ tipo: 'anuncio', clave: `anuncio:${x.c}`, peso: 2.5 * nuevas, nombre: x.nombre, st: x.st, tar, gen })
+    // Antes y ahora: los precios de hasta 2021 frente a los de 2024 en adelante
+    const viejo = estad(fs.filter(f => f.d.a && f.d.a <= 2021).map(f => f.d.p)), nuevo = estad(fs.filter(f => f.d.a && f.d.a >= 2024).map(f => f.d.p))
+    if (viejo && nuevo && viejo.n >= 4 && nuevo.n >= 4 && nuevo.med / viejo.med >= 1.15 && usado(`antes:${x.c}`) < 0) {
+      const desde = Math.min(...fs.filter(f => f.d.a && f.d.a <= 2021).map(f => f.d.a))
+      opciones.push({ tipo: 'antes', clave: `antes:${x.c}`, peso: 2 * nuevas, nombre: x.nombre, st: x.st, viejo, nuevo, desde })
+    }
+  }
   // Último recurso (no debería pasar): un precio real cualquiera aunque ya haya salido
   if (!opciones.length && DATOS.length) { const d = DATOS[Math.floor(rnd() * DATOS.length)], st = estad(trab.get(`${d.s}/${d.k}`)?.vs ?? []); if (st) opciones.push({ tipo: 'adivina', clave: `adivina:${d.s}/${d.k}/r${Date.now()}`, peso: 1, s: d.s, k: d.k, nombre: nombre(d.s, d.k), precio: d.p, pagado: d.pg, lugar: lugar(d.l), anio: d.a, st }) }
   if (!opciones.length) return []
@@ -205,6 +239,48 @@ export function esqueleto(t) {
       ...(tono === 'caro' && dif > 0 ? [{ tipo: 'cifra', arriba: 'Pagó de más', pre: '+', valor: dif, abajo: 'respecto a lo normal', fondo: 'rojo', golpe: true }] : [nube(t)]),
       { tipo: 'sello', arriba: 'Veredicto', ...SELLO[tono], abajo: `La mitad paga entre ${eurV(st.p25)} y ${eurV(st.p75)}` },
       cta(),
+    ]
+  }
+  if (t.tipo === 'factura') {
+    const tono = tonoDe(t.precio, st), dif = Math.round(t.precio - st.med)
+    const lineas = t.mo && t.pz ? [{ t: t.h ? `Mano de obra (${String(t.h).replace('.', ',')} h)` : 'Mano de obra', v: Math.round(t.mo) }, { t: 'Piezas', v: Math.round(t.pz) }]
+      : t.mo && t.mo < t.precio ? [{ t: t.h ? `Mano de obra (${String(t.h).replace('.', ',')} h)` : 'Mano de obra', v: Math.round(t.mo) }, { t: 'Piezas y resto', v: Math.round(t.precio - t.mo) }]
+      : [{ t: t.nombre, v: Math.round(t.precio) }]
+    return [
+      { tipo: 'pregunta', chip: 'Factura real', sub: '¿Caro o normal? Piénsalo' },
+      { tipo: 'presupuesto', cabecera: 'FACTURA REAL', lugar: [t.lugar, t.anio].filter(Boolean).join(' · '), lineas, total: Math.round(t.precio), pega: '¿Caro o normal?' },
+      nube(t, 'Lo que pagó el resto'),
+      { tipo: 'sello', arriba: 'Veredicto', ...SELLO[tono], abajo: `Si te piden más de ${eurV(st.p75)}, pregunta por qué` },
+      ...(tono === 'caro' && dif > 0 ? [{ tipo: 'cifra', arriba: 'Pagó de más', pre: '+', valor: dif, abajo: 'respecto a lo normal', fondo: 'rojo', golpe: true }]
+        : tono === 'barato' && dif < 0 ? [{ tipo: 'cifra', arriba: 'Se ahorró', valor: -dif, abajo: 'frente a lo normal', fondo: 'verde' }] : []),
+      { tipo: 'puntos', texto: 'Antes de aceptar, pregunta' },
+      cta('Yo pagué…'),
+    ]
+  }
+  if (t.tipo === 'trio') return [
+    { tipo: 'pregunta', chip: 'La barata, la normal y la cara' },
+    { tipo: 'escalera', texto: `3 precios reales: ${t.nombre}`, items: t.items.map(x => ({ t: [x.t, x.lugar, x.anio].filter(Boolean).join(' · '), v: x.v })) },
+    { tipo: 'cifra', arriba: 'La cara costó', pre: '×', valor: t.veces, dec: t.veces % 1 ? 1 : 0, suf: '', abajo: 'lo que la barata', fondo: 'rojo', golpe: true },
+    nube(t),
+    cta('Yo pagué…'),
+  ]
+  if (t.tipo === 'anuncio') {
+    const sube = t.gen.med > t.tar.med, pct = Math.round(Math.abs(t.gen.med / t.tar.med - 1) * 100), dif = Math.round(Math.abs(t.gen.med - t.tar.med))
+    return [
+      { tipo: 'pregunta', chip: 'Lo que anuncian' },
+      { tipo: 'duelo', items: [{ t: 'Lo que anuncian', v: Math.round(t.tar.med) }, { t: 'Lo que paga la gente', v: Math.round(t.gen.med) }], chip: `${sube ? '+' : '−'}${pct} %` },
+      { tipo: 'cifra', arriba: sube ? 'Al final se paga' : 'Preguntando, se paga', pre: sube ? '+' : '−', valor: dif, abajo: 'frente a la tarifa', fondo: sube ? 'rojo' : 'verde', golpe: sube },
+      { tipo: 'puntos', texto: sube ? 'Lo que suele subir la factura' : 'Cómo pagar menos que la tarifa' },
+      cta(sube ? 'A mí me cobraron…' : 'Yo conseguí…'),
+    ]
+  }
+  if (t.tipo === 'antes') {
+    const pct = Math.round((t.nuevo.med / t.viejo.med - 1) * 100)
+    return [
+      { tipo: 'pregunta', chip: 'Antes y ahora' },
+      { tipo: 'duelo', items: [{ t: `Entre ${t.desde} y 2021`, v: Math.round(t.viejo.med) }, { t: 'Desde 2024', v: Math.round(t.nuevo.med) }], chip: `+${pct} %` },
+      { tipo: 'cifra', arriba: 'Hoy se paga', pre: '+', valor: Math.round(t.nuevo.med - t.viejo.med), abajo: 'más que antes', fondo: 'rojo', golpe: true },
+      cta('Yo lo pagué a…'),
     ]
   }
   if (t.tipo === 'adivina') {
@@ -286,6 +362,16 @@ export function hechos(t) {
   if (t.tipo === 'ranking') f.push(`${t.modo === 'caros' ? 'Lo más caro' : t.modo === 'escalera' ? 'Del más barato al más caro' : 'Lo más barato'} en ${t.sector}, según lo que paga normalmente la gente: ${[...t.items].sort((p, q) => p.v - q.v).map((x, i) => `${i + 1}) "${x.t}": ${eurV(x.v)}`).join('; ')}.`)
   if (t.tipo === 'provincia') f.push(`Lo normal por "${t.nombre}" según dónde, con los precios que tenemos: ${t.items.map(x => `${x.t}: ${eurV(x.v)} (${x.n} precios)`).join('; ')}.`)
   if (t.tipo === 'consejos') f.push(`Escribe en la escena «lista» 3 consejos prácticos y generales, sin cifras, para no pagar de más por "${t.nombre}" (pedir desglose, comparar, preguntar qué incluye…).`)
+  if (t.tipo === 'factura') {
+    const v = tonoDe(t.precio, st)
+    f.push(`Serie «Factura real»: una factura pagada de verdad${t.lugar ? ` en ${t.lugar}` : ''}${t.anio ? ` (${t.anio})` : ''}: ${eurV(t.precio)} por "${t.nombre}".${t.mo ? ` De ellos, ${eurV(t.mo)} de mano de obra${t.h ? ` (${String(t.h).replace('.', ',')} horas)` : ''}${t.pz ? ` y ${eurV(t.pz)} de piezas` : ''}.` : ''} Veredicto: es ${v} comparado con el resto.`)
+    if (v === 'caro') f.push(`Pagó ${eurV(t.precio - st.med)} más de lo normal.`)
+    if (v === 'barato') f.push(`Se ahorró ${eurV(st.med - t.precio)} frente a lo normal.`)
+    f.push(`Consejo del sello: si te piden más de ${eurV(st.p75)}, pregunta por qué. En la escena «puntos» escribe 3 preguntas cortas, sin cifras, que hacer antes de aceptar un presupuesto de "${t.nombre}".`)
+  }
+  if (t.tipo === 'trio') f.push(`Serie «La barata, la normal y la cara»: tres precios reales de "${t.nombre}". ${t.items.map(x => `${x.t}: ${eurV(x.v)}${x.lugar ? ` en ${x.lugar}` : ''}${x.anio ? ` (${x.anio})` : ''}${x.pagado ? ', pagado de verdad' : ''}`).join('; ')}. La cara costó ${String(t.veces).replace('.', ',')} veces lo que la barata.`)
+  if (t.tipo === 'anuncio') { const sube = t.gen.med > t.tar.med; f.push(`Serie «Lo que anuncian y lo que se paga»: por "${t.nombre}", las tarifas que publican los negocios dicen de normal ${eurV(t.tar.med)} (${t.tar.n} tarifas) y lo que cuenta la gente que lo pagó o se lo presupuestaron son ${eurV(t.gen.med)} (${t.gen.n} casos): ${eurV(Math.abs(t.gen.med - t.tar.med))} ${sube ? 'más' : 'menos'}, un ${Math.round(Math.abs(t.gen.med / t.tar.med - 1) * 100)} % ${sube ? 'más' : 'menos'}. En la escena «puntos» escribe 3 ideas cortas, sin cifras, ${sube ? 'de lo que suele encarecer la factura (extras, urgencia, piezas…)' : 'de cómo conseguir pagar menos que la tarifa (pedir varios presupuestos, preguntar por ofertas…)'}.`) }
+  if (t.tipo === 'antes') f.push(`Serie «Antes y ahora»: por "${t.nombre}", lo normal en los precios que tenemos de ${t.desde} a 2021 era ${eurV(t.viejo.med)} (${t.viejo.n} precios) y desde 2024 es ${eurV(t.nuevo.med)} (${t.nuevo.n} precios): ${eurV(t.nuevo.med - t.viejo.med)} más, un ${Math.round((t.nuevo.med / t.viejo.med - 1) * 100)} % más. No digas que es la subida oficial ni la inflación: son los precios que ha contado la gente.`)
   if (t.tipo === 'hoy') { const v = t.precio <= st.p25 ? 'barato' : t.precio >= st.p75 * 1.15 ? 'caro' : 'normal'; f.push(`Veredicto: ese precio es ${v} comparado con el resto.`); if (v === 'caro') f.push(`Pagó ${eurV(t.precio - st.med)} más de lo normal.`) }
   if (t.tipo === 'rango' || t.tipo === 'temporada') { const o = opcionesPrecio(t); f.push(`Juego del vídeo: el que mira tiene que adivinar lo normal entre ${o.items.map(eurV).join(', ')}. La buena es ${eurV(o.items[o.correcta])}.`) }
   if (t.tipo === 'comparar' || t.tipo === 'quiz') { const [M, m] = t.a.v >= t.b.v ? [t.a, t.b] : [t.b, t.a]; f.push(`Diferencia: ${M.t} sale de normal ${eurV(M.v - m.v)} más cara (un ${Math.round((M.v / m.v - 1) * 100)} % más).`) }
@@ -320,6 +406,10 @@ export function guionBase(t) {
     ranking: t.modo === 'escalera' ? [`${t.items?.length} precios de ${t.sector?.toLowerCase()}, del más *barato* al más caro`, `${t.items?.length} precios de ${t.sector?.toLowerCase()}, del más barato al más caro.`] : [`Lo *más ${t.modo === 'caros' ? 'caro' : 'barato'}* en ${t.sector?.toLowerCase()}`, `Lo más ${t.modo === 'caros' ? 'caro' : 'barato'} en ${t.sector?.toLowerCase()}.`],
     provincia: [`¿Dónde se paga más por *${n}*?`, `¿Dónde se paga más por ${n}?`],
     consejos: [`Antes de pagar *${n}*`, `Antes de pagar ${n}, mira esto.`],
+    factura: [`¿*${eurV(t.precio || 0)}* por ${n}?`, `Factura real: ${eurV(t.precio || 0)} por ${n}. ¿Caro o normal?`],
+    trio: [`${t.nombre}: la *barata*, la normal y la cara`, `Tres precios reales de ${n}: la barata, la normal y la cara.`],
+    anuncio: [`Lo que *anuncian* y lo que se paga: ${n}`, `${t.nombre}: lo que anuncian y lo que acaba pagando la gente.`],
+    antes: [`${t.nombre}: ¿cuánto ha *subido*?`, `${t.nombre}. ¿Cuánto ha subido?`],
   }[t.tipo] ?? ['Precios reales', 'Precios reales.']
   const voces = e.map(x => {
     if (x.tipo === 'pregunta') return { voz: g[1], texto: g[0] }
@@ -330,7 +420,7 @@ export function guionBase(t) {
     if (x.tipo === 'sello') return { voz: { BARATO: 'Le ha salido barato.', NORMAL: 'Es un precio normal.', CARO: 'Ha pagado bastante más de lo normal.' }[x.texto] }
     if (x.tipo === 'duelo') return { voz: `${x.items[0].t}: ${eurV(x.items[0].v)}. ${x.items[1].t}: ${eurV(x.items[1].v)}.` }
     if (x.tipo === 'escalera') return { voz: x.items.map(y => `${y.t}, ${eurV(y.v)}.`).join(' ') }
-    if (x.tipo === 'puntos') return { voz: t.tipo === 'funcion' ? t.puntos.join('. ') + '.' : 'Antes de aceptar, haz esto.', items: x.items || ['Pide el desglose por escrito', 'Pregunta qué incluye', 'Compara con lo que paga la gente'] }
+    if (x.tipo === 'puntos') return { voz: t.tipo === 'funcion' ? t.puntos.join('. ') + '.' : 'Antes de aceptar, haz esto.', items: x.items || (t.tipo === 'anuncio' && t.gen.med > t.tar.med ? ['Pregunta qué no incluye', 'Ojo con la urgencia', 'Pide el total por escrito'] : ['Pide el desglose por escrito', 'Pregunta qué incluye', 'Compara con lo que paga la gente']) }
     if (x.tipo === 'movil' || x.tipo === 'factura') return { voz: 'Así de fácil.' }
     return { voz: '¿Y tú cuánto pagaste? Compáralo en precio pagado punto es.', texto: x.texto || '¿Cuánto pagaste *tú*?' }
   })
@@ -424,9 +514,9 @@ export function rendimientoPorTipo(videos) {
 export function temasDeClave(clave = '') {
   const [tipo, ...resto] = String(clave).split(':'), r = resto.join(':')
   const trabajos = []
-  if (['rango', 'extremos', 'comparar', 'provincia', 'consejos'].includes(tipo)) trabajos.push(r)
+  if (['rango', 'extremos', 'comparar', 'provincia', 'consejos', 'trio', 'anuncio', 'antes'].includes(tipo)) trabajos.push(r)
   else if (tipo === 'temporada') trabajos.push(r.split(':')[0])
-  else if (tipo === 'adivina') { const [s, k] = r.split('/'); trabajos.push(`${s}/${k}`) }
+  else if (tipo === 'adivina' || tipo === 'factura') { const [s, k] = r.split('/'); trabajos.push(`${s}/${k}`) }
   else if (tipo === 'par') { const [s, k1, k2] = r.split('/'); trabajos.push(`${s}/${k1}`, `${s}/${k2}`) }
   else if (tipo === 'quiz') trabajos.push(...r.split('|'))
   const sectores = tipo === 'ranking' ? [r.split(':')[0]] : [...new Set(trabajos.map(x => x.split('/')[0]))]

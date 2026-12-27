@@ -7,6 +7,17 @@ Cada día, a su hora, GitHub ejecuta `hacer.mjs` (el flujo está en `.github/wor
    Desde diciembre de 2026 todos los vídeos usan el **estilo 2** (`estilo: 2` en el guion): fondos lisos que cambian por escena, gancho cinético, juego con cuenta atrás, cifras que giran, nube de precios reales, presupuesto marcado, escalera, duelo y cierre que invita a comentar, con efectos de sonido sintetizados. Con `--revision` saca una foto por escena para revisar el diseño.
 3. Lo manda a `publicarVideo`, que lo deja en Firebase Storage (se borra a los 7 días) y lo publica en Instagram como Reel.
 
+## Series nuevas (diciembre de 2026)
+
+Cuatro series más, que se prueban siempre en los turnos 1 y 3 (dos de seis) y en el resto entran con su peso normal; el aprendizaje por vistas decide luego cuánto salen:
+
+- **Factura real nº X**: una factura pagada de verdad (con su desglose de mano de obra y piezas si consta), la nube con lo que pagó el resto, el veredicto, y tres preguntas antes de aceptar.
+- **La barata, la normal y la cara**: tres precios reales del mismo trabajo, con su sitio y su año, y cuántas veces más costó la cara.
+- **Lo que anuncian y lo que se paga**: las tarifas que publican los negocios frente a lo que cuenta la gente que lo pagó.
+- **Antes y ahora**: los precios de hasta 2021 frente a los de 2024 en adelante (solo si hay al menos 4 de cada época).
+
+Ejemplos para probar en `ejemplos/v3-*.json`.
+
 ## Cuántos al día
 
 En Firestore, documento `config/videos`:

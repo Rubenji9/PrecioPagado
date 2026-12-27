@@ -1,0 +1,52 @@
+{
+ "id": "v3-antes",
+ "estilo": 2,
+ "serie": "Antes y ahora",
+ "numero": 1,
+ "escenas": [
+  {
+   "tipo": "pregunta",
+   "chip": "Antes y ahora",
+   "voz": "¿Cuánto ha subido empaste?",
+   "texto": "¿Cuánto ha subido *empaste*?"
+  },
+  {
+   "tipo": "duelo",
+   "items": [
+    {
+     "t": "Entre 2018 y 2021",
+     "v": 60
+    },
+    {
+     "t": "Desde 2024",
+     "v": 79
+    }
+   ],
+   "chip": "+32 %",
+   "voz": "Entre 2018 y 2021: 60 €. Desde 2024: 79 €."
+  },
+  {
+   "tipo": "cifra",
+   "arriba": "Hoy se paga",
+   "pre": "+",
+   "valor": 19,
+   "abajo": "más que antes",
+   "fondo": "rojo",
+   "golpe": true,
+   "voz": "Hoy se paga +19 € más que antes."
+  },
+  {
+   "tipo": "cta",
+   "escribe": "Yo lo pagué a…",
+   "voz": "¿Y tú cuánto pagaste? Compáralo en precio pagado punto es.",
+   "texto": "¿Cuánto pagaste *tú*?"
+  }
+ ],
+ "caption": "¿Cuánto ha subido empaste?\n\nPrecios reales que ha pagado la gente, sin nombres de negocios. ¿Cuánto pagaste tú? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).",
+ "hashtags": [
+  "preciopagado",
+  "ahorro",
+  "consumo",
+  "presupuesto"
+ ]
+}

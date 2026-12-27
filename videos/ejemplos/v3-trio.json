@@ -1,0 +1,79 @@
+{
+ "id": "v3-trio",
+ "estilo": 2,
+ "serie": "La barata, la normal y la cara",
+ "numero": 1,
+ "escenas": [
+  {
+   "tipo": "pregunta",
+   "chip": "La barata, la normal y la cara",
+   "voz": "Tres precios reales de implante (solo el tornillo): la barata, la normal y la cara.",
+   "texto": "Implante (solo el tornillo): la *barata*, la normal y la cara"
+  },
+  {
+   "tipo": "escalera",
+   "texto": "3 precios reales: Implante (solo el tornillo)",
+   "items": [
+    {
+     "t": "La barata · Madrid · 2026",
+     "v": 590
+    },
+    {
+     "t": "La normal · 2023",
+     "v": 790
+    },
+    {
+     "t": "La cara · 2021",
+     "v": 1600
+    }
+   ],
+   "voz": "La barata · Madrid · 2026, 590 €. La normal · 2023, 790 €. La cara · 2021, 1.600 €."
+  },
+  {
+   "tipo": "cifra",
+   "arriba": "La cara costó",
+   "pre": "×",
+   "valor": 2.7,
+   "dec": 1,
+   "suf": "",
+   "abajo": "lo que la barata",
+   "fondo": "rojo",
+   "golpe": true,
+   "voz": "La cara costó 2,7 veces lo que la barata."
+  },
+  {
+   "tipo": "nube",
+   "nombre": "Implante (solo el tornillo)",
+   "texto": "Lo que ha pagado la gente",
+   "vs": [
+    590,
+    680,
+    700,
+    790,
+    790,
+    800,
+    860,
+    1014.5,
+    1600
+   ],
+   "n": 9,
+   "p25": 700,
+   "med": 790,
+   "p75": 860,
+   "voz": "Con 9 precios reales, la mitad paga entre 700 € y 860 €."
+  },
+  {
+   "tipo": "cta",
+   "escribe": "Yo pagué…",
+   "voz": "¿Y tú cuánto pagaste? Compáralo en precio pagado punto es.",
+   "texto": "¿Cuánto pagaste *tú*?"
+  }
+ ],
+ "caption": "Implante (solo el tornillo): la barata, la normal y la cara\n\nPrecios reales que ha pagado la gente, sin nombres de negocios. ¿Cuánto pagaste tú? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).",
+ "hashtags": [
+  "preciopagado",
+  "ahorro",
+  "consumo",
+  "presupuesto"
+ ]
+}

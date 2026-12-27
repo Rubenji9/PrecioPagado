@@ -1,0 +1,62 @@
+{
+ "id": "v3-anuncio",
+ "estilo": 2,
+ "serie": "Lo que anuncian y lo que se paga",
+ "numero": 1,
+ "escenas": [
+  {
+   "tipo": "pregunta",
+   "chip": "Lo que anuncian",
+   "voz": "Abrir una puerta: lo que anuncian y lo que acaba pagando la gente.",
+   "texto": "Lo que *anuncian* y lo que se paga: abrir una puerta"
+  },
+  {
+   "tipo": "duelo",
+   "items": [
+    {
+     "t": "Lo que anuncian",
+     "v": 80
+    },
+    {
+     "t": "Lo que paga la gente",
+     "v": 280
+    }
+   ],
+   "chip": "+250 %",
+   "voz": "Lo que anuncian: 80 €. Lo que paga la gente: 280 €."
+  },
+  {
+   "tipo": "cifra",
+   "arriba": "Al final se paga",
+   "pre": "+",
+   "valor": 200,
+   "abajo": "frente a la tarifa",
+   "fondo": "rojo",
+   "golpe": true,
+   "voz": "Al final se paga +200 € frente a la tarifa."
+  },
+  {
+   "tipo": "puntos",
+   "texto": "Lo que suele subir la factura",
+   "voz": "Antes de aceptar, haz esto.",
+   "items": [
+    "Pregunta qué no incluye",
+    "Ojo con la urgencia",
+    "Pide el total por escrito"
+   ]
+  },
+  {
+   "tipo": "cta",
+   "escribe": "A mí me cobraron…",
+   "voz": "¿Y tú cuánto pagaste? Compáralo en precio pagado punto es.",
+   "texto": "¿Cuánto pagaste *tú*?"
+  }
+ ],
+ "caption": "Lo que anuncian y lo que se paga: abrir una puerta\n\nPrecios reales que ha pagado la gente, sin nombres de negocios. ¿Cuánto pagaste tú? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).",
+ "hashtags": [
+  "preciopagado",
+  "ahorro",
+  "consumo",
+  "presupuesto"
+ ]
+}

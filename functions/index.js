@@ -1312,6 +1312,7 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   const gancho = String(g.escenas.find(z => z.tipo === 'pregunta')?.texto || '').replace(/\*/g, '')
   const caption = `${g.caption}\n\n${['preciopagado', ...g.hashtags.filter(h => h !== 'preciopagado')].map(h => `#${h}`).join(' ')}`
   const sobre = temasDe(tema)
+  if (tema.tipo === 'factura' && g.escenas?.[0]?.tipo === 'pregunta') g.escenas[0].chip = `Factura real nº ${numero}`
   await db.doc(`videos/${id}`).set({ tipo: tema.tipo, clave: tema.clave, temas: sobre.trabajos, sectores: sobre.sectores, caption, gancho, estilo: 2, estado: 'guion', ia: porIA, serie, numero, porque, creado: FieldValue.serverTimestamp() }, { merge: true })
   res.json({ id, tipo: tema.tipo, estilo: 2, escenas: g.escenas, caption, serie, numero })
 })

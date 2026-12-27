@@ -1,0 +1,89 @@
+{
+ "id": "v3-factura",
+ "estilo": 2,
+ "serie": "Factura real",
+ "numero": 1,
+ "escenas": [
+  {
+   "tipo": "pregunta",
+   "chip": "Factura real nº 1",
+   "sub": "¿Caro o normal? Piénsalo",
+   "voz": "Factura real: 110 € por frenos. ¿Caro o normal?",
+   "texto": "¿*110 €* por frenos?"
+  },
+  {
+   "tipo": "presupuesto",
+   "cabecera": "FACTURA REAL",
+   "lugar": "2026",
+   "lineas": [
+    {
+     "t": "Frenos",
+     "v": 110
+    }
+   ],
+   "total": 110,
+   "pega": "¿Caro o normal?",
+   "voz": "Lo normal son 290 €."
+  },
+  {
+   "tipo": "nube",
+   "nombre": "Frenos",
+   "texto": "Lo que pagó el resto",
+   "vs": [
+    80.93,
+    110,
+    180,
+    240,
+    290,
+    300,
+    400,
+    640,
+    656
+   ],
+   "n": 9,
+   "p25": 180,
+   "med": 290,
+   "p75": 400,
+   "voz": "Con 9 precios reales, la mitad paga entre 180 € y 400 €."
+  },
+  {
+   "tipo": "sello",
+   "arriba": "Veredicto",
+   "texto": "BARATO",
+   "fondo": "verde",
+   "abajo": "Si te piden más de 400 €, pregunta por qué",
+   "voz": "Le ha salido barato."
+  },
+  {
+   "tipo": "cifra",
+   "arriba": "Se ahorró",
+   "valor": 180,
+   "abajo": "frente a lo normal",
+   "fondo": "verde",
+   "voz": "Se ahorró 180 € frente a lo normal."
+  },
+  {
+   "tipo": "puntos",
+   "texto": "Antes de aceptar, pregunta",
+   "voz": "Antes de aceptar, haz esto.",
+   "items": [
+    "Pide el desglose por escrito",
+    "Pregunta qué incluye",
+    "Compara con lo que paga la gente"
+   ]
+  },
+  {
+   "tipo": "cta",
+   "escribe": "Yo pagué…",
+   "voz": "¿Y tú cuánto pagaste? Compáralo en precio pagado punto es.",
+   "texto": "¿Cuánto pagaste *tú*?"
+  }
+ ],
+ "caption": "¿110 € por frenos?\n\nPrecios reales que ha pagado la gente, sin nombres de negocios. ¿Cuánto pagaste tú? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).",
+ "hashtags": [
+  "preciopagado",
+  "ahorro",
+  "consumo",
+  "presupuesto"
+ ]
+}
