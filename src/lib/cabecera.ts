@@ -8,7 +8,7 @@ import { fichas, resumenSector } from './catalogo'
 const MARCA = 'Precio Pagado'
 const BASE = '¿Te han dado un presupuesto? Compáralo con lo que otras personas han pagado por lo mismo. Precios reales con su fuente.'
 const FIJAS: Record<string, [string, string]> = {
-  '': [`¿Te están cobrando de más? | ${MARCA}`, BASE],
+  '': [`¿Cuánto cuesta de verdad? Lo que paga la gente | ${MARCA}`, BASE],
   comprobar: [`Comprobar un presupuesto | ${MARCA}`, 'Escribe qué te van a hacer y cuánto te piden y te decimos si es buen precio, lo habitual o caro, comparado con lo que paga la gente.'],
   'lo-que-viene': [`Lo que viene: vota las próximas funciones | ${MARCA}`, 'Comisiones del banco, la luz, presupuestos en tu zona… Vota lo que quieres y lo construimos en ese orden.'],
   indice: [`Índice Precio Pagado: lo que se paga cada mes | ${MARCA}`, 'Cada mes, lo que de verdad cuesta lo que más se busca en España, qué sube, qué baja y el precio más llamativo, con facturas reales. Suscríbete gratis.'],

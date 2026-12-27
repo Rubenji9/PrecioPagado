@@ -1,7 +1,7 @@
 {
   "name": "Precio Pagado",
   "short_name": "Precio Pagado",
-  "description": "¿Te están cobrando de más? Compara tu presupuesto con lo que paga la gente de verdad.",
+  "description": "¿Cuánto cuesta de verdad? Compara tu presupuesto o tu factura con lo que paga la gente.",
   "lang": "es",
   "start_url": "/?ref=app",
   "scope": "/",

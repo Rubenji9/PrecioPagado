@@ -31,8 +31,8 @@ import { trabajosConLugar } from '@/lib/zonas'
 
 type Modo = 'comprobar' | 'subir' | 'seguros'
 const SUBTITULO: Record<Modo, string> = {
-  subir: 'Sube tu factura o tu presupuesto y lo comparamos, línea a línea, con lo que ha pagado la gente de verdad.',
-  comprobar: 'Busca un trabajo y mira lo que paga la gente de verdad por él, cada precio con su fuente.',
+  subir: 'Antes o después de pagar: sube tu factura o tu presupuesto y lo comparamos, línea a línea, con lo que ha pagado la gente.',
+  comprobar: 'Busca cualquier trabajo y mira cuánto vale de verdad, con lo que ha pagado la gente y cada precio con su fuente.',
   seguros: 'Cuéntanos cómo vives y te decimos qué seguros necesitas, cuáles te sobran y si estás pagando de más.',
 }
 
@@ -216,9 +216,9 @@ export function Inicio() {
       <section className="relative z-20 bg-white px-4 pb-14 pt-10 sm:px-8 sm:pb-20 sm:pt-16">
         <div className="relative mx-auto max-w-[920px] text-center">
           <h1 className="titular mx-auto max-w-[13ch] text-[48px] text-azul sm:text-[88px]">
-            ¿Te han cobrado de más?
+            ¿Cuánto cuesta de verdad?
           </h1>
-          <p key={modo} className="mx-auto mt-6 min-h-[3.3em] max-w-[36rem] animate-[subtitulo_.7s_cubic-bezier(.22,1,.36,1)_both] text-[17.5px] leading-relaxed text-[#5B6172] sm:text-[20px]">{SUBTITULO[modo]}</p>
+          <p key={modo} className="mx-auto mt-6 min-h-[3.3em] max-w-[36rem] animate-[subtitulo_.7s_cubic-bezier(.22,1,.36,1)_both] text-[17.5px] [text-wrap:balance] leading-relaxed text-[#5B6172] sm:text-[20px]">{SUBTITULO[modo]}</p>
         </div>
 
         <div className="relative mx-auto mt-10 max-w-[880px] sm:mt-12">
