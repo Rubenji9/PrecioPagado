@@ -20,7 +20,7 @@ const TODAS: Idea[] = [
   { id: 'sectores', icono: Sparkles, titulo: 'Más sectores', texto: 'Ópticas, academias, peluquerías, guarderías, gimnasios, logopedas… Los precios que nadie publica.', ejemplo: 'Gafas graduadas, una hora de academia o la cuota del gimnasio, comparadas con lo que paga la gente.' },
 ]
 // Las ideas ya construidas no se votan
-const IDEAS = TODAS.filter(i => !(SEGUROS_ACTIVO && i.id === 'seguros'))
+const IDEAS = TODAS.filter(i => !(SEGUROS_ACTIVO && i.id === 'seguros') && !['luz', 'movil'].includes(i.id)) // luz, gas, fibra y móvil ya tienen sus páginas
 const DEMO: Record<string, number> = { seguros: 412, banco: 287, luz: 534, movil: 198, comunidad: 156, reclamar: 341, sello: 122, presupuesto: 230, sectores: 263 }
 const previa = !conRutas
 
@@ -175,7 +175,7 @@ function Sugerir() {
 export function AvanceLoQueViene() {
   const ver: [string, string, string][] = [
     ['banco', 'Tu banco', 'Qué comisiones quitar y cuáles reclamar'],
-    ['luz', 'Luz y gas', 'Si tu tarifa tiene sentido para tu casa'],
+    ['comunidad', 'Comunidad de vecinos', 'Cuotas, derramas y el administrador'],
     ['presupuesto', 'Presupuesto en tu zona', 'Negocios cercanos te contestan y los comparas'],
     ['reclamar', 'Reclamar un cobro', 'La reclamación hecha, con pruebas'],
   ]

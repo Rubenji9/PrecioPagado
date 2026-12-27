@@ -49,7 +49,7 @@ const FUNCIONES = [
   { id: 'comprobar', titulo: 'Comprueba un presupuesto en 10 segundos', ruta: '/comprobar', puntos: ['Escribe el trabajo y el precio', 'Lo comparamos con lo que paga la gente', 'Te decimos si es normal o caro'] },
   { id: 'tapar', titulo: 'Tu factura, sin tus datos', factura: true, puntos: ['Sube una foto o el PDF', 'Tapamos nombre, DNI y negocio', 'Solo se publica el trabajo y el precio'] },
   { id: 'alertas', titulo: 'Te avisamos si alguien paga menos', ruta: '/comprobar', puntos: ['Pon el trabajo y tu precio', 'Elige cuánto quieres pagar', 'Te escribimos cuando alguien lo pague'] },
-  { id: 'votar', titulo: 'Tú decides lo siguiente', ruta: '/lo-que-viene', puntos: ['Seguros, luz, el banco…', 'Vota lo que quieres comparar', 'Lo construimos en ese orden'] },
+  { id: 'votar', titulo: 'Tú decides lo siguiente', ruta: '/lo-que-viene', puntos: ['El banco, la comunidad, reclamar…', 'Vota lo que quieres comparar', 'Lo construimos en ese orden'] },
   { id: 'misfacturas', titulo: 'Mira a cuánta gente ayudas', ruta: '/mis-facturas', puntos: ['Sube tu factura', 'Se publica sin tus datos', 'Ves cuánta gente compara con tu precio'] },
 ]
 

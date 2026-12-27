@@ -7,7 +7,7 @@ service cloud.firestore {
       allow read, update, delete: if false;
       allow create: if request.resource.data.keys().hasOnly(
           ['sector','sectorLibre','trabajos','comunes','detalle','zona','provincia','tipoTaller','negocio','total','mes','anio','ticket','ia','revision','fichero','estado','creado'])
-        && request.resource.data.sector in ['talleres','reformas','hogar','cerrajeros','dentistas','veterinarios','mudanzas','funerarias','autoescuelas','peluqueria_canina','climatizacion','seguros','electronica','electrodomesticos','tramites','salud','otro']
+        && request.resource.data.sector in ['talleres','reformas','hogar','cerrajeros','dentistas','veterinarios','mudanzas','funerarias','autoescuelas','peluqueria_canina','climatizacion','seguros','electronica','electrodomesticos','tramites','salud','luz','gas','telecos','agua','otro']
         && (!('sectorLibre' in request.resource.data) || (request.resource.data.sectorLibre is string && request.resource.data.sectorLibre.size() <= 40))
         && request.resource.data.trabajos is list && request.resource.data.trabajos.size() >= 1 && request.resource.data.trabajos.size() <= 15
         && request.resource.data.comunes is list && request.resource.data.comunes.size() <= 20
