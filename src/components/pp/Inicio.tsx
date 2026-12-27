@@ -55,7 +55,9 @@ const PALETA_HABITUAL = { light: ['#F6DCC6', '#F0B48A', '#E3824F', '#B9562B'], d
 const COLUMNAS_HABITUAL = [{ x: -1, label: 'La mitad' }, { x: 0, label: 'Lo habitual' }, { x: Math.log2(1.5), label: '+50 %' }, { x: 1, label: 'El doble' }, { x: Math.log2(2.8), label: 'El triple' }].map(c => ({ col: colDe(c.x), label: c.label }))
 type Pop = ReturnType<typeof populares>[number]
 function SeccionHabitual({ pop, abrir }: { pop: Pop[]; abrir: (op: Opcion) => void }) {
-  const [vista, setVista] = useState<Vista>('2d'), [fila, setFila] = useState(-1)
+  // elegida: la que se fija al tocar; vista previa: la que se ilumina al pasar por encima (no cambia lo de abajo)
+  const [vista, setVista] = useState<Vista>('2d'), [elegida, setElegida] = useState(-1), [previa, setPrevia] = useState(-1)
+  const fila = previa >= 0 ? previa : elegida
   const datos = useMemo(() => pop.map(x => {
     const ls = x.valores.map(p => Math.log2(p.v / x.med)).filter(Number.isFinite)
     const h = 0.17, dens = Array.from({ length: COLS }, (_, c) => { const xc = DESDE + ((c + 0.5) / COLS) * RANGO; return ls.reduce((a, l) => a + Math.exp(-((l - xc) ** 2) / (2 * h * h)), 0) })
@@ -70,7 +72,7 @@ function SeccionHabitual({ pop, abrir }: { pop: Pop[]; abrir: (op: Opcion) => vo
     const x = pop[f], [lo, hi] = tramo(f, c), k = datos[f].cuenta[c]
     return `${x.op.nombre} · ${numero(lo)}–${eur(redondo(hi))} · ${k ? `${k} de ${x.n} ${x.n === 1 ? 'precio' : 'precios'}` : 'nadie en este tramo'}`
   }
-  const sel = fila >= 0 ? pop[fila] : null
+  const sel = elegida >= 0 ? pop[elegida] : null
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -86,15 +88,15 @@ function SeccionHabitual({ pop, abrir }: { pop: Pop[]; abrir: (op: Opcion) => vo
       </div>
       <div className="mt-6 rounded-[26px] bg-white p-4 ring-1 ring-[#EADFCF] sm:p-6">
         <SkylinePrecios filas={filas} valores={valores} columnas={COLUMNAS_HABITUAL} tip={tip} paleta={PALETA_HABITUAL} vista={vista} fila={fila} alto3d={0.85}
-          etiqueta="Lo que se suele pagar" onEncima={setFila} onCasilla={f => abrir(pop[f].op)} />
+          etiqueta="Lo que se suele pagar" onEncima={setPrevia} onCasilla={f => abrir(pop[f].op)} />
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#F0E8DC] pt-4 text-[12.5px] text-[#8a7f6e]">
           <span>{vista === '3d' ? 'Arrastra para girarlo · toca una casilla para ver el tramo' : 'Pasa por una casilla para ver el tramo · toca para comprobar el tuyo'}</span>
           <span className="inline-flex items-center gap-1.5">Pocos precios{PALETA_HABITUAL.light.map(c => <i key={c} className="h-[11px] w-[11px] rounded-[3px]" style={{ background: c }} />)}Muchos</span>
         </div>
         <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
           {pop.map((x, i) => { const I = ICONOS_SECTOR[x.op.sector]; return (
-            <button key={x.op.sector + x.op.k} type="button" aria-pressed={fila === i} onMouseEnter={() => setFila(i)} onFocus={() => setFila(i)} onClick={() => setFila(f => f === i ? -1 : i)}
-              className={cn('inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-medium ring-1 transition-colors', fila === i ? 'bg-azul text-white ring-azul' : 'bg-[#FBF7F0] ring-[#EADFCF] hover:ring-[#d9c9ad]')}>
+            <button key={x.op.sector + x.op.k} type="button" aria-pressed={elegida === i} onMouseEnter={() => setPrevia(i)} onMouseLeave={() => setPrevia(-1)} onClick={() => { setPrevia(-1); setElegida(f => f === i ? -1 : i) }}
+              className={cn('inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-medium ring-1 transition-colors', elegida === i ? 'bg-azul text-white ring-azul' : previa === i ? 'bg-[#F6F0E6] ring-[#c9b897]' : 'bg-[#FBF7F0] ring-[#EADFCF] hover:ring-[#d9c9ad]')}>
               {I && <I className="h-3.5 w-3.5 opacity-70" />}{x.op.nombre}</button>) })}
         </div>
         <div className="mt-4 grid min-h-[76px] items-center gap-3 rounded-[18px] bg-[#FBF7F0] px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-5">
@@ -105,9 +107,9 @@ function SeccionHabitual({ pop, abrir }: { pop: Pop[]; abrir: (op: Opcion) => vo
             </div>
             <div className="flex items-center gap-2 justify-self-start">
               <button type="button" onClick={() => abrir(sel.op)} className="pildora h-11 gap-2 bg-azul px-5 text-[14.5px] text-white hover:bg-noche">Comprobar el mío<ArrowRight className="h-4 w-4" /></button>
-              <button type="button" onClick={() => setFila(-1)} className="h-11 rounded-full px-3 text-[13.5px] font-medium text-[#6b6455] hover:text-azul">Ver todos</button>
+              <button type="button" onClick={() => setElegida(-1)} className="h-11 rounded-full px-3 text-[13.5px] font-medium text-[#6b6455] hover:text-azul">Ver todos</button>
             </div>
-          </> : <p className="text-[14px] text-[#6b6455]">Elige un trabajo para ver lo habitual, lo que paga la mitad de la gente y comprobar tu precio.</p>}
+          </> : <p className="text-[14px] text-[#6b6455]">Toca un trabajo para fijarlo: verás lo habitual, lo que paga la mitad de la gente y podrás comprobar tu precio.</p>}
         </div>
       </div>
     </>

@@ -242,7 +242,7 @@ export function SkylinePrecios({ filas, valores, columnas, tip, paleta, vista, f
       const next = hovered >= 0 ? hovered : pinned
       if (next === activeIdx) return
       activeIdx = next; cfg.current.setActivo(next)
-      if (next >= 0) cfg.current.onEncima?.(dy[next])
+      cfg.current.onEncima?.(next >= 0 ? dy[next] : -1)
       kick()
     }
     const hit = (x: number, y: number) => {
