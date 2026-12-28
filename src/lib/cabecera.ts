@@ -4,6 +4,7 @@ import { leerEnlace, OPCIONES } from './comprobar'
 import { conRutas, url } from './ruta'
 import { cabeceraProvincia } from './provincias'
 import { fichas, resumenSector } from './catalogo'
+import { guiaDe, tituloGuia } from './guias'
 
 const MARCA = 'Precio Pagado'
 const BASE = '¿Te han dado un presupuesto? Compáralo con lo que otras personas han pagado por lo mismo. Precios reales con su fuente.'
@@ -20,6 +21,7 @@ const FIJAS: Record<string, [string, string]> = {
   banco: [`¿Cuánto te cobra tu banco? Comisiones y cuentas sin comisiones | ${MARCA}`, 'Sube el Estado de comisiones que te manda tu banco cada enero y te decimos cuánto pagas, qué te puedes ahorrar y qué cuentas sin comisiones puedes abrir.'],
   seguros: [`Tus seguros, según tu vida: cuáles necesitas y cuánto pagar | ${MARCA}`, 'Cuéntanos cómo vives y lo que pagas: qué seguros te exige la ley, cuáles te protegen, cuáles te sobran y dónde pagas de más. Con fuentes y sin vender seguros.'],
   'seguro-dental': [`¿Te compensa un seguro dental? Calculadora | ${MARCA}`, 'Marca los tratamientos que vas a necesitar y compara lo que pagarías sin seguro con Línea Directa, DKV y Sanitas: cuota del año más el precio de cada tratamiento.'],
+  guias: [`Guías de precios: cuánto cuesta cada trabajo | ${MARCA}`, 'Cuánto cuesta cambiar el embrague, una endodoncia o esterilizar a tu perra según lo que paga la gente, qué entra en el precio y qué preguntar antes de aceptar.'],
   preguntas: [`Preguntas y quién está detrás | ${MARCA}`, 'Quién hace Precio Pagado, de dónde salen los precios y qué pasa con tu factura.'],
   'aviso-legal': [`Aviso legal | ${MARCA}`, BASE], privacidad: [`Privacidad | ${MARCA}`, BASE], cookies: [`Cookies | ${MARCA}`, BASE],
 }
@@ -57,6 +59,9 @@ export function cabeceraDe(h: string, existe = true): { t: string; d: string; ro
         ? `Lo habitual: ${mil(f.habitual.med)} €${f.porHora ? ' la hora' : ''}${f.habitual.pocos ? ` (${entre(f.habitual.lo, f.habitual.hi)} con pocos casos)` : ` (la mitad paga ${entre(f.habitual.lo, f.habitual.hi)})`}. `
         : f.orientativo ? `Orientativo: ${entre(f.orientativo.lo, f.orientativo.hi)}. ` : ''
       ;[t, d] = [`${titulo} | ${MARCA}`, `${datos}${f ? `${f.total} ${f.total === 1 ? 'precio' : 'precios'} con su fuente${f.pagados ? `, ${f.pagados} ${f.pagados === 1 ? 'pagado' : 'pagados'} de verdad` : ''}` : 'Precios reales con su fuente'}. Compara tu presupuesto gratis.`]
+      // Con guía: el título como lo busca la gente y la descripción con lo que trae la guía
+      const g = guiaDe(a, b)
+      if (g) [t, d] = [`${tituloGuia(g, f)} | ${MARCA}`, `${datos}Qué entra en el precio, de qué depende, señales de que te cobran de más y qué preguntar antes de pagar.`]
     }
   }
   if (h.startsWith('mapa/')) {

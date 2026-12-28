@@ -1,0 +1,28 @@
+# Cada tres meses revisa las guías de precios: enlaces rotos y guías con más de un año sin revisar.
+# Si hay algo que mirar, abre un aviso en Issues (o actualiza el que ya haya abierto). Las cifras de las guías no hace
+# falta revisarlas: se recalculan solas con los datos en cada despliegue.
+name: Revisar guías
+on:
+  schedule:
+    - cron: '37 7 5 1,4,7,10 *'   # día 5 de enero, abril, julio y octubre
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Revisar enlaces y antigüedad
+        id: r
+        run: python3 scripts/revisar_guias.py "$RUNNER_TEMP/informe.md" | tee "$RUNNER_TEMP/salida.txt"; grep '^avisar=' "$RUNNER_TEMP/salida.txt" >> "$GITHUB_OUTPUT"
+      - name: Avisar en Issues
+        if: steps.r.outputs.avisar == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          n=$(gh issue list --state open --search 'in:title "Guías de precios: revisar"' --json number -q '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file "$RUNNER_TEMP/informe.md"
+          else gh issue create --title "Guías de precios: revisar" --body-file "$RUNNER_TEMP/informe.md"; fi

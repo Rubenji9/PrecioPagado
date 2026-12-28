@@ -7,6 +7,7 @@ const P = await import('../src/lib/provincias.ts')
 const { SECTORES, REGISTROS, TRABAJOS, SEGUROS_ACTIVO } = await import('../src/lib/datos.ts')
 const { fichas, resumenSector, sectoresConPagina } = await import('../src/lib/catalogo.ts')
 const { cabeceraDe } = await import('../src/lib/cabecera.ts')
+const G = await import('../src/lib/guias.ts')
 const { writeFileSync } = await import('node:fs')
 
 const SITIO = 'https://preciopagado.es'
@@ -93,13 +94,26 @@ for (const sc of sectoresConPagina()) {
     const provs = l.filter(p => P.datosProvinciaSector(p.c, sc.k)?.indexar)
     const precios = [...f.puntos].sort((x, y) => (y.fe || '').localeCompare(x.fe || '')).slice(0, 40)
     const otros = fs.filter(x => x.k !== f.k).slice(0, 12)
+    // Con guía: el mismo texto que se ve en la web (respuesta con los datos de hoy, qué entra, de qué depende…)
+    const g = G.guiaDe(sc.k, f.k), sec = G.derechosDe(sc.k)
+    if (g) qs.push(...g.faq)
+    const htmlGuia = !g ? '' : `<p>${esc(G.respuesta(f))}</p><p>${esc(g.intro)}</p>`
+      + `<h2>Qué entra en el precio</h2><ul>${g.incluye.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+      + `<h2>De qué depende que pagues más o menos</h2><dl>${g.depende.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>`
+      + `<h2>Señales de que te pueden estar cobrando de más</h2><ul>${g.caro.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+      + `<h2>Qué preguntar antes de aceptar el presupuesto</h2><ul>${g.preguntas.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+      + (sec?.derechos.length ? `<h2>Tus derechos</h2><ul>${sec.derechos.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
+      + `<p>Texto revisado en ${esc(G.mesTexto(g.revisado))}. Fuentes: ${[...g.fuentes, ...(sec?.fuentes ?? [])].map(x => `<a href="${esc(x.u)}" rel="noopener">${esc(x.t)}</a>`).join(', ')}.</p>`
+    const otrasGuias = g ? fs.filter(x => x.k !== f.k && G.guiaDe(sc.k, x.k)) : []
     paginas.push({ ruta, t: sinMarca(c.t), d: c.d,
-      ld: [migas([['Precio Pagado', ''], ['Precios', 'precios'], [sc.nombre, sc.k], [f.nombre, ruta]]), faq(qs)],
-      html: `<main><nav>${a('precios', 'Precios')} › ${a(sc.k, sc.nombre)} › ${esc(f.nombre)}</nav><h1>${esc(sinMarca(c.t))}</h1><p>${esc(c.d)}</p>`
+      ld: [migas([['Precio Pagado', ''], ['Precios', 'precios'], [sc.nombre, sc.k], [f.nombre, ruta]]), faq(qs),
+        ...(g ? [{ '@context': 'https://schema.org', '@type': 'Article', headline: sinMarca(c.t), description: c.d, dateModified: new Date().toISOString().slice(0, 10), inLanguage: 'es-ES', mainEntityOfPage: `${SITIO}/${ruta}`, author: { '@type': 'Organization', name: 'Precio Pagado', url: SITIO }, publisher: { '@type': 'Organization', name: 'Precio Pagado', logo: { '@type': 'ImageObject', url: `${SITIO}/icono-512.png` } } }] : [])],
+      html: `<main><nav>${a('precios', 'Precios')} › ${a(sc.k, sc.nombre)} › ${esc(f.nombre)}</nav><h1>${esc(sinMarca(c.t))}</h1>${g ? htmlGuia : `<p>${esc(c.d)}</p>`}`
+        + (otrasGuias.length ? `<h2>Otras guías de precios</h2><ul>${otrasGuias.map(x => `<li>${a(`${sc.k}/${x.k}`, x.nombre)}</li>`).join('')}</ul>` : '')
         + `<h2>Lo habitual</h2><p>${esc(qs[0].r)}</p>`
-        + (f.nota ? `<h2>Qué suele incluir</h2><p>${esc(f.nota)}</p>` : '')
-        + (f.preguntas.length ? `<h2>Pregunta antes de aceptar</h2><ul>${f.preguntas.map(q => `<li>${esc(q)}</li>`).join('')}</ul>` : '')
-        + (sc.k === 'talleres' ? '<h2>Tus derechos en el taller</h2><ul><li>Puedes pedir un presupuesto por escrito antes de que toquen el coche.</li><li>La reparación tiene garantía de 3 meses o 2.000 km.</li></ul>' : '')
+        + (!g && f.nota ? `<h2>Qué suele incluir</h2><p>${esc(f.nota)}</p>` : '')
+        + (!g && f.preguntas.length ? `<h2>Pregunta antes de aceptar</h2><ul>${f.preguntas.map(q => `<li>${esc(q)}</li>`).join('')}</ul>` : '')
+        + (!g && sc.k === 'talleres' ? '<h2>Tus derechos en el taller</h2><ul><li>Puedes pedir un presupuesto por escrito antes de que toquen el coche.</li><li>La reparación tiene garantía de 3 meses o 2.000 km.</li></ul>' : '')
         + `<h2>Cada precio, con su fuente</h2><ul>${precios.map(y => y.com
             ? `<li>${esc(P.eur(y.p))}: ${esc(y.trabajo)} (factura subida a Precio Pagado${y.fe ? `, ${esc(y.fe.slice(0, 4))}` : ''})</li>`
             : `<li>${esc(P.eur(y.p))}: ${esc(y.d || y.trabajo)} (${esc(y.tipo)}${y.l && !/^(No consta|España)$/.test(y.l) ? `, ${esc(y.l)}` : ''}${esc(mes(y.fe))})${y.u ? ` · <a href="${esc(y.u)}" rel="nofollow noopener">${esc(y.fu || 'fuente')}</a>` : y.fu ? ` · ${esc(y.fu)}` : ''}</li>`).join('')}</ul>`
@@ -108,6 +122,12 @@ for (const sc of sectoresConPagina()) {
         + (otros.length ? `<h2>Otros trabajos de ${esc(sc.nombre.toLowerCase())}</h2><ul>${otros.map(x => `<li>${a(`${sc.k}/${x.k}`, x.nombre)} (${esc(lo(x))})</li>`).join('')}</ul>` : '')
         + `<p>${a('subir', '¿Lo has pagado? Sube tu factura')}</p></main>` })
   }
+}
+// Guías: todas las guías de precios, por sector
+{
+  const c = cabeceraDe('guias'), porSector = SECTORES.map(sc => ({ sc, gs: fichas(sc.k).filter(f => G.guiaDe(sc.k, f.k)) })).filter(x => x.gs.length)
+  paginas.push({ ruta: 'guias', t: sinMarca(c.t), d: c.d, ld: [migas([['Precio Pagado', ''], ['Guías de precios', 'guias']])],
+    html: `<main><h1>${esc(sinMarca(c.t))}</h1><p>${esc(c.d)}</p>${porSector.map(({ sc, gs }) => `<h2>${esc(sc.nombre)}</h2><ul>${gs.map(f => `<li>${a(`${sc.k}/${f.k}`, G.guiaDe(sc.k, f.k)!.titulo)}: ${esc(G.respuesta(f))}</li>`).join('')}</ul>`).join('')}</main>` })
 }
 // ITV: tarifa oficial de cada comunidad
 {
@@ -125,7 +145,7 @@ writeFileSync(new URL('../.cache-redirecciones.json', import.meta.url), JSON.str
   const { FUENTES } = await import('../src/lib/fuentes.ts')
   const { PROVINCIAS } = await import('../src/lib/geo.ts')
   const re = (xs: string[]) => xs.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
-  const fijas = ['comprobar', 'subir', 'mapa', 'seguros', 'seguro-dental', 'banco', 'mis-facturas', 'lo-que-viene', 'ejemplo-factura', 'indice', 'precios', 'explorar', 'sectores', 'como-funciona', 'que-hacemos', 'preguntas', 'aviso-legal', 'privacidad', 'cookies', 'itv', 'precios-en']
+  const fijas = ['comprobar', 'subir', 'mapa', 'seguros', 'seguro-dental', 'banco', 'mis-facturas', 'lo-que-viene', 'ejemplo-factura', 'indice', 'precios', 'explorar', 'sectores', 'como-funciona', 'que-hacemos', 'preguntas', 'aviso-legal', 'privacidad', 'cookies', 'itv', 'precios-en', 'guias']
   const subs: Record<string, string[]> = { talleres: TRABAJOS.map(t => t.k) }
   for (const [k, f] of Object.entries(FUENTES)) subs[k] = (f as { items: { k: string }[] }).items.map(i => i.k)
   const rutas = [

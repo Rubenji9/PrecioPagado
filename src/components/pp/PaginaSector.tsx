@@ -20,6 +20,8 @@ import { Comprobador, Resultado } from './Comprobador'
 import { cn } from '@/lib/utils'
 import { ZonasTrabajo } from './ZonasTrabajo'
 import { DetalleFactura, AvisoAcceso } from './Desbloquear'
+import { GuiaTrabajo } from './Guia'
+import { guiaDe, respuesta, tituloGuia } from '@/lib/guias'
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 const fecha = (f: string) => { const m = /^(\d{4})(?:-(\d{2}))?/.exec(f); return m ? (m[2] ? `${MESES[+m[2] - 1]} ${m[1]}` : m[1]) : '' }
@@ -45,33 +47,46 @@ export function PaginaSector({ k, t }: { k: string; t?: string }) {
   const ancho = useAncho()
   const [orden, setOrden] = useState<Orden>('precios')
   const [sel, setSel] = useState<string | null>(t ?? null)
-  useEffect(() => { setSel(t ?? null) }, [t])
+  // Si el trabajo tiene guía, en el móvil se lee la guía (la hoja con el detalle solo sale al tocar un trabajo)
+  const [hoja, setHoja] = useState(() => !(t && guiaDe(k, t)))
+  const porLista = useRef(false)
+  useEffect(() => { setSel(t ?? null); if (!porLista.current) setHoja(!(t && guiaDe(k, t))); porLista.current = false }, [t, k])
+  const fichaGuia = t ? lista.find(f => f.k === t) : undefined
+  const guia = fichaGuia ? guiaDe(k, fichaGuia.k) : null
+  const otrasGuias = guia ? lista.filter(f => f.k !== t && guiaDe(k, f.k)).map(f => ({ k: f.k, nombre: f.nombre })) : []
   const ordenada = useMemo(() => [...lista].sort((a, b) => orden === 'precios' ? b.total - a.total : orden === 'az' ? a.nombre.localeCompare(b.nombre, 'es') : orden === 'caro' ? valorDe(b) - valorDe(a) : valorDe(a) - valorDe(b)), [lista, orden])
   // En ordenador siempre hay uno abierto; en el móvil solo si se elige
   const activa = lista.find(f => f.k === sel) ?? (ancho ? ordenada[0] : undefined)
-  const elegir = (f: Ficha) => { setSel(f.k); ir(`${k}/${f.k}`, { arriba: false, reemplazar: true }) }
-  const cerrarHoja = () => { setSel(null); if (rutaActual() !== k) ir(k, { arriba: false, reemplazar: true }) }
+  const elegir = (f: Ficha) => { porLista.current = true; setSel(f.k); setHoja(true); ir(`${k}/${f.k}`, { arriba: false, reemplazar: true }) }
+  const cerrarHoja = () => { setSel(null); setHoja(false); porLista.current = true; if (rutaActual() !== k) ir(k, { arriba: false, reemplazar: true }) }
   const cta = FUENTES[k]?.cta ?? '¿Has pasado por el taller hace poco?'
 
   return (
     <main className="bg-suave text-azul">
       <section className="bg-[linear-gradient(180deg,#F4EBDD_0%,#EADBC5_100%)]">
         <div className="mx-auto max-w-[1200px] px-4 pb-10 pt-8 sm:px-8 sm:pt-12">
+          {guia && fichaGuia ? <>
+            <p className="text-[14px] font-medium text-[#8a7f6e]"><a href={`/${k}`} className="underline decoration-[#8a7f6e]/40 underline-offset-4 hover:text-azul">{sector.nombre}</a> · Guía de precios</p>
+            <h1 className="display mt-2 max-w-[900px] text-[36px] leading-[1.05] sm:text-[54px]">{tituloGuia(guia, fichaGuia)}</h1>
+            <p className="mt-4 max-w-2xl text-[17.5px] leading-relaxed text-[#4a4538]">{respuesta(fichaGuia)}</p>
+          </> : <>
           <h1 className="display text-[42px] leading-[1] sm:text-[64px]">{sector.nombre}</h1>
           <p className="mt-3 max-w-2xl text-[16.5px] leading-relaxed text-[#5f594d]">
             {plural(info.total, 'precio', 'precios')} de {plural(info.trabajos, 'trabajo', 'trabajos')}
             {info.pagados ? <>, <b className="font-semibold text-[#b85d24]">{info.pagados} {info.pagados === 1 ? 'pagado' : 'pagados'} de verdad</b>.</> : '. Aún sin facturas pagadas: son tarifas, estudios y guías.'} Cada precio con su fuente.
-          </p>
+          </p></>}
           <div className="mt-6"><Comprobador sector={k} ejemplosMovil={false} /></div>
         </div>
       </section>
 
       <Pestanas activo={k} />
 
-      <div className="mx-auto grid max-w-[1200px] gap-6 px-4 pb-16 pt-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start">
+      {guia && fichaGuia && <GuiaTrabajo key={fichaGuia.k} g={guia} sector={k} nombre={fichaGuia.nombre} otras={otrasGuias} />}
+
+      <div id="todos-los-precios" className="mx-auto grid max-w-[1200px] scroll-mt-28 gap-6 px-4 pb-16 pt-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start">
         <section aria-label="Trabajos">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[17px] font-semibold">{plural(lista.length, 'trabajo', 'trabajos')}</h2>
+            <h2 className="text-[17px] font-semibold">{guia ? `Todos los precios de ${sector.nombre.toLowerCase()}` : plural(lista.length, 'trabajo', 'trabajos')}</h2>
             <div role="radiogroup" aria-label="Ordenar" className="-mx-1 flex gap-1 overflow-x-auto rounded-full bg-white p-1 ring-1 ring-[#e3d6c0]">
               {ORDENES.map(([o, n]) => <button key={o} role="radio" aria-checked={orden === o} onClick={() => setOrden(o)} className={cn('h-8 shrink-0 rounded-full px-3 text-[13px] font-medium', orden === o ? 'bg-azul text-white' : 'hover:bg-suave')}>{n}</button>)}
             </div>
@@ -101,7 +116,7 @@ export function PaginaSector({ k, t }: { k: string; t?: string }) {
           <Detalle key={activa.k} f={activa} />
         </aside>}
       </div>
-      {!ancho && activa && <Hoja cerrar={cerrarHoja}><Detalle key={activa.k} f={activa} enHoja /></Hoja>}
+      {!ancho && activa && hoja && <Hoja cerrar={cerrarHoja}><Detalle key={activa.k} f={activa} enHoja /></Hoja>}
     </main>
   )
 }
