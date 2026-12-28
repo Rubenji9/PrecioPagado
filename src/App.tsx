@@ -1,6 +1,7 @@
 import { VolverFactura } from '@/components/pp/VolverFactura'
 import { useEffect, useState } from 'react'
-import { TRABAJOS } from '@/lib/datos'
+import { TRABAJOS, SECTORES } from '@/lib/datos'
+import { provinciaDeSlug } from '@/lib/provincias'
 import { Nav, Pie } from '@/components/pp/Marco'
 import { Inicio } from '@/components/pp/Inicio'
 import { Itv } from '@/components/pp/Itv'
@@ -57,6 +58,18 @@ function irASeccion(id: string) {
 }
 const ANCLAS: Record<string, string> = { precios: 'sectores', explorar: 'sectores', sectores: 'sectores', 'como-funciona': 'como-funciona', 'que-hacemos': 'como-funciona', preguntas: 'preguntas' }
 
+// ¿Es una página de sector o de trabajo que existe? (/dentistas, /dentistas/empaste)
+function subValido(h: string) {
+  const [sec, sub, mas] = h.split('/')
+  if (mas !== undefined || !(sec === 'talleres' || FUENTES[sec])) return false
+  return !sub || (sec === 'talleres' ? TRABAJOS.some(t => t.k === sub) : FUENTES[sec].items.some(i => i.k === sub))
+}
+// /precios-en, /precios-en/madrid y /precios-en/madrid/dentistas, solo con provincias y sectores reales
+function provinciaValida(h: string) {
+  const [a, slug, sector, mas] = h.split('/')
+  return a === 'precios-en' && mas === undefined && (!slug || !!provinciaDeSlug(slug)) && (!sector || SECTORES.some(x => x.k === sector))
+}
+
 export default function App() {
   const [h, setH] = useState(rutaActual)
   // Precios publicados desde facturas de usuarios: al llegar, se vuelve a pintar todo con ellos
@@ -94,8 +107,7 @@ export default function App() {
   }, [])
   // Título, descripción y dirección canónica de cada página (lo que ve Google y lo que sale en la pestaña)
   // ¿Existe esta dirección? Si no, página 404 (y que Google no la indexe)
-  const secH = h.split('/')[0]
-  const existeH = h === '' || h === 'comprobar' || h.startsWith('c=') || !!ANCLAS[h] || TRABAJOS.some(t => t.k === h) || secH === 'talleres' || !!FUENTES[secH] || !!LEGALES[h] || ['mapa', 'seguro-dental', 'subir', 'banco', 'mis-facturas', 'lo-que-viene'].includes(h) || (h === 'ejemplo-factura' && previa) || /^(baja|mi-factura)\/[\w-]+$/.test(h) || h === 'indice' || /^indice\/\d{4}-\d{2}$/.test(h) || /^mapa\/[a-z_]+\/[a-z0-9_]+$/.test(h) || /^boletin\/(confirmar|baja)\/[\w.]+$/.test(h) || /^precios-en(\/[a-z0-9-]+(\/[a-z_]+)?)?$/.test(h)
+  const existeH = h === '' || h === 'comprobar' || h.startsWith('c=') || !!ANCLAS[h] || TRABAJOS.some(t => t.k === h) || subValido(h) || !!LEGALES[h] || ['mapa', 'seguro-dental', 'subir', 'banco', 'mis-facturas', 'lo-que-viene'].includes(h) || (h === 'ejemplo-factura' && previa) || /^(baja|mi-factura)\/[\w-]+$/.test(h) || h === 'indice' || /^indice\/\d{4}-\d{2}$/.test(h) || /^mapa\/[a-z_]+\/[a-z0-9_]+$/.test(h) || /^boletin\/(confirmar|baja)\/[\w.]+$/.test(h) || provinciaValida(h)
   useEffect(() => { ponerCabecera(h, existeH); paginaVista() }, [h, existeH])
   useEffect(() => { iniciarAnalitica() }, [])
   useEffect(() => {
@@ -112,12 +124,12 @@ export default function App() {
   useEffect(() => { if (antiguaTaller) ir(`talleres/${h}`, { arriba: false, reemplazar: true }) }, [antiguaTaller, h])
   // Páginas de sector: /dentistas y /dentistas/empaste (talleres incluido)
   const [sec, sub] = h.split('/')
-  const esSector = !h.startsWith('c=') && (sec === 'talleres' || !!FUENTES[sec]) && (!sub || /^[a-z0-9_]+$/.test(sub))
+  const esSector = !h.startsWith('c=') && subValido(h)
   return (
     <div className="min-h-screen bg-suave">
       <Nav ruta={h} />
       <div key={datos} className="contents">
-      {!SEGUROS_ACTIVO && (h === 'seguros' || h === 'seguro-dental' || h.startsWith('seguros/') || h.startsWith('c=seguros')) ? <LoQueViene destacar="seguros" /> : h === 'seguros' ? <TusSeguros /> : h === 'precios-en' ? <ListadoProvincias /> : h.startsWith('precios-en/') ? <PaginaProvincia key={h} slug={h.split('/')[1]} sector={h.split('/')[2]} /> : h === 'banco' ? (BANCO_ACTIVO ? <Banco /> : <LoQueViene destacar="banco" />) : h === 'lo-que-viene' ? <LoQueViene /> : h === 'mapa' || h.startsWith('mapa/') ? <MapaPrecios ruta={h} /> : h === 'seguro-dental' ? <SeguroDental /> : h === 'indice' || /^indice\/\d{4}-\d{2}$/.test(h) ? <Indice key={h} id={h.slice(7) || undefined} /> : /^boletin\/(confirmar|baja)\//.test(h) ? <BoletinEnlace key={h} accion={h.split('/')[1] as 'confirmar' | 'baja'} clave={h.split('/')[2]} /> : h.startsWith('baja/') ? <Baja key={h} id={h.slice(5)} /> : h === 'mis-facturas' ? <MisFacturas /> : h === 'ejemplo-factura' && previa ? <EjemploFacturaReal /> : h.startsWith('mi-factura/') ? <MiFactura key={h} id={h.slice(11)} /> : h === 'itv' ? <Itv /> : antiguaTaller ? <PaginaSector key="talleres" k="talleres" t={h} /> : h === 'subir' ? <Subir /> : esSector ? <PaginaSector key={sec} k={sec} t={sub || undefined} /> : LEGALES[h] ? (() => { const L = LEGALES[h]; return <L /> })() : existeH ? <Inicio /> : <NoEncontrada />}
+      {!SEGUROS_ACTIVO && (h === 'seguros' || h === 'seguro-dental' || h.startsWith('seguros/') || h.startsWith('c=seguros')) ? <LoQueViene destacar="seguros" /> : h === 'seguros' ? <TusSeguros /> : h === 'precios-en' ? <ListadoProvincias /> : h.startsWith('precios-en/') && existeH ? <PaginaProvincia key={h} slug={h.split('/')[1]} sector={h.split('/')[2]} /> : h === 'banco' ? (BANCO_ACTIVO ? <Banco /> : <LoQueViene destacar="banco" />) : h === 'lo-que-viene' ? <LoQueViene /> : h === 'mapa' || h.startsWith('mapa/') ? <MapaPrecios ruta={h} /> : h === 'seguro-dental' ? <SeguroDental /> : h === 'indice' || /^indice\/\d{4}-\d{2}$/.test(h) ? <Indice key={h} id={h.slice(7) || undefined} /> : /^boletin\/(confirmar|baja)\//.test(h) ? <BoletinEnlace key={h} accion={h.split('/')[1] as 'confirmar' | 'baja'} clave={h.split('/')[2]} /> : h.startsWith('baja/') ? <Baja key={h} id={h.slice(5)} /> : h === 'mis-facturas' ? <MisFacturas /> : h === 'ejemplo-factura' && previa ? <EjemploFacturaReal /> : h.startsWith('mi-factura/') ? <MiFactura key={h} id={h.slice(11)} /> : h === 'itv' ? <Itv /> : antiguaTaller ? <PaginaSector key="talleres" k="talleres" t={h} /> : h === 'subir' ? <Subir /> : esSector ? <PaginaSector key={sec} k={sec} t={sub || undefined} /> : LEGALES[h] ? (() => { const L = LEGALES[h]; return <L /> })() : existeH ? <Inicio /> : <NoEncontrada />}
       </div>
       <Pie />
       <VolverFactura ruta={h} />

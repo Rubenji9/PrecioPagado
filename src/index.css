@@ -227,3 +227,24 @@ html.tema-fundido, html.tema-fundido *, html.tema-fundido *::before, html.tema-f
 .pp-tema:hover .rayos { transform: rotate(45deg); }
 .dark .pp-tema .rayos { transform: rotate(-90deg) scale(.2); opacity: 0; }
 .dark .pp-tema:hover svg { rotate: -12deg; }
+
+/* Página 404: el ticket sale de la impresora a tirones, el sello cae y el papel da un respingo */
+.pp-404-imprime { animation: pp-404-imprime 2.1s steps(16, end) .35s both; }
+@keyframes pp-404-imprime { from { transform: translateY(-101%) } to { transform: none } }
+.pp-404-sello { opacity: 0; transform: rotate(-12deg); animation: pp-404-sello .55s cubic-bezier(.3,1.5,.5,1) 2.75s both; }
+@keyframes pp-404-sello { 0% { opacity: 0; transform: rotate(-17deg) scale(2.3) } 55% { opacity: .95; transform: rotate(-11deg) scale(.93) } 100% { opacity: .92; transform: rotate(-12deg) scale(1) } }
+.pp-404-golpe { animation: pp-404-golpe .4s ease-out 3s both; }
+@keyframes pp-404-golpe { 0%, 100% { translate: 0 0 } 25% { translate: 0 4px } 55% { translate: 0 -1.5px } }
+.pp-404-luz { background: #4f9a72; animation: pp-404-luz .5s steps(2, jump-none) 0s 5 alternate, pp-404-luz-fin 0s linear 2.6s forwards; }
+@keyframes pp-404-luz { from { opacity: 1 } to { opacity: .25 } }
+@keyframes pp-404-luz-fin { to { background: #D9622B; opacity: 1 } }
+.pp-404-fijo { animation: pp-404-fijo .9s ease-out both; }
+@keyframes pp-404-fijo { 0%, 30%, 60% { opacity: 1 } 15%, 45% { opacity: .35 } 100% { opacity: 1 } }
+.pp-404-aparece { animation: desvela .8s cubic-bezier(.16,1,.3,1) both; }
+.pp-404-fila { animation: pp-fila .45s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 0) * 45ms); }
+html.cargando .pp-404 * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .pp-404-imprime, .pp-404-golpe, .pp-404-fijo, .pp-404-aparece, .pp-404-fila { animation: none; }
+  .pp-404-sello { animation: none; opacity: .92; }
+  .pp-404-luz { animation: none; background: #D9622B; }
+}
