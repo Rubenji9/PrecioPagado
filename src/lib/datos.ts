@@ -60,7 +60,7 @@ export function resumen(rs: Registro[]): Resumen | null {
 
 export type Veredicto = { tono: 'bien' | 'ojo' | 'caro' | 'info'; titulo: string; texto: string }
 export function veredicto(x: number, s: Resumen): Veredicto {
-  if (s.pocos) return { tono: 'info', titulo: 'Aún hay pocos casos', texto: `Con ${s.n} casos solo podemos decirte que ${s.pagados ? 'se ha pagado' : 'se cobra'} entre ${eur(s.min)} y ${eur(s.max)}.` }
+  if (s.pocos) return { tono: 'info', titulo: 'Aún hay pocos casos', texto: s.n === 1 || s.min === s.max ? `De momento solo tenemos ${s.n === 1 ? 'un precio' : `${s.n} precios iguales`} de referencia: ${eur(s.min)}.` : `Con ${s.n} casos solo podemos decirte que ${s.pagados ? 'se ha pagado' : 'se cobra'} entre ${eur(s.min)} y ${eur(s.max)}.` }
   if (x < s.p25) return { tono: 'bien', titulo: 'Por debajo de lo habitual', texto: `Es más barato que 3 de cada 4 casos. Confirma qué incluye para que no falte nada.` }
   if (x <= s.p75) return { tono: 'bien', titulo: 'Dentro de lo normal', texto: `La mitad de los casos está entre ${eur(s.p25)} y ${eur(s.p75)}.` }
   if (x <= s.max) return { tono: 'ojo', titulo: 'Por encima de lo habitual', texto: `Es más caro que 3 de cada 4 casos. Pregunta por el desglose y pide otro presupuesto.` }
@@ -91,6 +91,7 @@ const TODOS_SECTORES: Sector[] = [
   { k: 'telecos', nombre: 'Fibra y móvil', ejemplo: 'Fibra, tarifa móvil, packs…', pagina: true, claves: ['fibra', 'internet', 'wifi', 'router', 'tarifa movil', 'linea movil', 'datos moviles', 'gigas', 'movistar', 'vodafone', 'orange', 'digi', 'lowi', 'o2', 'masmovil', 'pepephone', 'simyo', 'jazztel', 'yoigo', 'finetwork', 'operadora', 'compania de telefono'] },
   { k: 'agua', nombre: 'Agua', ejemplo: 'Recibo del agua por ciudad…', pagina: true, claves: ['agua', 'recibo del agua', 'factura del agua', 'canal de isabel ii', 'aguas de', 'saneamiento', 'metros cubicos', 'm3 de agua'] },
   { k: 'salud', nombre: 'Fisio, podólogo y psicólogo', ejemplo: 'Sesión de fisio, quiropodia…', pagina: true, claves: ['fisio', 'fisioterapia', 'fisioterapeuta', 'podologo', 'podologia', 'quiropodia', 'psicologo', 'psicologa', 'terapia', 'osteopata'] },
+  { k: 'opticas', nombre: 'Ópticas', ejemplo: 'Gafas progresivas, graduadas…', pagina: true, claves: ['optica', 'opticas', 'gafas', 'gafas graduadas', 'progresivas', 'cristales de las gafas', 'graduarme la vista'] },
 ]
 export const SECTORES = TODOS_SECTORES.filter(s => SEGUROS_ACTIVO || s.k !== 'seguros')
 // Sectores agrupados para menús y pie: así crecen sin que la lista se haga eterna.
@@ -99,7 +100,7 @@ const GRUPOS: { k: string; nombre: string; sectores: string[] }[] = [
   { k: 'facturas', nombre: 'Facturas de casa', sectores: ['luz', 'gas', 'telecos', 'agua'] },
   { k: 'casa', nombre: 'Casa', sectores: ['reformas', 'hogar', 'cerrajeros', 'climatizacion', 'electrodomesticos', 'mudanzas'] },
   { k: 'coche', nombre: 'Coche', sectores: ['talleres', 'autoescuelas'] },
-  { k: 'salud', nombre: 'Salud', sectores: ['dentistas', 'salud'] },
+  { k: 'salud', nombre: 'Salud', sectores: ['dentistas', 'salud', 'opticas'] },
   { k: 'mascotas', nombre: 'Mascotas', sectores: ['veterinarios', 'peluqueria_canina'] },
   { k: 'otros', nombre: 'Trámites y más', sectores: ['tramites', 'electronica', 'funerarias', 'seguros'] },
 ]

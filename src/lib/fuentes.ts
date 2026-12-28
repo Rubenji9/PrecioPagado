@@ -19,6 +19,7 @@ import LUZ from '@/data/luz.json'
 import GAS from '@/data/gas.json'
 import TEL from '@/data/telecos.json'
 import AGU from '@/data/agua.json'
+import OPT from '@/data/opticas.json'
 import { SEGUROS_ACTIVO } from './datos'
 
 export type Grupo = 'pagado' | 'sin' | 'seguro' | 'docente' | 'estudio' | 'guia'
@@ -60,6 +61,7 @@ export const FUENTES: Record<string, Sector> = {
       { k: 'implante', nombre: 'Implante (solo el tornillo)', nota: 'Solo la cirugía y el implante. La corona va aparte: súmala para comparar.', claves: ['implante'] },
       { k: 'corona_implante', nombre: 'Corona sobre implante', nota: 'La pieza que va encima del implante.', claves: ['corona sobre implante'] },
       { k: 'implante_corona', nombre: 'Implante completo', nota: 'Implante más su corona, todo junto.', claves: ['implante completo', 'implante con corona'] },
+      { k: 'sobredentadura', nombre: 'Implantes con sobredentadura', nota: 'Dentadura completa que se engancha a 2-4 implantes. Pide que el presupuesto diga cuántos implantes lleva y si la prótesis definitiva va incluida.', claves: ['sobredentadura', 'dentadura sobre implantes', 'protesis sobre implantes', 'dentadura completa con implantes', 'all on four', 'all on 4'] },
       { k: 'reconstruccion', nombre: 'Reconstrucción', nota: 'Reconstruir un diente roto o tras una endodoncia, a veces con perno.', claves: ['reconstruccion', 'perno', 'incrustacion'] },
       { k: 'invisible', nombre: 'Ortodoncia invisible', nota: 'Alineadores tipo Invisalign. Depende mucho de lo complejo del caso.', claves: ['invisalign', 'alineadores', 'ortodoncia invisible'] },
       { k: 'brackets', nombre: 'Brackets', nota: 'Ortodoncia fija. El precio cambia si es una arcada o las dos.', claves: ['brackets', 'ortodoncia', 'aparato'] },
@@ -128,6 +130,7 @@ export const FUENTES: Record<string, Sector> = {
       { k: 'esterilizacion_gata', nombre: 'Esterilización de gata', nota: 'Hembra.', claves: ['esterilizar gata', 'esterilizacion gata', 'castrar gata', 'castracion gata'] },
       { k: 'limpieza_dental', nombre: 'Limpieza dental', nota: 'Normalmente con anestesia y por ultrasonidos.', claves: ['limpieza dental', 'limpieza de boca', 'limpiar los dientes'] },
       { k: 'analitica', nombre: 'Análisis de sangre', nota: 'Hemograma, bioquímica o ambos.', claves: ['analitica', 'analisis de sangre'] },
+      { k: 'alergia', nombre: 'Pruebas de alergia', nota: 'Análisis de sangre para alergias ambientales o alimentarias. Pregunta qué panel es: los completos cuestan bastante más.', claves: ['prueba de alergia', 'pruebas de alergia', 'test de alergia', 'alergia perro', 'alergia gato', 'dermatitis atopica'] },
       { k: 'radiografia', nombre: 'Radiografía', nota: 'Por placa o por estudio completo.', claves: ['radiografia', 'rayos'] },
       { k: 'ecografia', nombre: 'Ecografía', nota: 'Abdominal o localizada.', claves: ['ecografia'] },
       { k: 'hospitalizacion', nombre: 'Hospitalización por día', nota: 'Sin medicación. Sube con el peso.', claves: ['hospitalizacion', 'ingreso'] },
@@ -152,6 +155,7 @@ export const FUENTES: Record<string, Sector> = {
       { k: 'entierro', nombre: 'Entierro completo', nota: 'Funeraria (féretro, tanatorio, coche y trámites) más el cementerio. El nicho y las tasas pueden ser una buena parte del total.', claves: ['entierro', 'inhumacion', 'enterrar', 'funeral', 'sepelio'] },
       { k: 'incineracion', nombre: 'Incineración completa', nota: 'Servicio funerario completo con cremación. No suele ser mucho más barata que un entierro.', claves: ['incineracion', 'incinerar', 'cremacion completa'] },
       { k: 'velatorio', nombre: 'Sala de velatorio', nota: 'Precio por 24 horas en el tanatorio. Las salas "premium" pueden costar casi el doble.', claves: ['velatorio', 'sala de velatorio', 'tanatorio'] },
+      { k: 'corona_flores', nombre: 'Corona o centro de flores', nota: 'Encargadas por internet para el tanatorio. Las webs de «coronas urgentes» cobran el envío y la cinta aparte: pide el precio final.', claves: ['corona de flores', 'centro de flores', 'flores para el tanatorio', 'flores funeral', 'corona funeraria', 'coronas urgentes'] },
       { k: 'cremacion', nombre: 'Solo la cremación', nota: 'Lo que cobra el crematorio o el ayuntamiento por la cremación y una urna básica, sin el resto del servicio.', claves: ['crematorio', 'tasa de cremacion', 'cremacion'] },
       { k: 'cementerio', nombre: 'Tasas del cementerio', nota: 'Lo que cobra el ayuntamiento por enterrar y por el nicho. Cambia muchísimo de un municipio a otro.', claves: ['nicho', 'tasa de cementerio', 'tasas del cementerio', 'cementerio', 'sepultura'] },
     ],
@@ -210,6 +214,8 @@ export const FUENTES: Record<string, Sector> = {
       { k: 'cambio_caldera', nombre: 'Cambiar la caldera', nota: 'Caldera de condensación nueva, instalada y con la vieja retirada. Mira qué marca y potencia te ofrecen.', claves: ['cambiar caldera', 'caldera nueva', 'instalar caldera', 'cambio de caldera', 'caldera de condensacion'] },
       { k: 'split_instalado', nombre: 'Aire acondicionado con instalación', nota: 'Split 1x1 (un aparato para una habitación) con instalación básica: hasta unos 3 metros de tubo.', claves: ['aire acondicionado', 'split', 'instalar aire', 'aire con instalacion', 'aire acondicionado instalado'] },
       { k: 'instalacion_split', nombre: 'Solo la instalación del aire', nota: 'Si ya tienes el aparato. Cada metro de tubo de más, los soportes o la bomba de condensados se cobran aparte.', claves: ['instalacion aire acondicionado', 'instalar un split', 'mano de obra aire', 'instalacion split'] },
+      { k: 'conductos', nombre: 'Aire acondicionado por conductos', nota: 'Una máquina para toda la casa con rejillas en cada habitación. Necesita falso techo: si no lo hay, la obra encarece mucho el precio.', claves: ['aire por conductos', 'conductos', 'aire acondicionado por conductos', 'climatizacion por conductos'] },
+      { k: 'reparacion_caldera', nombre: 'Reparar la caldera', nota: 'Avería con visita: desplazamiento más mano de obra y piezas. Pide el precio antes de que empiecen; fuera de horario se cobra recargo.', claves: ['reparar caldera', 'reparacion de caldera', 'averia caldera', 'caldera no enciende', 'caldera pierde agua', 'tecnico de caldera'] },
     ],
   },
 
@@ -233,6 +239,7 @@ export const FUENTES: Record<string, Sector> = {
       { k: 'desplazamiento', nombre: 'Desplazamiento del técnico', nota: 'Lo que cobran solo por venir. Te lo tienen que decir antes y, si aceptas el presupuesto, muchos lo descuentan.', claves: ['desplazamiento del tecnico', 'salida del tecnico', 'disposicion de servicio', 'visita del tecnico'] },
       { k: 'mano_obra_minima', nombre: 'Mano de obra mínima o diagnóstico', nota: 'Primera fracción de trabajo que se cobra aunque el arreglo dure menos. A partir de ahí, por minutos.', claves: ['mano de obra minima', 'intervencion minima', 'diagnostico', 'presupuesto del tecnico'] },
       { k: 'reparar_lavadora', nombre: 'Reparar la lavadora', nota: 'Regla de OCU: si el arreglo pasa de la mitad de una nueva y tiene más de 8–10 años, quizá no compense.', claves: ['lavadora', 'reparar la lavadora', 'bomba de la lavadora', 'rodamientos', 'goma de la lavadora', 'tambor'] },
+      { k: 'instalar_lavadora', nombre: 'Instalar la lavadora o el lavavajillas', nota: 'Conectar toma de agua y desagüe. Si hay que hacer toma nueva o cambiar llaves, se cobra aparte.', claves: ['instalar lavadora', 'instalacion de lavadora', 'conectar lavadora', 'instalar lavavajillas'] },
       { k: 'reparar_frigorifico', nombre: 'Reparar el frigorífico', nota: 'El compresor o una fuga de gas son lo caro. Si solo es el termostato o la junta, es bastante menos.', claves: ['frigorifico', 'nevera', 'frigo', 'congelador', 'no enfria', 'carga de gas del frigorifico'] },
       { k: 'reparar_lavavajillas', nombre: 'Reparar el lavavajillas', nota: 'Muchas averías son filtros o bombas. Revisa el filtro antes de llamar.', claves: ['lavavajillas', 'friegaplatos'] },
       { k: 'reparar_secadora', nombre: 'Reparar la secadora', nota: 'En bomba de calor, limpiar condensador y filtros evita muchas visitas.', claves: ['secadora'] },
@@ -248,6 +255,8 @@ export const FUENTES: Record<string, Sector> = {
       { k: 'informe_dgt', nombre: 'Informe del vehículo (DGT)', nota: 'Antes de comprar un usado: dice si tiene cargas, embargos o la ITV caducada. Se pide en la sede de la DGT.', claves: ['informe dgt', 'informe del vehiculo', 'informe de trafico'] },
       { k: 'testamento', nombre: 'Testamento ante notario', nota: 'El acto notarial más barato. El precio no depende de lo que tengas, sino de los folios y las copias.', claves: ['testamento', 'hacer testamento', 'testamento abierto'] },
       { k: 'poder', nombre: 'Poder notarial', nota: 'El arancel es el mismo en toda España; un poder general suele ser algo más largo y cuesta un poco más.', claves: ['poder notarial', 'poder general', 'poder especial', 'apoderamiento'] },
+      { k: 'nota_simple', nombre: 'Nota simple del Registro', nota: 'En la sede oficial de los Registradores cuesta 9,02 € + IVA por finca. Las webs que se parecen a la oficial cobran tres o cuatro veces más por lo mismo.', claves: ['nota simple', 'nota simple registro', 'registro de la propiedad', 'nota registral', 'pedir nota simple'] },
+      { k: 'acta_notoriedad', nombre: 'Acta de notoriedad', nota: 'Lo que cobra la notaría por el acta (por ejemplo, para una herencia sin testamento). La lleva el arancel notarial: varía poco entre notarías.', claves: ['acta de notoriedad', 'declaracion de herederos', 'acta notarial'] },
     ],
   },
   luz: {
@@ -301,6 +310,13 @@ export const FUENTES: Record<string, Sector> = {
       { k: 'fisioterapia', nombre: 'Sesión de fisioterapia', nota: 'Por sesión de 45–60 min. Los bonos de 5 o 10 sesiones salen más baratos; a domicilio, más caro.', porUnidad: true, claves: ['fisioterapia', 'fisio', 'fisioterapeuta', 'sesion de fisio', 'rehabilitacion', 'osteopata', 'osteopatia'] },
       { k: 'podologo', nombre: 'Podólogo (visita o quiropodia)', nota: 'La quiropodia es cortar uñas y quitar callos y durezas. Plantillas o estudio de la pisada van aparte y cuestan bastante más.', claves: ['podologo', 'podologa', 'podologia', 'quiropodia', 'callos', 'una encarnada', 'uña encarnada'] },
       { k: 'psicologo', nombre: 'Sesión de psicología', nota: 'Precio libre; la primera sesión a veces es más larga o más cara. Online suele ser algo más barata.', porUnidad: true, claves: ['psicologo', 'psicologa', 'psicologia', 'terapia', 'sesion de terapia', 'psicoterapia'] },
+    ],
+  },
+  opticas: {
+    k: 'opticas', nombre: 'Ópticas', datos: OPT as Precio[], cta: '¿Te has hecho gafas hace poco?',
+    items: [
+      { k: 'progresivas', nombre: 'Gafas progresivas', nota: 'Las ofertas de «progresivas desde 59 €» suelen ser lentes estándar con campo de visión estrecho; el antirreflejante y el endurecido se cobran aparte. Pide el precio final con todo.', claves: ['progresivas', 'gafas progresivas', 'lentes progresivas', 'multifocales', 'vista cansada'] },
+      { k: 'gafas_graduadas', nombre: 'Gafas graduadas', nota: 'Montura y cristales monofocales. Lo que más sube el precio son los cristales: más finos, antirreflejante o filtro de luz azul.', claves: ['gafas graduadas', 'gafas de ver', 'gafas de vista', 'cristales graduados', 'monofocales', 'gafas de sol graduadas', 'optica', 'gafas'] },
     ],
   },
 }

@@ -898,5 +898,35 @@
   "fu": "Foro Forocoches (hilo «Trabajo como funerario, respondo preguntas»)",
   "u": "https://forocoches.com/foro/showthread.php?t=10616391&page=5",
   "n": "Fecha aproximada, por la antigüedad del hilo"
+ },
+ {
+  "id": "FUN061",
+  "t": "corona_flores",
+  "d": "Corona de flores con dedicatoria (encargo urgente por internet)",
+  "p": 260,
+  "g": "pagado",
+  "tp": "pagado",
+  "c": "sin seguro",
+  "l": "No consta",
+  "ce": "Floristería por internet",
+  "f": "2026-06",
+  "fu": "Reclamación pública en OCU",
+  "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/coronas-urgentes-peligro/59a518b78d6758c20d",
+  "n": "Precio por corona"
+ },
+ {
+  "id": "FUN062",
+  "t": "corona_flores",
+  "d": "Centro de flores para un funeral (encargo por internet)",
+  "p": 70,
+  "g": "pagado",
+  "tp": "pagado",
+  "c": "sin seguro",
+  "l": "No consta",
+  "ce": "Floristería por internet",
+  "f": "2026-04",
+  "fu": "Reclamación pública en OCU",
+  "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/centro-de-flores-no-entregado-/f5fd23cc1f2b99ff1a",
+  "n": ""
  }
 ]

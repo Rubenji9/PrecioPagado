@@ -2128,5 +2128,50 @@
   "fu": "Reclamación pública en OCU",
   "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/nefasta-experiencia/f241e5abc61e7e5e74",
   "n": "Después le presupuestaron 600 € por el ingreso con pruebas"
+ },
+ {
+  "id": "VET143",
+  "t": "urgencia",
+  "d": "Urgencia veterinaria de un perro (factura total)",
+  "p": 2187.43,
+  "g": "pagado",
+  "tp": "pagado",
+  "c": "sin seguro",
+  "l": "No consta",
+  "ce": "Hospital veterinario",
+  "f": "2026-06",
+  "fu": "Reclamación pública en OCU",
+  "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/retenci-C3-B3n-indebida-de-reembols/9e28d0ec075c083fc4",
+  "n": ""
+ },
+ {
+  "id": "VET144",
+  "t": "urgencia",
+  "d": "Urgencia veterinaria tras un accidente (sin las pruebas neurológicas de 1.300 €)",
+  "p": 340,
+  "g": "pagado",
+  "tp": "pagado",
+  "c": "sin seguro",
+  "l": "No consta",
+  "ce": "Clínica veterinaria",
+  "f": "2026-06",
+  "fu": "Reclamación pública en OCU",
+  "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/denegaci-C3-B3n-de-reembolso-por-in/c62a85add9941d51e2",
+  "n": "Aproximado"
+ },
+ {
+  "id": "VET145",
+  "t": "alergia",
+  "d": "Pruebas de alergia a un perro (yorkshire)",
+  "p": 490,
+  "g": "pagado",
+  "tp": "pagado",
+  "c": "sin seguro",
+  "l": "No consta",
+  "ce": "Clínica veterinaria",
+  "f": "2026-06",
+  "fu": "Reclamación pública en OCU",
+  "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/no-entrega-del-servicio/bd726ef18a456eb549",
+  "n": "Pagado en efectivo, sin factura"
  }
 ]

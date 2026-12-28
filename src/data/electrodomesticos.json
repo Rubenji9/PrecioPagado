@@ -388,5 +388,50 @@
   "fu": "Habitissimo",
   "u": "https://www.habitissimo.es/presupuestos/reparacion-electrodomesticos/madrid/algete",
   "n": ""
+ },
+ {
+  "id": "ELD027",
+  "t": "instalar_lavadora",
+  "d": "Instalación/revisión de instalación de lavadora (primer presupuesto 341 €)",
+  "p": 253,
+  "g": "pagado",
+  "tp": "pagado",
+  "c": "sin seguro",
+  "l": "No consta",
+  "ce": "Servicio técnico a domicilio",
+  "f": "2025-10",
+  "fu": "Reclamación pública en OCU",
+  "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/abuso-de-precios/5d3318a11866a3d6bc",
+  "n": ""
+ },
+ {
+  "id": "ELD028",
+  "t": "desplazamiento",
+  "d": "Diagnóstico de lavavajillas a domicilio (vía seguro de hogar); reparación presupuestada en ~600 €",
+  "p": 69,
+  "g": "pagado",
+  "tp": "pagado",
+  "c": "sin seguro",
+  "l": "No consta",
+  "ce": "Servicio técnico a domicilio",
+  "f": "2026",
+  "fu": "Reclamación pública en OCU",
+  "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/facturaci-C3-B3n-frau-dulenta/503f0088bf6eef43bc",
+  "n": ""
+ },
+ {
+  "id": "ELD029",
+  "t": "reparar_frigorifico",
+  "d": "Presupuesto de reparación de frigorífico (pidieron 95 € por adelantado)",
+  "p": 278,
+  "g": "pagado",
+  "tp": "presupuesto",
+  "c": "sin seguro",
+  "l": "Comunidad de Madrid",
+  "ce": "Servicio técnico a domicilio",
+  "f": "2021",
+  "fu": "Laudo de la Junta Arbitral de Consumo de la Comunidad de Madrid",
+  "u": "https://www.comunidad.madrid/info/docs/2023-10/05867.7.2021.pdf",
+  "n": ""
  }
 ]

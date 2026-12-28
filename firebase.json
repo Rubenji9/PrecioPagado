@@ -130,7 +130,7 @@
         "destination": "/index.html"
       },
       {
-        "regex": "^/dentistas(/(empaste|endodoncia|limpieza|extraccion|cordal|corona|implante|corona_implante|implante_corona|reconstruccion|invisible|brackets|blanqueamiento|ferula|curetaje|revision))?/?$",
+        "regex": "^/dentistas(/(empaste|endodoncia|limpieza|extraccion|cordal|corona|implante|corona_implante|implante_corona|sobredentadura|reconstruccion|invisible|brackets|blanqueamiento|ferula|curetaje|revision))?/?$",
         "destination": "/index.html"
       },
       {
@@ -146,7 +146,7 @@
         "destination": "/index.html"
       },
       {
-        "regex": "^/veterinarios(/(consulta|urgencia|vacuna|microchip|pasaporte|castracion_perro|esterilizacion_perra|castracion_gato|esterilizacion_gata|limpieza_dental|analitica|radiografia|ecografia|hospitalizacion|eutanasia))?/?$",
+        "regex": "^/veterinarios(/(consulta|urgencia|vacuna|microchip|pasaporte|castracion_perro|esterilizacion_perra|castracion_gato|esterilizacion_gata|limpieza_dental|analitica|alergia|radiografia|ecografia|hospitalizacion|eutanasia))?/?$",
         "destination": "/index.html"
       },
       {
@@ -154,7 +154,7 @@
         "destination": "/index.html"
       },
       {
-        "regex": "^/funerarias(/(entierro|incineracion|velatorio|cremacion|cementerio))?/?$",
+        "regex": "^/funerarias(/(entierro|incineracion|velatorio|corona_flores|cremacion|cementerio))?/?$",
         "destination": "/index.html"
       },
       {
@@ -170,7 +170,7 @@
         "destination": "/index.html"
       },
       {
-        "regex": "^/climatizacion(/(revision_caldera|mantenimiento_caldera|inspeccion_gas|cambio_caldera|split_instalado|instalacion_split))?/?$",
+        "regex": "^/climatizacion(/(revision_caldera|mantenimiento_caldera|inspeccion_gas|cambio_caldera|split_instalado|instalacion_split|conductos|reparacion_caldera))?/?$",
         "destination": "/index.html"
       },
       {
@@ -178,11 +178,11 @@
         "destination": "/index.html"
       },
       {
-        "regex": "^/electrodomesticos(/(desplazamiento|mano_obra_minima|reparar_lavadora|reparar_frigorifico|reparar_lavavajillas|reparar_secadora|reparar_horno))?/?$",
+        "regex": "^/electrodomesticos(/(desplazamiento|mano_obra_minima|reparar_lavadora|instalar_lavadora|reparar_frigorifico|reparar_lavavajillas|reparar_secadora|reparar_horno))?/?$",
         "destination": "/index.html"
       },
       {
-        "regex": "^/tramites(/(transferencia|gestoria_transferencia|informe_dgt|testamento|poder))?/?$",
+        "regex": "^/tramites(/(transferencia|gestoria_transferencia|informe_dgt|testamento|poder|nota_simple|acta_notoriedad))?/?$",
         "destination": "/index.html"
       },
       {
@@ -206,7 +206,11 @@
         "destination": "/index.html"
       },
       {
-        "regex": "^/precios-en/(a-coruna|alava|albacete|alicante|almeria|asturias|avila|badajoz|barcelona|bizkaia|burgos|caceres|cadiz|cantabria|castellon|ceuta|ciudad-real|cordoba|cuenca|gipuzkoa|girona|granada|guadalajara|huelva|huesca|islas-baleares|jaen|la-rioja|las-palmas|leon|lleida|lugo|madrid|malaga|melilla|murcia|navarra|ourense|palencia|pontevedra|salamanca|santa-cruz-de-tenerife|segovia|sevilla|soria|tarragona|teruel|toledo|valencia|valladolid|zamora|zaragoza)(/(talleres|reformas|hogar|cerrajeros|climatizacion|dentistas|veterinarios|peluqueria_canina|seguros|mudanzas|funerarias|autoescuelas|electronica|electrodomesticos|tramites|luz|gas|telecos|agua|salud))?/?$",
+        "regex": "^/opticas(/(progresivas|gafas_graduadas))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/precios-en/(a-coruna|alava|albacete|alicante|almeria|asturias|avila|badajoz|barcelona|bizkaia|burgos|caceres|cadiz|cantabria|castellon|ceuta|ciudad-real|cordoba|cuenca|gipuzkoa|girona|granada|guadalajara|huelva|huesca|islas-baleares|jaen|la-rioja|las-palmas|leon|lleida|lugo|madrid|malaga|melilla|murcia|navarra|ourense|palencia|pontevedra|salamanca|santa-cruz-de-tenerife|segovia|sevilla|soria|tarragona|teruel|toledo|valencia|valladolid|zamora|zaragoza)(/(talleres|reformas|hogar|cerrajeros|climatizacion|dentistas|veterinarios|peluqueria_canina|seguros|mudanzas|funerarias|autoescuelas|electronica|electrodomesticos|tramites|luz|gas|telecos|agua|salud|opticas))?/?$",
         "destination": "/index.html"
       },
       {

@@ -463,5 +463,20 @@
   "fu": "Cronoshare",
   "u": "https://www.cronoshare.com/cuanto-cuesta/reparar-ordenador",
   "n": ""
+ },
+ {
+  "id": "ELE032",
+  "t": "pantalla_android",
+  "d": "Pantalla de móvil plegable en el servicio técnico oficial",
+  "p": 400,
+  "g": "pagado",
+  "tp": "presupuesto",
+  "c": "sin seguro",
+  "l": "No consta",
+  "ce": "Servicio técnico oficial",
+  "f": "2025-08",
+  "fu": "Reclamación pública en OCU",
+  "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/movil-sin-reparar/5aa9629381e9b5c26a",
+  "n": ""
  }
 ]
