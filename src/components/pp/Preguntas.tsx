@@ -1,4 +1,5 @@
 import { Plus } from 'lucide-react'
+import * as Acordeon from '@radix-ui/react-accordion'
 import { TITULAR } from './Legal'
 
 type P = { p: string; r: React.ReactNode; tema: 'datos' | 'precios' | 'uso' }
@@ -25,20 +26,29 @@ export const PREGUNTAS: P[] = [
   { tema: 'uso', p: 'Tengo un negocio. ¿Puedo aparecer o corregir algo?', r: <>Ningún negocio paga por aparecer ni puede quitar precios. Si ves un error en una tarifa publicada o quieres que enlacemos la tuya, escríbeme a <Email />.</> },
 ]
 
-export function ListaPreguntas({ temas, abierta }: { temas?: P['tema'][]; abierta?: number }) {
+// Preguntas en acordeón «más-menos» (a partir de «Table w/ plus-minus» de Origin UI, 21st.dev) con nuestro toque:
+// una sola ficha blanca con separadores de ticket, el + que se convierte en − y gira, una franja melocotón
+// que crece en la pregunta abierta y la respuesta que se despliega y aparece después.
+export function ListaPreguntas({ temas, abierta = 0 }: { temas?: P['tema'][]; abierta?: number }) {
   const lista = temas ? PREGUNTAS.filter(x => temas.includes(x.tema)) : PREGUNTAS
   return (
-    <ul className="divide-y divide-[#e9dfcf] border-y border-[#e9dfcf]">
+    <Acordeon.Root type="single" collapsible defaultValue={String(abierta)} className="overflow-hidden rounded-[24px] bg-white ring-1 ring-[#EADFCE]">
       {lista.map((x, i) => (
-        <li key={x.p}>
-          <details open={i === abierta} className="group">
-            <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5 text-[18px] font-semibold leading-snug outline-none focus-visible:underline [&::-webkit-details-marker]:hidden">
-              {x.p}<Plus className="mt-1 h-5 w-5 shrink-0 transition-transform group-open:rotate-45" aria-hidden />
-            </summary>
-            <div className="-mt-1 max-w-2xl pb-6 text-[16px] leading-[1.65] text-[#5f594d] [&_a]:font-medium [&_a]:text-azul [&_a]:underline [&_a]:underline-offset-4">{x.r}</div>
-          </details>
-        </li>
+        <Acordeon.Item key={x.p} value={String(i)} className="pp-pregunta group/p relative border-t border-dashed border-[#E3D8C6] first:border-t-0 data-[state=open]:bg-[#FCF9F4]" style={{ ['--i' as string]: i }}>
+          <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] origin-top scale-y-0 bg-melocoton transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-data-[state=open]/p:scale-y-100" />
+          <Acordeon.Header className="flex">
+            <Acordeon.Trigger className="group/t flex flex-1 items-center justify-between gap-5 px-5 py-[18px] text-left text-[16.5px] font-semibold leading-snug text-azul outline-none transition-colors hover:text-noche focus-visible:bg-[#F6F0E6] sm:px-7 sm:py-5 sm:text-[17.5px]">
+              {x.p}
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#F6F0E6] text-azul ring-1 ring-[#EADFCE] transition-[background-color,color,box-shadow,transform] duration-300 group-hover/t:ring-azul/30 group-data-[state=open]/t:bg-azul group-data-[state=open]/t:text-white group-data-[state=open]/t:ring-azul">
+                <Plus size={17} strokeWidth={2.2} aria-hidden className="transition-transform duration-500 ease-[cubic-bezier(.3,1.4,.5,1)] group-data-[state=open]/t:rotate-180 [&>path:last-child]:origin-center [&>path:last-child]:transition-[transform,opacity] [&>path:last-child]:duration-300 group-data-[state=open]/t:[&>path:last-child]:rotate-90 group-data-[state=open]/t:[&>path:last-child]:opacity-0" />
+              </span>
+            </Acordeon.Trigger>
+          </Acordeon.Header>
+          <Acordeon.Content className="pp-respuesta overflow-hidden">
+            <div className="pp-respuesta-texto max-w-2xl px-5 pb-6 pr-16 text-[15.5px] leading-[1.7] text-[#5f594d] sm:px-7 sm:pr-20 sm:text-[16px] [&_a]:font-medium [&_a]:text-azul [&_a]:underline [&_a]:underline-offset-4">{x.r}</div>
+          </Acordeon.Content>
+        </Acordeon.Item>
       ))}
-    </ul>
+    </Acordeon.Root>
   )
 }

@@ -264,3 +264,14 @@ html.cargando .pp-404 * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   .pp-buscar-entra .pp-buscar-caja, .pp-buscar-sale .pp-buscar-caja, .pp-buscar-marcador, .pp-buscar-fila { animation-duration: 1ms; animation-delay: 0ms; }
 }
+
+/* Preguntas: la respuesta se despliega con muelle suave y el texto aparece un instante después */
+.pp-respuesta[data-state=open] { animation: pp-acordeon-abre .45s cubic-bezier(.2,.8,.2,1); }
+.pp-respuesta[data-state=closed] { animation: pp-acordeon-cierra .3s cubic-bezier(.4,0,.2,1); }
+.pp-respuesta[data-state=open] .pp-respuesta-texto { animation: pp-respuesta-texto .5s cubic-bezier(.16,1,.3,1) .08s both; }
+@keyframes pp-acordeon-abre { from { height: 0 } to { height: var(--radix-accordion-content-height) } }
+@keyframes pp-acordeon-cierra { from { height: var(--radix-accordion-content-height) } to { height: 0 } }
+@keyframes pp-respuesta-texto { from { opacity: 0; transform: translateY(8px); filter: blur(3px) } to { opacity: 1; transform: none; filter: none } }
+.pp-preguntas-cambia .pp-pregunta { animation: pp-pregunta-entra .5s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--i, 0) * 45ms); }
+@keyframes pp-pregunta-entra { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: reduce) { .pp-respuesta, .pp-respuesta .pp-respuesta-texto, .pp-preguntas-cambia .pp-pregunta { animation: none !important; } }

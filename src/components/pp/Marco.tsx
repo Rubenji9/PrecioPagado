@@ -91,7 +91,7 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
       <header className="sticky top-0 z-40 bg-white/[.86] text-azul shadow-[0_1px_0_rgba(20,26,46,.07)]"
         style={{ backdropFilter: 'saturate(1.6) blur(14px)', WebkitBackdropFilter: 'saturate(1.6) blur(14px)' }}>
         <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:px-8">
-          <a href={url('')} aria-label="Precio Pagado, inicio" className="mr-3 shrink-0"><Logo claro={false} /></a>
+          <a href={url('')} aria-label="Precio Pagado, inicio" className="mr-2 shrink-0 sm:mr-3"><Logo claro={false} /></a>
 
           <nav ref={nav} aria-label="Principal" className="relative hidden items-center lg:flex" onPointerLeave={() => setPastilla(null)}>
             <span aria-hidden className="absolute top-1/2 h-9 -translate-y-1/2 rounded-full bg-azul/[.07] transition-all duration-300 ease-[cubic-bezier(.2,.8,.2,1)]" style={{ left: pastilla?.x ?? 0, width: pastilla?.w ?? 0, opacity: pastilla ? 1 : 0 }} />
@@ -123,7 +123,7 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
             </div>
           </nav>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             <button type="button" onClick={() => abrirBuscador()} aria-label="Buscar" title={`Buscar (${atajoTeclado()})`}
               className="group hidden h-10 items-center gap-2 rounded-full pl-3 pr-2 text-[14px] font-medium ring-1 ring-azul/15 transition-[box-shadow] hover:ring-azul/35 sm:inline-flex">
               <Search className="h-4 w-4 transition-transform group-hover:scale-110" /><span className="hidden xl:inline">Buscar</span>
