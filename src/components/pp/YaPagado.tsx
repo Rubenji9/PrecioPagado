@@ -15,6 +15,8 @@ import { cn } from '@/lib/utils'
 type Pendiente = { s: string; k: string; nombre: string; precio: number | null; t: number; veces: number }
 const CLAVE = 'pp-pendientes', DIA = 864e5, ESPERA = 3 * DIA, CADUCA = 60 * DIA
 
+export type { Pendiente }
+export const leerPendientes = () => leer()
 function leer(): Pendiente[] {
   try { const xs = JSON.parse(localStorage.getItem(CLAVE) || '[]'); return Array.isArray(xs) ? xs.filter(x => x && x.s && x.k && Date.now() - x.t < CADUCA) : [] } catch { return [] }
 }
