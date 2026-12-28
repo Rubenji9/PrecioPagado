@@ -9,6 +9,7 @@ import { useVistaFactura } from '@/lib/vistaFactura'
 import type { Objetivos } from '@/lib/zonasFactura'
 import { SeguirFactura } from './Seguimiento'
 import { AnalisisFactura } from './AnalisisFactura'
+import { CompartirFactura } from './CompartirFactura'
 import { useBorrador, hayBorrador, borrarBorrador } from '@/lib/borrador'
 import { facturaPendiente, sectorPendiente, MAX_LOTE } from '@/lib/comprobar'
 import { precioComparable } from '@/lib/fuentes'
@@ -406,6 +407,7 @@ export function Subir() {
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#1F6B48] text-white"><LockOpen className="h-4 w-4" /></span>
               <p className="text-[14.5px] leading-snug text-[#24533b]"><b className="font-semibold">Acceso completo durante un año.</b> Ya ves el desglose, la zona y el mes de todas las facturas que sube la gente.</p>
             </div>
+            {f.sector && f.sector !== 'otro' && <CompartirFactura sector={f.sector} trabajos={trabajos.map(t => ({ clave: t.clave, nombre: t.nombre }))} precios={r.precios} presupuesto={presupuesto} />}
             {envioId && <>
               <SeguirFactura id={envioId} className="mx-auto mt-6 max-w-md" />
               <p className="mx-auto mt-3 max-w-md text-[14px] text-[#6b6455]">O guarda <a href={url(`mi-factura/${envioId}`)} className="font-medium text-azul underline underline-offset-4">la página de tu factura</a>: ahí verás cuándo se publica y cuánta gente usa tus precios.</p>
