@@ -173,6 +173,151 @@
      "u": "https://www.ocu.org/consumo-familia/derechos-consumidor/informe/reparaciones-urgentes-derechos"
     }
    ]
+  },
+  "electrodomesticos": {
+   "derechos": [
+    "Si compraste el aparato a partir de 2022 y tiene menos de 3 años, un fallo de fábrica lo tiene que reparar gratis el vendedor por la garantía legal.",
+    "Tienes derecho a presupuesto previo por escrito, salvo que renuncies a él. Si lo pides y no lo aceptas, solo pueden cobrarte una cantidad limitada por hacerlo.",
+    "Las reparaciones tienen garantía de 3 meses, y te tienen que ofrecer las piezas que cambien.",
+    "Si el técnico va a casa y no estás, no pueden cobrarte ese desplazamiento."
+   ],
+   "fuentes": [
+    {
+     "t": "Real Decreto 58/1988 sobre reparación de aparatos de uso doméstico (BOE)",
+     "u": "https://www.boe.es/eli/es/rd/1988/01/29/58/con"
+    },
+    {
+     "t": "Servicios de asistencia técnica (Consumo Responde)",
+     "u": "https://www.consumoresponde.es/node/254879"
+    },
+    {
+     "t": "Tu garantía, tus derechos (Ministerio de Consumo)",
+     "u": "https://www.dsca.gob.es/sites/default/files/Tu_garantia_tus_derechos.pdf"
+    }
+   ]
+  },
+  "electronica": {
+   "derechos": [
+    "Si lo compraste nuevo a partir de 2022 y tiene menos de 3 años, un fallo de fábrica (no un golpe) se repara gratis por la garantía legal: reclámalo al vendedor antes de pagar.",
+    "Pide presupuesto por escrito con la pieza y la mano de obra por separado, y que te digan si la pieza es original o compatible.",
+    "Las reparaciones de aparatos tienen garantía mínima de 3 meses."
+   ],
+   "fuentes": [
+    {
+     "t": "Tu garantía, tus derechos (Ministerio de Consumo)",
+     "u": "https://www.dsca.gob.es/sites/default/files/Tu_garantia_tus_derechos.pdf"
+    },
+    {
+     "t": "Garantía de productos y reparaciones (OCU)",
+     "u": "https://www.ocu.org/consumo-familia/derechos-consumidor/informe/garantia-productos-y-reparaciones"
+    }
+   ]
+  },
+  "telecos": {
+   "derechos": [
+    "Puedes darte de baja cuando quieras avisando con 2 días hábiles; pasado ese plazo no te pueden cobrar.",
+    "La portabilidad (cambiar de compañía con tu número) se pide a la compañía nueva y es gratis.",
+    "Si tienes permanencia y te vas antes, la penalización tiene que ser proporcional al tiempo que falta.",
+    "Si la compañía cambia las condiciones (por ejemplo, sube el precio), te tiene que avisar con un mes y puedes irte sin penalización."
+   ],
+   "fuentes": [
+    {
+     "t": "Telefonía e internet (Comunidad de Madrid)",
+     "u": "https://www.comunidad.madrid/consumo/telefonia-e-internet"
+    },
+    {
+     "t": "Cómo reclamar por problemas de telefonía (OCU)",
+     "u": "https://www.ocu.org/consumo-familia/derechos-consumidor/consejos/como-reclamar-problemas-telecomunicaciones"
+    },
+    {
+     "t": "Portabilidad en telefonía (Comunidad de Madrid)",
+     "u": "https://www.comunidad.madrid/node/73437"
+    }
+   ]
+  },
+  "luz": {
+   "derechos": [
+    "Cambiar de comercializadora es gratis y no te cortan la luz: se pide a la nueva y ella hace el trámite.",
+    "La tarifa regulada (PVPC) solo se contrata con una comercializadora de referencia y con hasta 10 kW de potencia. Para el bono social hay que estar en el PVPC.",
+    "En el mercado libre, si hay permanencia, la penalización no puede aplicarse después del primer año ni pasar del 5 % de la energía que quedaba por consumir ese año."
+   ],
+   "fuentes": [
+    {
+     "t": "Derechos de los consumidores de energía (MITECO)",
+     "u": "https://www.miteco.gob.es/fr/energia/pobreza-energetica/ep-002/pe-005.html"
+    },
+    {
+     "t": "Comparador de ofertas de energía (CNMC)",
+     "u": "https://www.cnmc.es/facil-para-ti/herramientas-utiles/energia"
+    },
+    {
+     "t": "Comparar tarifas de luz y gas (OCU)",
+     "u": "https://www.ocu.org/comparar-tarifas-gas-electricidad"
+    }
+   ]
+  },
+  "gas": {
+   "derechos": [
+    "La tarifa regulada del gas (TUR) la puede pedir cualquiera que consuma menos de 50.000 kWh al año, que son casi todos los hogares.",
+    "Cambiar de comercializadora es gratis y no te cortan el gas.",
+    "La instalación pasa una inspección cada 5 años que organiza la distribuidora y se cobra en la factura: no se paga en mano a nadie que llame a la puerta."
+   ],
+   "fuentes": [
+    {
+     "t": "Cómo elegir tarifa de luz y gas (OCU)",
+     "u": "https://www.ocu.org/vivienda-y-energia/gas-luz/como-elegir"
+    },
+    {
+     "t": "Comparador de ofertas de energía (CNMC)",
+     "u": "https://www.cnmc.es/facil-para-ti/herramientas-utiles/energia"
+    },
+    {
+     "t": "Así funcionan las revisiones del gas (OCU)",
+     "u": "https://www.ocu.org/vivienda-y-energia/gas-luz/consejos/revisiones-gas-como-funcionan"
+    }
+   ]
+  },
+  "seguros": {
+   "derechos": [
+    "Puedes no renovar el seguro avisando por escrito al menos un mes antes del vencimiento. La aseguradora tiene que avisarte con dos meses de cualquier cambio, también de una subida.",
+    "Con una hipoteca, el banco no puede obligarte a contratar con él el seguro de vida u hogar: puede bonificarte el interés, pero tiene que aceptar una póliza de otra compañía con coberturas equivalentes.",
+    "Lee las exclusiones y los periodos de carencia antes de firmar: son lo que más sorpresas da."
+   ],
+   "fuentes": [
+    {
+     "t": "Ley 50/1980 de Contrato de Seguro (BOE)",
+     "u": "https://www.boe.es/buscar/act.php?id=BOE-A-1980-22501"
+    }
+   ]
+  },
+  "tramites": {
+   "derechos": [
+    "Lo que cobra el notario está fijado por un arancel oficial, igual en toda España. El notario lo eliges tú.",
+    "La factura del notario tiene que detallar los conceptos y los números del arancel que aplica.",
+    "Una gestoría cobra sus honorarios libremente: pide que los separe de las tasas e impuestos en la factura."
+   ],
+   "fuentes": [
+    {
+     "t": "Arancel de los Notarios, Real Decreto 1426/1989 (BOE)",
+     "u": "https://www.boe.es/eli/es/rd/1989/11/17/1426/con"
+    }
+   ]
+  },
+  "salud": {
+   "derechos": [
+    "Comprueba que el profesional está colegiado: lo puedes buscar en el colegio profesional de tu comunidad.",
+    "Pide el precio antes de empezar y factura al pagar. La mayoría de los servicios sanitarios están exentos de IVA.",
+    "Muchos seguros de salud cubren estas consultas o las abaratan: míralo antes de pagar por tu cuenta."
+   ],
+   "fuentes": []
+  },
+  "agua": {
+   "derechos": [
+    "No puedes cambiar de compañía de agua: la tarifa la aprueba tu ayuntamiento o el consorcio de tu zona.",
+    "Muchos municipios tienen bonificaciones para familias numerosas, hogares con muchas personas o con pocos ingresos: pregunta en tu ayuntamiento o en la compañía.",
+    "Si una factura es muy alta de repente, pide la lectura real del contador: puede ser una estimación o una fuga."
+   ],
+   "fuentes": []
   }
  },
  "trabajos": {
@@ -1522,6 +1667,5451 @@
     {
      "p": "¿Sirven los productos desatascadores?",
      "r": "Para atascos leves pueden funcionar, pero los muy fuertes pueden dañar tuberías antiguas. Si no funcionan a la primera, mejor llamar a un profesional."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "talleres/diagnosis": {
+   "titulo": "Cuánto cuesta una diagnosis del coche en el taller",
+   "intro": "La diagnosis es conectar el coche a una máquina para leer los códigos de avería y hacer las comprobaciones que hagan falta para encontrar el fallo. Es barata comparada con una reparación, y muchos talleres la descuentan si luego reparas con ellos.",
+   "incluye": [
+    "La lectura de averías con la máquina de diagnosis.",
+    "Las comprobaciones necesarias para confirmar la causa.",
+    "A veces, el borrado de averías y una prueba del coche."
+   ],
+   "depende": [
+    [
+     "Lo que haya que comprobar",
+     "Leer códigos es rápido; buscar una avería eléctrica intermitente puede llevar horas."
+    ],
+    [
+     "El tipo de taller",
+     "Los concesionarios suelen cobrarla más cara."
+    ],
+    [
+     "Si se descuenta",
+     "Muchos talleres no la cobran si haces la reparación con ellos."
+    ]
+   ],
+   "caro": [
+    "Te cobran la diagnosis y luego no te dan por escrito qué avería es.",
+    "Te dicen que hay que cambiar varias piezas «a ver si es eso» sin una diagnosis clara.",
+    "Te cobran horas de diagnosis sin avisarte antes."
+   ],
+   "preguntas": [
+    "¿Cuánto cuesta y se descuenta si reparo aquí?",
+    "¿Me dais por escrito el código de avería y la causa?",
+    "¿Cuánto tiempo calculáis?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo llevar el informe a otro taller?",
+     "r": "Sí. Si te dan el código y la causa por escrito, puedes pedir presupuesto en otro sitio."
+    },
+    {
+     "p": "¿Las tiendas de recambios leen averías gratis?",
+     "r": "Algunas lo hacen como servicio. Sirve para tener una pista, pero no sustituye una diagnosis completa."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "talleres/chapa": {
+   "titulo": "Cuánto cuesta pintar una pieza del coche (chapa y pintura)",
+   "intro": "En chapa y pintura casi siempre se presupuesta por pieza: un paragolpes, una puerta, una aleta. El precio cambia mucho si hay que sacar un bollo, cambiar la pieza o igualar el color con las de al lado. Si el daño lo cubre un seguro, el perito decide qué se repara.",
+   "incluye": [
+    "Preparar la pieza: lijar, enmasillar si hace falta e imprimar.",
+    "Pintar y barnizar, y a veces difuminar en las piezas de al lado para que el color case.",
+    "Desmontar y montar la pieza, si se pinta fuera del coche."
+   ],
+   "depende": [
+    [
+     "El daño",
+     "Un arañazo superficial no es lo mismo que un bollo o una pieza que hay que cambiar."
+    ],
+    [
+     "El color",
+     "Los metalizados, perlados o tricapa cuestan más."
+    ],
+    [
+     "Igualar el color",
+     "Si hay que difuminar en las piezas de al lado, se cobra parte de ellas."
+    ],
+    [
+     "El taller",
+     "Los de chapa y pintura de concesionario suelen ser más caros."
+    ]
+   ],
+   "caro": [
+    "El presupuesto no dice qué piezas se pintan ni si incluye difuminar.",
+    "Te cobran pieza nueva y no te devuelven la vieja.",
+    "Te recomiendan pintar el coche entero por un daño en una pieza."
+   ],
+   "preguntas": [
+    "¿El precio es por pieza? ¿Cuáles?",
+    "¿Incluye igualar el color con las piezas de al lado?",
+    "¿Es pintura metalizada o especial?",
+    "¿Desmontáis la pieza o la pintáis montada?"
+   ],
+   "faq": [
+    {
+     "p": "¿Y si es un arañazo pequeño?",
+     "r": "A veces se puede pulir o hacer un retoque localizado, bastante más barato. Pregunta antes de pintar la pieza entera."
+    },
+    {
+     "p": "¿Me paga el seguro?",
+     "r": "Si el daño lo cubre tu seguro o el del contrario, el perito valora la reparación. Puedes elegir taller si tu póliza lo permite."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "talleres/electricidad": {
+   "titulo": "Cuánto cuesta cambiar bombillas y faros del coche",
+   "intro": "Cambiar una bombilla debería ser barato, pero en muchos coches hay que desmontar el paragolpes o el faro para llegar, y eso es lo que se paga. Si es un faro LED entero, el precio es de otra liga. Ojo con las bombillas LED que no están homologadas para tu modelo: no pasas la ITV.",
+   "incluye": [
+    "La bombilla o el grupo óptico.",
+    "El tiempo de desmontar lo necesario para llegar.",
+    "El reglaje de los faros después del cambio."
+   ],
+   "depende": [
+    [
+     "Bombilla o faro entero",
+     "Un faro LED o xenón completo cuesta muchas veces más que una bombilla."
+    ],
+    [
+     "El acceso",
+     "En algunos coches la bombilla se cambia en minutos; en otros hay que quitar el paragolpes."
+    ],
+    [
+     "La homologación",
+     "Las LED tienen que estar homologadas para tu coche."
+    ]
+   ],
+   "caro": [
+    "Te cambian el faro entero cuando solo fallaba la bombilla.",
+    "Te montan LED sin homologar: luego no pasas la ITV.",
+    "No te reglan los faros después."
+   ],
+   "preguntas": [
+    "¿Se cambia la bombilla o el faro entero?",
+    "¿Las bombillas LED están homologadas para mi coche?",
+    "¿Hay que desmontar el paragolpes?",
+    "¿Incluye el reglaje de faros?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo cambiar yo la bombilla?",
+     "r": "En muchos coches sí, con el manual. En otros el acceso es complicado y conviene ir al taller."
+    },
+    {
+     "p": "¿Por qué un faro LED es tan caro?",
+     "r": "Suelen ser piezas completas con electrónica integrada: si falla, a veces no se puede cambiar solo el LED."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "talleres/llaves": {
+   "titulo": "Cuánto cuesta hacer una copia de la llave del coche",
+   "intro": "Una llave de coche moderna no es solo metal: lleva un chip que hay que programar para que el coche arranque, y a veces un mando o un sistema de manos libres. Por eso el precio va de una copia sencilla a cantidades altas si has perdido todas las llaves.",
+   "incluye": [
+    "Tallar la llave.",
+    "Copiar o programar el chip (inmovilizador).",
+    "Emparejar el mando a distancia o la llave de manos libres."
+   ],
+   "depende": [
+    [
+     "Si tienes una llave de muestra",
+     "Sin ninguna llave cuesta bastante más: hay que programar desde cero."
+    ],
+    [
+     "El tipo de llave",
+     "Llave simple, con mando o manos libres: cada paso sube el precio."
+    ],
+    [
+     "Original o compatible",
+     "Los mandos compatibles son más baratos que los originales."
+    ],
+    [
+     "Dónde la haces",
+     "Concesionario, cerrajero de coches o tienda especializada tienen precios muy distintos."
+    ]
+   ],
+   "caro": [
+    "Te cobran la programación aparte sin avisar.",
+    "Te dicen que solo el concesionario puede hacerla sin preguntar en otros sitios.",
+    "No te dicen si el mando es original o compatible."
+   ],
+   "preguntas": [
+    "¿Lleva chip, mando o es manos libres?",
+    "¿La programación está incluida?",
+    "¿Es mando original o compatible?",
+    "¿Me la hacéis en el momento?"
+   ],
+   "faq": [
+    {
+     "p": "¿Y si he perdido todas las llaves?",
+     "r": "Se puede hacer, pero es más caro y a veces hay que llevar el coche en grúa. Mira si tu seguro lo cubre."
+    },
+    {
+     "p": "¿Puedo usar una llave comprada por internet?",
+     "r": "A veces, pero luego hay que tallarla y programarla, y no todas funcionan. Pregunta antes al profesional."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "talleres/aire": {
+   "titulo": "Cuánto cuesta recargar el aire acondicionado del coche",
+   "intro": "Recargar el aire del coche consiste en vaciar el circuito, hacer una prueba de vacío y volver a cargar el gas y el aceite. El precio depende sobre todo del gas que use tu coche: los más nuevos llevan uno más caro. Si pierde gas, hay una fuga y recargar solo no lo arregla.",
+   "incluye": [
+    "Vaciar el circuito y comprobar que no pierde (prueba de vacío).",
+    "Cargar el gas y el aceite en la cantidad del fabricante.",
+    "A veces, un tinte para localizar fugas."
+   ],
+   "depende": [
+    [
+     "El gas",
+     "Los coches más nuevos usan un gas (R1234yf) bastante más caro que el antiguo."
+    ],
+    [
+     "Si hay fuga",
+     "Reparar una fuga (un tubo, el condensador) es otra reparación aparte."
+    ],
+    [
+     "Por gramos o cerrado",
+     "Hay talleres que cobran por gramo de gas y otros un precio cerrado."
+    ]
+   ],
+   "caro": [
+    "Te recargan sin hacer prueba de vacío ni buscar la fuga.",
+    "Te cobran gas de más: la cantidad la marca el fabricante.",
+    "Te venden una «limpieza del circuito» sin explicar para qué."
+   ],
+   "preguntas": [
+    "¿Qué gas lleva mi coche?",
+    "¿Hacéis prueba de fugas?",
+    "¿Cobráis por gramos o es precio cerrado?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cada cuánto hay que recargarlo?",
+     "r": "Si no hay fugas, no debería necesitar recargas frecuentes. Si enfría menos cada verano, hay que buscar la fuga."
+    },
+    {
+     "p": "¿Por qué huele mal el aire?",
+     "r": "Suele ser el filtro de habitáculo o el evaporador sucio. Cambiar el filtro es barato."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "talleres/motor": {
+   "titulo": "Cuánto cuesta reparar el turbo, los inyectores o el filtro de partículas",
+   "intro": "Turbo, inyectores y filtro de partículas (FAP) son averías caras de los motores modernos, sobre todo diésel. Muchas veces hay alternativas a la pieza nueva original: limpiarla, repararla o montar una reconstruida o de intercambio. Y si no se busca la causa, la avería puede repetirse.",
+   "incluye": [
+    "La diagnosis para confirmar qué pieza falla.",
+    "La pieza nueva, reconstruida o de intercambio, o su limpieza.",
+    "Las horas de mano de obra, que varían mucho según el motor."
+   ],
+   "depende": [
+    [
+     "Nueva, reconstruida o limpieza",
+     "Es lo que más cambia el precio. Limpiar un FAP o unos inyectores cuesta mucho menos que cambiarlos."
+    ],
+    [
+     "La causa",
+     "Un turbo puede romperse por falta de aceite; si no se arregla eso, el nuevo también falla."
+    ],
+    [
+     "El motor",
+     "El acceso cambia mucho de un modelo a otro."
+    ]
+   ],
+   "caro": [
+    "Te dan solo la opción de pieza nueva original sin hablar de alternativas.",
+    "Te cambian la pieza sin buscar por qué se estropeó.",
+    "Te proponen anular el filtro de partículas: es ilegal y no pasas la ITV."
+   ],
+   "preguntas": [
+    "¿Se puede limpiar o reparar en vez de cambiar?",
+    "¿Pieza nueva, reconstruida o de intercambio? ¿Con qué garantía?",
+    "¿Habéis buscado la causa para que no se repita?"
+   ],
+   "faq": [
+    {
+     "p": "¿Se puede anular el filtro de partículas?",
+     "r": "No. Es ilegal, aumenta la contaminación y el coche no pasa la ITV."
+    },
+    {
+     "p": "¿Por qué se atasca el FAP?",
+     "r": "Suele pasar en coches diésel que hacen muchos trayectos cortos y no llegan a regenerar el filtro."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "talleres/neumaticos": {
+   "titulo": "Cuánto cuesta cambiar los neumáticos",
+   "intro": "Al precio del neumático se suman el montaje, la válvula, el equilibrado y la tasa de reciclaje del viejo. Por eso conviene comparar el precio total montado, no solo el de la rueda. El alineado de la dirección va aparte y no siempre hace falta.",
+   "incluye": [
+    "El neumático.",
+    "El montaje en la llanta y la válvula.",
+    "El equilibrado.",
+    "La tasa de reciclaje del neumático usado."
+   ],
+   "depende": [
+    [
+     "La medida y la marca",
+     "Es lo que más cambia el precio: primeras marcas, segundas y económicas."
+    ],
+    [
+     "Cuántos cambias",
+     "Lo normal es cambiarlos por parejas del mismo eje."
+    ],
+    [
+     "Dónde compras",
+     "Comprarlos por internet y montarlos en un taller puede salir más barato, pero suma el montaje."
+    ]
+   ],
+   "caro": [
+    "El precio anunciado no incluye montaje, válvula, equilibrado ni tasa.",
+    "Te dicen que hay que alinear siempre sin comprobarlo.",
+    "Te montan neumáticos con varios años de fabricación como si fueran nuevos."
+   ],
+   "preguntas": [
+    "¿El precio es por rueda o por las cuatro?",
+    "¿Incluye válvula, equilibrado y tasa?",
+    "Si llevo yo las ruedas, ¿cuánto cobráis por montarlas?",
+    "¿De qué fecha de fabricación son?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cuándo hay que cambiarlos?",
+     "r": "Cuando el dibujo baja del mínimo legal (los testigos de desgaste lo marcan) o si están agrietados por la edad."
+    },
+    {
+     "p": "¿Hace falta alinear?",
+     "r": "Si el coche tira hacia un lado o el desgaste es irregular. No siempre al cambiar neumáticos."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "talleres/lunas": {
+   "titulo": "Cuánto cuesta cambiar el parabrisas",
+   "intro": "Cambiar el parabrisas incluye la luna, el montaje y, en coches con cámara o sensores en el cristal, la calibración de esos sistemas. Muchos seguros lo cubren, y un impacto pequeño a veces se puede reparar sin cambiar la luna entera.",
+   "incluye": [
+    "La luna nueva, original u homologada.",
+    "El montaje con su adhesivo.",
+    "La calibración de la cámara y los sensores, si el coche los tiene."
+   ],
+   "depende": [
+    [
+     "Reparar o cambiar",
+     "Un impacto pequeño fuera del campo de visión del conductor muchas veces se repara."
+    ],
+    [
+     "La calibración",
+     "En coches con asistentes de conducción es obligatoria y encarece el cambio."
+    ],
+    [
+     "Original u homologada",
+     "Una luna homologada de calidad equivalente cuesta menos que la original de la marca."
+    ],
+    [
+     "El seguro",
+     "Si tienes cobertura de lunas, el coste para ti puede ser nulo o una franquicia."
+    ]
+   ],
+   "caro": [
+    "Te cambian la luna entera por un impacto que se podía reparar.",
+    "No calibran la cámara después del cambio.",
+    "Te cobran aparte cosas que cubre tu seguro."
+   ],
+   "preguntas": [
+    "¿Se puede reparar en vez de cambiar?",
+    "¿Incluye la calibración de la cámara?",
+    "¿Es luna original u homologada?",
+    "¿Lo cubre mi seguro de lunas?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo pasar la ITV con un impacto?",
+     "r": "Depende del tamaño y de dónde esté: en el campo de visión del conductor puede ser un defecto. Repáralo antes de que crezca."
+    },
+    {
+     "p": "¿Puedo elegir taller si lo paga el seguro?",
+     "r": "Depende de tu póliza. Algunas te dejan elegir y otras te mandan a talleres concertados."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "talleres/bateria": {
+   "titulo": "Cuánto cuesta cambiar la batería del coche",
+   "intro": "El precio de una batería nueva depende del tipo que lleve tu coche: los que tienen start-stop usan baterías especiales más caras. En muchos coches modernos, además, hay que registrar la batería nueva en la centralita para que se cargue bien.",
+   "incluye": [
+    "La batería del tipo y la capacidad que pide el fabricante.",
+    "El montaje.",
+    "En coches con start-stop, el registro de la batería nueva en la centralita.",
+    "La retirada de la batería vieja."
+   ],
+   "depende": [
+    [
+     "El tipo",
+     "Las convencionales son las más baratas; las EFB y AGM de los coches con start-stop cuestan más."
+    ],
+    [
+     "El registro",
+     "Si tu coche lo necesita y no se hace, la batería nueva dura menos."
+    ],
+    [
+     "Dónde está",
+     "En algunos coches está en el maletero o bajo un asiento y lleva más trabajo."
+    ]
+   ],
+   "caro": [
+    "Te montan una batería convencional en un coche con start-stop.",
+    "No registran la batería nueva cuando tu coche lo necesita.",
+    "Te cambian la batería sin comprobar si el fallo era del alternador."
+   ],
+   "preguntas": [
+    "¿Es EFB o AGM?",
+    "¿Incluye el registro en la centralita?",
+    "¿Habéis comprobado el alternador y la carga?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cuánto dura una batería?",
+     "r": "Varios años, según el uso y el clima. Los trayectos cortos y el frío la desgastan antes."
+    },
+    {
+     "p": "¿Puedo cambiarla yo?",
+     "r": "En coches sencillos sí. En los que necesitan registro en la centralita, mejor en el taller."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "reformas/banera_ducha": {
+   "titulo": "Cuánto cuesta cambiar la bañera por un plato de ducha",
+   "intro": "Cambiar la bañera por un plato de ducha es una de las obras más pedidas en un baño. El precio incluye quitar la bañera, adaptar la fontanería, poner el plato, alicatar la zona y la mampara, que es la parte que más puede disparar el total.",
+   "incluye": [
+    "Retirar la bañera y los escombros.",
+    "Adaptar el desagüe y la fontanería.",
+    "El plato de ducha y su colocación.",
+    "Alicatar o revestir la zona y, normalmente, la mampara."
+   ],
+   "depende": [
+    [
+     "La mampara",
+     "Una mampara de cristal templado a medida cuesta mucho más que una cortina o una estándar."
+    ],
+    [
+     "El plato",
+     "Los de resina o a ras de suelo son más caros que los acrílicos."
+    ],
+    [
+     "Los azulejos",
+     "Si no se encuentran iguales, a veces hay que revestir más pared."
+    ],
+    [
+     "El IVA",
+     "Puede ser del 10 % si cumple las condiciones de reforma de vivienda."
+    ]
+   ],
+   "caro": [
+    "El presupuesto no dice si incluye mampara, grifería y retirada de escombros.",
+    "Te piden casi todo por adelantado.",
+    "No te dicen qué plato ni qué mampara montan."
+   ],
+   "preguntas": [
+    "¿Incluye mampara, grifería y retirada de escombros?",
+    "¿Qué plato y qué mampara son?",
+    "¿Cuántos días de obra?",
+    "¿Aplicáis el IVA del 10 %?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cuánto tarda la obra?",
+     "r": "Suelen ser pocos días, según el estado de la fontanería y el alicatado."
+    },
+    {
+     "p": "¿Hay ayudas?",
+     "r": "Algunas comunidades y ayuntamientos ayudan a adaptar el baño para personas mayores o con movilidad reducida. Pregunta en tu ayuntamiento."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "reformas/pintura_m2": {
+   "titulo": "Cuánto cuesta pintar por metro cuadrado",
+   "intro": "Muchos pintores calculan el precio por metro cuadrado de pared o techo pintado. Saber el precio por metro te permite comparar presupuestos de distinto tamaño. Ojo: son metros de superficie pintada, no de suelo.",
+   "incluye": [
+    "Preparar la superficie: tapar agujeros pequeños y lijar.",
+    "Normalmente dos manos de pintura plástica.",
+    "Proteger suelos y muebles."
+   ],
+   "depende": [
+    [
+     "El estado de la pared",
+     "Paredes con grietas, humedades o gotelé llevan más trabajo."
+    ],
+    [
+     "El color",
+     "Los colores intensos o tapar uno oscuro piden más manos."
+    ],
+    [
+     "La pintura",
+     "Una pintura de calidad cubre mejor y dura más, pero cuesta más."
+    ],
+    [
+     "Paredes o techos",
+     "Los techos suelen costar algo más por metro."
+    ]
+   ],
+   "caro": [
+    "El presupuesto no dice cuántos metros se han contado.",
+    "Te cobran por metro de suelo como si fuera de pared.",
+    "No dice cuántas manos ni qué pintura."
+   ],
+   "preguntas": [
+    "¿Cuántos metros de pared y techo habéis contado?",
+    "¿Cuántas manos y qué pintura?",
+    "¿Incluye la preparación de las paredes?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cómo calculo los metros de pared?",
+     "r": "Perímetro de la habitación por la altura, menos puertas y ventanas grandes. Los techos, largo por ancho."
+    },
+    {
+     "p": "¿Es mejor precio por metro o cerrado?",
+     "r": "Lo importante es que el presupuesto diga los metros: así puedes comparar."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "reformas/alisar": {
+   "titulo": "Cuánto cuesta quitar el gotelé y alisar las paredes",
+   "intro": "Quitar el gotelé o alisar paredes cuesta bastante más que pintar, porque hay que rascar o tapar la textura, emplastecer, dejar secar y lijar. El precio depende de la superficie y de si el gotelé se puede rascar o hay que taparlo.",
+   "incluye": [
+    "Rascar el gotelé o aplicar una capa de pasta para taparlo.",
+    "Emplastecer y lijar hasta dejar la pared lisa.",
+    "Proteger y limpiar.",
+    "La pintura final suele ir aparte o en otra partida."
+   ],
+   "depende": [
+    [
+     "Rascar o tapar",
+     "Rascar es posible con algunos gotelés; otros solo se pueden tapar con pasta."
+    ],
+    [
+     "La superficie",
+     "Se cobra por metro de pared."
+    ],
+    [
+     "El estado de la pared",
+     "Si salen desconchones o grietas, hay más trabajo."
+    ],
+    [
+     "Vacío o amueblado",
+     "Genera mucho polvo: con muebles lleva más protección."
+    ]
+   ],
+   "caro": [
+    "El presupuesto no separa alisar y pintar.",
+    "No dice los metros.",
+    "Te piden casi todo por adelantado."
+   ],
+   "preguntas": [
+    "¿Rascáis el gotelé o lo tapáis?",
+    "¿Cuántos metros habéis contado?",
+    "¿Incluye la pintura final?",
+    "¿Cuántos días tardáis?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo pintar encima del gotelé?",
+     "r": "Sí, y es mucho más barato, pero la textura se sigue viendo."
+    },
+    {
+     "p": "¿Qué IVA lleva?",
+     "r": "Puede ser del 10 % si cumple las condiciones de reforma de vivienda."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "reformas/reforma_bano": {
+   "titulo": "Cuánto cuesta reformar un baño completo",
+   "intro": "Una reforma de baño completa incluye quitar lo viejo, fontanería y electricidad nuevas, alicatado, sanitarios, plato o bañera, mueble y grifería. El precio varía muchísimo con los metros y con la calidad de los materiales, así que lo importante es comparar presupuestos con la misma lista de cosas.",
+   "incluye": [
+    "Demolición y retirada de escombros.",
+    "Fontanería, desagües y, a veces, electricidad.",
+    "Alicatado de paredes y suelo.",
+    "Sanitarios, plato o bañera, mueble, grifería y mampara."
+   ],
+   "depende": [
+    [
+     "Los materiales",
+     "Azulejos, sanitarios y grifería pueden multiplicar el precio."
+    ],
+    [
+     "Los metros",
+     "Un baño grande lleva más azulejo y más horas."
+    ],
+    [
+     "La instalación",
+     "Si hay que cambiar bajantes o la instalación está muy vieja, sube."
+    ],
+    [
+     "Quién compra el material",
+     "Si lo pones tú, la mano de obra puede tener otro IVA y otra garantía."
+    ]
+   ],
+   "caro": [
+    "El presupuesto es una cifra total sin partidas.",
+    "Los materiales vienen sin marca ni modelo: luego te ponen lo más barato.",
+    "Te piden más de la mitad por adelantado."
+   ],
+   "preguntas": [
+    "¿Me desglosáis mano de obra y materiales por partidas?",
+    "¿Qué marcas y modelos de sanitarios y grifería?",
+    "¿Cuántos días de obra y qué garantía?",
+    "¿Aplicáis el IVA del 10 %?"
+   ],
+   "faq": [
+    {
+     "p": "¿Necesito licencia?",
+     "r": "Para una reforma interior suele bastar una comunicación o licencia menor en el ayuntamiento. Pregunta en el tuyo."
+    },
+    {
+     "p": "¿Cómo pago?",
+     "r": "Mejor por fases según avanza la obra, y con factura."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "reformas/albanil_hora": {
+   "titulo": "Cuánto cobra un albañil o pintor por hora",
+   "intro": "Para trabajos pequeños o cuando es difícil presupuestar de antemano, algunos profesionales cobran por horas (por administración). Es útil para chapuzas, pero conviene acordar antes el precio de la hora, el desplazamiento y quién pone el material.",
+   "incluye": [
+    "Cada hora de trabajo del profesional.",
+    "Normalmente no incluye el material ni el desplazamiento."
+   ],
+   "depende": [
+    [
+     "El oficio",
+     "Un oficial cobra más que un peón o ayudante."
+    ],
+    [
+     "La zona",
+     "En grandes ciudades es más caro."
+    ],
+    [
+     "El mínimo",
+     "Muchos cobran un mínimo de horas o un desplazamiento en trabajos pequeños."
+    ]
+   ],
+   "caro": [
+    "No te dicen el precio de la hora antes de empezar.",
+    "La factura no dice cuántas horas ni cuántas personas trabajaron.",
+    "Te cobran material sin tíquet o con un margen alto."
+   ],
+   "preguntas": [
+    "¿Cuánto es la hora, con IVA?",
+    "¿Hay mínimo o desplazamiento?",
+    "¿El material lo ponéis vosotros? ¿A qué precio?"
+   ],
+   "faq": [
+    {
+     "p": "¿Por horas o presupuesto cerrado?",
+     "r": "Para trabajos que se pueden definir, el presupuesto cerrado da más seguridad. Por horas compensa en arreglos pequeños."
+    },
+    {
+     "p": "¿Tengo que pagar en negro para que salga más barato?",
+     "r": "No te lo recomendamos: sin factura no tienes garantía ni forma de reclamar."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "reformas/reparar_persiana": {
+   "titulo": "Cuánto cuesta arreglar una persiana",
+   "intro": "Las averías de persiana más habituales son la cinta rota, la persiana descolgada, lamas rotas o el eje y la polea. Casi todas son trabajos rápidos, así que el desplazamiento pesa mucho en el precio: pregunta si lo cobran aparte.",
+   "incluye": [
+    "El desplazamiento.",
+    "La mano de obra: abrir el cajón, arreglar o cambiar la pieza.",
+    "Las piezas: cinta, lamas, polea, recogedor o eje."
+   ],
+   "depende": [
+    [
+     "La avería",
+     "Cambiar la cinta es lo más barato; el eje o muchas lamas cuesta más."
+    ],
+    [
+     "El acceso",
+     "Cajones de persiana difíciles de abrir llevan más tiempo."
+    ],
+    [
+     "La urgencia",
+     "Una persiana atascada abajo no suele ser urgente: evita recargos."
+    ]
+   ],
+   "caro": [
+    "El desplazamiento cuesta más que el arreglo y no te lo dijeron.",
+    "Te proponen cambiar la persiana entera por una avería pequeña.",
+    "La factura no detalla las piezas."
+   ],
+   "preguntas": [
+    "¿Cobráis desplazamiento aparte?",
+    "¿Qué pieza hay que cambiar y cuánto cuesta?",
+    "¿Podéis mirar otras persianas en la misma visita?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo cambiar la cinta yo?",
+     "r": "Muchas veces sí, con paciencia. Si la persiana se ha descolgado, es más complicado."
+    },
+    {
+     "p": "¿Compensa motorizarla?",
+     "r": "Si la usas mucho o la cinta se rompe a menudo, puede compensar. Pide precio de las dos cosas."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "reformas/pintar_habitacion": {
+   "titulo": "Cuánto cuesta pintar una habitación",
+   "intro": "Pintar una sola habitación o una pared es un trabajo pequeño, así que muchos pintores cobran un mínimo para cubrir el desplazamiento y la preparación. Por metro suele salir más caro que pintar un piso entero.",
+   "incluye": [
+    "Proteger suelo y muebles.",
+    "Tapar agujeros pequeños y lijar.",
+    "Dos manos de pintura en paredes y, si se pide, techo."
+   ],
+   "depende": [
+    [
+     "El tamaño",
+     "Pocos metros, pero con un mínimo por salida."
+    ],
+    [
+     "El color",
+     "Los oscuros o intensos piden más manos."
+    ],
+    [
+     "El techo",
+     "Si se pinta, se suma."
+    ],
+    [
+     "La pintura",
+     "Si la pones tú, pregunta cuánto descuentan."
+    ]
+   ],
+   "caro": [
+    "Te cobran como si fuera un piso entero.",
+    "No dice qué incluye (techo, puertas, rodapiés)."
+   ],
+   "preguntas": [
+    "¿Incluye el techo y las puertas?",
+    "¿Hay un mínimo por trabajo?",
+    "¿Cuántas manos y qué pintura?"
+   ],
+   "faq": [
+    {
+     "p": "¿Compensa juntar varias cosas?",
+     "r": "Sí: si aprovechas la visita para pintar más estancias, el precio por metro baja."
+    },
+    {
+     "p": "¿Cuánto tarda?",
+     "r": "Una habitación normal suele pintarse en uno o dos días con el secado."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "reformas/cinta_persiana": {
+   "titulo": "Cuánto cuesta cambiar la cinta de la persiana",
+   "intro": "Cambiar la cinta rota es la avería de persiana más común y la más barata. Si además hay que cambiar el recogedor (la caja de la pared donde se enrolla la cinta), el precio sube algo.",
+   "incluye": [
+    "La cinta nueva.",
+    "Abrir el cajón de la persiana y cambiarla.",
+    "El desplazamiento, si lo cobran aparte."
+   ],
+   "depende": [
+    [
+     "El recogedor",
+     "Si está roto, se suma la pieza."
+    ],
+    [
+     "El cajón",
+     "Cajones difíciles de abrir llevan más tiempo."
+    ],
+    [
+     "Cuántas persianas",
+     "Hacer varias en una visita sale más barato por persiana."
+    ]
+   ],
+   "caro": [
+    "Te cobran un desplazamiento alto por un trabajo de minutos.",
+    "Te cambian el recogedor sin que haga falta."
+   ],
+   "preguntas": [
+    "¿Cuánto es con desplazamiento?",
+    "¿Hace falta cambiar el recogedor?",
+    "¿Cuánto por persiana si son varias?"
+   ],
+   "faq": [
+    {
+     "p": "¿Lo puedo hacer yo?",
+     "r": "Es de los arreglos más sencillos si te atreves a abrir el cajón. Hay cintas a la venta en ferreterías."
+    },
+    {
+     "p": "¿Por qué se rompe la cinta?",
+     "r": "Por desgaste o porque la persiana roza. Si se rompe a menudo, revisa el eje y las guías."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "reformas/motorizar_persiana": {
+   "titulo": "Cuánto cuesta motorizar una persiana",
+   "intro": "Motorizar una persiana se puede hacer con un motor de cinta, que se pone donde está el recogedor y es lo más sencillo, o con un motor tubular dentro del eje, que es más robusto. Si no hay enchufe cerca de la ventana, hay que sumar el electricista.",
+   "incluye": [
+    "El motor (de cinta o tubular).",
+    "La instalación y la programación.",
+    "El interruptor o mando.",
+    "Si hace falta, llevar la corriente hasta la ventana."
+   ],
+   "depende": [
+    [
+     "El tipo de motor",
+     "El de cinta es más barato; el tubular dura más y aguanta persianas pesadas."
+    ],
+    [
+     "La corriente",
+     "Si hay que hacer roza o canaleta, sube."
+    ],
+    [
+     "La domótica",
+     "Mando, temporizador o control desde el móvil se pagan aparte."
+    ]
+   ],
+   "caro": [
+    "No te dicen qué tipo de motor ni qué marca.",
+    "La instalación eléctrica no está en el presupuesto y aparece después."
+   ],
+   "preguntas": [
+    "¿Motor de cinta o tubular? ¿Qué marca?",
+    "¿Incluye llevar la corriente a la ventana?",
+    "¿Qué garantía tiene el motor?"
+   ],
+   "faq": [
+    {
+     "p": "¿Qué motor me conviene?",
+     "r": "Para persianas pequeñas y ligeras, el de cinta suele bastar. Para grandes o pesadas, el tubular."
+    },
+    {
+     "p": "¿Puedo manejarla desde el móvil?",
+     "r": "Sí, con motores o módulos compatibles, pagando algo más."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "reformas/contenedor": {
+   "titulo": "Cuánto cuesta un contenedor de escombros",
+   "intro": "Alquilar un contenedor de escombros suele incluir dejarlo, recogerlo y llevar los residuos a un vertedero autorizado. Muchas empresas incluyen también el permiso del ayuntamiento para ocupar la calle, pero no todas.",
+   "incluye": [
+    "La entrega y la recogida del contenedor.",
+    "El tratamiento de los escombros en un vertedero autorizado.",
+    "A veces, el permiso de ocupación de la vía pública."
+   ],
+   "depende": [
+    [
+     "El tamaño",
+     "Contenedores grandes cuestan más."
+    ],
+    [
+     "Los días",
+     "Si lo tienes más días de los acordados, se cobra extra."
+    ],
+    [
+     "El permiso",
+     "Las tasas de ocupación de la calle cambian por ayuntamiento."
+    ],
+    [
+     "Qué echas",
+     "Mezclar escombros con muebles, madera o plásticos puede tener recargo."
+    ]
+   ],
+   "caro": [
+    "El permiso municipal no está incluido y no te lo avisan.",
+    "Te cobran recargos por mezclar residuos sin haberte explicado qué se puede echar."
+   ],
+   "preguntas": [
+    "¿Incluye el permiso del ayuntamiento?",
+    "¿Cuántos días puedo tenerlo?",
+    "¿Qué se puede echar y qué no?"
+   ],
+   "faq": [
+    {
+     "p": "¿Necesito permiso?",
+     "r": "Si el contenedor va en la calle, normalmente sí. Muchas empresas lo tramitan por ti."
+    },
+    {
+     "p": "¿Hay alternativas para poco escombro?",
+     "r": "Sacos de escombros (big bags) o llevarlo a un punto limpio, si es poca cantidad."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "hogar/desplazamiento": {
+   "titulo": "Cuánto cobra un fontanero o electricista solo por venir",
+   "intro": "El desplazamiento es lo que cobra el profesional por ir a tu casa, hagas o no el trabajo. En horario normal suele ser una cantidad pequeña, pero en urgencias de noche o festivo puede multiplicarse. Pregúntalo siempre antes de que venga.",
+   "incluye": [
+    "El viaje hasta tu casa.",
+    "A veces, la primera fracción de trabajo (por ejemplo, la primera media hora)."
+   ],
+   "depende": [
+    [
+     "La hora",
+     "De noche, fin de semana o festivo, mucho más caro."
+    ],
+    [
+     "La distancia",
+     "Fuera de su zona habitual pueden cobrar más."
+    ],
+    [
+     "Si se descuenta",
+     "Algunos lo descuentan si haces el trabajo con ellos."
+    ]
+   ],
+   "caro": [
+    "No te dicen el desplazamiento por teléfono.",
+    "Te cobran el desplazamiento y además una «urgencia» separada.",
+    "Te cobran desplazamiento aunque no estabas y no habíais quedado."
+   ],
+   "preguntas": [
+    "¿Cuánto cobráis por venir, con IVA?",
+    "¿Incluye algo de trabajo?",
+    "¿Se descuenta si hago el arreglo con vosotros?"
+   ],
+   "faq": [
+    {
+     "p": "¿Me pueden cobrar si no hacen nada?",
+     "r": "Sí, si te lo avisaron antes. Por eso hay que preguntarlo por teléfono."
+    },
+    {
+     "p": "¿Lo cubre el seguro de hogar?",
+     "r": "Muchos cubren el desplazamiento y parte de la mano de obra. Llama primero a tu seguro."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "hogar/hora": {
+   "titulo": "Cuánto cobra un fontanero o electricista por hora",
+   "intro": "El precio por hora en horario normal es la base para comparar profesionales de fontanería y electricidad. Muchos cobran además un desplazamiento y una primera fracción mínima. Fuera de horario, la hora puede costar el doble o más.",
+   "incluye": [
+    "Cada hora o fracción de trabajo.",
+    "Normalmente no incluye material ni desplazamiento."
+   ],
+   "depende": [
+    [
+     "El horario",
+     "Noches, fines de semana y festivos tienen tarifa de urgencia."
+    ],
+    [
+     "La zona",
+     "En grandes ciudades es más caro."
+    ],
+    [
+     "El mínimo",
+     "Muchos cobran media hora o una hora como mínimo."
+    ]
+   ],
+   "caro": [
+    "La factura no dice cuántas horas ni a qué precio.",
+    "Te cobran tarifa de urgencia en horario normal.",
+    "El material viene sin detallar."
+   ],
+   "preguntas": [
+    "¿Cuánto es la hora en horario normal y en urgencia?",
+    "¿Cobráis por fracciones o por horas enteras?",
+    "¿El material va aparte?"
+   ],
+   "faq": [
+    {
+     "p": "¿Por horas o presupuesto cerrado?",
+     "r": "Para trabajos definidos, mejor presupuesto cerrado. Para buscar una avería, por horas con un tope acordado."
+    },
+    {
+     "p": "¿Puedo esperar al día siguiente?",
+     "r": "Si no es una urgencia de verdad (una fuga que no puedes cerrar), esperar al horario normal ahorra mucho."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "hogar/urgencia": {
+   "titulo": "Cuánto cuesta una urgencia de fontanero o electricista de noche o en festivo",
+   "intro": "Las tarifas de urgencia de noche, fin de semana o festivo pueden doblar o triplicar la normal. Antes de llamar, piensa si es una urgencia de verdad: muchas veces basta con cerrar la llave de paso o bajar un diferencial y esperar al día siguiente.",
+   "incluye": [
+    "El desplazamiento de urgencia.",
+    "La hora de trabajo con recargo.",
+    "El material."
+   ],
+   "depende": [
+    [
+     "La hora y el día",
+     "De madrugada y en festivo, lo más caro."
+    ],
+    [
+     "Quién viene",
+     "Empresas que se anuncian en internet pueden mandar a terceros con precios altos."
+    ],
+    [
+     "El seguro",
+     "Si tu seguro de hogar lo cubre, no adelantas el dinero."
+    ]
+   ],
+   "caro": [
+    "No te dan precio por teléfono.",
+    "Te cobran urgencia en un día laborable por la mañana.",
+    "La factura no detalla nada."
+   ],
+   "preguntas": [
+    "¿Cuánto cuesta con desplazamiento, recargo e IVA?",
+    "¿Cuánto cobráis si al llegar no acepto?",
+    "¿Cómo se llama vuestra empresa?"
+   ],
+   "faq": [
+    {
+     "p": "¿Qué hago con una fuga de noche?",
+     "r": "Cierra la llave de paso general y, si hay agua cerca de enchufes, baja el diferencial. Muchas veces se puede esperar a la mañana."
+    },
+    {
+     "p": "¿Lo cubre el seguro?",
+     "r": "Muchos seguros de hogar tienen servicio de urgencias 24 horas. Llama primero ahí."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "hogar/fuga": {
+   "titulo": "Cuánto cuesta reparar una fuga de agua",
+   "intro": "Reparar una fuga es barato si está a la vista, en un latiguillo o una llave. Si está dentro de la pared o bajo el suelo, hay que localizarla, romper y volver a tapar, y el precio sube mucho. Si afecta al vecino, avisa a tu seguro.",
+   "incluye": [
+    "Localizar la fuga (a veces con aparatos detectores).",
+    "Romper lo necesario y cambiar el tramo de tubería.",
+    "Tapar y, a veces, reponer azulejos o pintar."
+   ],
+   "depende": [
+    [
+     "Dónde está",
+     "A la vista es rápido; empotrada lleva obra."
+    ],
+    [
+     "La detección",
+     "Localizar fugas ocultas con aparatos se cobra aparte."
+    ],
+    [
+     "Reponer acabados",
+     "Si hay que poner azulejos que ya no se fabrican, se complica."
+    ],
+    [
+     "El seguro",
+     "Muchos seguros cubren la localización y los daños por agua."
+    ]
+   ],
+   "caro": [
+    "Te rompen mucho más de lo necesario sin localizar bien la fuga.",
+    "La reposición de azulejos y pintura no está en el presupuesto.",
+    "No te dan factura para el seguro."
+   ],
+   "preguntas": [
+    "¿Cómo vais a localizar la fuga?",
+    "¿Incluye tapar y reponer azulejos?",
+    "¿Me dais factura y parte para el seguro?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cómo sé si tengo una fuga?",
+     "r": "Cierra todos los grifos y mira si el contador de agua sigue girando."
+    },
+    {
+     "p": "¿Quién paga si la fuga es en una tubería común?",
+     "r": "Si está en una bajante o tubería del edificio, normalmente la comunidad."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "hogar/grifo_cisterna": {
+   "titulo": "Cuánto cuesta arreglar un grifo o una cisterna",
+   "intro": "Arreglar un grifo que gotea o una cisterna que no para de cargar suele ser cambiar una goma, un cartucho o el mecanismo. Son trabajos cortos, así que el desplazamiento y el mínimo de mano de obra pesan mucho. Cambiar el grifo entero cuesta más, sobre todo por el grifo.",
+   "incluye": [
+    "El desplazamiento.",
+    "La mano de obra.",
+    "La pieza: goma, cartucho, mecanismo de cisterna o grifo nuevo."
+   ],
+   "depende": [
+    [
+     "Reparar o cambiar",
+     "Una goma cuesta muy poco; un grifo nuevo depende del modelo."
+    ],
+    [
+     "El tipo de cisterna",
+     "Las empotradas son más difíciles de arreglar."
+    ],
+    [
+     "Juntar arreglos",
+     "Aprovechar la visita para varias cosas abarata."
+    ]
+   ],
+   "caro": [
+    "Te cambian el grifo entero cuando bastaba un cartucho.",
+    "El grifo nuevo es caro y no te dejaron elegir."
+   ],
+   "preguntas": [
+    "¿Se puede reparar o hay que cambiarlo?",
+    "¿Cuánto cuesta la pieza y cuánto la mano de obra?",
+    "Si lo cambio, ¿puedo comprar yo el grifo?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo arreglarlo yo?",
+     "r": "Cambiar el mecanismo de una cisterna o un latiguillo es asequible con un tutorial. Cierra antes la llave de paso."
+    },
+    {
+     "p": "¿Cuánta agua gasta una cisterna que pierde?",
+     "r": "Puede ser mucha al cabo del mes: merece la pena arreglarla pronto."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "hogar/termo": {
+   "titulo": "Cuánto cuesta arreglar o cambiar un termo o calentador",
+   "intro": "Si el termo eléctrico o el calentador de gas falla, a veces basta con cambiar una pieza (resistencia, termostato, ánodo). Si es viejo o pierde agua por el depósito, toca cambiarlo, y entonces lo que más pesa es el aparato nuevo.",
+   "incluye": [
+    "Diagnóstico y desplazamiento.",
+    "La pieza y la mano de obra, si se repara.",
+    "Si se cambia: el aparato nuevo, la instalación y la retirada del viejo."
+   ],
+   "depende": [
+    [
+     "Reparar o cambiar",
+     "Con un termo viejo, a veces no compensa reparar."
+    ],
+    [
+     "El aparato",
+     "Capacidad, eficiencia y marca cambian mucho el precio."
+    ],
+    [
+     "Gas o eléctrico",
+     "Un calentador de gas necesita instalador de gas habilitado."
+    ]
+   ],
+   "caro": [
+    "Te dicen que hay que cambiarlo sin diagnosticar.",
+    "El aparato nuevo no tiene marca ni modelo en el presupuesto.",
+    "No retiran el viejo o lo cobran aparte sin avisar."
+   ],
+   "preguntas": [
+    "¿Se puede reparar? ¿Cuánto cuesta frente a uno nuevo?",
+    "¿Qué marca, modelo y capacidad me ponéis?",
+    "¿Incluye instalación y retirada del viejo?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cada cuánto se revisa un calentador de gas?",
+     "r": "Los de hasta 24,4 kW, cada 5 años según la normativa."
+    },
+    {
+     "p": "¿Termo o calentador?",
+     "r": "Depende de tu instalación: el calentador de gas da agua caliente al momento; el termo eléctrico la acumula."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "hogar/electricidad": {
+   "titulo": "Cuánto cuesta un electricista para la instalación eléctrica",
+   "intro": "En electricidad hay de todo: cambiar un enchufe, poner un punto de luz o rehacer la instalación de un piso. Para trabajos pequeños pesa el desplazamiento; para una reforma, lo que más cuenta es cuántos circuitos y puntos hay y si hay que hacer rozas.",
+   "incluye": [
+    "El desplazamiento y la mano de obra.",
+    "El material: cable, mecanismos, protecciones.",
+    "En reformas: el boletín o certificado de la instalación."
+   ],
+   "depende": [
+    [
+     "El tamaño del trabajo",
+     "Un enchufe no es una reforma eléctrica."
+    ],
+    [
+     "Las rozas",
+     "Empotrar cables en la pared lleva obra y luego tapar."
+    ],
+    [
+     "Los mecanismos",
+     "Enchufes e interruptores de gama alta suben el total."
+    ],
+    [
+     "El boletín",
+     "Si cambias potencia o haces instalación nueva, hace falta el certificado de un instalador autorizado."
+    ]
+   ],
+   "caro": [
+    "El presupuesto de reforma no dice cuántos puntos ni circuitos.",
+    "No te dan el certificado de la instalación cuando hace falta.",
+    "Te cobran el boletín sin que lo necesites."
+   ],
+   "preguntas": [
+    "¿Cuántos puntos y circuitos incluye?",
+    "¿Hacéis rozas o va por canaleta?",
+    "¿Me dais el certificado de la instalación?",
+    "¿Sois instaladores autorizados?"
+   ],
+   "faq": [
+    {
+     "p": "¿Necesito boletín?",
+     "r": "Para instalaciones nuevas, reformas importantes o subir la potencia, sí. Lo emite un instalador autorizado."
+    },
+    {
+     "p": "¿Puede hacerlo cualquiera?",
+     "r": "Trabajos en la instalación deben hacerlos instaladores autorizados, sobre todo si afectan al cuadro."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "cerrajeros/cerradura": {
+   "titulo": "Cuánto cuesta cambiar la cerradura de la puerta",
+   "intro": "Cambiar la cerradura entera cuesta bastante más que cambiar solo el bombín, que es la pieza donde entra la llave. En puertas blindadas o acorazadas, la cerradura es más compleja y el precio sube mucho. Muchas veces, para ganar seguridad, basta con un buen bombín.",
+   "incluye": [
+    "La cerradura nueva.",
+    "El montaje y el ajuste en la puerta.",
+    "Las llaves.",
+    "El desplazamiento, si lo cobran aparte."
+   ],
+   "depende": [
+    [
+     "Cerradura o bombín",
+     "Si la cerradura funciona, cambiar el bombín suele bastar."
+    ],
+    [
+     "El tipo de puerta",
+     "Blindadas y acorazadas llevan cerraduras más caras."
+    ],
+    [
+     "La seguridad",
+     "Cerraduras multipunto o de seguridad alta cuestan más."
+    ],
+    [
+     "La urgencia",
+     "Si no es urgente, pide cita en horario normal."
+    ]
+   ],
+   "caro": [
+    "Te cambian la cerradura entera cuando bastaba el bombín.",
+    "No te dicen la marca ni el modelo.",
+    "Te cobran urgencia por un cambio programado."
+   ],
+   "preguntas": [
+    "¿Hace falta cambiar la cerradura o basta el bombín?",
+    "¿Qué marca y modelo? ¿Cuántas llaves?",
+    "¿Incluye desplazamiento?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cerradura o bombín?",
+     "r": "El bombín es lo que se manipula para abrir; uno de seguridad mejora mucho la protección sin cambiar la cerradura."
+    },
+    {
+     "p": "¿Lo paga el seguro si me roban?",
+     "r": "Muchos seguros de hogar cubren el cambio tras un robo o pérdida de llaves."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "cerrajeros/apertura_urgencia": {
+   "titulo": "Cuánto cobra un cerrajero de urgencia por la noche o en festivo",
+   "intro": "Abrir una puerta de noche, en fin de semana o festivo lleva recargo de urgencia, y es donde más se abusa. El recargo te lo tienen que decir antes. Un día laborable por la mañana no es una urgencia, aunque tengas prisa.",
+   "incluye": [
+    "El desplazamiento de urgencia.",
+    "La apertura.",
+    "El recargo por hora o día."
+   ],
+   "depende": [
+    [
+     "La hora",
+     "De madrugada y festivo, lo más caro."
+    ],
+    [
+     "La puerta",
+     "De portazo es más fácil que con la llave echada."
+    ],
+    [
+     "Quién viene",
+     "Las empresas que se anuncian online y subcontratan suelen cobrar más."
+    ]
+   ],
+   "caro": [
+    "No te dan precio por teléfono.",
+    "Te cobran «urgencia» en horario normal.",
+    "Firmas presupuesto y factura a la vez después de abrir.",
+    "El que viene es de otra empresa."
+   ],
+   "preguntas": [
+    "¿Cuánto cuesta en total, con recargo e IVA?",
+    "Si no acepto al llegar, ¿cuánto pago?",
+    "¿Cómo se llama vuestra empresa?"
+   ],
+   "faq": [
+    {
+     "p": "¿Hay alternativa?",
+     "r": "Llama primero a tu seguro de hogar: muchos tienen cerrajero 24 horas sin coste."
+    },
+    {
+     "p": "¿Qué hago si me cobran un abuso?",
+     "r": "Pide factura desglosada y hoja de reclamaciones, y reclama en consumo."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "cerrajeros/apertura_cambio": {
+   "titulo": "Cuánto cuesta abrir la puerta y cambiar el bombín",
+   "intro": "Abrir una puerta y cambiar el bombín o la cerradura es donde salen las facturas más altas de cerrajería. Muchas veces no hace falta cambiar nada: una puerta cerrada de un portazo se abre sin romper. Pregunta por qué hay que cambiar y quédate la pieza vieja.",
+   "incluye": [
+    "El desplazamiento.",
+    "La apertura.",
+    "El bombín o la cerradura nuevos y su montaje."
+   ],
+   "depende": [
+    [
+     "Si hay que romper",
+     "Con la llave echada a veces hay que romper el bombín; de portazo, normalmente no."
+    ],
+    [
+     "La pieza",
+     "Un bombín normal cuesta poco; uno de alta seguridad, mucho más."
+    ],
+    [
+     "La urgencia",
+     "Noche y festivo suben todo."
+    ]
+   ],
+   "caro": [
+    "Te dicen que hay que romper el bombín sin intentar abrir de otra forma.",
+    "Te montan un bombín «de alta seguridad» caro sin preguntarte.",
+    "No te dejan quedarte la pieza vieja."
+   ],
+   "preguntas": [
+    "¿Por qué hay que cambiar el bombín?",
+    "¿Qué bombín me ponéis y cuánto cuesta?",
+    "¿Me dejáis la pieza vieja?"
+   ],
+   "faq": [
+    {
+     "p": "¿Siempre hay que cambiar el bombín al abrir?",
+     "r": "No. De portazo se abre sin romper. Con la llave echada depende del bombín."
+    },
+    {
+     "p": "¿Puedo poner yo el bombín después?",
+     "r": "Sí, si te abren sin romper la cerradura, puedes cambiar el bombín más tarde y sin prisa."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "cerrajeros/bombin": {
+   "titulo": "Cuánto cuesta cambiar el bombín de la puerta",
+   "intro": "El bombín es el cilindro donde entra la llave. Cambiarlo es rápido y es la forma más barata de mejorar la seguridad o de cambiar las llaves tras una pérdida. Uno normal cuesta poco; uno antibumping o de alta seguridad, bastante más.",
+   "incluye": [
+    "El bombín nuevo con sus llaves.",
+    "El montaje (unos minutos).",
+    "El desplazamiento, si lo cobran aparte."
+   ],
+   "depende": [
+    [
+     "El nivel de seguridad",
+     "Antibumping, antiganzúa y antirotura suben el precio."
+    ],
+    [
+     "La medida",
+     "Tiene que ser de la medida de tu puerta."
+    ],
+    [
+     "Hacerlo tú",
+     "Con un destornillador y la medida correcta, muchas personas lo cambian solas."
+    ]
+   ],
+   "caro": [
+    "Te venden un bombín muy caro sin explicar qué protección añade.",
+    "Te cobran desplazamiento alto por un cambio de minutos."
+   ],
+   "preguntas": [
+    "¿Qué bombín es y qué protección tiene?",
+    "¿Cuántas llaves incluye?",
+    "¿Cuánto es con desplazamiento?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo cambiarlo yo?",
+     "r": "Sí, si mides bien el bombín actual. Se quita con un tornillo en el canto de la puerta."
+    },
+    {
+     "p": "¿Qué es el bumping?",
+     "r": "Una técnica para abrir bombines normales. Los bombines antibumping la impiden."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "cerrajeros/desplazamiento": {
+   "titulo": "Cuánto cobra un cerrajero solo por venir",
+   "intro": "El desplazamiento es lo que cobra el cerrajero por ir hasta tu casa. Es donde más sorpresas hay: algunas empresas cobran un desplazamiento alto aunque al final no hagas el trabajo. Pregunta antes si lo cobran también si rechazas el presupuesto.",
+   "incluye": [
+    "El viaje hasta tu casa.",
+    "A veces, la revisión inicial de la puerta."
+   ],
+   "depende": [
+    [
+     "La hora",
+     "En urgencias, el desplazamiento sube mucho."
+    ],
+    [
+     "La distancia",
+     "Un cerrajero del barrio suele cobrar menos."
+    ],
+    [
+     "Si se descuenta",
+     "Algunos lo incluyen si haces el trabajo."
+    ]
+   ],
+   "caro": [
+    "No te lo dicen por teléfono.",
+    "Te cobran desplazamiento y además «urgencia» por separado.",
+    "Te lo cobran aunque solo hayan mirado la puerta un minuto, sin habértelo avisado."
+   ],
+   "preguntas": [
+    "¿Cuánto cobráis por venir?",
+    "¿Lo cobráis si al final no hago el trabajo?",
+    "¿Está incluido si acepto?"
+   ],
+   "faq": [
+    {
+     "p": "¿Es legal cobrar el desplazamiento?",
+     "r": "Sí, si te lo informan antes. Si no te lo dijeron, puedes reclamarlo."
+    },
+    {
+     "p": "¿Cómo encuentro un cerrajero de confianza?",
+     "r": "Uno con tienda en tu barrio suele ser más fiable que anuncios online sin dirección física."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "climatizacion/mantenimiento_caldera": {
+   "titulo": "Cuánto cuesta el mantenimiento anual de la caldera",
+   "intro": "Un contrato de mantenimiento de la caldera incluye la revisión obligatoria y, según el contrato, desplazamientos, mano de obra o algunas averías. No es obligatorio: lo obligatorio es la revisión cada dos años. Compara lo que pagas al año con lo que costaría solo la revisión.",
+   "incluye": [
+    "La revisión periódica de la caldera con su certificado.",
+    "Según el contrato: desplazamientos y mano de obra de averías, a veces algunas piezas.",
+    "Atención en un plazo máximo para averías."
+   ],
+   "depende": [
+    [
+     "Qué cubre",
+     "Hay contratos que solo cubren la revisión y otros con averías incluidas."
+    ],
+    [
+     "Quién lo da",
+     "Fabricante, comercializadora de gas o instalador: precios y coberturas muy distintos."
+    ],
+    [
+     "La permanencia",
+     "Algunos se renuevan solos cada año."
+    ]
+   ],
+   "caro": [
+    "Te lo venden como obligatorio: no lo es.",
+    "Lo contrataste con la luz o el gas sin darte cuenta y se renueva solo.",
+    "Las piezas no están cubiertas y no te lo dijeron."
+   ],
+   "preguntas": [
+    "¿Qué incluye exactamente: piezas, mano de obra, desplazamientos?",
+    "¿Cada cuánto viene el técnico?",
+    "¿Cómo me doy de baja?"
+   ],
+   "faq": [
+    {
+     "p": "¿Es obligatorio el contrato de mantenimiento?",
+     "r": "No. Lo obligatorio es revisar la caldera de gas cada dos años (cada año en el País Vasco) con una empresa habilitada."
+    },
+    {
+     "p": "¿Compensa?",
+     "r": "Si la caldera es vieja y da averías, puede compensar. Si es nueva, muchas veces sale más barato pagar solo la revisión."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "climatizacion/cambio_caldera": {
+   "titulo": "Cuánto cuesta cambiar la caldera",
+   "intro": "Cambiar la caldera de gas suele significar poner una de condensación, que es la que se vende hoy. El precio incluye la caldera, la instalación, la adaptación de la salida de humos y retirar la vieja. La marca, la potencia y lo que haya que adaptar son lo que más cambia el total.",
+   "incluye": [
+    "La caldera nueva.",
+    "La instalación y la puesta en marcha.",
+    "La adaptación de la salida de humos y del desagüe de condensados.",
+    "La retirada de la caldera vieja y la legalización."
+   ],
+   "depende": [
+    [
+     "La marca y la potencia",
+     "Más potencia o marcas de gama alta, más precio."
+    ],
+    [
+     "La adaptación",
+     "Pasar de una caldera atmosférica a una de condensación puede pedir obra en la salida de humos."
+    ],
+    [
+     "El termostato",
+     "Termostatos inteligentes o modulantes se suman."
+    ],
+    [
+     "Ayudas",
+     "Algunas comunidades dan ayudas por cambiar a equipos más eficientes."
+    ]
+   ],
+   "caro": [
+    "El presupuesto no dice marca, modelo ni potencia.",
+    "La salida de humos y el desagüe aparecen después como extra.",
+    "No incluye la retirada de la vieja ni la legalización."
+   ],
+   "preguntas": [
+    "¿Qué marca, modelo y potencia me ponéis? ¿Por qué esa potencia?",
+    "¿Incluye salida de humos, desagüe y retirada de la vieja?",
+    "¿Qué garantía tiene la caldera y la instalación?"
+   ],
+   "faq": [
+    {
+     "p": "¿Reparar o cambiar?",
+     "r": "Si la caldera es muy vieja y la reparación es cara, suele compensar cambiar."
+    },
+    {
+     "p": "¿Y una bomba de calor?",
+     "r": "Es otra opción, con más inversión inicial. Pide presupuesto de las dos."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "climatizacion/split_instalado": {
+   "titulo": "Cuánto cuesta un aire acondicionado con la instalación",
+   "intro": "El precio de un aire acondicionado split 1x1 instalado incluye el aparato y una instalación básica, normalmente con unos pocos metros de tubo entre la máquina de dentro y la de fuera. Si hace falta más tubo, soportes especiales o una bomba de condensados, se cobra aparte.",
+   "incluye": [
+    "El aparato (unidad interior y exterior).",
+    "La instalación básica con unos metros de tubo.",
+    "Los soportes, el vacío y la puesta en marcha."
+   ],
+   "depende": [
+    [
+     "La potencia",
+     "Tiene que ajustarse a los metros de la habitación."
+    ],
+    [
+     "La distancia entre unidades",
+     "Cada metro de tubo de más se cobra."
+    ],
+    [
+     "Dónde va la exterior",
+     "En fachada, terraza o tejado: el acceso cambia el trabajo."
+    ],
+    [
+     "La marca y la eficiencia",
+     "Equipos más eficientes cuestan más pero gastan menos luz."
+    ]
+   ],
+   "caro": [
+    "El precio anunciado incluye muy pocos metros de tubo y luego todo es extra.",
+    "No hacen el vacío del circuito.",
+    "La potencia no encaja con la habitación."
+   ],
+   "preguntas": [
+    "¿Cuántos metros de tubo incluye y cuánto cuesta el metro extra?",
+    "¿Incluye soportes, bomba de condensados y canaleta?",
+    "¿Qué potencia me recomendáis y por qué?"
+   ],
+   "faq": [
+    {
+     "p": "¿Qué potencia necesito?",
+     "r": "Depende de los metros, la orientación y el aislamiento. Pide que te lo calculen."
+    },
+    {
+     "p": "¿Necesito permiso de la comunidad?",
+     "r": "Si la unidad exterior va en fachada, puede hacer falta. Mira los estatutos."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "climatizacion/instalacion_split": {
+   "titulo": "Cuánto cuesta instalar un aire acondicionado si ya tienes el aparato",
+   "intro": "Si ya has comprado el aparato, la instalación de un split incluye colocar las dos unidades, unirlas con el tubo, hacer el vacío y ponerlo en marcha. Cada metro de tubo de más, los soportes o la bomba de condensados se cobran aparte.",
+   "incluye": [
+    "Colocar la unidad interior y la exterior.",
+    "Unir las dos con unos metros de tubo.",
+    "El vacío del circuito y la puesta en marcha."
+   ],
+   "depende": [
+    [
+     "Los metros de tubo",
+     "Cuanto más lejos estén las unidades, más caro."
+    ],
+    [
+     "Los extras",
+     "Soportes, bomba de condensados, canaleta, taladros en muros gruesos."
+    ],
+    [
+     "El acceso",
+     "Si la exterior va en altura, puede hacer falta equipo especial."
+    ]
+   ],
+   "caro": [
+    "Te dan un precio que solo cubre lo mínimo y suman extras en casa.",
+    "No hacen el vacío: el aparato rinde menos y puede estropearse."
+   ],
+   "preguntas": [
+    "¿Cuántos metros incluye?",
+    "¿Cuánto cuestan soportes y bomba de condensados?",
+    "¿Hacéis el vacío y me dais certificado?"
+   ],
+   "faq": [
+    {
+     "p": "¿Pierdo la garantía si lo instala otro?",
+     "r": "Algunas marcas exigen instalador habilitado para mantener la garantía. Guarda la factura de la instalación."
+    },
+    {
+     "p": "¿Puedo instalarlo yo?",
+     "r": "La manipulación de gases refrigerantes requiere profesional habilitado."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "dentistas/corona_implante": {
+   "titulo": "Cuánto cuesta la corona sobre un implante",
+   "intro": "La corona sobre implante es el diente que va encima del tornillo. Muchas clínicas anuncian el implante sin ella, así que para saber lo que te va a costar el diente completo tienes que sumar implante, pilar y corona.",
+   "incluye": [
+    "La corona hecha en el laboratorio.",
+    "Muchas veces el pilar o aditamento que une la corona al implante.",
+    "Las pruebas y la colocación."
+   ],
+   "depende": [
+    [
+     "El material",
+     "Zirconio o cerámicas sin metal suelen costar más que la metal-cerámica."
+    ],
+    [
+     "Atornillada o cementada",
+     "Cambia el trabajo y a veces el precio."
+    ],
+    [
+     "Si incluye el pilar",
+     "Pregunta: es una pieza aparte que algunos cobran por separado."
+    ]
+   ],
+   "caro": [
+    "El pilar se cobra aparte y no te lo dijeron.",
+    "No te dicen el material de la corona."
+   ],
+   "preguntas": [
+    "¿Incluye el pilar?",
+    "¿De qué material es la corona?",
+    "¿Atornillada o cementada?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cuánto dura una corona sobre implante?",
+     "r": "Muchos años con buena higiene y revisiones."
+    },
+    {
+     "p": "¿Puedo poner la corona en otra clínica?",
+     "r": "Es posible, pero necesitan saber la marca y el modelo del implante."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "dentistas/implante_corona": {
+   "titulo": "Cuánto cuesta un implante dental completo con corona",
+   "intro": "El implante completo incluye el tornillo, el pilar y la corona: el diente terminado. Es la cifra que de verdad conviene comparar entre clínicas, porque muchas anuncian solo el tornillo.",
+   "incluye": [
+    "La cirugía y el implante.",
+    "El pilar.",
+    "La corona definitiva.",
+    "A veces, las pruebas previas (TAC) y las revisiones."
+   ],
+   "depende": [
+    [
+     "El hueso",
+     "Si hace falta injerto, se suma."
+    ],
+    [
+     "La marca del implante",
+     "Hay mucha diferencia entre marcas."
+    ],
+    [
+     "El material de la corona",
+     "Cambia el total."
+    ],
+    [
+     "Lo que incluye",
+     "TAC, provisional y revisiones pueden ir aparte."
+    ]
+   ],
+   "caro": [
+    "El presupuesto suma piezas sueltas sin un total claro.",
+    "Te piden todo por adelantado.",
+    "No te dan la tarjeta del implante con marca y modelo."
+   ],
+   "preguntas": [
+    "¿Este precio es el diente completo, con pilar y corona?",
+    "¿Incluye TAC, provisional y revisiones?",
+    "¿Qué marca de implante y qué garantía?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cuánto tarda?",
+     "r": "Varios meses entre la cirugía y la corona definitiva, normalmente."
+    },
+    {
+     "p": "¿Alternativas?",
+     "r": "Un puente o una prótesis removible pueden ser más baratos. Pregunta pros y contras."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "dentistas/extraccion": {
+   "titulo": "Cuánto cuesta sacar un diente o una muela",
+   "intro": "Una extracción simple es sacar un diente o una muela sin cirugía, con anestesia local. Es de los tratamientos más baratos. Si el diente está roto bajo la encía o la raíz es complicada, pasa a ser quirúrgica y cuesta más.",
+   "incluye": [
+    "La anestesia local.",
+    "La extracción.",
+    "Las indicaciones para después."
+   ],
+   "depende": [
+    [
+     "Simple o quirúrgica",
+     "Si hay que abrir la encía o cortar el diente, sube."
+    ],
+    [
+     "La radiografía",
+     "A veces se cobra aparte."
+    ],
+    [
+     "El diente",
+     "Las muelas con varias raíces cuestan más que un incisivo."
+    ]
+   ],
+   "caro": [
+    "Te cobran como quirúrgica una extracción simple.",
+    "Te proponen extraer sin explicarte alternativas para salvar el diente."
+   ],
+   "preguntas": [
+    "¿Es simple o quirúrgica?",
+    "¿Incluye la radiografía?",
+    "¿Se puede salvar el diente?"
+   ],
+   "faq": [
+    {
+     "p": "¿La hace la sanidad pública?",
+     "r": "Sí, las extracciones están en la cartera pública. Pregunta en tu centro de salud."
+    },
+    {
+     "p": "¿Hay que poner algo después?",
+     "r": "Si falta una muela, a la larga los dientes se mueven. Tu dentista te dirá si conviene reponerla."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "dentistas/brackets": {
+   "titulo": "Cuánto cuestan los brackets",
+   "intro": "La ortodoncia con brackets endereza los dientes con piezas pegadas y un arco. El precio depende del tipo de bracket (metálico, estético de cerámica o autoligable), de si es una arcada o las dos y de cuánto dure el tratamiento. Fíjate en lo que incluye: mensualidades, retenedores y revisiones.",
+   "incluye": [
+    "El estudio inicial: radiografías, fotos y modelos.",
+    "La colocación de los brackets.",
+    "Las revisiones periódicas o mensualidades.",
+    "Al final, la retirada y los retenedores (a veces aparte)."
+   ],
+   "depende": [
+    [
+     "El tipo de bracket",
+     "Los metálicos son los más baratos; los estéticos y los linguales, más caros."
+    ],
+    [
+     "Una o dos arcadas",
+     "Compara con la misma referencia."
+    ],
+    [
+     "La duración",
+     "Si se cobra por mes, más meses es más caro."
+    ],
+    [
+     "Los retenedores",
+     "Pregunta si están incluidos."
+    ]
+   ],
+   "caro": [
+    "El presupuesto no dice cuánto dura ni si las mensualidades están incluidas.",
+    "Los retenedores aparecen al final como extra.",
+    "Te piden todo por adelantado."
+   ],
+   "preguntas": [
+    "¿El precio es total o por mensualidades? ¿Cuántos meses?",
+    "¿Una arcada o las dos?",
+    "¿Incluye retenedores y revisiones?",
+    "¿Qué pasa si me cambio de ciudad?"
+   ],
+   "faq": [
+    {
+     "p": "¿Brackets o invisible?",
+     "r": "Los brackets metálicos suelen ser más baratos y sirven para cualquier caso. Los invisibles son más discretos."
+    },
+    {
+     "p": "¿Lo cubre el seguro dental?",
+     "r": "Muchos seguros ofrecen descuento en ortodoncia, no gratis. Mira el baremo."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "dentistas/reconstruccion": {
+   "titulo": "Cuánto cuesta reconstruir un diente",
+   "intro": "Una reconstrucción es un empaste grande para recuperar un diente roto o muy dañado, a menudo después de una endodoncia. A veces lleva un perno dentro de la raíz para sujetarlo. Si falta mucho diente, el dentista puede recomendar una corona.",
+   "incluye": [
+    "Preparar el diente.",
+    "Reconstruirlo con composite.",
+    "Si hace falta, un perno o poste."
+   ],
+   "depende": [
+    [
+     "Cuánto falta",
+     "A más diente perdido, más trabajo."
+    ],
+    [
+     "El perno",
+     "Se suma si es necesario."
+    ],
+    [
+     "Reconstrucción o corona",
+     "Una corona protege más pero cuesta bastante más."
+    ]
+   ],
+   "caro": [
+    "Te cobran como reconstrucción algo pequeño.",
+    "No te explican por qué hace falta perno."
+   ],
+   "preguntas": [
+    "¿Es reconstrucción o empaste?",
+    "¿Lleva perno? ¿Está incluido?",
+    "¿Aguantará o necesitaré corona?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cuánto dura una reconstrucción?",
+     "r": "Depende del diente y la mordida. En muelas endodonciadas a veces se recomienda corona."
+    },
+    {
+     "p": "¿Duele?",
+     "r": "Se hace con anestesia si hace falta."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "dentistas/ferula": {
+   "titulo": "Cuánto cuesta una férula de descarga",
+   "intro": "La férula de descarga es una placa a medida para dormir que protege los dientes si aprietas o rechinas (bruxismo). Se hace con un molde o escaneo y conviene que el dentista la ajuste y la revise.",
+   "incluye": [
+    "La toma de medidas o escaneo.",
+    "La férula hecha en el laboratorio.",
+    "El ajuste y las revisiones."
+   ],
+   "depende": [
+    [
+     "El material",
+     "Rígida o blanda: las rígidas suelen ser más duraderas."
+    ],
+    [
+     "Las revisiones",
+     "Pregunta si los ajustes están incluidos."
+    ],
+    [
+     "La clínica",
+     "Los precios varían bastante."
+    ]
+   ],
+   "caro": [
+    "Te venden una férula sin ajustar ni revisar.",
+    "Las revisiones se cobran aparte sin avisar."
+   ],
+   "preguntas": [
+    "¿Es rígida o blanda?",
+    "¿Incluye los ajustes y revisiones?",
+    "¿Cuánto suele durar?"
+   ],
+   "faq": [
+    {
+     "p": "¿Sirven las férulas de farmacia?",
+     "r": "Son genéricas y menos precisas. Para bruxismo, mejor una a medida."
+    },
+    {
+     "p": "¿Cura el bruxismo?",
+     "r": "Protege los dientes y alivia, pero no elimina la causa. Pregunta por otras pautas."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "dentistas/revision": {
+   "titulo": "Cuánto cuesta una revisión o primera visita al dentista",
+   "intro": "La revisión o primera visita incluye la exploración, el diagnóstico y, normalmente, el presupuesto. Muchas clínicas la hacen gratis, y la ley permite que te cobren el presupuesto solo si te lo dicen antes. Las radiografías a veces van aparte.",
+   "incluye": [
+    "La exploración y el diagnóstico.",
+    "El presupuesto del tratamiento.",
+    "A veces, radiografías."
+   ],
+   "depende": [
+    [
+     "Si es gratis o no",
+     "Muchas clínicas no la cobran."
+    ],
+    [
+     "Las radiografías",
+     "La panorámica puede cobrarse aparte."
+    ],
+    [
+     "El seguro",
+     "Con seguro dental suele estar incluida."
+    ]
+   ],
+   "caro": [
+    "La revisión «gratis» termina con muchos tratamientos y presión para empezar ya.",
+    "Te cobran las radiografías sin avisar."
+   ],
+   "preguntas": [
+    "¿Se cobra la primera visita?",
+    "¿Las radiografías van aparte?",
+    "¿Me dais el presupuesto por escrito para pensarlo?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cada cuánto hay que ir?",
+     "r": "Una revisión al año es lo habitual, o lo que te diga tu dentista."
+    },
+    {
+     "p": "¿Puedo pedir una segunda opinión?",
+     "r": "Sí. Llévate el presupuesto y las radiografías."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "dentistas/curetaje": {
+   "titulo": "Cuánto cuesta un curetaje dental",
+   "intro": "El curetaje o raspado y alisado radicular es una limpieza profunda por debajo de la encía para tratar la periodontitis. Se cobra por cuadrantes (la boca se divide en cuatro), así que el total depende de cuántos necesites. No es lo mismo que una limpieza normal.",
+   "incluye": [
+    "Anestesia local.",
+    "Limpieza bajo la encía en cada cuadrante.",
+    "A veces, el estudio periodontal previo."
+   ],
+   "depende": [
+    [
+     "Cuántos cuadrantes",
+     "Es lo que multiplica el precio."
+    ],
+    [
+     "El estudio previo",
+     "El periodontograma puede ir aparte."
+    ],
+    [
+     "El mantenimiento",
+     "Después suelen hacer falta revisiones periódicas."
+    ]
+   ],
+   "caro": [
+    "Te proponen curetaje sin haberte medido las encías.",
+    "Te cobran los cuatro cuadrantes cuando solo hace falta en uno o dos."
+   ],
+   "preguntas": [
+    "¿Cuántos cuadrantes necesito y por qué?",
+    "¿Me enseñáis el periodontograma?",
+    "¿Qué mantenimiento haré después?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cómo sé si lo necesito?",
+     "r": "Sangrado de encías, mal aliento persistente o dientes que se mueven. El dentista mide las bolsas de la encía."
+    },
+    {
+     "p": "¿Duele?",
+     "r": "Se hace con anestesia local. Puede haber sensibilidad unos días."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "veterinarios/castracion_gato": {
+   "titulo": "Cuánto cuesta castrar a un gato",
+   "intro": "Castrar a un gato macho es una cirugía rápida y de las más baratas del veterinario. Desde la Ley 7/2023 es obligatorio esterilizar a los gatos antes de los seis meses, salvo los inscritos como reproductores.",
+   "incluye": [
+    "La anestesia y la cirugía.",
+    "A veces, medicación para casa y revisión."
+   ],
+   "depende": [
+    [
+     "Si es criptórquido",
+     "Si un testículo no ha bajado, es más complicado y caro."
+    ],
+    [
+     "Lo que incluye",
+     "Analítica previa y medicación pueden ir aparte."
+    ],
+    [
+     "Campañas",
+     "Algunos ayuntamientos y protectoras tienen precios reducidos."
+    ]
+   ],
+   "caro": [
+    "Extras en la factura que no estaban en el presupuesto.",
+    "Te exigen analíticas completas sin motivo en un gato joven sano, sin explicarlo."
+   ],
+   "preguntas": [
+    "¿Qué incluye el precio?",
+    "¿Le ponéis el microchip si no lo tiene?",
+    "¿Necesita collar o puntos?"
+   ],
+   "faq": [
+    {
+     "p": "¿Es obligatorio?",
+     "r": "Sí, antes de los seis meses, salvo gatos inscritos como reproductores."
+    },
+    {
+     "p": "¿Cambia el carácter?",
+     "r": "Suele reducir el marcaje con orina y las peleas."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "veterinarios/urgencia": {
+   "titulo": "Cuánto cuesta una urgencia en el veterinario",
+   "intro": "Una urgencia veterinaria de noche, fin de semana o festivo suele costar bastante más que una consulta normal, a veces el doble. A eso se suman pruebas, medicación y, si hace falta, hospitalización. Pide el precio de la consulta de urgencia al llamar.",
+   "incluye": [
+    "La consulta de urgencia.",
+    "Las pruebas que hagan falta (analítica, radiografía, ecografía).",
+    "La medicación y, si se queda, la hospitalización."
+   ],
+   "depende": [
+    [
+     "La hora",
+     "De madrugada y en festivo, más caro."
+    ],
+    [
+     "Las pruebas",
+     "Pueden ser la mayor parte de la factura."
+    ],
+    [
+     "El tipo de centro",
+     "Los hospitales 24 horas suelen ser más caros que tu clínica habitual."
+    ]
+   ],
+   "caro": [
+    "Te hacen pruebas sin decirte el precio.",
+    "Te piden pagar todo por adelantado sin presupuesto.",
+    "La factura no detalla cada prueba."
+   ],
+   "preguntas": [
+    "¿Cuánto cuesta la consulta de urgencia?",
+    "¿Me decís el precio de cada prueba antes de hacerla?",
+    "Si se queda ingresado, ¿cuánto cuesta el día?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cuándo es una urgencia de verdad?",
+     "r": "Dificultad para respirar, sangrado, envenenamiento, no orinar, golpes fuertes o convulsiones. Ante la duda, llama."
+    },
+    {
+     "p": "¿Compensa un seguro de mascotas?",
+     "r": "Para urgencias y cirugías caras puede compensar. Lee bien las exclusiones."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "veterinarios/vacuna": {
+   "titulo": "Cuánto cuesta vacunar a un perro o un gato",
+   "intro": "Las vacunas más habituales son la de la rabia y la polivalente en perros, y la trivalente en gatos. Unas clínicas cobran la vacuna con la consulta incluida y otras las cobran por separado. La rabia es obligatoria para perros en la mayoría de comunidades.",
+   "incluye": [
+    "La vacuna.",
+    "La exploración antes de vacunar.",
+    "El registro en la cartilla o pasaporte."
+   ],
+   "depende": [
+    [
+     "Qué vacuna",
+     "Rabia, polivalente, trivalente o leucemia felina tienen precios distintos."
+    ],
+    [
+     "La consulta",
+     "Algunas clínicas la cobran aparte."
+    ],
+    [
+     "Campañas",
+     "Algunos ayuntamientos organizan campañas de vacunación antirrábica."
+    ]
+   ],
+   "caro": [
+    "Te cobran la consulta aparte sin avisar.",
+    "Te ponen vacunas que no te explicaron."
+   ],
+   "preguntas": [
+    "¿El precio incluye la consulta?",
+    "¿Qué vacunas necesita por su edad y estilo de vida?",
+    "¿Cuándo toca la siguiente?"
+   ],
+   "faq": [
+    {
+     "p": "¿Es obligatoria la rabia?",
+     "r": "En perros lo es en casi todas las comunidades; en gatos depende de la comunidad. Pregunta a tu veterinario."
+    },
+    {
+     "p": "¿Cada cuánto se vacuna?",
+     "r": "Depende de la vacuna y de la comunidad: anual o cada varios años."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "veterinarios/microchip": {
+   "titulo": "Cuánto cuesta poner el microchip a un perro o un gato",
+   "intro": "El microchip es obligatorio para perros, gatos y hurones. Lo pone el veterinario con una inyección y lo inscribe en el registro de tu comunidad, que normalmente va incluido en el precio.",
+   "incluye": [
+    "El microchip y su colocación.",
+    "La inscripción en el registro de animales de tu comunidad."
+   ],
+   "depende": [
+    [
+     "La comunidad",
+     "Las tasas del registro varían."
+    ],
+    [
+     "Campañas",
+     "Algunos ayuntamientos lo ponen a precio reducido."
+    ],
+    [
+     "Si va con otra cosa",
+     "Hacerlo junto a la vacuna o la esterilización ahorra la consulta."
+    ]
+   ],
+   "caro": [
+    "No te dan el documento de inscripción en el registro.",
+    "Te cobran la inscripción aparte sin avisar."
+   ],
+   "preguntas": [
+    "¿Incluye la inscripción en el registro?",
+    "¿Me dais el documento?",
+    "¿Lo podéis hacer junto a otra visita?"
+   ],
+   "faq": [
+    {
+     "p": "¿Es obligatorio?",
+     "r": "Sí, para perros, gatos y hurones."
+    },
+    {
+     "p": "¿Qué hago si me mudo o cambia el teléfono?",
+     "r": "Actualiza tus datos en el registro de tu comunidad para que puedan localizarte si se pierde."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "veterinarios/analitica": {
+   "titulo": "Cuánto cuesta un análisis de sangre para perro o gato",
+   "intro": "Un análisis de sangre veterinario puede ser un hemograma, una bioquímica o ambos, y a veces se añaden pruebas específicas. Se hace antes de operar, en revisiones de animales mayores o para diagnosticar. El precio cambia según cuántos valores se miran y si se hace en la clínica o en un laboratorio externo.",
+   "incluye": [
+    "La extracción de sangre.",
+    "El hemograma, la bioquímica o ambos.",
+    "Pruebas específicas, si hacen falta (tiroides, enfermedades infecciosas…)."
+   ],
+   "depende": [
+    [
+     "Qué se analiza",
+     "Un perfil básico cuesta menos que uno completo."
+    ],
+    [
+     "Dónde",
+     "En la clínica es más rápido; en laboratorio externo puede ser más completo."
+    ],
+    [
+     "La urgencia",
+     "De noche, más caro."
+    ]
+   ],
+   "caro": [
+    "Te hacen un perfil completo cuando bastaba uno básico, sin explicarlo.",
+    "No te dan los resultados por escrito."
+   ],
+   "preguntas": [
+    "¿Qué incluye el análisis?",
+    "¿Es necesario todo el perfil?",
+    "¿Me dais los resultados?"
+   ],
+   "faq": [
+    {
+     "p": "¿Hace falta antes de operar?",
+     "r": "Es recomendable, sobre todo en animales mayores. En jóvenes sanos, pregunta si es imprescindible."
+    },
+    {
+     "p": "¿Cada cuánto en animales mayores?",
+     "r": "Muchos veterinarios recomiendan uno al año a partir de cierta edad."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "veterinarios/limpieza_dental": {
+   "titulo": "Cuánto cuesta una limpieza dental para perro o gato",
+   "intro": "La limpieza dental veterinaria se hace con anestesia general y ultrasonidos, por eso cuesta bastante más que una limpieza humana. Si hay piezas dañadas, las extracciones se suman. Pregunta si incluye la analítica previa.",
+   "incluye": [
+    "La anestesia general.",
+    "La limpieza con ultrasonidos y el pulido.",
+    "Las extracciones de dientes dañados, si hacen falta (a veces aparte)."
+   ],
+   "depende": [
+    [
+     "Las extracciones",
+     "Es lo que más sube el precio."
+    ],
+    [
+     "La analítica previa",
+     "Puede ir aparte."
+    ],
+    [
+     "El tamaño",
+     "En animales grandes, más anestesia."
+    ]
+   ],
+   "caro": [
+    "Te cobran extracciones sin avisarte antes de cuántas.",
+    "La analítica no estaba en el presupuesto."
+   ],
+   "preguntas": [
+    "¿Incluye analítica y anestesia?",
+    "Si hay que extraer piezas, ¿me llamáis antes?",
+    "¿Qué cuidados en casa después?"
+   ],
+   "faq": [
+    {
+     "p": "¿Se puede hacer sin anestesia?",
+     "r": "No se recomienda: no se limpia bien bajo la encía y estresa al animal."
+    },
+    {
+     "p": "¿Cómo lo evito?",
+     "r": "Cepillado frecuente y revisiones. Algunos premios dentales ayudan algo."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "veterinarios/radiografia": {
+   "titulo": "Cuánto cuesta una radiografía al perro o al gato",
+   "intro": "Una radiografía veterinaria se cobra por placa o por estudio completo (varias proyecciones). Si el animal está nervioso o con dolor, a veces hace falta sedarlo, y eso se suma.",
+   "incluye": [
+    "Las placas o proyecciones.",
+    "La interpretación del veterinario.",
+    "La sedación, si hace falta."
+   ],
+   "depende": [
+    [
+     "Cuántas placas",
+     "Un estudio de varias proyecciones cuesta más."
+    ],
+    [
+     "La sedación",
+     "Se suma si el animal no se queda quieto."
+    ],
+    [
+     "La urgencia",
+     "De noche, más caro."
+    ]
+   ],
+   "caro": [
+    "Te cobran varias placas sin decirte cuántas.",
+    "La sedación aparece en la factura sin avisar."
+   ],
+   "preguntas": [
+    "¿Cuántas placas y cuánto cada una?",
+    "¿Necesitará sedación?",
+    "¿Me dais las imágenes?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo pedir las imágenes?",
+     "r": "Sí. Te las pueden dar en digital para una segunda opinión."
+    },
+    {
+     "p": "¿Radiografía o ecografía?",
+     "r": "Dependen de lo que se busque: hueso y tórax, radiografía; órganos del abdomen, a menudo ecografía."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "veterinarios/ecografia": {
+   "titulo": "Cuánto cuesta una ecografía al perro o al gato",
+   "intro": "Una ecografía veterinaria puede ser abdominal completa o centrada en un órgano. Sirve para ver órganos internos, confirmar una gestación o buscar la causa de un problema. El precio cambia según la zona y si la hace un especialista.",
+   "incluye": [
+    "La exploración ecográfica.",
+    "El informe del veterinario."
+   ],
+   "depende": [
+    [
+     "Completa o localizada",
+     "La abdominal completa cuesta más."
+    ],
+    [
+     "Quién la hace",
+     "Un ecografista especialista cobra más."
+    ],
+    [
+     "La sedación",
+     "Raramente hace falta, pero se suma."
+    ]
+   ],
+   "caro": [
+    "No te dan informe.",
+    "Te cobran ecografía completa cuando era localizada."
+   ],
+   "preguntas": [
+    "¿Es completa o de una zona?",
+    "¿La hace un especialista?",
+    "¿Me dais el informe?"
+   ],
+   "faq": [
+    {
+     "p": "¿Hay que preparar al animal?",
+     "r": "A veces piden ayuno o rasurar la zona. Pregunta antes."
+    },
+    {
+     "p": "¿Confirma la gestación?",
+     "r": "Sí, a partir de cierto momento de la gestación."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "veterinarios/pasaporte": {
+   "titulo": "Cuánto cuesta el pasaporte europeo para perro o gato",
+   "intro": "Para viajar con tu perro, gato o hurón por la Unión Europea hace falta el pasaporte europeo para animales de compañía, el microchip y la vacuna de la rabia en vigor. El pasaporte lo expide un veterinario autorizado.",
+   "incluye": [
+    "El pasaporte.",
+    "Su rellenado y firma por el veterinario.",
+    "A veces, la vacuna de la rabia o la revisión, si no están al día."
+   ],
+   "depende": [
+    [
+     "Si falta algo",
+     "Si no tiene microchip o rabia, se suman."
+    ],
+    [
+     "La clínica",
+     "No todas lo expiden."
+    ],
+    [
+     "El destino",
+     "Algunos países piden tratamientos extra."
+    ]
+   ],
+   "caro": [
+    "Te cobran consulta, pasaporte y vacuna sin decirte el total.",
+    "No te avisan de los plazos de la rabia antes de viajar."
+   ],
+   "preguntas": [
+    "¿Qué necesita para viajar a mi destino?",
+    "¿Cuánto cuesta en total con lo que le falta?",
+    "¿Con cuánta antelación hay que vacunar?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cuánto antes hay que vacunar de la rabia?",
+     "r": "La primera vacuna tiene que ponerse con antelación al viaje. Pregunta a tu veterinario los plazos."
+    },
+    {
+     "p": "¿Y fuera de la UE?",
+     "r": "Cada país tiene requisitos: consulta con tiempo."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "veterinarios/hospitalizacion": {
+   "titulo": "Cuánto cuesta hospitalizar a un perro o un gato",
+   "intro": "La hospitalización veterinaria se cobra por día, y la medicación, los sueros y las pruebas suelen ir aparte. Sube con el tamaño del animal y con el nivel de cuidados (vigilancia 24 horas, UCI).",
+   "incluye": [
+    "La estancia y los cuidados por día.",
+    "A veces, la vigilancia nocturna.",
+    "Normalmente aparte: medicación, sueros y pruebas."
+   ],
+   "depende": [
+    [
+     "El peso",
+     "Animales grandes, más caro."
+    ],
+    [
+     "El nivel de cuidados",
+     "Una UCI cuesta mucho más que una estancia normal."
+    ],
+    [
+     "Los días",
+     "Pregunta cuántos calculan."
+    ]
+   ],
+   "caro": [
+    "No te dan presupuesto diario.",
+    "La medicación y las pruebas se acumulan sin informarte."
+   ],
+   "preguntas": [
+    "¿Cuánto cuesta el día y qué incluye?",
+    "¿Cuántos días calculáis?",
+    "¿Me informáis antes de cada prueba?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo visitarlo?",
+     "r": "Muchas clínicas permiten visitas. Pregunta horarios."
+    },
+    {
+     "p": "¿Puedo pagar a plazos?",
+     "r": "Algunas clínicas lo permiten. Pregunta antes del ingreso."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "veterinarios/eutanasia": {
+   "titulo": "Cuánto cuesta la eutanasia de un perro o un gato",
+   "intro": "Despedirse de un animal es un momento difícil. La eutanasia la hace el veterinario con sedación previa para que el animal no sufra. La incineración o cremación suele ir aparte, y hay opción individual (con devolución de cenizas) o colectiva.",
+   "incluye": [
+    "La sedación y la eutanasia.",
+    "Aparte, normalmente: la incineración colectiva o individual y la urna."
+   ],
+   "depende": [
+    [
+     "El tamaño",
+     "En animales grandes, algo más."
+    ],
+    [
+     "A domicilio",
+     "Hacerlo en casa cuesta más."
+    ],
+    [
+     "La incineración",
+     "Individual con cenizas cuesta bastante más que la colectiva."
+    ]
+   ],
+   "caro": [
+    "No te explican qué incluye y qué va aparte.",
+    "Te presionan para elegir servicios caros en ese momento."
+   ],
+   "preguntas": [
+    "¿Qué incluye el precio?",
+    "¿Cuánto cuesta la incineración individual y la colectiva?",
+    "¿Se puede hacer en casa?"
+   ],
+   "faq": [
+    {
+     "p": "¿Se puede hacer en casa?",
+     "r": "Muchos veterinarios lo hacen a domicilio, con un coste mayor."
+    },
+    {
+     "p": "¿Qué hago con el cuerpo?",
+     "r": "La clínica suele gestionar la incineración. Enterrarlo depende de las normas de tu municipio."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "peluqueria_canina/corte_mediano": {
+   "titulo": "Cuánto cuesta bañar y cortar el pelo a un perro mediano",
+   "intro": "Un baño y corte para un perro mediano (de unos 10 a 25 kg) incluye bañar, secar, cortar el pelo a máquina o a tijera y, normalmente, uñas y oídos. El precio sube con el tipo de pelo y si hay muchos nudos.",
+   "incluye": [
+    "Baño con champú adecuado y secado.",
+    "Corte a máquina o a tijera.",
+    "Normalmente corte de uñas y limpieza de oídos."
+   ],
+   "depende": [
+    [
+     "El tamaño y el peso",
+     "Cada peluquería corta los tramos de peso a su manera: compara con el mismo peso."
+    ],
+    [
+     "El tipo de pelo",
+     "Pelo largo, rizado o con mucho subpelo lleva más tiempo."
+    ],
+    [
+     "Los nudos",
+     "Si hay muchos, se suele cobrar un suplemento por desenredar o hay que rapar."
+    ],
+    [
+     "Máquina o tijera",
+     "El corte a tijera o de raza cuesta más."
+    ]
+   ],
+   "caro": [
+    "El precio final sube por «nudos» o «comportamiento» sin habértelo avisado.",
+    "No te dicen qué incluye (uñas, oídos, glándulas).",
+    "Te devuelven al perro rapado sin haberlo hablado."
+   ],
+   "preguntas": [
+    "¿Qué incluye: uñas, oídos, glándulas?",
+    "¿Hay suplemento por nudos o por tamaño?",
+    "¿Cuánto tiempo tardáis?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cada cuánto hay que llevarlo?",
+     "r": "Depende del pelo: los de pelo largo o rizado, cada pocas semanas; otros, bastante menos."
+    },
+    {
+     "p": "¿Puedo quedarme mientras?",
+     "r": "Algunas peluquerías lo permiten. Para muchos perros es más tranquilo sin el dueño delante."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "peluqueria_canina/bano_pequeno": {
+   "titulo": "Cuánto cuesta bañar a un perro pequeño en la peluquería",
+   "intro": "El baño de un perro pequeño (hasta unos 10 kg) incluye lavar y secar, y muchas veces cepillado, uñas y oídos. Si el pelo es largo o tiene nudos, cuesta algo más.",
+   "incluye": [
+    "Baño con champú adecuado y secado.",
+    "Cepillado.",
+    "A menudo, corte de uñas y limpieza de oídos."
+   ],
+   "depende": [
+    [
+     "El tamaño y el peso",
+     "Cada peluquería corta los tramos de peso a su manera: compara con el mismo peso."
+    ],
+    [
+     "El tipo de pelo",
+     "Pelo largo, rizado o con mucho subpelo lleva más tiempo."
+    ],
+    [
+     "Los nudos",
+     "Si hay muchos, se suele cobrar un suplemento por desenredar o hay que rapar."
+    ]
+   ],
+   "caro": [
+    "El precio final sube por «nudos» o «comportamiento» sin habértelo avisado.",
+    "No te dicen qué incluye (uñas, oídos, glándulas).",
+    "Te devuelven al perro rapado sin haberlo hablado."
+   ],
+   "preguntas": [
+    "¿Qué incluye: uñas, oídos, glándulas?",
+    "¿Hay suplemento por nudos o por tamaño?",
+    "¿Cuánto tiempo tardáis?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cada cuánto se baña un perro?",
+     "r": "Depende de la raza y la actividad. Bañarlo demasiado puede secarle la piel."
+    },
+    {
+     "p": "¿Compensa hacerlo en casa?",
+     "r": "Para perros pequeños de pelo corto, muchas veces sí. El secado es lo más difícil."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "peluqueria_canina/bano_mediano": {
+   "titulo": "Cuánto cuesta bañar a un perro mediano en la peluquería",
+   "intro": "El baño de un perro mediano (de unos 10 a 25 kg, según la peluquería) incluye lavar, secar y cepillar. Cada peluquería corta los tramos de peso a su manera, así que compara siempre con el mismo peso.",
+   "incluye": [
+    "Baño con champú adecuado y secado.",
+    "Cepillado.",
+    "A menudo, uñas y oídos."
+   ],
+   "depende": [
+    [
+     "El tamaño y el peso",
+     "Cada peluquería corta los tramos de peso a su manera: compara con el mismo peso."
+    ],
+    [
+     "El tipo de pelo",
+     "Pelo largo, rizado o con mucho subpelo lleva más tiempo."
+    ],
+    [
+     "Los nudos",
+     "Si hay muchos, se suele cobrar un suplemento por desenredar o hay que rapar."
+    ]
+   ],
+   "caro": [
+    "El precio final sube por «nudos» o «comportamiento» sin habértelo avisado.",
+    "No te dicen qué incluye (uñas, oídos, glándulas).",
+    "Te devuelven al perro rapado sin haberlo hablado."
+   ],
+   "preguntas": [
+    "¿Qué incluye: uñas, oídos, glándulas?",
+    "¿Hay suplemento por nudos o por tamaño?",
+    "¿Cuánto tiempo tardáis?"
+   ],
+   "faq": [
+    {
+     "p": "¿Hay autolavados para perros?",
+     "r": "Sí, en algunas ciudades. Salen más baratos si lo haces tú."
+    },
+    {
+     "p": "¿Qué champú usan?",
+     "r": "Pregunta si tu perro tiene la piel sensible o alergias."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "peluqueria_canina/corte_pequeno": {
+   "titulo": "Cuánto cuesta bañar y cortar el pelo a un perro pequeño",
+   "intro": "El baño y corte de un perro pequeño incluye bañar, secar y cortar. A máquina suele ser más barato que a tijera, y el corte de raza (caniche, schnauzer, yorkshire…) cuesta más porque lleva más tiempo.",
+   "incluye": [
+    "Baño con champú adecuado y secado.",
+    "Corte a máquina o a tijera.",
+    "Normalmente uñas y oídos."
+   ],
+   "depende": [
+    [
+     "El tamaño y el peso",
+     "Cada peluquería corta los tramos de peso a su manera: compara con el mismo peso."
+    ],
+    [
+     "El tipo de pelo",
+     "Pelo largo, rizado o con mucho subpelo lleva más tiempo."
+    ],
+    [
+     "Los nudos",
+     "Si hay muchos, se suele cobrar un suplemento por desenredar o hay que rapar."
+    ],
+    [
+     "Corte de raza",
+     "Los cortes de estándar de raza llevan más trabajo."
+    ]
+   ],
+   "caro": [
+    "El precio final sube por «nudos» o «comportamiento» sin habértelo avisado.",
+    "No te dicen qué incluye (uñas, oídos, glándulas).",
+    "Te devuelven al perro rapado sin haberlo hablado."
+   ],
+   "preguntas": [
+    "¿Qué incluye: uñas, oídos, glándulas?",
+    "¿Hay suplemento por nudos o por tamaño?",
+    "¿Cuánto tiempo tardáis?"
+   ],
+   "faq": [
+    {
+     "p": "¿Por qué el corte de raza es más caro?",
+     "r": "Lleva más tiempo y técnica, sobre todo a tijera."
+    },
+    {
+     "p": "¿Cada cuánto?",
+     "r": "Muchos perros pequeños de pelo largo necesitan corte cada pocas semanas."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "peluqueria_canina/corte_grande": {
+   "titulo": "Cuánto cuesta bañar y cortar el pelo a un perro grande",
+   "intro": "En perros grandes el precio del baño y corte sube mucho con el tamaño y el tipo de pelo, porque se tarda bastante más en bañar, secar y cortar. Algunas razas grandes de pelo largo pueden pasar horas en la peluquería.",
+   "incluye": [
+    "Baño con champú adecuado y secado.",
+    "Corte a máquina o a tijera.",
+    "Normalmente uñas y oídos."
+   ],
+   "depende": [
+    [
+     "El tamaño y el peso",
+     "Cada peluquería corta los tramos de peso a su manera: compara con el mismo peso."
+    ],
+    [
+     "El tipo de pelo",
+     "Pelo largo, rizado o con mucho subpelo lleva más tiempo."
+    ],
+    [
+     "Los nudos",
+     "Si hay muchos, se suele cobrar un suplemento por desenredar o hay que rapar."
+    ],
+    [
+     "El subpelo",
+     "Razas con mucho subpelo necesitan deslanado, que se cobra aparte o por tiempo."
+    ]
+   ],
+   "caro": [
+    "El precio final sube por «nudos» o «comportamiento» sin habértelo avisado.",
+    "No te dicen qué incluye (uñas, oídos, glándulas).",
+    "Te devuelven al perro rapado sin haberlo hablado."
+   ],
+   "preguntas": [
+    "¿Qué incluye: uñas, oídos, glándulas?",
+    "¿Hay suplemento por nudos o por tamaño?",
+    "¿Cuánto tiempo tardáis?"
+   ],
+   "faq": [
+    {
+     "p": "¿Hay que cortar el pelo a todos los perros grandes?",
+     "r": "No. A muchas razas de doble capa no se les debe rapar: basta con deslanar."
+    },
+    {
+     "p": "¿Por qué cuesta tanto?",
+     "r": "Por el tiempo de secado y corte, que puede ser de varias horas."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "peluqueria_canina/bano_grande": {
+   "titulo": "Cuánto cuesta bañar a un perro grande en la peluquería",
+   "intro": "El baño de un perro grande (más de unos 20-25 kg) cuesta más por el tiempo de lavado y, sobre todo, de secado. En perros gigantes o con mucho subpelo, bastante más.",
+   "incluye": [
+    "Baño con champú adecuado y secado.",
+    "Cepillado.",
+    "A menudo, uñas y oídos."
+   ],
+   "depende": [
+    [
+     "El tamaño y el peso",
+     "Cada peluquería corta los tramos de peso a su manera: compara con el mismo peso."
+    ],
+    [
+     "El tipo de pelo",
+     "Pelo largo, rizado o con mucho subpelo lleva más tiempo."
+    ],
+    [
+     "Los nudos",
+     "Si hay muchos, se suele cobrar un suplemento por desenredar o hay que rapar."
+    ],
+    [
+     "El deslanado",
+     "Si suelta mucho pelo, puede añadirse un deslanado."
+    ]
+   ],
+   "caro": [
+    "El precio final sube por «nudos» o «comportamiento» sin habértelo avisado.",
+    "No te dicen qué incluye (uñas, oídos, glándulas).",
+    "Te devuelven al perro rapado sin haberlo hablado."
+   ],
+   "preguntas": [
+    "¿Qué incluye: uñas, oídos, glándulas?",
+    "¿Hay suplemento por nudos o por tamaño?",
+    "¿Cuánto tiempo tardáis?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cada cuánto?",
+     "r": "Depende de la raza y la vida que haga. Muchos perros grandes no necesitan baños frecuentes."
+    },
+    {
+     "p": "¿Autolavado?",
+     "r": "Para perros grandes, los autolavados pueden ahorrar dinero si te ves capaz."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "peluqueria_canina/unas": {
+   "titulo": "Cuánto cuesta cortar las uñas a un perro",
+   "intro": "Cortar las uñas a un perro es rápido y barato. En muchas peluquerías va incluido con el baño; suelto, se cobra una cantidad pequeña. También lo hacen muchas clínicas veterinarias.",
+   "incluye": [
+    "El corte o limado de las uñas de las cuatro patas.",
+    "A veces, el espolón."
+   ],
+   "depende": [
+    [
+     "Suelto o con baño",
+     "Con baño suele estar incluido."
+    ],
+    [
+     "El perro",
+     "Si está muy nervioso, lleva más tiempo."
+    ],
+    [
+     "Dónde",
+     "Peluquería o veterinario: compara."
+    ]
+   ],
+   "caro": [
+    "Te cobran el corte de uñas aparte cuando iba incluido en el baño.",
+    "Te cortan demasiado y sangra: pide que vayan con cuidado si tiene uñas negras."
+   ],
+   "preguntas": [
+    "¿Está incluido con el baño?",
+    "¿Cuánto cuesta suelto?",
+    "¿Limáis o solo cortáis?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cada cuánto hay que cortarlas?",
+     "r": "Cuando se oyen al andar sobre suelo duro, ya están largas."
+    },
+    {
+     "p": "¿Puedo hacerlo yo?",
+     "r": "Sí, con un cortaúñas para perros y cuidado de no llegar a la parte viva."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "peluqueria_canina/gato": {
+   "titulo": "Cuánto cuesta bañar o cortar el pelo a un gato",
+   "intro": "No todas las peluquerías caninas atienden gatos. Bañar o cortar a un gato lleva paciencia, y si se estresa mucho, a veces se hace en el veterinario con sedación, lo que cambia bastante el precio.",
+   "incluye": [
+    "Baño y secado, o corte a máquina (a veces rapado por nudos).",
+    "Cepillado y uñas."
+   ],
+   "depende": [
+    [
+     "El pelo",
+     "Los gatos de pelo largo con nudos necesitan más trabajo o rapado."
+    ],
+    [
+     "El carácter",
+     "Si hay que sedar, se hace en el veterinario y se suma."
+    ],
+    [
+     "Dónde",
+     "Peluquerías especializadas en gatos son más tranquilas para ellos."
+    ]
+   ],
+   "caro": [
+    "Te cobran sedación sin habértelo hablado.",
+    "Te rapan al gato sin preguntar."
+   ],
+   "preguntas": [
+    "¿Atendéis gatos?",
+    "¿Qué hacéis si se estresa?",
+    "¿Cuánto cuesta el rapado por nudos?"
+   ],
+   "faq": [
+    {
+     "p": "¿Hay que bañar a los gatos?",
+     "r": "La mayoría se limpian solos. Se baña por suciedad, alergias o nudos."
+    },
+    {
+     "p": "¿Y si tiene muchos nudos?",
+     "r": "A veces lo mejor es rapar. Cepillarlo a menudo lo evita."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "peluqueria_canina/deslanado": {
+   "titulo": "Cuánto cuesta deslanar a un perro",
+   "intro": "El deslanado quita el pelo muerto y el subpelo de razas de doble capa (husky, pastor alemán, golden…). Muchas peluquerías lo cobran por tiempo o como suplemento del baño, porque puede llevar bastante rato.",
+   "incluye": [
+    "Baño, secado con soplador y cepillado a fondo para sacar el subpelo.",
+    "A veces, uñas y oídos."
+   ],
+   "depende": [
+    [
+     "La raza y el pelo",
+     "Más subpelo, más tiempo."
+    ],
+    [
+     "La época",
+     "En la muda se suelta mucho más pelo."
+    ],
+    [
+     "Por tiempo o cerrado",
+     "Pregunta cómo lo cobran."
+    ]
+   ],
+   "caro": [
+    "Te rapan a un perro de doble capa en vez de deslanarlo.",
+    "Te cobran por tiempo sin decirte cuánto."
+   ],
+   "preguntas": [
+    "¿Lo cobráis por tiempo o precio cerrado?",
+    "¿Cuánto tardáis más o menos?",
+    "¿Incluye el baño?"
+   ],
+   "faq": [
+    {
+     "p": "¿Se puede rapar a un perro de doble capa?",
+     "r": "No se recomienda: el pelo protege del calor y del sol y puede crecer mal."
+    },
+    {
+     "p": "¿Cada cuánto?",
+     "r": "Sobre todo en las mudas, normalmente en primavera y otoño."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "seguros/vida": {
+   "titulo": "Cuánto cuesta un seguro de vida",
+   "intro": "Un seguro de vida paga un capital a tus beneficiarios si falleces (y, a menudo, si quedas en invalidez). El precio depende sobre todo de tu edad, del capital y de tu salud. Con hipoteca no es obligatorio contratarlo con el banco: solo pueden bonificarte el interés por tenerlo.",
+   "incluye": [
+    "El capital asegurado por fallecimiento.",
+    "A menudo, invalidez absoluta y permanente.",
+    "Coberturas opcionales: accidente, enfermedades graves."
+   ],
+   "depende": [
+    [
+     "La edad",
+     "Cada año que pasa, más caro: sube mucho a partir de cierta edad."
+    ],
+    [
+     "El capital",
+     "Más capital, más prima."
+    ],
+    [
+     "Prima anual renovable o nivelada",
+     "La renovable empieza barata y sube cada año; la nivelada es estable."
+    ],
+    [
+     "Tu salud y hábitos",
+     "Fumar o algunas enfermedades lo encarecen."
+    ]
+   ],
+   "caro": [
+    "El banco te dice que es obligatorio con la hipoteca.",
+    "Te lo cobran en prima única al firmar la hipoteca.",
+    "La prima sube cada año y no te lo explicaron."
+   ],
+   "preguntas": [
+    "¿Cuánto capital necesito de verdad?",
+    "¿La prima sube cada año?",
+    "¿Qué exclusiones tiene?",
+    "Si tengo hipoteca, ¿cuánto me bonifican y cuánto me cuesta fuera del banco?"
+   ],
+   "faq": [
+    {
+     "p": "¿Es obligatorio con la hipoteca?",
+     "r": "No. El banco puede bonificarte el interés si lo tienes, pero tiene que aceptar uno de otra compañía con coberturas equivalentes."
+    },
+    {
+     "p": "¿Cuánto capital pongo?",
+     "r": "Lo que tu familia necesitaría: deudas pendientes más unos años de gastos."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "seguros/coche": {
+   "titulo": "Cuánto cuesta un seguro de coche",
+   "intro": "El precio del seguro de coche depende muchísimo de tu perfil: edad, experiencia, coche, dónde vives y modalidad (a terceros, con lunas y robo, o todo riesgo). Renovar sin comparar suele salir más caro que contratar como cliente nuevo.",
+   "incluye": [
+    "La responsabilidad civil obligatoria.",
+    "Según la modalidad: lunas, robo, incendio, asistencia en viaje, daños propios.",
+    "La franquicia, si la tiene."
+   ],
+   "depende": [
+    [
+     "Tu perfil",
+     "Edad, años de carné y siniestros anteriores."
+    ],
+    [
+     "El coche",
+     "Potencia, valor y riesgo de robo."
+    ],
+    [
+     "La modalidad",
+     "Todo riesgo cuesta bastante más que terceros."
+    ],
+    [
+     "La franquicia",
+     "Con franquicia, más barato pero pagas una parte en cada parte."
+    ]
+   ],
+   "caro": [
+    "Te suben al renovar sin haber tenido partes.",
+    "Comparas precios con coberturas distintas.",
+    "La franquicia es alta y no te fijaste."
+   ],
+   "preguntas": [
+    "¿Qué coberturas tiene exactamente?",
+    "¿Tiene franquicia? ¿De cuánto?",
+    "¿Cuánto subirá al renovar?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo cambiar de aseguradora al vencimiento?",
+     "r": "Sí, avisando por escrito al menos un mes antes."
+    },
+    {
+     "p": "¿Todo riesgo o terceros?",
+     "r": "Para coches nuevos o caros, todo riesgo; para coches con años, terceros ampliado suele compensar."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "seguros/inquilino": {
+   "titulo": "Cuánto cuesta un seguro de hogar para inquilinos",
+   "intro": "Si vives de alquiler, el edificio y la vivienda los asegura el dueño. Tú solo necesitas asegurar tus cosas (contenido) y la responsabilidad civil por los daños que causes, por ejemplo una fuga al vecino. Por eso un seguro de inquilino es más barato que uno de propietario.",
+   "incluye": [
+    "El contenido: muebles, electrodomésticos y objetos personales.",
+    "La responsabilidad civil frente a terceros y frente al propietario.",
+    "Asistencia: cerrajería, fontanería urgente."
+   ],
+   "depende": [
+    [
+     "El valor del contenido",
+     "Asegura lo que de verdad tienes."
+    ],
+    [
+     "La responsabilidad civil",
+     "Cuanto más capital, algo más caro."
+    ],
+    [
+     "Las joyas y objetos de valor",
+     "Suelen tener límites o hay que declararlos."
+    ]
+   ],
+   "caro": [
+    "Te venden un seguro con continente (el edificio) que no necesitas.",
+    "El capital de contenido es mucho mayor que lo que tienes."
+   ],
+   "preguntas": [
+    "¿Incluye responsabilidad civil frente al propietario?",
+    "¿Cuánto contenido aseguro?",
+    "¿Qué límites tiene para objetos de valor?"
+   ],
+   "faq": [
+    {
+     "p": "¿Es obligatorio?",
+     "r": "No, salvo que lo pida el contrato de alquiler."
+    },
+    {
+     "p": "¿Cubre lo que rompa en el piso?",
+     "r": "La responsabilidad civil cubre daños a terceros y al propietario según las condiciones. Léelas."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "seguros/hogar": {
+   "titulo": "Cuánto cuesta un seguro de hogar",
+   "intro": "Un seguro de hogar para propietarios cubre el continente (paredes, suelos, instalaciones) y el contenido (lo que hay dentro), además de responsabilidad civil y asistencia. Con hipoteca, el banco solo puede exigirte el seguro de incendios y daños del edificio, y puedes contratarlo donde quieras.",
+   "incluye": [
+    "El continente: estructura, instalaciones, suelos.",
+    "El contenido: muebles y objetos.",
+    "Responsabilidad civil y asistencia en el hogar."
+   ],
+   "depende": [
+    [
+     "Los capitales",
+     "Asegurar de más o de menos cambia el precio y lo que cobras en un siniestro."
+    ],
+    [
+     "La zona y el tipo de vivienda",
+     "Casa o piso, planta baja, zona con robos."
+    ],
+    [
+     "Las coberturas extra",
+     "Daños eléctricos, rotura de cristales, joyas."
+    ]
+   ],
+   "caro": [
+    "El banco te dice que tiene que ser su seguro.",
+    "El capital de continente es el precio de compra (incluye el suelo): estás pagando de más.",
+    "Infraseguro: si aseguras poco, te indemnizan menos."
+   ],
+   "preguntas": [
+    "¿Qué capitales de continente y contenido me recomendáis y por qué?",
+    "¿Tiene franquicia?",
+    "¿Qué asistencias incluye?"
+   ],
+   "faq": [
+    {
+     "p": "¿Qué valor pongo al continente?",
+     "r": "El coste de reconstruir la vivienda, no el precio de mercado."
+    },
+    {
+     "p": "¿Puedo cambiarlo aunque tenga hipoteca?",
+     "r": "Sí, avisando a tiempo y manteniendo las coberturas que exige el préstamo."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "seguros/dental": {
+   "titulo": "Cuánto cuesta un seguro dental",
+   "intro": "Un seguro dental suele incluir limpieza, revisiones y radiografías, y el resto de tratamientos a precio rebajado (franquicia). Compensa si vas a usar esos servicios: haz la cuenta con lo que vayas a necesitar.",
+   "incluye": [
+    "Servicios incluidos: limpieza, revisiones, radiografías, extracciones simples.",
+    "El resto, con precios de franquicia más bajos.",
+    "Un cuadro médico de clínicas concertadas."
+   ],
+   "depende": [
+    [
+     "Lo que vayas a usar",
+     "Si solo vas a la limpieza, quizá no compense."
+    ],
+    [
+     "El cuadro médico",
+     "Tienes que ir a sus clínicas."
+    ],
+    [
+     "Las carencias",
+     "Algunos tratamientos solo se cubren tras un tiempo."
+    ]
+   ],
+   "caro": [
+    "Contratas pensando que todo es gratis y casi todo es franquicia.",
+    "Las clínicas del cuadro están lejos o no tienen cita."
+   ],
+   "preguntas": [
+    "¿Qué está incluido sin pagar más?",
+    "¿Cuánto cuesta con el seguro lo que necesito?",
+    "¿Qué clínicas hay cerca?"
+   ],
+   "faq": [
+    {
+     "p": "¿Compensa?",
+     "r": "Si vas a hacerte tratamientos (implantes, ortodoncia) puede compensar por la franquicia más baja. Haz la cuenta."
+    },
+    {
+     "p": "¿Tiene permanencia?",
+     "r": "Suele ser anual, renovable. Avisa con un mes si no quieres renovar."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "seguros/perro_rc": {
+   "titulo": "Cuánto cuesta el seguro de responsabilidad civil para el perro",
+   "intro": "La Ley 7/2023 obliga a los dueños de perros a tener un seguro de responsabilidad civil. Antes de contratar uno aparte, mira tu seguro de hogar: muchos ya incluyen a las mascotas en su responsabilidad civil.",
+   "incluye": [
+    "Responsabilidad civil por daños a terceros que cause el perro.",
+    "A veces, gastos veterinarios por accidente o asistencia."
+   ],
+   "depende": [
+    [
+     "Si ya lo cubre tu seguro de hogar",
+     "Puede que solo necesites ampliarlo."
+    ],
+    [
+     "La raza",
+     "Para perros considerados potencialmente peligrosos, más caro."
+    ],
+    [
+     "El capital",
+     "Más capital asegurado, algo más caro."
+    ]
+   ],
+   "caro": [
+    "Te venden un seguro que ya tenías con el de hogar.",
+    "No cubre al perro fuera de casa."
+   ],
+   "preguntas": [
+    "¿Mi seguro de hogar ya cubre al perro?",
+    "¿Qué capital de responsabilidad civil tiene?",
+    "¿Cubre fuera de casa?"
+   ],
+   "faq": [
+    {
+     "p": "¿Es obligatorio?",
+     "r": "La ley lo establece para los dueños de perros. Revisa también la normativa de tu comunidad."
+    },
+    {
+     "p": "¿Y para gatos?",
+     "r": "No es obligatorio, pero muchos seguros de hogar los incluyen."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "seguros/impago_alquiler": {
+   "titulo": "Cuánto cuesta un seguro de impago de alquiler",
+   "intro": "El seguro de impago de alquiler lo contrata el propietario para cobrar las rentas si el inquilino deja de pagar, y suele incluir defensa jurídica para el desahucio. El precio suele ser un porcentaje de la renta anual.",
+   "incluye": [
+    "Las rentas impagadas durante un número de meses.",
+    "La defensa jurídica y el proceso de desahucio.",
+    "A veces, daños por actos vandálicos."
+   ],
+   "depende": [
+    [
+     "La renta",
+     "Al ser un porcentaje, a más alquiler, más prima."
+    ],
+    [
+     "Los meses cubiertos",
+     "Más meses, más caro."
+    ],
+    [
+     "El estudio del inquilino",
+     "Muchas aseguradoras exigen aprobar su solvencia."
+    ]
+   ],
+   "caro": [
+    "La póliza tiene carencias largas y no lo sabías.",
+    "No cubre si no se aprobó al inquilino antes."
+   ],
+   "preguntas": [
+    "¿Cuántos meses de renta cubre?",
+    "¿Hay carencia al principio?",
+    "¿Qué requisitos pide sobre el inquilino?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo pasar el coste al inquilino?",
+     "r": "Depende de lo que pactéis y de la normativa de alquiler vigente. Consulta antes."
+    },
+    {
+     "p": "¿Compensa?",
+     "r": "Si dependes de esa renta, puede compensar. Lee bien exclusiones y carencias."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "seguros/moto": {
+   "titulo": "Cuánto cuesta un seguro de moto",
+   "intro": "El seguro de moto a terceros es el obligatorio; el todo riesgo cuesta bastante más. El precio depende de tu edad y experiencia, de la cilindrada y de dónde la guardas. Para motos de poco valor, terceros con algunas coberturas suele bastar.",
+   "incluye": [
+    "La responsabilidad civil obligatoria.",
+    "Opcionales: robo, incendio, asistencia, equipamiento del motorista, daños propios."
+   ],
+   "depende": [
+    [
+     "La cilindrada y el valor",
+     "Motos grandes y caras, más prima."
+    ],
+    [
+     "Tu perfil",
+     "Conductores jóvenes o con poca experiencia pagan más."
+    ],
+    [
+     "Dónde duerme",
+     "En garaje, más barato que en la calle."
+    ]
+   ],
+   "caro": [
+    "Comparas sin mirar las coberturas.",
+    "Te suben al renovar sin partes."
+   ],
+   "preguntas": [
+    "¿Qué coberturas tiene?",
+    "¿Cubre el casco y el equipamiento?",
+    "¿Hay franquicia?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo asegurarla solo unos meses?",
+     "r": "Algunas aseguradoras ofrecen pólizas por temporada o de uso limitado."
+    },
+    {
+     "p": "¿Cambio al vencimiento?",
+     "r": "Sí, avisando por escrito al menos un mes antes."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "seguros/patinete": {
+   "titulo": "Cuánto cuesta un seguro de patinete eléctrico",
+   "intro": "El seguro de responsabilidad civil para patinetes eléctricos pasó a ser obligatorio para circular. Suele ser barato y cubre los daños que causes a otras personas. Antes de contratarlo aparte, mira si tu seguro de hogar ya lo incluye.",
+   "incluye": [
+    "Responsabilidad civil por daños a terceros.",
+    "Opcionales: robo, daños al patinete, accidentes personales."
+   ],
+   "depende": [
+    [
+     "Las coberturas",
+     "Solo responsabilidad civil es lo más barato."
+    ],
+    [
+     "El valor del patinete",
+     "Si añades robo, influye."
+    ],
+    [
+     "Si ya lo tienes",
+     "Algunos seguros de hogar lo incluyen."
+    ]
+   ],
+   "caro": [
+    "Te venden coberturas de robo caras para un patinete barato.",
+    "Contratas uno que ya tenías con el de hogar."
+   ],
+   "preguntas": [
+    "¿Mi seguro de hogar ya lo cubre?",
+    "¿Qué capital de responsabilidad civil tiene?",
+    "¿Cubre a cualquier persona que lo use?"
+   ],
+   "faq": [
+    {
+     "p": "¿Es obligatorio?",
+     "r": "Sí, para circular con patinete eléctrico hace falta seguro de responsabilidad civil."
+    },
+    {
+     "p": "¿Necesito registrar el patinete?",
+     "r": "Consulta la normativa de la DGT vigente sobre registro y certificado."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "seguros/salud": {
+   "titulo": "Cuánto cuesta un seguro de salud privado",
+   "intro": "El seguro de salud privado da acceso a médicos y clínicas de un cuadro médico. Con copago es más barato al mes, pero pagas una cantidad en cada consulta o prueba. La aseguradora puede subir la cuota al renovar, sobre todo con la edad.",
+   "incluye": [
+    "Medicina general, especialistas, pruebas diagnósticas.",
+    "Hospitalización y cirugía, según la póliza.",
+    "Coberturas extra: dental, reembolso, psicología."
+   ],
+   "depende": [
+    [
+     "La edad",
+     "La prima sube con la edad."
+    ],
+    [
+     "Con o sin copago",
+     "Sin copago, más cara al mes; con copago, pagas por uso."
+    ],
+    [
+     "El cuadro médico",
+     "Más amplio o con reembolso, más caro."
+    ],
+    [
+     "Las carencias",
+     "Algunos servicios solo se cubren pasado un tiempo."
+    ]
+   ],
+   "caro": [
+    "La subida al renovar es grande y no te avisaron con dos meses.",
+    "Los copagos suman más que lo que te ahorras.",
+    "Hay preexistencias excluidas que no entendiste."
+   ],
+   "preguntas": [
+    "¿Con o sin copago? ¿Cuánto cuesta cada consulta con copago?",
+    "¿Qué carencias y exclusiones tiene?",
+    "¿Cuánto ha subido en los últimos años?"
+   ],
+   "faq": [
+    {
+     "p": "¿Pueden subirme la cuota al renovar?",
+     "r": "Sí, pero tienen que avisarte con dos meses. Puedes no renovar avisando con un mes."
+    },
+    {
+     "p": "¿Compensa el copago?",
+     "r": "Si vas poco al médico, sí. Si vas mucho, sin copago puede salir mejor."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "seguros/decesos": {
+   "titulo": "Cuánto cuesta un seguro de decesos",
+   "intro": "El seguro de decesos cubre los servicios del funeral. Con prima natural, la cuota sube cada año con la edad, y a partir de cierta edad puedes acabar pagando más de lo que cuesta un funeral. Con prima nivelada, la cuota es más estable.",
+   "incluye": [
+    "El servicio funerario completo según la póliza.",
+    "Traslados y gestiones.",
+    "A veces, asistencia en viaje o servicios extra."
+   ],
+   "depende": [
+    [
+     "La edad al contratar",
+     "Cuanto más tarde, más caro."
+    ],
+    [
+     "Prima natural o nivelada",
+     "La natural sube cada año; la nivelada empieza más alta pero sube menos."
+    ],
+    [
+     "El capital",
+     "Tiene que cubrir el funeral que quieras."
+    ]
+   ],
+   "caro": [
+    "La cuota se ha disparado con los años y ya has pagado más que un funeral.",
+    "El capital se queda corto y la familia paga la diferencia."
+   ],
+   "preguntas": [
+    "¿La prima es natural o nivelada?",
+    "¿Cuánto pagaré a los 70 u 80 años?",
+    "¿Qué pasa si el funeral cuesta menos que el capital?"
+   ],
+   "faq": [
+    {
+     "p": "¿Compensa?",
+     "r": "Depende de tu edad y de si prefieres ahorrar ese dinero. Haz la cuenta de lo que pagarás en total."
+    },
+    {
+     "p": "¿Mi familia puede elegir funeraria?",
+     "r": "Depende de la póliza. Revisa si es de prestación de servicios o de reembolso."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "seguros/viaje": {
+   "titulo": "Cuánto cuesta un seguro de viaje",
+   "intro": "Un seguro de viaje cubre gastos médicos en el extranjero, repatriación, equipaje y, según la póliza, cancelación. Dentro de Europa, la Tarjeta Sanitaria Europea cubre la sanidad pública; fuera de Europa, el seguro es imprescindible porque la atención médica puede ser muy cara.",
+   "incluye": [
+    "Gastos médicos y hospitalización en el extranjero.",
+    "Repatriación.",
+    "Equipaje y, si se contrata, cancelación del viaje."
+   ],
+   "depende": [
+    [
+     "El destino",
+     "Fuera de Europa, más caro."
+    ],
+    [
+     "La duración",
+     "Más días, más prima."
+    ],
+    [
+     "La cancelación",
+     "Añadirla sube el precio."
+    ],
+    [
+     "El capital médico",
+     "Para destinos con sanidad cara, conviene un capital alto."
+    ]
+   ],
+   "caro": [
+    "Contratas el de la tarjeta o la agencia sin mirar el capital médico.",
+    "No cubre actividades de riesgo que vas a hacer.",
+    "Ya tenías cobertura con tu tarjeta de crédito o seguro de salud."
+   ],
+   "preguntas": [
+    "¿Cuál es el capital de gastos médicos?",
+    "¿Incluye cancelación?",
+    "¿Cubre las actividades que voy a hacer?"
+   ],
+   "faq": [
+    {
+     "p": "¿Necesito seguro dentro de Europa?",
+     "r": "Con la Tarjeta Sanitaria Europea tienes sanidad pública. Un seguro añade repatriación y sanidad privada."
+    },
+    {
+     "p": "¿Mi tarjeta de crédito ya lo cubre?",
+     "r": "Algunas incluyen seguro si pagas el viaje con ellas. Revisa las condiciones."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "mudanzas/hora": {
+   "titulo": "Cuánto cuesta un camión de mudanza con operarios por hora",
+   "intro": "Para mudanzas pequeñas o portes (un sofá, unos pocos muebles), muchas empresas cobran por hora de camión con operarios. Es útil si tienes claro lo que llevas, pero pregunta desde cuándo cuenta la hora y si hay un mínimo.",
+   "incluye": [
+    "El camión y uno o varios operarios.",
+    "Las horas de trabajo, normalmente con un mínimo."
+   ],
+   "depende": [
+    [
+     "Los operarios",
+     "Con más operarios, la hora es más cara pero se tarda menos."
+    ],
+    [
+     "Desde cuándo cuenta",
+     "Algunos cuentan desde que salen del almacén."
+    ],
+    [
+     "Los accesos",
+     "Sin ascensor o con calles difíciles, más horas."
+    ]
+   ],
+   "caro": [
+    "La hora empieza a contar desde mucho antes de llegar a tu casa.",
+    "Hay un mínimo de horas que no te dijeron."
+   ],
+   "preguntas": [
+    "¿Desde cuándo cuenta la hora?",
+    "¿Hay un mínimo?",
+    "¿Cuántos operarios vienen?"
+   ],
+   "faq": [
+    {
+     "p": "¿Por horas o precio cerrado?",
+     "r": "Por horas compensa en portes pequeños. Para una mudanza completa, mejor cerrado."
+    },
+    {
+     "p": "¿Necesito seguro?",
+     "r": "Pregunta qué cubre su seguro si algo se rompe."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "mudanzas/interprovincial": {
+   "titulo": "Cuánto cuesta una mudanza a otra provincia",
+   "intro": "Una mudanza a otra provincia suma al precio de una mudanza local los kilómetros, los peajes y, a veces, la noche de los operarios. Lo que más cuenta es el volumen y la distancia. Compartir camión con otras mudanzas (grupaje) puede abaratarla si no tienes prisa.",
+   "incluye": [
+    "Carga, transporte y descarga.",
+    "Los kilómetros, peajes y combustible.",
+    "Embalaje, desmontaje y seguro, según lo contratado."
+   ],
+   "depende": [
+    [
+     "El volumen",
+     "Los metros cúbicos siguen siendo lo principal."
+    ],
+    [
+     "La distancia",
+     "Se suma un precio por kilómetro."
+    ],
+    [
+     "Grupaje o camión exclusivo",
+     "Compartir camión es más barato pero más lento."
+    ],
+    [
+     "La fecha",
+     "Verano y fin de mes, más caro."
+    ]
+   ],
+   "caro": [
+    "El presupuesto es solo por teléfono, sin inventario.",
+    "Te piden una señal alta en efectivo.",
+    "Los peajes y dietas aparecen después."
+   ],
+   "preguntas": [
+    "¿Camión exclusivo o grupaje?",
+    "¿Incluye peajes, dietas y seguro?",
+    "¿Qué día cargáis y qué día entregáis?"
+   ],
+   "faq": [
+    {
+     "p": "¿Qué hago si algo llega roto?",
+     "r": "Anótalo al recibir. Si no se ve, reclámalo por escrito en los 7 días siguientes (sin domingos ni festivos)."
+    },
+    {
+     "p": "¿Puedo llevar cosas de valor?",
+     "r": "Mejor llévalas tú o pide un seguro adicional."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "mudanzas/m3": {
+   "titulo": "Cuánto cuesta una mudanza por metro cúbico",
+   "intro": "Muchas empresas calculan la mudanza por metro cúbico de muebles y cajas. Saber el precio por metro te ayuda a comparar presupuestos. Para hacerte una idea del volumen, una habitación suele ocupar varios metros cúbicos.",
+   "incluye": [
+    "Cargar, transportar y descargar cada metro cúbico.",
+    "Según el presupuesto: embalaje, montaje y seguro."
+   ],
+   "depende": [
+    [
+     "Lo que incluye el metro",
+     "Con o sin embalaje cambia mucho."
+    ],
+    [
+     "Los accesos",
+     "Pueden tener recargo."
+    ],
+    [
+     "La distancia",
+     "En mudanzas largas se suma el kilometraje."
+    ]
+   ],
+   "caro": [
+    "Te calculan un volumen menor por teléfono y el día de la mudanza cobran más.",
+    "No te dan inventario con los metros."
+   ],
+   "preguntas": [
+    "¿Cuántos metros cúbicos habéis calculado?",
+    "¿Qué incluye el precio por metro?",
+    "¿Qué pasa si hay más volumen?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cómo calculo los metros?",
+     "r": "Pide que vengan a verlo o que te hagan un inventario por vídeo. Hay calculadoras orientativas en internet."
+    },
+    {
+     "p": "¿Reduce el precio tirar cosas antes?",
+     "r": "Sí: cada metro que no llevas es dinero que ahorras."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "mudanzas/guardamuebles": {
+   "titulo": "Cuánto cuesta un guardamuebles al mes",
+   "intro": "Un guardamuebles o trastero se cobra al mes según el espacio que ocupes. Hay que sumar el transporte hasta allí y, a veces, una fianza o un seguro. Compara si te sale mejor un trastero de autoalmacenaje o el guardamuebles de la empresa de mudanzas.",
+   "incluye": [
+    "El espacio por mes.",
+    "A veces, el seguro de lo almacenado.",
+    "Aparte: el transporte de ida y vuelta."
+   ],
+   "depende": [
+    [
+     "Los metros",
+     "Es lo que más cambia el precio."
+    ],
+    [
+     "La ubicación",
+     "En el centro de las ciudades, más caro."
+    ],
+    [
+     "El acceso",
+     "Con acceso libre 24 horas o con cita."
+    ],
+    [
+     "La duración",
+     "Contratos largos suelen tener descuento."
+    ]
+   ],
+   "caro": [
+    "Te cobran un espacio mayor del que usas.",
+    "El seguro y la fianza no estaban en el precio.",
+    "La permanencia mínima es larga."
+   ],
+   "preguntas": [
+    "¿Cuántos metros necesito de verdad?",
+    "¿Incluye seguro? ¿Hay fianza?",
+    "¿Hay permanencia mínima?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo ir cuando quiera?",
+     "r": "En autoalmacenaje suele haber acceso libre; en guardamuebles de mudanzas, a veces con cita."
+    },
+    {
+     "p": "¿Está asegurado?",
+     "r": "Pregunta qué cubre y hasta cuánto."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "mudanzas/embalaje": {
+   "titulo": "Cuánto cuesta que la empresa de mudanzas embale tus cosas",
+   "intro": "El embalaje es uno de los extras que más sube una mudanza: la empresa trae el material y empaqueta por ti. Puedes ahorrar embalando tú lo que no se rompe y dejarles solo lo frágil.",
+   "incluye": [
+    "El material: cajas, papel, plástico de burbujas, mantas.",
+    "Las horas de los operarios embalando y desembalando."
+   ],
+   "depende": [
+    [
+     "Qué embalan",
+     "Todo o solo lo frágil."
+    ],
+    [
+     "El material",
+     "Cajas especiales (de ropa, de cuadros) cuestan más."
+    ],
+    [
+     "Desembalar",
+     "Si también desembalan, se suma."
+    ]
+   ],
+   "caro": [
+    "Te cobran el embalaje completo cuando pediste solo lo frágil.",
+    "El material va aparte y no te lo dijeron."
+   ],
+   "preguntas": [
+    "¿Incluye el material?",
+    "¿Qué embaláis exactamente?",
+    "¿También desembaláis?"
+   ],
+   "faq": [
+    {
+     "p": "¿Si embalo yo, cubren roturas?",
+     "r": "Muchas empresas no responden por lo que embalas tú. Deja lo frágil en sus manos."
+    },
+    {
+     "p": "¿Puedo conseguir cajas gratis?",
+     "r": "En supermercados o tiendas a veces las regalan. Mejor cajas resistentes para libros."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "funerarias/entierro": {
+   "titulo": "Cuánto cuesta un entierro",
+   "intro": "Un entierro completo suma el servicio de la funeraria (féretro, tanatorio, coche y trámites) y lo que cobra el cementerio: el nicho o la sepultura y las tasas municipales. Esa parte del cementerio cambia muchísimo de un municipio a otro y puede ser buena parte del total.",
+   "incluye": [
+    "El servicio funerario: recogida, féretro, acondicionamiento, trámites.",
+    "La sala de velatorio y el coche fúnebre, si se contratan.",
+    "El nicho o sepultura y las tasas del cementerio."
+   ],
+   "depende": [
+    [
+     "El cementerio",
+     "Las tasas y el precio del nicho dependen del ayuntamiento."
+    ],
+    [
+     "El féretro",
+     "De básico a muy caro: no es obligatorio el más caro."
+    ],
+    [
+     "El velatorio",
+     "Con o sin sala y cuántas horas."
+    ],
+    [
+     "Los extras",
+     "Flores, esquelas, lápida, ceremonia."
+    ]
+   ],
+   "caro": [
+    "Te dan un paquete sin desglosar.",
+    "Te presionan para decidir deprisa.",
+    "Te cobran cosas que cubría el seguro de decesos."
+   ],
+   "preguntas": [
+    "¿Me dais presupuesto desglosado por escrito?",
+    "¿Qué cobra el cementerio y qué la funeraria?",
+    "¿Cuál es el féretro más sencillo?",
+    "Si había seguro de decesos, ¿qué cubre?"
+   ],
+   "faq": [
+    {
+     "p": "¿Entierro o incineración?",
+     "r": "La diferencia de precio depende sobre todo del cementerio de tu municipio."
+    },
+    {
+     "p": "¿Puedo comparar funerarias?",
+     "r": "Sí, aunque sea en poco tiempo: puedes pedir precio por teléfono a varias."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "funerarias/cremacion": {
+   "titulo": "Cuánto cuesta solo la cremación",
+   "intro": "Si contratas por separado solo la cremación, pagas lo que cobra el crematorio (privado o municipal) por incinerar y una urna básica, sin el resto del servicio funerario. En muchos casos la funeraria lo incluye en su paquete, así que conviene saber qué parte es la cremación.",
+   "incluye": [
+    "La cremación.",
+    "Una urna básica.",
+    "A veces, la entrega de las cenizas."
+   ],
+   "depende": [
+    [
+     "El crematorio",
+     "Los municipales suelen ser más baratos que los privados."
+    ],
+    [
+     "La urna",
+     "Las urnas especiales cuestan más."
+    ],
+    [
+     "El municipio",
+     "Las tasas cambian mucho."
+    ]
+   ],
+   "caro": [
+    "Dentro del paquete de la funeraria, la cremación está mucho más cara que en el crematorio municipal.",
+    "Te venden una urna cara como obligatoria."
+   ],
+   "preguntas": [
+    "¿Cuánto cobra el crematorio por separado?",
+    "¿Qué urna incluye?",
+    "¿Cuándo entregan las cenizas?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo esparcir las cenizas?",
+     "r": "Depende de la normativa de tu comunidad y municipio. Pregunta antes."
+    },
+    {
+     "p": "¿Hay crematorio municipal?",
+     "r": "En muchas ciudades sí, con tasas públicas."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "funerarias/velatorio": {
+   "titulo": "Cuánto cuesta una sala de velatorio",
+   "intro": "La sala de velatorio en el tanatorio se cobra normalmente por 24 horas. Las salas más grandes o «premium» pueden costar casi el doble. Si no se quiere velatorio largo, pregunta por opciones más cortas.",
+   "incluye": [
+    "El uso de la sala durante un tiempo (normalmente 24 horas).",
+    "A veces, la cafetería o servicios del tanatorio aparte."
+   ],
+   "depende": [
+    [
+     "El tamaño y el tipo de sala",
+     "Premium o con más espacio, más caras."
+    ],
+    [
+     "Las horas",
+     "Menos tiempo, menos coste."
+    ],
+    [
+     "El tanatorio",
+     "Los municipales suelen ser más baratos."
+    ]
+   ],
+   "caro": [
+    "Te ofrecen la sala premium sin decirte que hay otras.",
+    "El precio de la sala no estaba en el presupuesto."
+   ],
+   "preguntas": [
+    "¿Cuánto cuesta cada tipo de sala?",
+    "¿Se puede contratar menos tiempo?",
+    "¿Está incluida en el servicio?"
+   ],
+   "faq": [
+    {
+     "p": "¿Es obligatorio el velatorio?",
+     "r": "No. Es una opción de la familia."
+    },
+    {
+     "p": "¿Se puede velar en casa?",
+     "r": "En algunos lugares es posible con requisitos. Pregunta a la funeraria."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "funerarias/cementerio": {
+   "titulo": "Cuánto cuestan el nicho y las tasas del cementerio",
+   "intro": "Las tasas del cementerio las cobra el ayuntamiento (o la empresa que lo gestiona) por enterrar y por el nicho o la sepultura, que puede ser en concesión por años. Es la parte del entierro que más cambia de un municipio a otro.",
+   "incluye": [
+    "La tasa de inhumación.",
+    "El nicho o la sepultura, en concesión por un tiempo.",
+    "A veces, la lápida y su colocación."
+   ],
+   "depende": [
+    [
+     "El municipio",
+     "Cambia muchísimo."
+    ],
+    [
+     "La duración de la concesión",
+     "Más años, más caro."
+    ],
+    [
+     "El tipo",
+     "Nicho, sepultura en tierra o panteón."
+    ]
+   ],
+   "caro": [
+    "La funeraria incluye las tasas con un margen sin decírtelo.",
+    "No te explican cuándo acaba la concesión."
+   ],
+   "preguntas": [
+    "¿Cuánto son las tasas del cementerio?",
+    "¿Por cuántos años es la concesión?",
+    "¿Qué pasa cuando termina?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo reutilizar un nicho familiar?",
+     "r": "Muchas veces sí, si hay sitio y la concesión está en vigor."
+    },
+    {
+     "p": "¿Dónde consulto las tasas?",
+     "r": "En la ordenanza fiscal de tu ayuntamiento."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "autoescuelas/practica": {
+   "titulo": "Cuánto cuesta una clase práctica en la autoescuela",
+   "intro": "El precio de cada clase práctica es lo que más pesa en lo que cuesta el carnet, porque cada persona necesita un número distinto. Fíjate en cuánto dura (45 o 60 minutos) y si los bonos caducan.",
+   "incluye": [
+    "El tiempo de clase con el profesor en el coche de la autoescuela."
+   ],
+   "depende": [
+    [
+     "La duración",
+     "Compara el precio por minuto, no por clase."
+    ],
+    [
+     "Los bonos",
+     "Comprar en pack suele salir más barato, pero mira si caduca."
+    ],
+    [
+     "La ciudad",
+     "En grandes ciudades, más caro."
+    ]
+   ],
+   "caro": [
+    "El bono caduca y pierdes clases pagadas.",
+    "Las clases duran menos de lo anunciado.",
+    "Te obligan a comprar más clases antes de presentarte."
+   ],
+   "preguntas": [
+    "¿Cuánto dura cada clase?",
+    "¿Los bonos caducan?",
+    "¿Me devolvéis las clases que no use?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cuántas clases necesito?",
+     "r": "Depende de cada persona. Pregunta a tu profesor cuándo te ve listo."
+    },
+    {
+     "p": "¿Puedo cambiar de autoescuela a mitad?",
+     "r": "Sí, pidiendo el traslado de expediente."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "autoescuelas/matricula": {
+   "titulo": "Cuánto cuesta la matrícula de la autoescuela",
+   "intro": "La matrícula de la autoescuela suele incluir el material y la preparación del teórico (test, clases o plataforma online). A veces incluye algunas prácticas: pregunta cuántas y cuánto duran, porque es lo que hace que una matrícula barata salga cara.",
+   "incluye": [
+    "El alta en la autoescuela y la gestión del expediente.",
+    "El material y el acceso a los test del teórico.",
+    "A veces, algunas prácticas."
+   ],
+   "depende": [
+    [
+     "Lo que incluye",
+     "Con prácticas o sin ellas cambia mucho."
+    ],
+    [
+     "Las tasas",
+     "La de Tráfico suele ir aparte."
+    ],
+    [
+     "Online o presencial",
+     "El teórico online suele ser más barato."
+    ]
+   ],
+   "caro": [
+    "Matrícula barata y clases caras.",
+    "No incluye la tasa de Tráfico y no te lo dijeron."
+   ],
+   "preguntas": [
+    "¿Qué incluye la matrícula?",
+    "¿Incluye prácticas? ¿Cuántas y cuánto duran?",
+    "¿La tasa de Tráfico va aparte?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo sacarme el teórico por libre?",
+     "r": "Sí, y luego matricularte solo para las prácticas."
+    },
+    {
+     "p": "¿Caduca la matrícula?",
+     "r": "Pregunta por cuánto tiempo es válida."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "autoescuelas/presentacion": {
+   "titulo": "Cuánto cobra la autoescuela por presentarte al examen",
+   "intro": "Además de las clases, muchas autoescuelas cobran cada vez que te llevan al examen práctico en su coche. Es aparte de la tasa de Tráfico y se paga en cada intento, así que suspender sale caro.",
+   "incluye": [
+    "Llevarte al examen en el coche de la autoescuela.",
+    "El tiempo del profesor ese día."
+   ],
+   "depende": [
+    [
+     "La autoescuela",
+     "Varía mucho entre autoescuelas."
+    ],
+    [
+     "Los intentos",
+     "Se paga cada vez que te presentas."
+    ],
+    [
+     "La tasa",
+     "La de Tráfico da derecho a dos intentos por examen; después hay que volver a pagarla."
+    ]
+   ],
+   "caro": [
+    "La presentación cuesta mucho y no te lo dijeron al matricularte.",
+    "Te presentan sin estar preparado."
+   ],
+   "preguntas": [
+    "¿Cuánto cuesta cada presentación al práctico?",
+    "¿Y al teórico?",
+    "¿Incluye una clase antes del examen?"
+   ],
+   "faq": [
+    {
+     "p": "¿Por qué cobran la presentación?",
+     "r": "Por el uso del coche y el tiempo del profesor el día del examen."
+    },
+    {
+     "p": "¿Cuántas veces puedo presentarme con la tasa?",
+     "r": "Dos veces a cada examen; después hay que pagar la tasa otra vez."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "electronica/pantalla_android": {
+   "titulo": "Cuánto cuesta cambiar la pantalla de un móvil Android",
+   "intro": "Cambiar la pantalla de un móvil Android depende del modelo y de si la pantalla es original o compatible: la original suele costar bastante más. Antes de pagar, comprueba si el móvil sigue en garantía o si tu seguro lo cubre.",
+   "incluye": [
+    "La pantalla (original o compatible).",
+    "La mano de obra de abrir el móvil y montarla.",
+    "A veces, el cambio de adhesivos y la prueba de funcionamiento."
+   ],
+   "depende": [
+    [
+     "Original o compatible",
+     "Es lo que más cambia el precio; la compatible puede verse o responder distinto."
+    ],
+    [
+     "El modelo",
+     "Gamas altas con pantallas curvas u OLED, mucho más caras."
+    ],
+    [
+     "Servicio oficial o tienda",
+     "El oficial suele usar piezas originales y cobra más."
+    ]
+   ],
+   "caro": [
+    "No te dicen si la pantalla es original o compatible.",
+    "El presupuesto no separa pieza y mano de obra.",
+    "Te cobran un diagnóstico alto aunque no repares."
+   ],
+   "preguntas": [
+    "¿La pantalla es original o compatible?",
+    "¿Qué garantía tiene la reparación?",
+    "¿Pierdo la resistencia al agua?"
+   ],
+   "faq": [
+    {
+     "p": "¿Compensa arreglarlo?",
+     "r": "Si el móvil es de gama baja y antiguo, compara con uno nuevo o reacondicionado."
+    },
+    {
+     "p": "¿Lo cubre la garantía?",
+     "r": "Un golpe no lo cubre la garantía legal, pero un fallo de fábrica sí. Mira también tu seguro de hogar o del móvil."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "electronica/pantalla_iphone": {
+   "titulo": "Cuánto cuesta cambiar la pantalla de un iPhone",
+   "intro": "Apple publica sus precios de reparación fuera de garantía, y una tienda independiente suele cobrar menos, muchas veces con pantalla compatible. Con una pantalla no original, el iPhone avisa de que la pieza no es genuina y algunas funciones pueden cambiar.",
+   "incluye": [
+    "La pantalla (original o compatible).",
+    "La mano de obra.",
+    "A veces, la calibración y la prueba de Face ID y True Tone."
+   ],
+   "depende": [
+    [
+     "Apple o tienda independiente",
+     "En el servicio oficial, pieza original; fuera, a menudo compatible."
+    ],
+    [
+     "El modelo",
+     "Los iPhone más nuevos tienen pantallas más caras."
+    ],
+    [
+     "AppleCare",
+     "Si lo tienes, el coste es mucho menor."
+    ]
+   ],
+   "caro": [
+    "Te venden como original una pantalla compatible.",
+    "No te avisan de que el iPhone mostrará un aviso de pieza no original."
+   ],
+   "preguntas": [
+    "¿Es pantalla original o compatible?",
+    "¿Qué garantía dais?",
+    "¿Funcionará True Tone y Face ID?"
+   ],
+   "faq": [
+    {
+     "p": "¿Dónde veo el precio oficial?",
+     "r": "En la web de soporte de Apple, buscando tu modelo."
+    },
+    {
+     "p": "¿Tengo derecho a garantía?",
+     "r": "Si es un fallo de fábrica y el iPhone tiene menos de 3 años (comprado desde 2022), sí. Un golpe no."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "electronica/bateria_iphone": {
+   "titulo": "Cuánto cuesta cambiar la batería de un iPhone",
+   "intro": "Cambiar la batería del iPhone es una de las reparaciones que más alarga la vida del móvil. Compensa cuando la salud de la batería baja bastante (lo ves en Ajustes). Fuera de Apple suele ser más barato, con batería compatible.",
+   "incluye": [
+    "La batería (original o compatible).",
+    "La mano de obra.",
+    "La prueba posterior."
+   ],
+   "depende": [
+    [
+     "Apple o independiente",
+     "El servicio oficial usa batería original."
+    ],
+    [
+     "El modelo",
+     "Cambia el precio oficial."
+    ],
+    [
+     "La garantía",
+     "Si la batería falla dentro de garantía, se cambia gratis."
+    ]
+   ],
+   "caro": [
+    "Te cambian la batería cuando la salud aún es buena.",
+    "Batería compatible sin decírtelo."
+   ],
+   "preguntas": [
+    "¿Batería original o compatible?",
+    "¿Qué garantía tiene?",
+    "¿Mantendrá la resistencia al agua?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cuándo hay que cambiarla?",
+     "r": "Cuando dura poco, se apaga sola o la salud de la batería está baja (Ajustes, Batería)."
+    },
+    {
+     "p": "¿Pierdo datos?",
+     "r": "No debería, pero haz una copia de seguridad antes de cualquier reparación."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "electronica/bateria_android": {
+   "titulo": "Cuánto cuesta cambiar la batería de un móvil Android",
+   "intro": "Cambiar la batería de un móvil Android es de las reparaciones más baratas, incluso en el servicio oficial de la marca. Si el móvil por lo demás va bien, suele compensar mucho más que comprar uno nuevo.",
+   "incluye": [
+    "La batería.",
+    "La mano de obra, que en móviles sellados lleva abrir y volver a pegar.",
+    "La prueba posterior."
+   ],
+   "depende": [
+    [
+     "El modelo",
+     "Algunos son fáciles de abrir; otros, no."
+    ],
+    [
+     "Oficial o tienda",
+     "El servicio oficial usa batería original."
+    ],
+    [
+     "La garantía",
+     "Si falla dentro de garantía, sin coste."
+    ]
+   ],
+   "caro": [
+    "Te venden un móvil nuevo cuando bastaba la batería.",
+    "Batería compatible de mala calidad."
+   ],
+   "preguntas": [
+    "¿Batería original o compatible?",
+    "¿Qué garantía tiene?",
+    "¿Cuánto tarda?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cómo sé si es la batería?",
+     "r": "Si dura mucho menos que antes, se calienta o se hincha, probablemente sí. Si se hincha, deja de usarlo."
+    },
+    {
+     "p": "¿Compensa?",
+     "r": "Casi siempre, si el resto del móvil funciona bien."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "electronica/pantalla_portatil": {
+   "titulo": "Cuánto cuesta cambiar la pantalla de un portátil",
+   "intro": "El precio de cambiar la pantalla de un portátil depende del tamaño, la resolución y si es táctil u OLED. Si además están rotas las bisagras o la carcasa, sube. En portátiles viejos, a veces compensa más usar un monitor externo o cambiar de equipo.",
+   "incluye": [
+    "El panel de pantalla.",
+    "La mano de obra de desmontar y montar.",
+    "Si hace falta, bisagras, carcasa o cable."
+   ],
+   "depende": [
+    [
+     "El tipo de pantalla",
+     "Táctiles, OLED o de alta resolución, mucho más caras."
+    ],
+    [
+     "Daños extra",
+     "Bisagras o carcasa rotas se suman."
+    ],
+    [
+     "El modelo",
+     "En algunos portátiles la pantalla va pegada y hay que cambiar todo el conjunto."
+    ]
+   ],
+   "caro": [
+    "No te dicen si el panel es igual al original.",
+    "Te cobran el conjunto completo cuando bastaba el panel."
+   ],
+   "preguntas": [
+    "¿Es el mismo panel (resolución, táctil)?",
+    "¿Hay que cambiar el conjunto completo o solo el panel?",
+    "¿Qué garantía tiene?"
+   ],
+   "faq": [
+    {
+     "p": "¿Compensa?",
+     "r": "Si el portátil tiene años, compara con lo que cuesta uno nuevo o reacondicionado."
+    },
+    {
+     "p": "¿Lo cubre el seguro?",
+     "r": "Algunos seguros de hogar cubren daños accidentales de aparatos. Revisa tu póliza."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "electronica/formatear": {
+   "titulo": "Cuánto cuesta formatear un ordenador e instalar Windows",
+   "intro": "Formatear e instalar Windows es dejar el ordenador como nuevo. El precio cambia mucho según lo que incluya: copia de tus archivos, drivers, programas y la configuración. La licencia de Windows suele ir aparte si no la tienes.",
+   "incluye": [
+    "Copia de seguridad de tus archivos (si se pide).",
+    "Formatear e instalar el sistema.",
+    "Drivers, actualizaciones y programas básicos."
+   ],
+   "depende": [
+    [
+     "La copia de datos",
+     "Hacerla lleva tiempo y se cobra."
+    ],
+    [
+     "Los programas",
+     "Instalar y configurar tus programas suma."
+    ],
+    [
+     "La licencia",
+     "Si no tienes una válida, se compra aparte."
+    ]
+   ],
+   "caro": [
+    "No te avisan de que los datos se pierden si no se hace copia.",
+    "Te venden una licencia cuando ya tenías una vinculada al equipo."
+   ],
+   "preguntas": [
+    "¿Incluye copia de mis archivos?",
+    "¿Instaláis drivers y programas?",
+    "¿Necesito comprar licencia?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo hacerlo yo?",
+     "r": "Windows tiene opción de restablecer el equipo desde Configuración. Haz copia antes."
+    },
+    {
+     "p": "¿Se pierde la licencia al formatear?",
+     "r": "Si venía con el equipo, normalmente se reactiva sola."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "electronica/limpieza_pc": {
+   "titulo": "Cuánto cuesta limpiar por dentro un ordenador",
+   "intro": "Limpiar el polvo de los ventiladores y cambiar la pasta térmica arregla muchos ordenadores que se calientan, hacen ruido o van lentos por temperatura. Es una reparación barata comparada con cambiar piezas.",
+   "incluye": [
+    "Desmontar y quitar el polvo de ventiladores y disipadores.",
+    "Cambiar la pasta térmica del procesador (y a veces de la gráfica).",
+    "Comprobar temperaturas."
+   ],
+   "depende": [
+    [
+     "Portátil o sobremesa",
+     "Los portátiles son más difíciles de abrir."
+    ],
+    [
+     "La pasta térmica",
+     "Si se incluye, cuesta algo más."
+    ],
+    [
+     "El estado",
+     "Ventiladores rotos se cambian aparte."
+    ]
+   ],
+   "caro": [
+    "Te cambian ventiladores sin que hiciera falta.",
+    "Te venden una «optimización» de software innecesaria."
+   ],
+   "preguntas": [
+    "¿Incluye el cambio de pasta térmica?",
+    "¿Comprobáis temperaturas antes y después?",
+    "¿Hay que cambiar algún ventilador?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cada cuánto?",
+     "r": "Depende del polvo y las mascotas en casa. Si se calienta o suena mucho, es buena señal para hacerlo."
+    },
+    {
+     "p": "¿Puedo hacerlo yo?",
+     "r": "En sobremesas, con aire comprimido, es sencillo. En portátiles, más delicado."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "electrodomesticos/reparar_lavadora": {
+   "titulo": "Cuánto cuesta reparar una lavadora",
+   "intro": "Reparar una lavadora suma el desplazamiento del técnico, la mano de obra y la pieza. Las averías más comunes (bomba de desagüe, gomas, escobillas del motor) suelen compensar; si es la placa o los rodamientos en una lavadora vieja, quizá no. Si tiene menos de 3 años, mira la garantía.",
+   "incluye": [
+    "El desplazamiento.",
+    "El diagnóstico y la mano de obra.",
+    "La pieza: bomba, junta, escobillas, placa, rodamientos…"
+   ],
+   "depende": [
+    [
+     "La avería",
+     "Una bomba atascada es barata; los rodamientos o la placa, mucho más."
+    ],
+    [
+     "La edad de la lavadora",
+     "En una vieja, una avería cara quizá no compense."
+    ],
+    [
+     "Servicio oficial o independiente",
+     "Los precios de la hora y de las piezas varían."
+    ]
+   ],
+   "caro": [
+    "El técnico no te da presupuesto antes de reparar.",
+    "Te cobran desplazamiento y diagnóstico altos y te dicen que no compensa.",
+    "No te dan las piezas cambiadas."
+   ],
+   "preguntas": [
+    "¿Cuánto cuesta el desplazamiento y se descuenta si reparo?",
+    "¿Qué pieza falla y cuánto cuesta?",
+    "¿Compensa frente a una nueva?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cuándo no compensa?",
+     "r": "Una regla útil: si el arreglo pasa de la mitad de una nueva y la lavadora tiene muchos años, piénsalo."
+    },
+    {
+     "p": "¿Qué miro antes de llamar?",
+     "r": "El filtro de la bomba (abajo, delante) se atasca a menudo y se limpia en casa."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "electrodomesticos/reparar_frigorifico": {
+   "titulo": "Cuánto cuesta reparar un frigorífico",
+   "intro": "En un frigorífico, lo caro es el compresor o una fuga de gas; un termostato, un ventilador o la junta de la puerta cuestan bastante menos. Si el frigorífico es viejo y falla el compresor, muchas veces compensa cambiarlo.",
+   "incluye": [
+    "El desplazamiento y el diagnóstico.",
+    "La mano de obra.",
+    "La pieza: termostato, ventilador, junta, compresor o recarga de gas."
+   ],
+   "depende": [
+    [
+     "La avería",
+     "Compresor y fugas de gas son lo más caro."
+    ],
+    [
+     "La edad",
+     "En equipos viejos, una avería grande quizá no compense."
+    ],
+    [
+     "El tipo",
+     "Combis no-frost y americanos tienen piezas más caras."
+    ]
+   ],
+   "caro": [
+    "Te recargan gas sin reparar la fuga.",
+    "No te dan presupuesto antes.",
+    "Te dicen que no tiene arreglo sin explicarte la avería."
+   ],
+   "preguntas": [
+    "¿Qué falla exactamente?",
+    "Si es gas, ¿reparáis la fuga?",
+    "¿Compensa frente a uno nuevo?"
+   ],
+   "faq": [
+    {
+     "p": "¿Qué miro antes de llamar?",
+     "r": "Que la junta cierre bien, que no esté pegado a la pared y que la rejilla trasera no tenga mucho polvo."
+    },
+    {
+     "p": "¿Se puede tirar el viejo en cualquier sitio?",
+     "r": "No: llévalo a un punto limpio o pide que lo retiren al comprar el nuevo."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "electrodomesticos/desplazamiento": {
+   "titulo": "Cuánto cobra un técnico de electrodomésticos solo por venir",
+   "intro": "El desplazamiento es lo que cobra el técnico por ir a tu casa. Te lo tienen que decir antes y muchos lo descuentan si aceptas el presupuesto. Si no estás en casa a la hora acordada, no pueden cobrártelo.",
+   "incluye": [
+    "El viaje del técnico hasta tu casa."
+   ],
+   "depende": [
+    [
+     "La zona",
+     "Fuera de la ciudad, más caro."
+    ],
+    [
+     "Si se descuenta",
+     "Muchos servicios lo descuentan si reparas."
+    ],
+    [
+     "Urgencia",
+     "Pocas averías de electrodomésticos son urgentes."
+    ]
+   ],
+   "caro": [
+    "No te informan del desplazamiento antes.",
+    "Te cobran varios desplazamientos por la misma avería.",
+    "Te lo cobran sin haber estado tú en casa."
+   ],
+   "preguntas": [
+    "¿Cuánto cobráis por venir?",
+    "¿Se descuenta si acepto la reparación?",
+    "¿Cuánto cuesta el diagnóstico si no reparo?"
+   ],
+   "faq": [
+    {
+     "p": "¿Me pueden cobrar el presupuesto?",
+     "r": "Solo una cantidad limitada y si lo pediste y no lo aceptas."
+    },
+    {
+     "p": "¿Lo cubre la garantía?",
+     "r": "Si el aparato está en garantía legal, la reparación (incluido el desplazamiento) es gratis."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "electrodomesticos/mano_obra_minima": {
+   "titulo": "Cuánto cobra un técnico de electrodomésticos por mano de obra",
+   "intro": "Los servicios técnicos suelen cobrar una primera fracción de mano de obra aunque el arreglo dure menos, y a partir de ahí por minutos o fracciones. Saber ese mínimo te ayuda a comparar servicios técnicos.",
+   "incluye": [
+    "La primera fracción de trabajo (diagnóstico o mínimo).",
+    "El tiempo adicional, por fracciones."
+   ],
+   "depende": [
+    [
+     "El servicio",
+     "Oficial de la marca o independiente."
+    ],
+    [
+     "El tipo de aparato",
+     "Algunos aparatos tienen tiempos mínimos distintos."
+    ],
+    [
+     "La zona",
+     "Varía entre ciudades."
+    ]
+   ],
+   "caro": [
+    "La factura no dice cuánto tiempo trabajaron.",
+    "Te cobran horas enteras por un trabajo de minutos."
+   ],
+   "preguntas": [
+    "¿Cuánto es el mínimo y cuánto cada fracción?",
+    "¿El diagnóstico se descuenta?",
+    "¿La factura detalla el tiempo?"
+   ],
+   "faq": [
+    {
+     "p": "¿Qué garantía tiene la reparación?",
+     "r": "Al menos 3 meses, que cubren la pieza y el trabajo."
+    },
+    {
+     "p": "¿Me devuelven la pieza cambiada?",
+     "r": "Te la tienen que ofrecer si no está cubierta por garantía."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "electrodomesticos/reparar_lavavajillas": {
+   "titulo": "Cuánto cuesta reparar un lavavajillas",
+   "intro": "Muchas averías del lavavajillas son filtros atascados, bombas o resistencias. Antes de llamar, revisa y limpia el filtro del fondo: resuelve muchos problemas de desagüe y lavado.",
+   "incluye": [
+    "El desplazamiento.",
+    "El diagnóstico y la mano de obra.",
+    "La pieza: bomba, resistencia, electroválvula, placa."
+   ],
+   "depende": [
+    [
+     "La avería",
+     "Filtros y bombas, baratos; placa, más cara."
+    ],
+    [
+     "La edad",
+     "En equipos viejos, una avería cara quizá no compense."
+    ],
+    [
+     "El servicio",
+     "Oficial o independiente."
+    ]
+   ],
+   "caro": [
+    "Te cambian una pieza cara cuando era el filtro atascado.",
+    "No te dan presupuesto antes."
+   ],
+   "preguntas": [
+    "¿Qué falla exactamente?",
+    "¿Cuánto cuesta la pieza?",
+    "¿Compensa frente a uno nuevo?"
+   ],
+   "faq": [
+    {
+     "p": "¿Qué hago antes de llamar?",
+     "r": "Limpia el filtro y los brazos aspersores, y comprueba que la manguera no esté doblada."
+    },
+    {
+     "p": "¿Por qué no seca?",
+     "r": "Puede ser el abrillantador o la resistencia. Prueba primero con abrillantador."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "electrodomesticos/reparar_horno": {
+   "titulo": "Cuánto cuesta reparar un horno o una placa",
+   "intro": "En un horno, las averías típicas son la resistencia, el ventilador o el termostato. En las placas de inducción, muchas veces es la placa electrónica, que es más cara. El precio depende de la pieza y del modelo.",
+   "incluye": [
+    "El desplazamiento y el diagnóstico.",
+    "La mano de obra.",
+    "La pieza: resistencia, ventilador, termostato o placa electrónica."
+   ],
+   "depende": [
+    [
+     "Horno o placa",
+     "Las placas electrónicas de inducción son lo más caro."
+    ],
+    [
+     "La marca",
+     "Los repuestos de algunas marcas cuestan más."
+    ],
+    [
+     "La edad",
+     "En equipos viejos, compara con uno nuevo."
+    ]
+   ],
+   "caro": [
+    "No te dicen qué pieza falla.",
+    "Te cambian la placa electrónica sin descartar otras causas."
+   ],
+   "preguntas": [
+    "¿Qué pieza falla?",
+    "¿Cuánto cuesta la pieza y la mano de obra?",
+    "¿Compensa frente a uno nuevo?"
+   ],
+   "faq": [
+    {
+     "p": "¿Es peligroso?",
+     "r": "Si huele a quemado o salta el diferencial, desconéctalo y llama a un técnico."
+    },
+    {
+     "p": "¿Cristal roto de la vitro?",
+     "r": "Se puede cambiar, pero a veces cuesta casi como una placa nueva."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "tramites/poder": {
+   "titulo": "Cuánto cuesta hacer un poder notarial",
+   "intro": "Lo que cobra el notario por un poder está fijado por el arancel notarial, igual en toda España, más los folios y las copias. Un poder general suele ser algo más largo que uno especial y cuesta un poco más. El notario lo eliges tú.",
+   "incluye": [
+    "La escritura del poder.",
+    "Los folios y las copias autorizadas.",
+    "El IVA."
+   ],
+   "depende": [
+    [
+     "Tipo de poder",
+     "General o especial para un trámite concreto."
+    ],
+    [
+     "Las copias",
+     "Cada copia autorizada se cobra."
+    ],
+    [
+     "Los folios",
+     "Más extenso, algo más caro."
+    ]
+   ],
+   "caro": [
+    "Te cobran conceptos que no aparecen en la factura con su número de arancel.",
+    "Te piden muchas copias que no necesitas."
+   ],
+   "preguntas": [
+    "¿Cuánto cuesta con las copias que necesito?",
+    "¿Poder general o especial?",
+    "¿Cuántas copias me hacen falta?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo ir a cualquier notario?",
+     "r": "Sí, el notario lo eliges tú."
+    },
+    {
+     "p": "¿Se puede revocar?",
+     "r": "Sí, también ante notario."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "tramites/transferencia": {
+   "titulo": "Cuánto cuesta cambiar un coche de nombre",
+   "intro": "Cambiar un coche de nombre (transferencia) tiene tres partes: la tasa de Tráfico, que es fija; el impuesto de transmisiones (ITP) de tu comunidad, que se calcula sobre el valor fiscal del coche según las tablas de Hacienda y no sobre lo que pagaste; y, si la usas, la gestoría.",
+   "incluye": [
+    "La tasa de la DGT.",
+    "El ITP de tu comunidad autónoma.",
+    "Si usas gestoría, sus honorarios."
+   ],
+   "depende": [
+    [
+     "La comunidad",
+     "El tipo del ITP cambia entre comunidades."
+    ],
+    [
+     "El valor fiscal",
+     "Depende del modelo y la antigüedad según las tablas de Hacienda."
+    ],
+    [
+     "Hacerlo tú o con gestoría",
+     "Hacerlo tú ahorra los honorarios."
+    ]
+   ],
+   "caro": [
+    "La gestoría no separa sus honorarios de tasas e impuestos.",
+    "Te calculan el ITP sobre el precio pactado cuando el valor fiscal es más bajo (o al revés)."
+   ],
+   "preguntas": [
+    "¿Cuánto es cada parte: tasa, ITP y honorarios?",
+    "¿Sobre qué valor se calcula el ITP?",
+    "¿Cuánto tardáis?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo hacerlo yo?",
+     "r": "Sí, en la DGT con cita previa o por la sede electrónica, pagando antes el ITP en tu comunidad."
+    },
+    {
+     "p": "¿Quién paga?",
+     "r": "Normalmente el comprador, salvo que se pacte otra cosa."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "tramites/testamento": {
+   "titulo": "Cuánto cuesta hacer testamento ante notario",
+   "intro": "El testamento abierto ante notario es de los actos notariales más baratos. Su precio no depende de lo que tengas, sino de los folios y las copias, según el arancel notarial. El notario lo inscribe en el Registro de Últimas Voluntades.",
+   "incluye": [
+    "La redacción y firma del testamento.",
+    "Los folios y las copias.",
+    "La comunicación al Registro de Últimas Voluntades."
+   ],
+   "depende": [
+    [
+     "La complejidad",
+     "Un testamento sencillo cuesta menos que uno con muchas cláusulas."
+    ],
+    [
+     "Las copias",
+     "Cada copia se cobra."
+    ]
+   ],
+   "caro": [
+    "Te cobran un asesoramiento previo sin avisar.",
+    "No te explican qué copias necesitas."
+   ],
+   "preguntas": [
+    "¿Cuánto cuesta con una copia?",
+    "¿Incluye la comunicación al Registro?",
+    "¿Puedo cambiarlo más adelante?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo cambiar el testamento?",
+     "r": "Sí, cuantas veces quieras; vale el último."
+    },
+    {
+     "p": "¿Es obligatorio hacer testamento?",
+     "r": "No, pero facilita mucho la herencia a tu familia."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "tramites/gestoria_transferencia": {
+   "titulo": "Cuánto cobra una gestoría por la transferencia de un coche",
+   "intro": "Los honorarios de la gestoría por una transferencia son lo que se queda la gestoría por hacer el trámite, sin contar la tasa de Tráfico ni el impuesto (ITP). Pide que te los separe en la factura para comparar.",
+   "incluye": [
+    "La tramitación ante Tráfico y Hacienda.",
+    "A veces, el informe del vehículo y la recogida de documentación."
+   ],
+   "depende": [
+    [
+     "La gestoría",
+     "Los honorarios son libres."
+    ],
+    [
+     "Extras",
+     "Informe de cargas, urgencia o envío del permiso pueden sumarse."
+    ],
+    [
+     "Online o presencial",
+     "Las gestorías online suelen ser más baratas."
+    ]
+   ],
+   "caro": [
+    "Te dan un total sin separar honorarios, tasas e impuestos.",
+    "Te cobran extras como «urgencia» sin pedirlos."
+   ],
+   "preguntas": [
+    "¿Cuánto son vuestros honorarios, sin tasa ni ITP?",
+    "¿Incluye el informe de cargas del vehículo?",
+    "¿Cuánto tardáis?"
+   ],
+   "faq": [
+    {
+     "p": "¿Compensa la gestoría?",
+     "r": "Si no quieres hacer las gestiones, sí. Hacerlo tú ahorra los honorarios."
+    },
+    {
+     "p": "¿Qué es el informe de cargas?",
+     "r": "Un informe de la DGT que dice si el coche tiene embargos o multas pendientes. Conviene pedirlo antes de comprar."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "luz/factura_luz": {
+   "titulo": "Cuánto cuesta la factura de la luz al mes",
+   "intro": "Lo que pagas de luz al mes depende sobre todo de cuánto gastas (kWh), del precio del kWh y de la potencia contratada, más impuestos y el alquiler del contador. Para saber si pagas mucho, compara también el precio del kWh y de la potencia, no solo el total.",
+   "incluye": [
+    "El término de energía: los kWh que gastas por su precio.",
+    "El término de potencia: los kW contratados por días.",
+    "El impuesto eléctrico, el alquiler del contador y el IVA.",
+    "A veces, servicios añadidos (mantenimiento, seguros)."
+   ],
+   "depende": [
+    [
+     "Tu consumo",
+     "Es lo que más mueve la factura."
+    ],
+    [
+     "El precio del kWh",
+     "Entre tarifas hay mucha diferencia."
+    ],
+    [
+     "La potencia contratada",
+     "Si tienes más de la que necesitas, pagas de más cada día."
+    ],
+    [
+     "Los servicios añadidos",
+     "Pueden sumar sin que te des cuenta."
+    ]
+   ],
+   "caro": [
+    "Tienes servicios de mantenimiento o seguros en la factura que no pediste.",
+    "Te subieron el precio al acabar una promoción.",
+    "Tienes más potencia de la que usas."
+   ],
+   "preguntas": [
+    "¿Qué precio de kWh y de potencia tengo?",
+    "¿Tengo servicios añadidos? ¿Puedo quitarlos?",
+    "¿Me compensa el PVPC o una tarifa fija?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cómo comparo tarifas?",
+     "r": "Con el comparador de la CNMC y los datos de tu factura (consumo y potencia)."
+    },
+    {
+     "p": "¿Puedo pedir el bono social?",
+     "r": "Si cumples los requisitos de ingresos o situación, sí, pero hay que estar en el PVPC."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "luz/kwh_luz": {
+   "titulo": "Cuánto cuesta el kWh de luz",
+   "intro": "El precio del kWh es lo que te cobran por cada kilovatio hora que gastas, y es la mejor forma de comparar tarifas. Lo ves en tu factura como «término de energía». En el PVPC cambia cada hora; en el mercado libre puede ser fijo o por tramos horarios.",
+   "incluye": [
+    "El precio de la energía por kWh, sin impuestos (así se compara)."
+   ],
+   "depende": [
+    [
+     "PVPC o mercado libre",
+     "El PVPC varía con el mercado; el libre puede ser fijo."
+    ],
+    [
+     "Tramos horarios",
+     "Algunas tarifas cobran distinto en punta, llano y valle."
+    ],
+    [
+     "Promociones",
+     "Precios bajos al principio que suben después."
+    ]
+   ],
+   "caro": [
+    "Comparas un precio con impuestos con otro sin impuestos.",
+    "La promoción acaba y el precio sube mucho.",
+    "Te ofrecen un kWh barato con una potencia carísima."
+   ],
+   "preguntas": [
+    "¿El precio es con o sin impuestos?",
+    "¿Es fijo o cambia? ¿Hasta cuándo?",
+    "¿Tiene permanencia?"
+   ],
+   "faq": [
+    {
+     "p": "¿Dónde veo mi precio?",
+     "r": "En la factura, en «término de energía», precio por kWh."
+    },
+    {
+     "p": "¿Me compensa discriminación horaria?",
+     "r": "Si puedes concentrar el consumo en las horas valle, sí."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "luz/potencia_luz": {
+   "titulo": "Cuánto cuesta la potencia contratada de la luz",
+   "intro": "La potencia es lo que pagas cada día solo por tener la luz contratada, por cada kW. Sale en la factura como «término de potencia». Si tienes más potencia de la que necesitas, pagas de más todos los días; si tienes poca, salta el automático.",
+   "incluye": [
+    "El precio por kW y día, por los kW contratados.",
+    "En muchas tarifas, dos potencias (punta y valle)."
+   ],
+   "depende": [
+    [
+     "Los kW contratados",
+     "Más kW, más coste fijo."
+    ],
+    [
+     "El precio por kW",
+     "Varía entre compañías."
+    ],
+    [
+     "Bajar potencia",
+     "Puede tener un coste de trámite."
+    ]
+   ],
+   "caro": [
+    "Tienes mucha más potencia de la que usas.",
+    "Una tarifa con kWh barato pero potencia muy cara."
+   ],
+   "preguntas": [
+    "¿Cuánta potencia tengo y cuánta uso de verdad?",
+    "¿Cuánto cuesta el kW al día?",
+    "¿Cuánto cuesta bajar la potencia?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cómo sé qué potencia necesito?",
+     "r": "Mira en la web de tu distribuidora la potencia máxima que has usado, o suma los aparatos que usas a la vez."
+    },
+    {
+     "p": "¿Puedo bajarla?",
+     "r": "Sí, pidiéndolo a tu comercializadora. Puede tener coste y hay límites para volver a cambiar."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "gas/kwh_gas": {
+   "titulo": "Cuánto cuesta el kWh de gas natural",
+   "intro": "El precio del kWh de gas es lo que pagas por cada kilovatio hora consumido. La tarifa regulada (TUR) la puede pedir cualquiera que consuma menos de 50.000 kWh al año, que son casi todos los hogares, y suele ser de las más baratas.",
+   "incluye": [
+    "El precio de la energía por kWh, sin impuestos.",
+    "Aparte: el término fijo, el alquiler del contador y los impuestos."
+   ],
+   "depende": [
+    [
+     "TUR o mercado libre",
+     "La TUR la revisa el Gobierno periódicamente; las libres, cada compañía."
+    ],
+    [
+     "Promociones",
+     "Precios bajos que suben al acabar."
+    ],
+    [
+     "Servicios añadidos",
+     "Mantenimientos incluidos en la factura."
+    ]
+   ],
+   "caro": [
+    "Te pasaron al mercado libre sin explicarte la TUR.",
+    "Comparas precios con y sin impuestos.",
+    "Pagas un servicio de mantenimiento que no pediste."
+   ],
+   "preguntas": [
+    "¿Puedo pasarme a la TUR?",
+    "¿El precio es fijo o cambia?",
+    "¿Tengo servicios añadidos?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cómo pido la TUR?",
+     "r": "Con una comercializadora de referencia de gas. El cambio es gratis."
+    },
+    {
+     "p": "¿Dónde comparo?",
+     "r": "En el comparador de la CNMC con tu consumo anual."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "gas/fijo_gas": {
+   "titulo": "Cuánto cuesta el término fijo del gas",
+   "intro": "El término fijo del gas es lo que pagas cada mes aunque no gastes nada. En la TUR depende del tramo de consumo; en el mercado libre suele cobrarse por día. Si gastas poco gas, el término fijo pesa mucho en la factura.",
+   "incluye": [
+    "La cuota fija por día o por mes.",
+    "Aparte: el alquiler del contador y los impuestos."
+   ],
+   "depende": [
+    [
+     "El tramo de consumo",
+     "En la TUR hay tramos según lo que gastes al año."
+    ],
+    [
+     "La compañía",
+     "En el libre varía mucho."
+    ],
+    [
+     "Tu consumo",
+     "Si gastas poco, el fijo es casi toda la factura."
+    ]
+   ],
+   "caro": [
+    "Estás en un tramo de la TUR que no te corresponde por tu consumo.",
+    "Una tarifa con kWh barato y fijo muy caro."
+   ],
+   "preguntas": [
+    "¿En qué tramo estoy?",
+    "¿Cuánto es el fijo al día?",
+    "¿Me compensa con lo poco que gasto?"
+   ],
+   "faq": [
+    {
+     "p": "¿Gasto muy poco gas, me compensa?",
+     "r": "Si solo cocinas con gas, piensa si te compensa el término fijo o pasarte a eléctrico."
+    },
+    {
+     "p": "¿Qué tramo me toca?",
+     "r": "Depende de tu consumo anual; lo asigna la compañía según el contador."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "gas/butano": {
+   "titulo": "Cuánto cuesta la bombona de butano",
+   "intro": "El precio de la bombona de butano normal tiene un precio máximo regulado que fija el Gobierno cada cierto tiempo. El repartidor no puede cobrarte más, aunque sí menos. Si la recoges en un punto de venta, el precio es el mismo máximo.",
+   "incluye": [
+    "El gas de la bombona.",
+    "El reparto a domicilio (incluido en el precio regulado)."
+   ],
+   "depende": [
+    [
+     "El precio regulado",
+     "Cambia en cada revisión del Gobierno."
+    ],
+    [
+     "El tipo de bombona",
+     "Las bombonas de otros tamaños o de propano tienen otros precios."
+    ],
+    [
+     "Quién lo vende",
+     "Algunos distribuidores cobran menos del máximo."
+    ]
+   ],
+   "caro": [
+    "El repartidor te cobra más del precio máximo.",
+    "Te cobran un extra por subirla a casa."
+   ],
+   "preguntas": [
+    "¿Cuál es el precio máximo vigente?",
+    "¿Me dais tique?",
+    "¿Cuándo pasa el repartidor?"
+   ],
+   "faq": [
+    {
+     "p": "¿Dónde veo el precio vigente?",
+     "r": "Lo publica el BOE en cada revisión; las distribuidoras lo anuncian."
+    },
+    {
+     "p": "¿Cada cuánto se revisa la instalación?",
+     "r": "La instalación de butano tiene revisión periódica cada 5 años, y el tubo flexible se cambia cuando caduca."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "telecos/fibra": {
+   "titulo": "Cuánto cuesta la fibra óptica al mes",
+   "intro": "El precio de la fibra sola depende de la velocidad y de la compañía, pero casi siempre lo que más engaña es la promoción: compara el precio cuando acabe. Para casa, entre 300 y 600 Mb sobra en casi todos los casos.",
+   "incluye": [
+    "La conexión de fibra a la velocidad contratada.",
+    "El router (a veces en alquiler).",
+    "A veces, una línea fija."
+   ],
+   "depende": [
+    [
+     "La velocidad",
+     "Más megas, más caro, pero muchas veces no lo notas."
+    ],
+    [
+     "La promoción",
+     "El precio puede subir mucho al acabar."
+    ],
+    [
+     "La permanencia",
+     "Suele ir unida a descuentos o a la instalación gratis."
+    ]
+   ],
+   "caro": [
+    "El precio sube al acabar la promoción y no lo miraste.",
+    "Pagas más velocidad de la que aprovechas.",
+    "Tienes servicios que no usas (fijo, televisión)."
+   ],
+   "preguntas": [
+    "¿Cuánto pagaré cuando acabe la promoción?",
+    "¿Hay permanencia? ¿Cuánto cuesta irme antes?",
+    "¿El router es mío o alquilado?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cuánta velocidad necesito?",
+     "r": "Para una casa normal, 300-600 Mb sobran. Más solo compensa si descargáis mucho a la vez."
+    },
+    {
+     "p": "¿Puedo cambiarme con permanencia?",
+     "r": "Sí, pagando la parte proporcional de la penalización."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "telecos/fibra_movil": {
+   "titulo": "Cuánto cuesta un pack de fibra y móvil",
+   "intro": "Los packs de fibra con una línea móvil son lo más contratado. Las grandes compañías suelen incluir televisión o fútbol y por eso salen más caras. Para comparar, mira qué incluye cada pack y cuánto costará al acabar la promoción.",
+   "incluye": [
+    "La fibra a la velocidad contratada.",
+    "Una línea móvil con sus gigas y llamadas.",
+    "A veces, televisión, fijo u otros servicios."
+   ],
+   "depende": [
+    [
+     "Lo que incluye",
+     "Televisión y fútbol encarecen mucho el pack."
+    ],
+    [
+     "Los gigas del móvil",
+     "Más gigas, más caro."
+    ],
+    [
+     "La promoción y la permanencia",
+     "Precio final y compromiso."
+    ]
+   ],
+   "caro": [
+    "Pagas televisión o fútbol que no ves.",
+    "La subida anual no estaba clara.",
+    "Tienes más líneas o gigas de los que usas."
+   ],
+   "preguntas": [
+    "¿Qué incluye exactamente?",
+    "¿Cuánto pagaré al acabar la promoción?",
+    "¿Hay permanencia?"
+   ],
+   "faq": [
+    {
+     "p": "¿Compensa separar fibra y móvil?",
+     "r": "A veces sí: hay operadores baratos de solo móvil y solo fibra."
+    },
+    {
+     "p": "¿Me pueden subir el precio?",
+     "r": "Tienen que avisarte con un mes y puedes irte sin penalización."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "telecos/movil_50gb": {
+   "titulo": "Cuánto cuesta una línea móvil con unos 50 GB",
+   "intro": "Una tarifa móvil con unos 50 GB y llamadas ilimitadas es suficiente para la mayoría de personas. Las marcas de bajo coste usan las mismas antenas que las grandes compañías y suelen ser bastante más baratas, sin permanencia.",
+   "incluye": [
+    "Los gigas de datos.",
+    "Llamadas ilimitadas.",
+    "A veces, gigas acumulables o roaming en la UE."
+   ],
+   "depende": [
+    [
+     "La compañía",
+     "Las de bajo coste suelen ser más baratas."
+    ],
+    [
+     "La permanencia",
+     "Sin permanencia es lo normal en solo móvil."
+    ],
+    [
+     "Si va con móvil a plazos",
+     "Eso añade permanencia."
+    ]
+   ],
+   "caro": [
+    "Pagas muchos más gigas de los que gastas.",
+    "La tarifa sube y no te diste cuenta."
+   ],
+   "preguntas": [
+    "¿Cuántos gigas gasto de verdad al mes?",
+    "¿Tiene permanencia?",
+    "¿Qué cobertura tiene en mi zona?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cómo sé cuántos gigas gasto?",
+     "r": "En los ajustes del móvil o en la app de tu compañía puedes ver el consumo mensual."
+    },
+    {
+     "p": "¿La portabilidad cuesta?",
+     "r": "No, es gratis y se pide a la compañía nueva."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "telecos/fibra_1gb": {
+   "titulo": "Cuánto cuesta la fibra de 1 Gb",
+   "intro": "La fibra de 1 Gb o más es la más rápida que ofrecen las compañías, pero solo compensa si en casa se descargan muchas cosas a la vez. Para la mayoría, la diferencia con 600 Mb casi no se nota, sobre todo por wifi.",
+   "incluye": [
+    "La conexión de fibra de 1 Gb o más.",
+    "Un router compatible."
+   ],
+   "depende": [
+    [
+     "El uso",
+     "Solo compensa con mucho uso simultáneo."
+    ],
+    [
+     "El wifi",
+     "Por wifi muchas veces no se alcanza esa velocidad."
+    ],
+    [
+     "La promoción",
+     "Compara el precio final."
+    ]
+   ],
+   "caro": [
+    "Pagas 1 Gb y tus aparatos no llegan a esa velocidad.",
+    "Te venden la subida de velocidad como mejora cuando era una subida de precio."
+   ],
+   "preguntas": [
+    "¿Cuánto cuesta frente a 300 o 600 Mb?",
+    "¿Mi router y mis aparatos aprovechan 1 Gb?",
+    "¿Cuánto pagaré al acabar la promoción?"
+   ],
+   "faq": [
+    {
+     "p": "¿Por qué no llego a 1 Gb?",
+     "r": "Por wifi, por el ordenador o por el cable. Por cable y con equipos modernos se acerca más."
+    },
+    {
+     "p": "¿Puedo bajar la velocidad?",
+     "r": "Sí, y suele abaratar. Pregunta si cambia la permanencia."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "telecos/movil_100gb": {
+   "titulo": "Cuánto cuesta una línea móvil con 100 GB",
+   "intro": "Una tarifa con 100 GB es para quien usa mucho los datos (vídeo, compartir conexión). Si gastas menos de 50 GB al mes, estás pagando gigas que no usas. Mira tu consumo real antes de elegir.",
+   "incluye": [
+    "Los gigas de datos.",
+    "Llamadas ilimitadas."
+   ],
+   "depende": [
+    [
+     "La compañía",
+     "Grandes o de bajo coste."
+    ],
+    [
+     "Tu consumo real",
+     "Es lo que decide si compensa."
+    ],
+    [
+     "Permanencia",
+     "Si va con móvil a plazos."
+    ]
+   ],
+   "caro": [
+    "Pagas el doble de gigas de los que gastas."
+   ],
+   "preguntas": [
+    "¿Cuántos gigas gasto al mes?",
+    "¿Hay una tarifa intermedia?",
+    "¿Tiene permanencia?"
+   ],
+   "faq": [
+    {
+     "p": "¿Se acumulan los gigas?",
+     "r": "Algunas compañías los acumulan al mes siguiente. Pregunta."
+    },
+    {
+     "p": "¿Compensa ilimitados?",
+     "r": "Si superas a menudo los 100 GB, compara con una ilimitada."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "telecos/movil_ilimitado": {
+   "titulo": "Cuánto cuesta una línea móvil con gigas ilimitados",
+   "intro": "Las tarifas con gigas ilimitados son para usos muy intensivos o para quien usa el móvil como conexión a internet de casa. Pregunta si hay un límite de uso razonable o si baja la velocidad a partir de cierto consumo.",
+   "incluye": [
+    "Datos sin límite (con condiciones).",
+    "Llamadas ilimitadas."
+   ],
+   "depende": [
+    [
+     "Las condiciones",
+     "Uso razonable o bajada de velocidad."
+    ],
+    [
+     "Compartir datos",
+     "Algunas limitan compartir conexión."
+    ],
+    [
+     "La compañía",
+     "Precios muy distintos."
+    ]
+   ],
+   "caro": [
+    "La tarifa «ilimitada» baja mucho la velocidad pasado un consumo.",
+    "No puedes compartir la conexión como pensabas."
+   ],
+   "preguntas": [
+    "¿Hay límite de uso razonable?",
+    "¿Baja la velocidad a partir de cierto consumo?",
+    "¿Puedo compartir datos?"
+   ],
+   "faq": [
+    {
+     "p": "¿La necesito?",
+     "r": "Solo si gastas de verdad muchísimos datos. Mira tu consumo de los últimos meses."
+    },
+    {
+     "p": "¿Sustituye a la fibra?",
+     "r": "Para algunas personas sí, si hay buena cobertura."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "agua/agua_anual": {
+   "titulo": "Cuánto cuesta el agua del grifo al año",
+   "intro": "Lo que pagas de agua depende de dónde vives: la tarifa la aprueba tu ayuntamiento o el consorcio de tu zona y no puedes cambiar de compañía. La factura suma una cuota fija, el consumo (a menudo por tramos: cuanto más gastas, más caro el metro cúbico) y el saneamiento o depuración.",
+   "incluye": [
+    "La cuota fija o de servicio.",
+    "El consumo de agua, muchas veces por tramos.",
+    "El alcantarillado y la depuración.",
+    "A veces, el canon autonómico y el alquiler del contador."
+   ],
+   "depende": [
+    [
+     "El municipio",
+     "Es lo que más cambia el precio."
+    ],
+    [
+     "Los tramos",
+     "Consumos altos pagan más caro cada metro cúbico."
+    ],
+    [
+     "Las personas en casa",
+     "Algunas tarifas ajustan los tramos al número de personas."
+    ],
+    [
+     "Las bonificaciones",
+     "Familias numerosas o ingresos bajos pueden pagar menos."
+    ]
+   ],
+   "caro": [
+    "Te facturan por estimación varios meses seguidos sin leer el contador.",
+    "Una subida brusca sin cambiar tus hábitos: puede ser una fuga.",
+    "No te aplican los tramos por número de personas cuando te corresponden."
+   ],
+   "preguntas": [
+    "¿Tengo derecho a alguna bonificación?",
+    "¿Mi factura es por lectura real o estimada?",
+    "¿Se ajustan los tramos al número de personas en casa?"
+   ],
+   "faq": [
+    {
+     "p": "¿Puedo cambiar de compañía de agua?",
+     "r": "No. La da el ayuntamiento o la empresa que gestiona el servicio en tu municipio."
+    },
+    {
+     "p": "¿Cómo detecto una fuga?",
+     "r": "Cierra todos los grifos y mira si el contador sigue girando."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "salud/podologo": {
+   "titulo": "Cuánto cuesta ir al podólogo",
+   "intro": "La visita más habitual al podólogo es la quiropodia: cortar las uñas y quitar callos y durezas. Las plantillas a medida o el estudio de la pisada van aparte y cuestan bastante más. Muchos seguros de salud incluyen algunas sesiones.",
+   "incluye": [
+    "La exploración.",
+    "La quiropodia: uñas, callos y durezas.",
+    "Aparte: estudio de la pisada, plantillas, tratamientos de uña encarnada."
+   ],
+   "depende": [
+    [
+     "Qué te hacen",
+     "Quiropodia, plantillas o cirugía de uña tienen precios muy distintos."
+    ],
+    [
+     "El seguro",
+     "Muchos incluyen quiropodias."
+    ],
+    [
+     "La zona",
+     "Varía entre ciudades."
+    ]
+   ],
+   "caro": [
+    "Te venden plantillas a medida sin un estudio que lo justifique.",
+    "Te proponen bonos de sesiones que no necesitas."
+   ],
+   "preguntas": [
+    "¿Qué incluye la visita?",
+    "¿Necesito plantillas de verdad? ¿Por qué?",
+    "¿Está colegiado?"
+   ],
+   "faq": [
+    {
+     "p": "¿Cada cuánto ir?",
+     "r": "Depende de tus pies. Personas con diabetes deberían revisarse con más frecuencia."
+    },
+    {
+     "p": "¿Lo cubre la sanidad pública?",
+     "r": "En general no, salvo casos concretos como el pie diabético en algunas comunidades."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "salud/fisioterapia": {
+   "titulo": "Cuánto cuesta una sesión de fisioterapia",
+   "intro": "Una sesión de fisioterapia suele durar entre 45 y 60 minutos. Los bonos de 5 o 10 sesiones salen más baratos por sesión, y a domicilio cuesta más. Comprueba que el fisioterapeuta está colegiado.",
+   "incluye": [
+    "La valoración (en la primera sesión).",
+    "El tratamiento: terapia manual, ejercicios, técnicas con aparatos."
+   ],
+   "depende": [
+    [
+     "La duración",
+     "Compara el precio por minuto."
+    ],
+    [
+     "Bonos",
+     "Más baratos por sesión, pero mira si caducan."
+    ],
+    [
+     "A domicilio",
+     "Más caro."
+    ],
+    [
+     "La especialidad",
+     "Suelo pélvico, deportiva o neurológica pueden costar más."
+    ]
+   ],
+   "caro": [
+    "Sesiones cortas con aparatos y poco tratamiento manual sin explicarte por qué.",
+    "Te venden bonos grandes desde el primer día."
+   ],
+   "preguntas": [
+    "¿Cuánto dura la sesión?",
+    "¿Cuántas sesiones calculáis?",
+    "¿El bono caduca?",
+    "¿Estáis colegiados?"
+   ],
+   "faq": [
+    {
+     "p": "¿Lo cubre el seguro de salud?",
+     "r": "Muchos cubren un número de sesiones con prescripción médica."
+    },
+    {
+     "p": "¿Y la sanidad pública?",
+     "r": "Sí, con derivación del médico, aunque puede haber espera."
+    }
+   ],
+   "fuentes": [],
+   "revisado": "2026-12"
+  },
+  "salud/psicologo": {
+   "titulo": "Cuánto cuesta una sesión de psicología",
+   "intro": "El precio de la sesión de psicología es libre y varía con la experiencia del profesional y la ciudad. La primera sesión a veces es más larga o más cara, y la terapia online suele ser algo más barata. Comprueba que es psicólogo sanitario o especialista en psicología clínica.",
+   "incluye": [
+    "La sesión, normalmente de unos 50 o 60 minutos.",
+    "En la primera, la evaluación inicial."
+   ],
+   "depende": [
+    [
+     "La experiencia y la especialidad",
+     "Profesionales con más experiencia o especialidad suelen cobrar más."
+    ],
+    [
+     "Online o presencial",
+     "Online suele ser algo más barato."
+    ],
+    [
+     "La ciudad",
+     "En grandes ciudades, más caro."
+    ],
+    [
+     "El seguro",
+     "Algunos seguros de salud cubren sesiones o las abaratan."
+    ]
+   ],
+   "caro": [
+    "No sabes si la persona está habilitada como psicólogo sanitario.",
+    "Te piden pagar muchas sesiones por adelantado."
+   ],
+   "preguntas": [
+    "¿Eres psicólogo sanitario o especialista en psicología clínica?",
+    "¿Cuánto dura la sesión y cuánto cuesta?",
+    "¿Cuántas sesiones calculas?"
+   ],
+   "faq": [
+    {
+     "p": "¿Lo cubre la sanidad pública?",
+     "r": "Sí, a través de tu médico de cabecera, aunque suele haber espera."
+    },
+    {
+     "p": "¿Hay opciones más baratas?",
+     "r": "Algunos colegios de psicólogos, universidades y asociaciones ofrecen atención a precio reducido."
     }
    ],
    "fuentes": [],
