@@ -9,7 +9,7 @@
 # El tono de cada escena cambia el ritmo: Chirp no admite instrucciones de actuación, pero el ritmo sí.
 #
 # Uso: python3 voz.py entrada.json carpeta_salida [voz]
-#   PP_MOTOR=chirp|edge (por defecto chirp si hay credenciales) · PP_VOZ_CHIRP=es-ES-Chirp3-HD-Charon
+#   PP_MOTOR=chirp|edge (por defecto chirp si hay credenciales) · PP_VOZ_CHIRP=es-ES-Chirp3-HD-Puck
 #   PP_RITMO_CHIRP=1.1 (ritmo base) · PP_VOZ / PP_RITMO / PP_TONO para Edge
 import asyncio, json, os, re, subprocess, sys
 
@@ -94,7 +94,7 @@ async def una_edge(texto, ruta, voz):
 async def main():
     entrada, salida = sys.argv[1], sys.argv[2]
     voz_edge = sys.argv[3] if len(sys.argv) > 3 and 'Chirp' not in sys.argv[3] else (os.environ.get('PP_VOZ') or 'es-ES-AlvaroNeural')
-    voz_chirp = sys.argv[3] if len(sys.argv) > 3 and 'Chirp' in sys.argv[3] else (os.environ.get('PP_VOZ_CHIRP') or 'es-ES-Chirp3-HD-Charon')
+    voz_chirp = sys.argv[3] if len(sys.argv) > 3 and 'Chirp' in sys.argv[3] else (os.environ.get('PP_VOZ_CHIRP') or 'es-ES-Chirp3-HD-Puck')
     motor = os.environ.get('PP_MOTOR') or ('chirp' if os.environ.get('GOOGLE_APPLICATION_CREDENTIALS') else 'edge')
     os.makedirs(salida, exist_ok=True)
     escenas = json.load(open(entrada))

@@ -8,7 +8,7 @@ on:
     inputs:
       voces:
         description: 'Voces separadas por comas (la primera hace también el vídeo)'
-        default: 'es-ES-Chirp3-HD-Charon,es-ES-Chirp3-HD-Puck,es-ES-Chirp3-HD-Algenib,es-ES-Chirp3-HD-Orus,es-ES-Chirp3-HD-Kore,es-ES-Chirp3-HD-Aoede,es-ES-Chirp3-HD-Zephyr,es-ES-Chirp3-HD-Leda'
+        default: 'es-ES-Chirp3-HD-Puck,es-ES-Chirp3-HD-Charon,es-ES-Chirp3-HD-Algenib,es-ES-Chirp3-HD-Orus,es-ES-Chirp3-HD-Kore,es-ES-Chirp3-HD-Aoede,es-ES-Chirp3-HD-Zephyr,es-ES-Chirp3-HD-Leda'
       ritmo: { description: 'Ritmo base (1 = normal)', default: '1.1' }
       video: { description: 'Hacer también el vídeo entero', type: boolean, default: true }
 permissions:

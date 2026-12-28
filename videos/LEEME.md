@@ -46,7 +46,7 @@ Si pones `.mp3` libres de derechos en `musica/`, suenan bajitos debajo de la voz
 
 Voces **Chirp 3 HD** de Google Cloud (proyecto `preciopagado-bc090`, con la cuenta de servicio de Firebase que ya está en los secretos de GitHub). Hace falta tener activada una vez la API «Cloud Text-to-Speech». Si no está o falla, el vídeo sale con Edge TTS como antes.
 
-- `PP_VOZ_CHIRP` (variable de GitHub): la voz, por ejemplo `es-ES-Chirp3-HD-Charon`. Para oírlas: Actions → «Probar voces».
+- `PP_VOZ_CHIRP` (variable de GitHub): la voz, por defecto `es-ES-Chirp3-HD-Puck`. Para oírlas: Actions → «Probar voces».
 - `PP_RITMO_CHIRP`: ritmo base (por defecto `1.1`). Cada escena lo ajusta según su tono (intriga más despacio, energía más rápido).
 - `PP_MOTOR=edge`: vuelve a la voz de antes (`PP_VOZ`, `PP_RITMO`, `PP_TONO`).
 
