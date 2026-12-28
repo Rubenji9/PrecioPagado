@@ -22,7 +22,7 @@ Ejemplos para probar en `ejemplos/v3-*.json`.
 
 En Firestore, documento `config/videos`:
 
-- `porDia`: 1, 2 o 3 (por defecto 1). Los turnos son a las 13:17 (turno 0), 20:47 (turno 1) y 17:23 (turno 2, de reserva), en hora de invierno de Madrid.
+- `porDia`: de 1 a 6 (por defecto 1). Turnos, en hora de Madrid y por prioridad: 18:07 (turno 0), 21:13 (1), 13:47 (2), 16:09 (3), 09:23 (4) y 22:47 (5). Con `porDia` = 3 salen los tres primeros, etc. GitHub los repite 35 minutos después si Firebase no los ha lanzado.
 - `pausa`: true para parar sin tocar nada más.
 
 Cada vídeo queda en la colección `videos` con su estado (`guion`, `subido`, `publicado`, `error`), el texto y el enlace a Instagram.

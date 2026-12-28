@@ -4,12 +4,12 @@
 name: Reels diarios
 on:
   schedule:
-    - cron: '52 12 * * *'   # turno 0 · respaldo 13:52 (hora de Madrid)
-    - cron: '22 20 * * *'   # turno 1 · respaldo 21:22
-    - cron: '58 16 * * *'   # turno 2 · respaldo 17:58 (si porDia ≥ 3)
-    - cron: '48 9 * * *'    # turno 3 · respaldo 10:48: media mañana (si porDia ≥ 4)
-    - cron: '16 15 * * *'   # turno 4 · respaldo 16:16: sobremesa (si porDia ≥ 5)
-    - cron: '54 21 * * *'   # turno 5 · respaldo 22:54: antes de dormir (si porDia = 6; YouTube admite como mucho 6 subidas al día)
+    - cron: '42 17 * * *'   # turno 0 · respaldo 18:42 (hora de Madrid en invierno): la mejor franja común (TikTok y Shorts por la tarde)
+    - cron: '48 20 * * *'   # turno 1 · respaldo 21:48: noche, el pico de Instagram en España
+    - cron: '22 13 * * *'   # turno 2 · respaldo 14:22: hora de comer (si porDia ≥ 3)
+    - cron: '44 15 * * *'   # turno 3 · respaldo 16:44: media tarde (si porDia ≥ 4)
+    - cron: '58 8 * * *'    # turno 4 · respaldo 09:58: camino al trabajo (si porDia ≥ 5)
+    - cron: '22 22 * * *'   # turno 5 · respaldo 23:22: antes de dormir (si porDia = 6; YouTube admite como mucho 6 subidas al día)
   workflow_dispatch:
     inputs:
       turno: { description: 'Turno (0 a 5)', default: '0' }
@@ -42,11 +42,11 @@ jobs:
       - name: Turno
         run: |
           T="${{ github.event.inputs.turno || '0' }}"
-          [ "${{ github.event.schedule }}" = "22 20 * * *" ] && T=1
-          [ "${{ github.event.schedule }}" = "58 16 * * *" ] && T=2
-          [ "${{ github.event.schedule }}" = "48 9 * * *" ] && T=3
-          [ "${{ github.event.schedule }}" = "16 15 * * *" ] && T=4
-          [ "${{ github.event.schedule }}" = "54 21 * * *" ] && T=5
+          [ "${{ github.event.schedule }}" = "48 20 * * *" ] && T=1
+          [ "${{ github.event.schedule }}" = "22 13 * * *" ] && T=2
+          [ "${{ github.event.schedule }}" = "44 15 * * *" ] && T=3
+          [ "${{ github.event.schedule }}" = "58 8 * * *" ] && T=4
+          [ "${{ github.event.schedule }}" = "22 22 * * *" ] && T=5
           echo "TURNO=$T" >> "$GITHUB_ENV"
       - name: Hacer y publicar el reel
         env:
