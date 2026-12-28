@@ -208,6 +208,8 @@ export function abrirResultado(op: Opcion, precio: number | null = null) {
 }
 // Factura elegida en la portada: la recoge la página de subir
 export const facturaPendiente: { f: File | null } = { f: null }
+// Sector ya elegido al ir a subir la factura desde el comprobador o desde un recordatorio
+export const sectorPendiente: { s: string } = { s: '' }
 
 // "de 2022 a 2025 (sin contar 7 más antiguos)"
 export function textoPeriodo(a: Analisis) {

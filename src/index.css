@@ -282,3 +282,12 @@ html.cargando .pp-404 * { animation-play-state: paused !important; }
 .pp-mapa-progreso { animation: pp-mapa-progreso 5.2s linear both; }
 @keyframes pp-mapa-progreso { from { transform: scaleX(0) } to { transform: scaleX(1) } }
 @media (prefers-reduced-motion: reduce) { .pp-mapa-titulo, .pp-mapa-progreso { animation: none; } }
+
+/* Pedir la factura: el «aún no» abre las dos formas de recordarlo; la tarjeta de vuelta sube desde abajo */
+.pp-ya-pagado-luego { animation: pp-ya-luego .45s cubic-bezier(.16,1,.3,1) both; }
+@keyframes pp-ya-luego { from { opacity: 0; transform: translateY(-6px) } to { opacity: 1; transform: none } }
+.pp-recordatorio-entra { animation: pp-recordatorio-entra .6s cubic-bezier(.2,1.2,.4,1) both; }
+.pp-recordatorio-sale { animation: pp-recordatorio-sale .26s ease-in both; }
+@keyframes pp-recordatorio-entra { from { opacity: 0; transform: translateY(24px) scale(.97) } to { opacity: 1; transform: none } }
+@keyframes pp-recordatorio-sale { to { opacity: 0; transform: translateY(16px) scale(.98) } }
+@media (prefers-reduced-motion: reduce) { .pp-ya-pagado-luego, .pp-recordatorio-entra, .pp-recordatorio-sale { animation: none; } }

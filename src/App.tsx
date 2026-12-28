@@ -26,6 +26,7 @@ import { SeguroDental } from '@/components/pp/SeguroDental'
 import { Compartido } from '@/components/pp/Compartido'
 import { NoEncontrada } from '@/components/pp/NoEncontrada'
 import { Buscador } from '@/components/pp/Buscador'
+import { RecordatorioFactura } from '@/components/pp/YaPagado'
 import { AvisoCookies } from '@/components/pp/AvisoCookies'
 import { iniciarAnalitica, paginaVista } from '@/lib/analitica'
 import { ListadoProvincias, PaginaProvincia } from '@/components/pp/Provincia'
@@ -137,6 +138,7 @@ export default function App() {
       <Compartido />
       <InstruccionesApp />
       <Buscador />
+      <RecordatorioFactura />
       <AvisoApp />
       <AvisoCookies />
     </div>

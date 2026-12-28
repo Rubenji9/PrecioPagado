@@ -10,7 +10,7 @@ import type { Objetivos } from '@/lib/zonasFactura'
 import { SeguirFactura } from './Seguimiento'
 import { AnalisisFactura } from './AnalisisFactura'
 import { useBorrador, hayBorrador, borrarBorrador } from '@/lib/borrador'
-import { facturaPendiente } from '@/lib/comprobar'
+import { facturaPendiente, sectorPendiente } from '@/lib/comprobar'
 import { precioComparable } from '@/lib/fuentes'
 import { FileUp, X, Check, FileText, ArrowLeft, Plus, Trash2, Pencil, SquarePlus, Mail, LockOpen } from 'lucide-react'
 import { darAcceso } from '@/lib/acceso'
@@ -182,7 +182,7 @@ export function Subir() {
   // Si se eligió la factura en la portada, se empieza a leer nada más llegar
   useEffect(() => { if (facturaPendiente.f) { const x = facturaPendiente.f; facturaPendiente.f = null; setRetomado(false); void elegir(x) } }, [])
   // Desde el email de recordatorio (/subir?s=dentistas) el sector ya viene elegido
-  useEffect(() => { const k = new URLSearchParams(location.search).get('s'); if (k && SECTORES.some(z => z.k === k)) setF(x => x.sector ? x : { ...x, sector: k }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const k = sectorPendiente.s || new URLSearchParams(location.search).get('s'); sectorPendiente.s = ''; if (k && SECTORES.some(z => z.k === k)) setF(x => x.sector ? x : { ...x, sector: k }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
 
   const enviar = async (e: React.FormEvent) => {
