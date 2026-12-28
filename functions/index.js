@@ -844,12 +844,17 @@ export const panelCifras = onCall({ region: REGION, maxInstances: 3, memory: '51
   if (cachePanel.datos && cachePanel.dias === dias && Date.now() - cachePanel.t < 5 * 60e3) return cachePanel.datos
   const db = getFirestore()
   const desde = new Date(Date.now() - dias * 864e5)
-  const ev = await db.collection('eventos').where('t', '>=', desde).orderBy('t', 'desc').limit(20000).select('tipo', 'origen', 'sector', 'k', 'movil', 't', 'veredicto').get()
-  const porDia = {}, origen = {}, buscados = {}, tipos = {}, veredictos = {}
+  const ev = await db.collection('eventos').where('t', '>=', desde).orderBy('t', 'desc').limit(20000).select('tipo', 'origen', 'sector', 'k', 'movil', 't', 'veredicto', 'n').get()
+  const porDia = {}, origen = {}, buscados = {}, tipos = {}, veredictos = {}, respuestas = {}, subidasOrigen = {}
+  let lotes = 0, enLote = 0
   let movil = 0, visitas = 0
   for (const d of ev.docs) {
     const x = d.data(), dia = x.t?.toDate?.().toISOString().slice(0, 10)
     tipos[x.tipo] = (tipos[x.tipo] || 0) + 1
+    // Embudo de facturas: qué responde la gente a «¿ya lo has pagado?» y a la tarjeta al volver, y de dónde llegan las subidas
+    if ((x.tipo === 'ya_pagado' || x.tipo === 'pendiente_factura') && x.veredicto) respuestas[`${x.tipo}:${x.veredicto}`] = (respuestas[`${x.tipo}:${x.veredicto}`] || 0) + 1
+    if (x.tipo === 'lote_facturas') { lotes++; enLote += Number(x.n) || 0 }
+    if (x.tipo === 'subir_enviado') subidasOrigen[x.origen || 'directo'] = (subidasOrigen[x.origen || 'directo'] || 0) + 1
     if (dia) { porDia[dia] ??= { visitas: 0, comprobar: 0, subidas: 0, productos: 0 }; if (x.tipo === 'visita') porDia[dia].visitas++; if (x.tipo === 'comprobar') porDia[dia].comprobar++; if (x.tipo === 'subir_enviado') porDia[dia].subidas++; if (PRODUCTOS.includes(x.tipo)) porDia[dia].productos++ }
     if (x.tipo === 'visita') { visitas++; if (x.movil) movil++; origen[x.origen || 'directo'] = (origen[x.origen || 'directo'] || 0) + 1 }
     if (x.tipo === 'comprobar' && x.k) { const c = `${x.sector}/${x.k}`; buscados[c] = (buscados[c] || 0) + 1; if (x.veredicto) veredictos[x.veredicto] = (veredictos[x.veredicto] || 0) + 1 }
@@ -861,7 +866,7 @@ export const panelCifras = onCall({ region: REGION, maxInstances: 3, memory: '51
     cuenta(db.collection('alertas')), cuenta(db.collection('avisos')), cuenta(db.collection('precios')),
   ])
   const datos = {
-    dias, eventos: ev.size, recortado: ev.size >= 20000, visitas, movil, tipos, veredictos,
+    dias, eventos: ev.size, recortado: ev.size >= 20000, visitas, movil, tipos, veredictos, respuestas, lotes: { n: lotes, facturas: enLote }, subidasOrigen: top(subidasOrigen, 10),
     porDia: Object.entries(porDia).sort((a, b) => a[0].localeCompare(b[0])).map(([dia, v]) => ({ dia, ...v })),
     origen: top(origen, 12), buscados: top(buscados, 15).map(x => ({ ...x, nombre: REF.nombres?.[x.k.split('/')[0]]?.[x.k.split('/')[1]] || x.k })),
     totales: { enRevision, publicados, alertas, avisos, precios },
