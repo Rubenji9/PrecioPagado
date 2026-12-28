@@ -1,0 +1,60 @@
+# Al aceptar un cambio en main (Merge del PR), se comprueba otra vez y se publica en preciopagado.es.
+# Las funciones (functions/) y las reglas de Firestore se siguen subiendo a mano con firebase deploy.
+name: Publicar en preciopagado.es
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['videos/**', 'functions/**', '**.md', '.github/workflows/reels.yml', '.github/workflows/voces.yml']
+  workflow_dispatch:
+permissions:
+  checks: write
+  contents: read
+concurrency:
+  group: produccion
+  cancel-in-progress: false
+jobs:
+  comprobar:
+    name: Comprobar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 10 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Tipos de TypeScript
+        run: pnpm exec tsc --noEmit -p tsconfig.app.json
+      - name: Web construida, enlaces y datos estructurados
+        run: python3 scripts/comprobar_web.py
+  publicar:
+    name: Publicar
+    needs: comprobar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: ¿Está conectado Firebase?
+        id: clave
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PRECIOPAGADO_BC090 }}
+        run: |
+          if [ -z "$SA" ]; then echo "::warning::Falta el secreto FIREBASE_SERVICE_ACCOUNT_PRECIOPAGADO_BC090: ejecuta «firebase init hosting:github» una vez en tu PC."; echo "lista=no" >> "$GITHUB_OUTPUT"; else echo "lista=si" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v4
+        if: steps.clave.outputs.lista == 'si'
+        with: { node-version: 22 }
+      # Recuerda qué páginas ya se avisaron a Bing (IndexNow) para avisar solo de las que cambian
+      - uses: actions/cache@v4
+        if: steps.clave.outputs.lista == 'si'
+        with:
+          path: .indexnow.json
+          key: indexnow-${{ github.run_id }}
+          restore-keys: indexnow-
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        if: steps.clave.outputs.lista == 'si'
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PRECIOPAGADO_BC090 }}
+          projectId: preciopagado-bc090
+          channelId: live

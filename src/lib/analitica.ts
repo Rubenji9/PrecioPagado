@@ -8,7 +8,8 @@ export const GA_ID: string = 'G-DCSEEK6VY1'
 const CLAVE = 'pp-cookies' // 'si' | 'no': la decisión se guarda en el navegador (es técnica, no necesita permiso)
 type Decision = 'si' | 'no' | null
 
-export const analiticaActiva = () => !!GA_ID && /^https:$/.test(location.protocol) && !/claude|usercontent|localhost/.test(location.hostname)
+// Solo en preciopagado.es: ni en local ni en las webs de prueba de cada cambio (…web.app)
+export const analiticaActiva = () => !!GA_ID && location.protocol === 'https:' && /(^|\.)preciopagado\.es$/.test(location.hostname)
 export function decision(): Decision { try { const v = localStorage.getItem(CLAVE); return v === 'si' || v === 'no' ? v : null } catch { return null } }
 
 let cargado = false

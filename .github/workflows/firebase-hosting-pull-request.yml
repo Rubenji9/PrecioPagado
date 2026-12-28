@@ -1,0 +1,43 @@
+# Cada cambio propuesto (pull request) se comprueba y se publica en una web de prueba temporal (7 días).
+# GitHub deja un comentario en el PR con la dirección. Nada de esto toca preciopagado.es.
+name: Web de prueba (PR)
+on: pull_request
+permissions:
+  checks: write
+  contents: read
+  pull-requests: write
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  comprobar:
+    name: Comprobar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 10 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Tipos de TypeScript
+        run: pnpm exec tsc --noEmit -p tsconfig.app.json
+      - name: Web construida, enlaces y datos estructurados
+        run: python3 scripts/comprobar_web.py
+  web-de-prueba:
+    name: Publicar web de prueba
+    needs: comprobar
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PRECIOPAGADO_BC090 }}
+          projectId: preciopagado-bc090
+          expires: 7d
+        env:
+          INDEXNOW_SALTAR: '1'

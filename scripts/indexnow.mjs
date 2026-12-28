@@ -12,6 +12,9 @@ const HOST = 'preciopagado.es'
 const CLAVE = 'd2f2f3e9d0fb14f1b454d19409262691'
 const ESTADO = join(RAIZ, '.indexnow.json')
 
+// En las webs de prueba de GitHub (canales de vista previa) no se avisa a nadie
+if (process.env.INDEXNOW_SALTAR) { console.log('IndexNow: saltado (web de prueba)'); process.exit(0) }
+
 try {
   const sitemap = readFileSync(join(RAIZ, 'publico', 'sitemap.xml'), 'utf8')
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])

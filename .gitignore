@@ -40,3 +40,4 @@ videos/.venv/
 
 .indexnow.json
 .cache-rutas.json
+__pycache__/

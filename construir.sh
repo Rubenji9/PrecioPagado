@@ -113,6 +113,9 @@ s = base
 s = re.sub(r'<title>[^<]*</title>', '<title>Página no encontrada | Precio Pagado</title>', s, count=1)
 s = s.replace('</title>', '</title><meta name="robots" content="noindex">', 1)
 open('publico/404.html', 'w').write(s)
+# Huella del código con el que se ha construido (GitHub comprueba que coincide antes de publicar)
+import subprocess, datetime
+open('publico/version.json', 'w').write(json.dumps({'huella': subprocess.run(['python3', 'scripts/huella.py'], capture_output=True, text=True).stdout.strip(), 'fecha': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')}) + '\n')
 PY
 
 # Panel privado (página aparte para no cargar el inicio de sesión en la web pública)
