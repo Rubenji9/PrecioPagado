@@ -15,7 +15,7 @@ import { Responder } from './Responder'
 import { YaPagado } from './YaPagado'
 import { iaBuscador, entenderBusqueda } from '@/lib/firebase'
 import { ICONOS_SECTOR, ir } from './comun'
-import { CurvaLed } from './Curva'
+import { GraficoPrecio } from './GraficoPrecio'
 import { ZONAS, LED_FUENTE } from './Led'
 import { cn } from '@/lib/utils'
 
@@ -23,7 +23,6 @@ const EJEMPLOS: [string, string, number][] = [['talleres', 'embrague', 1200], ['
 const num = (t: string) => { const v = parseFloat(t.replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isFinite(v) && v > 0 ? v : null }
 const fmt = (v: number) => String(v).replace('.', ',')
 
-// Barra luminosa para cuando hay pocos casos (con 5 o más se usa la curva)
 // Número que cuenta hasta su valor (como un marcador que se enciende)
 function Cuenta({ v }: { v: number }) {
   const [n, setN] = useState(v), previo = useRef<number | null>(null)
@@ -35,29 +34,6 @@ function Cuenta({ v }: { v: number }) {
     raf = requestAnimationFrame(paso); return () => cancelAnimationFrame(raf)
   }, [v])
   return <>{eur(Math.abs(n - v) < 0.01 ? v : Math.round(n))}</>
-}
-
-function BarraLed({ valores, marcador, onElegir }: { valores: { v: number; fuerte: boolean }[]; marcador: number | null; onElegir?: (v: number) => void }) {
-  const v = valores.map(x => x.v), lo = Math.min(...v) * 0.8, hi = Math.max(...v) * 1.15
-  const x = (n: number) => `${Math.min(100, Math.max(0, ((n - lo) / (hi - lo)) * 100))}%`
-  const [activo, setActivo] = useState<number | null>(null)
-  return (
-    <div className="relative mt-2 h-20">
-      <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-white/10" />
-      <div className="absolute top-1/2 h-[3px] origin-left -translate-y-1/2 animate-[sube-x_.9s_cubic-bezier(.65,0,.35,1)_both] rounded-full" style={{ left: x(Math.min(...v)), right: `calc(100% - ${x(Math.max(...v))})`, background: `linear-gradient(90deg,${ZONAS.bien},${ZONAS.normal},${ZONAS.caro})`, boxShadow: '0 0 12px rgba(240,169,121,.45)' }} />
-      {valores.map((p, i) => (
-        <button key={i} type="button" aria-label={`${eur(p.v)}, ${p.fuerte ? 'pagado' : 'presupuesto o tarifa'}. Probar este precio`}
-          onPointerEnter={() => setActivo(i)} onPointerLeave={() => setActivo(a => a === i ? null : a)} onFocus={() => setActivo(i)} onBlur={() => setActivo(null)}
-          onClick={() => onElegir?.(p.v)}
-          className="absolute top-1/2 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 animate-[aparece_.4s_ease-out_both] place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white/60" style={{ left: x(p.v), animationDelay: `${0.5 + i * 0.06}s` }}>
-          <span className="h-2.5 w-2.5 rounded-full transition-transform" style={{ transform: activo === i ? 'scale(1.6)' : undefined, background: p.fuerte ? '#F6F0E6' : 'transparent', boxShadow: p.fuerte ? '0 0 10px rgba(246,240,230,.8)' : 'inset 0 0 0 1.5px rgba(246,240,230,.8)' }} />
-        </button>))}
-      {activo != null && <span className="pointer-events-none absolute -top-1 z-10 -translate-x-1/2 whitespace-nowrap rounded-[10px] bg-[#F6F0E6] px-2.5 py-1 text-[12.5px] text-azul" style={{ left: x(valores[activo].v) }}><b style={LED_FUENTE}>{eur(valores[activo].v)}</b> · {valores[activo].fuerte ? 'pagado' : 'presupuesto'}</span>}
-      {marcador != null && <span className="pointer-events-none absolute inset-y-3 w-[2px] -translate-x-1/2 rounded bg-white shadow-[0_0_14px_rgba(255,255,255,.9)] transition-[left] duration-300" style={{ left: x(marcador) }} />}
-      <span className="absolute bottom-0 left-0 text-[12px] text-white/45" style={LED_FUENTE}>{eur(redondo(Math.min(...v)))}</span>
-      <span className="absolute bottom-0 right-0 text-[12px] text-white/45" style={LED_FUENTE}>{eur(redondo(Math.max(...v)))}</span>
-    </div>
-  )
 }
 
 export function Resultado({ a, precio, setPrecio, cerrar }: { a: Analisis; precio: number | null; setPrecio: (v: number | null) => void; cerrar: () => void }) {
@@ -111,17 +87,24 @@ export function Resultado({ a, precio, setPrecio, cerrar }: { a: Analisis; preci
     const l = document.createElement('a'); l.href = story.url; l.download = f.name; l.click()
   }
   const verCasos = () => { if (a.op.sector === 'talleres') pendiente.precio = precio ? String(precio) : ''; cerrar(); ir(paginaDe(a.op)) }
-  const lo = s ? Math.max(0, s.min * 0.75) : 0, hi = s ? s.max * 1.12 : 1
+  // Móvil: se cierra también arrastrando la hoja hacia abajo desde la cabecera
+  const [arrastre, setArrastre] = useState(0), inicio = useRef<number | null>(null)
+  const tocar = (e: React.TouchEvent) => { inicio.current = e.touches[0].clientY }
+  const mover = (e: React.TouchEvent) => { if (inicio.current != null) setArrastre(Math.max(0, e.touches[0].clientY - inicio.current)) }
+  const soltar = () => { if (arrastre > 110) cerrar(); inicio.current = null; setArrastre(0) }
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#1F2A48]/55 sm:items-center sm:p-6" onClick={cerrar}>
-      <div role="dialog" aria-modal="true" aria-labelledby={titulo_id} onClick={e => e.stopPropagation()} className="animate-capitulo max-h-[94svh] w-full max-w-[780px] overflow-y-auto rounded-t-[28px] bg-[#FBF7F0] text-azul shadow-[0_40px_90px_-30px_rgba(20,25,45,.6)] sm:rounded-[28px]">
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-[#FBF7F0] px-5 pb-3 pt-5 sm:px-7">
+    <div className="pp-hoja-fondo fixed inset-x-0 top-0 z-[60] flex h-[100svh] items-end justify-center bg-[#1F2A48]/55 pt-[max(12px,env(safe-area-inset-top))] sm:items-center sm:p-6" onClick={cerrar}>
+      <div role="dialog" aria-modal="true" aria-labelledby={titulo_id} onClick={e => e.stopPropagation()} className="pp-hoja animate-capitulo max-h-full w-full max-w-[780px] overflow-y-auto overscroll-contain rounded-t-[28px] bg-[#FBF7F0] pb-[env(safe-area-inset-bottom)] text-azul shadow-[0_40px_90px_-30px_rgba(20,25,45,.6)] sm:max-h-[94vh] sm:rounded-[28px]" style={{ translate: `0 ${arrastre}px`, transition: arrastre ? 'none' : 'translate .3s cubic-bezier(.2,.9,.3,1)' }}>
+        <div className="sticky top-0 z-10 bg-[#FBF7F0] px-5 pb-3 pt-2 sm:px-7 sm:pt-5" onTouchStart={tocar} onTouchMove={mover} onTouchEnd={soltar} onTouchCancel={soltar}>
+          <span aria-hidden className="mx-auto mb-2 block h-1.5 w-11 rounded-full bg-[#d9ccb6] sm:hidden" />
+          <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[12.5px] font-medium ring-1 ring-[#eadfce]"><I className="h-3.5 w-3.5" />{nombreSector(a.op.sector)}</span>
-            <h2 id={titulo_id} className="mt-2 truncate text-[24px] font-semibold leading-tight sm:text-[28px]">{a.variante?.usada ? a.variante.nombre : a.op.nombre}</h2>
+            <h2 id={titulo_id} className="mt-2 line-clamp-2 text-[22px] font-semibold leading-tight sm:truncate sm:text-[28px]">{a.variante?.usada ? a.variante.nombre : a.op.nombre}</h2>
             {a.variante && !a.variante.usada && <p className="mt-1 text-[13px] text-[#6b6455]">Aún hay pocos precios de {a.variante.nombre.toLowerCase()}: lo comparamos con todos los de {a.op.nombre.toLowerCase()}.</p>}
           </div>
           <button onClick={cerrar} aria-label="Cerrar" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white ring-1 ring-[#eadfce] hover:bg-suave"><X className="h-5 w-5" /></button>
+          </div>
         </div>
 
         {story && <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-4 bg-[#0d1324]/90 p-5" onClick={() => setStory(null)}>
@@ -149,9 +132,7 @@ export function Resultado({ a, precio, setPrecio, cerrar }: { a: Analisis; preci
                 : rara ? `¿Seguro que son ${eur(precio)}? Lo que se paga por esto va de ${eur(redondo(s.min))} a ${eur(redondo(s.max))}. Si es un error, corrígelo aquí al lado.`
                 : v!.texto}
             </p>
-            {s && (s.n >= 5
-              ? <div className="mt-4"><CurvaLed puntos={a.valores} lo={lo} hi={hi} p25={s.p25} p75={s.p75} marcador={precio} alto={170} onElegir={v => { setTxt(fmt(v)); setPrecio(v) }} /></div>
-              : <BarraLed valores={a.valores} marcador={precio} onElegir={v => { setTxt(fmt(v)); setPrecio(v) }} />)}
+            {s && <div className="mt-4"><GraficoPrecio valores={a.valores} s={s} precio={rara ? null : precio} onElegir={v => { setTxt(fmt(v)); setPrecio(v) }} /></div>}
             {s && <p className="mt-3 text-[13px] text-white/50">{s.n} {s.n === 1 ? 'precio' : 'precios'} {textoPeriodo(a)}{s.pagados === 0
               ? `: ${a.op.sector === 'talleres' ? 'presupuestos' : 'tarifas publicadas y presupuestos'}. Aún no hay ninguno pagado de verdad: si lo pagas, tu factura sería la primera. Actualizado el ${fechaActualizado()}.`
               : `, ${s.pagados} ${s.pagados === 1 ? 'pagado' : 'pagados'} de verdad${s.pagados < s.n ? (a.op.sector === 'talleres' ? ' y el resto presupuestos' : ' y el resto presupuestos o tarifas publicadas') : ''}. Los puntos llenos son pagados. Actualizado el ${fechaActualizado()}.`}</p>}
