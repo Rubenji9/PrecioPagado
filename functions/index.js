@@ -1383,7 +1383,7 @@ export const publicarVideo = onRequest({ region: REGION, secrets: [VIDEOS, INSTA
   const tt = v.tiktokBuffer?.post ? v.tiktokBuffer : await tiktokConBuffer(db, { id, url, caption: v.caption })
   // 3) Instagram
   const token = await tokenInstagram(db)
-  if (!token) { await ref.update({ estado: 'listo' }); await avisarVideo(id, v.caption, url, '', tt); res.json({ ok: true, instagram: false, url, tiktok: tt?.estado || '' }); return }
+  if (!token) { await ref.update({ estado: 'listo' }); await avisarVideo(id, v, url, { yt: ytId, x: xId, tt }); res.json({ ok: true, instagram: false, url, tiktok: tt?.estado || '' }); return }
   try {
     const cta = await cuentaInstagram(token)
     const portada = Math.max(0, Math.min(120000, Math.round(Number(req.query.portada) || 0)))
@@ -1415,26 +1415,36 @@ export const publicarVideo = onRequest({ region: REGION, secrets: [VIDEOS, INSTA
     const COMENTARIOS = ['¿Cuánto te cobraron a ti? Cuéntalo aquí o sube tu factura en preciopagado.es 👇', '¿Te ha pasado? Deja aquí lo que pagaste y ayuda a la siguiente persona 👇', 'Si tienes la factura, súbela en preciopagado.es: se publica sin tus datos y ayuda a otros 🧾']
     await ig(`/${m.id}/comments`, token, { method: 'POST', body: JSON.stringify({ message: COMENTARIOS[new Date().getDate() % COMENTARIOS.length] }) }, cta.base).catch(e => console.warn('Sin comentario automático:', e.message))
     await ref.update({ estado: 'publicado', ig: m.id, permalink: info.permalink || '', publicado: FieldValue.serverTimestamp() })
-    await avisarVideo(id, v.caption, url, info.permalink || '', tt)
+    await avisarVideo(id, v, url, { ig: info.permalink || `https://www.instagram.com/preciopagado/`, yt: ytId, x: xId, tt })
     res.json({ ok: true, permalink: info.permalink || '', tiktok: tt?.estado || '' })
   } catch (err) {
     await ref.update({ estado: 'error', error: String(err.message).slice(0, 300) })
+    await avisarVideo(id, v, url, { yt: ytId, x: xId, tt, error: String(err.message).slice(0, 160) })
     console.error(err); res.status(502).send(String(err.message))
   }
 })
 
-// Cada vídeo llega por email a quien administra: enlace para descargarlo y el texto listo para copiar (YouTube, TikTok…)
-async function avisarVideo(id, caption, url, permalink, tt) {
-  const a = ADMINS.value().split(',').map(x => x.trim()).filter(Boolean)[0]
+// Cada vídeo llega por email a quien administra: en qué plataformas ha salido (con su enlace), qué ha fallado
+// y el texto publicado. Ya no hay que subir nada a mano: solo hace falta mirar si algo sale en rojo.
+async function avisarVideo(id, v, url, { ig = '', yt = '', x = '', tt = null, error = '' } = {}) {
+  const a = ADMINS.value().split(',').map(z => z.trim()).filter(Boolean)[0]
   if (!a) return
-  const texto = escapar(caption).replace(/\n/g, '<br>')
-  await enviarEmail(CORREO.value(), a, `Reel del ${id.slice(8, 10)}/${id.slice(5, 7)} listo`, plantillaEmail({
-    titulo: permalink ? 'El reel de hoy ya está en Instagram' : 'El reel de hoy está listo',
-    previo: 'Descárgalo y súbelo a YouTube Shorts',
-    texto: (permalink ? 'Ya se ha publicado en Instagram.' : 'Aún no se ha publicado en Instagram: descárgalo y súbelo a mano con este texto. El enlace dura 7 días.')
-      + (tt?.estado === 'enviado' ? ' TikTok: enviado a Buffer, que lo publica en unos minutos.' : tt?.estado === 'error' ? ` TikTok: Buffer no lo aceptó (${escapar(tt.error || '')}). Puedes reintentarlo desde el panel, pestaña TikTok.` : ' TikTok: la publicación automática con Buffer no está activada.'),
-    bloque: bloqueNota(`<b>Texto para la publicación</b><br><br>${texto}<br><br><span style="color:#8a7f6e">En YouTube, añade #Shorts al final del título.</span>`),
-    boton: 'Descargar el vídeo', enlace: url, ...(permalink ? { secundario: { texto: 'Verlo en Instagram', enlace: permalink } } : {}),
+  const plataformas = [
+    { n: 'YouTube Shorts', ok: !!yt, enlace: yt ? `https://youtube.com/shorts/${yt}` : '', mal: 'No se ha subido (mira la ejecución en GitHub → Actions → Reels diarios)' },
+    { n: 'Instagram', ok: !!ig, enlace: ig, mal: error ? `Falló: ${error}` : 'No se ha publicado' },
+    { n: 'TikTok', ok: tt?.estado === 'enviado', enlace: '', bien: 'Enviado a Buffer, sale en unos minutos', mal: tt?.estado === 'error' ? `Buffer no lo aceptó (${tt.error || ''}). Reinténtalo desde el panel, pestaña TikTok` : 'La publicación con Buffer no está activada' },
+    { n: 'X', ok: !!x, enlace: x ? `https://x.com/i/web/status/${x}` : '', mal: 'No se ha publicado (o X no está conectado)' },
+  ]
+  const bien = plataformas.filter(p => p.ok).length, todo = bien === plataformas.length
+  const filas = plataformas.map(p => `<tr><td style="padding:7px 0;font-size:15px;white-space:nowrap">${p.ok ? '✅' : '⚠️'} <b>${p.n}</b></td><td style="padding:7px 0 7px 12px;font-size:14px;color:${p.ok ? '#1F4F36' : '#B4552A'}">${p.ok ? (p.enlace ? `<a href="${p.enlace}" style="color:#1F2A48">Publicado · ver</a>` : escapar(p.bien || 'Publicado')) : escapar(p.mal)}</td></tr>`).join('')
+  const titulo = v.serie ? `${v.serie}${v.numero ? ` nº ${v.numero}` : ''}` : 'El reel de hoy'
+  await enviarEmail(CORREO.value(), a, todo ? `✅ Reel publicado en todas las plataformas · ${id.slice(8, 10)}/${id.slice(5, 7)}` : `⚠️ Reel publicado en ${bien} de ${plataformas.length} plataformas · ${id.slice(8, 10)}/${id.slice(5, 7)}`, plantillaEmail({
+    titulo: todo ? `${titulo}: publicado en todas partes` : `${titulo}: revisa ${plataformas.length - bien === 1 ? 'una plataforma' : `${plataformas.length - bien} plataformas`}`,
+    previo: todo ? 'YouTube, Instagram, TikTok y X: no tienes que hacer nada' : 'Algo no ha salido: abajo tienes qué y cómo arreglarlo',
+    texto: todo ? 'Se ha publicado solo en todas las plataformas. No tienes que hacer nada.' : 'Se ha publicado solo donde ha podido. Lo que sale en naranja no ha salido: tienes el motivo al lado y el vídeo por si quieres subirlo a mano (el enlace dura 7 días).',
+    bloque: `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:4px 0 18px">${filas}</table>` + bloqueNota(`<b>Texto publicado</b><br><br>${escapar(v.caption || '').replace(/\n/g, '<br>')}`),
+    boton: todo && ig ? 'Verlo en Instagram' : 'Descargar el vídeo', enlace: todo && ig ? ig : url,
+    ...(todo && ig ? { secundario: { texto: 'Descargar el vídeo', enlace: url } } : {}),
     motivo: 'Aviso interno de los vídeos diarios de Precio Pagado.',
   })).catch(e => console.warn('No se pudo avisar del vídeo', e.message))
 }
@@ -1944,12 +1954,12 @@ async function lanzarReel(turno) {
   const admin = ADMINS.value().split(',').map(x => x.trim()).filter(Boolean)[0]
   if (admin && [401, 403, 404].includes(r.status)) await enviarEmail(CORREO.value(), admin, 'Los vídeos no se han podido lanzar', plantillaEmail({ titulo: 'GitHub no acepta el token de los vídeos', texto: `Firebase intentó lanzar el vídeo del turno ${turno} y GitHub respondió ${r.status}. Seguramente el token ha caducado o no tiene permiso de Actions. Genera uno nuevo y guárdalo con <b>firebase functions:secrets:set GITHUB_REELS_TOKEN</b>. Mientras, los horarios de respaldo de GitHub siguen funcionando.`, boton: 'Abrir GitHub', enlace: 'https://github.com/settings/personal-access-tokens', motivo: 'Aviso interno para quien administra Precio Pagado.' })).catch(() => {})
 }
-export const lanzarReel0 = onSchedule({ schedule: '17 13 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(0))
-export const lanzarReel1 = onSchedule({ schedule: '47 20 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(1))
-export const lanzarReel2 = onSchedule({ schedule: '23 17 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(2))
-export const lanzarReel3 = onSchedule({ schedule: '13 10 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(3))
-export const lanzarReel4 = onSchedule({ schedule: '41 15 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(4))
-export const lanzarReel5 = onSchedule({ schedule: '19 22 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(5))
+export const lanzarReel0 = onSchedule({ schedule: '7 18 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(0))
+export const lanzarReel1 = onSchedule({ schedule: '13 21 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(1))
+export const lanzarReel2 = onSchedule({ schedule: '47 13 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(2))
+export const lanzarReel3 = onSchedule({ schedule: '9 16 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(3))
+export const lanzarReel4 = onSchedule({ schedule: '23 9 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(4))
+export const lanzarReel5 = onSchedule({ schedule: '47 22 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(5))
 
 // ---------- TikTok a través de Buffer (gratis) ----------
 // Buffer ya está aprobado por TikTok, así que los vídeos salen públicos (con una app propia sin auditar saldrían en privado).
