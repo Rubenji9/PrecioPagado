@@ -1436,7 +1436,7 @@ export const publicarVideo = onRequest({ region: REGION, secrets: [VIDEOS, INSTA
   if (req.method !== 'POST' || !claveVideos(req)) { res.status(403).send('No autorizado'); return }
   const id = String(req.query.id || '')
   if (!/^\d{4}-\d{2}-\d{2}-\d$/.test(id)) { res.status(400).send('id no válido'); return }
-  const ytId = String(req.query.yt || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20), xId = String(req.query.x || '').replace(/\D/g, '').slice(0, 25)
+  const ytId = String(req.query.yt || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20), xId = String(req.query.x || '').replace(/\D/g, '').slice(0, 25), sinX = req.query.sinx === '1'
   const db = getFirestore(), ref = db.doc(`videos/${id}`), v = (await ref.get()).data()
   if (!v) { res.status(404).send('No hay guion con ese id'); return }
   if (v.estado === 'publicado') { res.json({ ok: true, ya: true, permalink: v.permalink }); return }
@@ -1451,7 +1451,7 @@ export const publicarVideo = onRequest({ region: REGION, secrets: [VIDEOS, INSTA
   const tt = v.tiktokBuffer?.post ? v.tiktokBuffer : await tiktokConBuffer(db, { id, url, caption: v.caption })
   // 3) Instagram
   const token = await tokenInstagram(db)
-  if (!token) { await ref.update({ estado: 'listo' }); await avisarVideo(id, v, url, { yt: ytId, x: xId, tt }); res.json({ ok: true, instagram: false, url, tiktok: tt?.estado || '' }); return }
+  if (!token) { await ref.update({ estado: 'listo' }); await avisarVideo(id, v, url, { yt: ytId, x: xId, tt, sinX }); res.json({ ok: true, instagram: false, url, tiktok: tt?.estado || '' }); return }
   try {
     const cta = await cuentaInstagram(token)
     const portada = Math.max(0, Math.min(120000, Math.round(Number(req.query.portada) || 0)))
@@ -1483,32 +1483,32 @@ export const publicarVideo = onRequest({ region: REGION, secrets: [VIDEOS, INSTA
     const COMENTARIOS = ['¿Cuánto te cobraron a ti? Cuéntalo aquí o sube tu factura en preciopagado.es 👇', '¿Te ha pasado? Deja aquí lo que pagaste y ayuda a la siguiente persona 👇', 'Si tienes la factura, súbela en preciopagado.es: se publica sin tus datos y ayuda a otros 🧾']
     await ig(`/${m.id}/comments`, token, { method: 'POST', body: JSON.stringify({ message: COMENTARIOS[new Date().getDate() % COMENTARIOS.length] }) }, cta.base).catch(e => console.warn('Sin comentario automático:', e.message))
     await ref.update({ estado: 'publicado', ig: m.id, permalink: info.permalink || '', publicado: FieldValue.serverTimestamp() })
-    await avisarVideo(id, v, url, { ig: info.permalink || `https://www.instagram.com/preciopagado/`, yt: ytId, x: xId, tt })
+    await avisarVideo(id, v, url, { ig: info.permalink || `https://www.instagram.com/preciopagado/`, yt: ytId, x: xId, tt, sinX })
     res.json({ ok: true, permalink: info.permalink || '', tiktok: tt?.estado || '' })
   } catch (err) {
     await ref.update({ estado: 'error', error: String(err.message).slice(0, 300) })
-    await avisarVideo(id, v, url, { yt: ytId, x: xId, tt, error: String(err.message).slice(0, 160) })
+    await avisarVideo(id, v, url, { yt: ytId, x: xId, tt, sinX, error: String(err.message).slice(0, 160) })
     console.error(err); res.status(502).send(String(err.message))
   }
 })
 
 // Cada vídeo llega por email a quien administra: en qué plataformas ha salido (con su enlace), qué ha fallado
 // y el texto publicado. Ya no hay que subir nada a mano: solo hace falta mirar si algo sale en rojo.
-async function avisarVideo(id, v, url, { ig = '', yt = '', x = '', tt = null, error = '' } = {}) {
+async function avisarVideo(id, v, url, { ig = '', yt = '', x = '', tt = null, sinX = false, error = '' } = {}) {
   const a = ADMINS.value().split(',').map(z => z.trim()).filter(Boolean)[0]
   if (!a) return
   const plataformas = [
     { n: 'YouTube Shorts', ok: !!yt, enlace: yt ? `https://youtube.com/shorts/${yt}` : '', mal: 'No se ha subido (mira la ejecución en GitHub → Actions → Reels diarios)' },
     { n: 'Instagram', ok: !!ig, enlace: ig, mal: error ? `Falló: ${error}` : 'No se ha publicado' },
     { n: 'TikTok', ok: tt?.estado === 'enviado', enlace: '', bien: 'Enviado a Buffer, sale en unos minutos', mal: tt?.estado === 'error' ? `Buffer no lo aceptó (${tt.error || ''}). Reinténtalo desde el panel, pestaña TikTok` : 'La publicación con Buffer no está activada' },
-    { n: 'X', ok: !!x, enlace: x ? `https://x.com/i/web/status/${x}` : '', mal: 'No se ha publicado (o X no está conectado)' },
-  ]
+    { n: 'X', ok: !!x, enlace: x ? `https://x.com/i/web/status/${x}` : '', mal: 'No se ha publicado' },
+  ].filter(p => !(sinX && p.n === 'X'))
   const bien = plataformas.filter(p => p.ok).length, todo = bien === plataformas.length
   const filas = plataformas.map(p => `<tr><td style="padding:7px 0;font-size:15px;white-space:nowrap">${p.ok ? '✅' : '⚠️'} <b>${p.n}</b></td><td style="padding:7px 0 7px 12px;font-size:14px;color:${p.ok ? '#1F4F36' : '#B4552A'}">${p.ok ? (p.enlace ? `<a href="${p.enlace}" style="color:#1F2A48">Publicado · ver</a>` : escapar(p.bien || 'Publicado')) : escapar(p.mal)}</td></tr>`).join('')
   const titulo = v.serie ? `${v.serie}${v.numero ? ` nº ${v.numero}` : ''}` : 'El reel de hoy'
   await enviarEmail(CORREO.value(), a, todo ? `✅ Reel publicado en todas las plataformas · ${id.slice(8, 10)}/${id.slice(5, 7)}` : `⚠️ Reel publicado en ${bien} de ${plataformas.length} plataformas · ${id.slice(8, 10)}/${id.slice(5, 7)}`, plantillaEmail({
     titulo: todo ? `${titulo}: publicado en todas partes` : `${titulo}: revisa ${plataformas.length - bien === 1 ? 'una plataforma' : `${plataformas.length - bien} plataformas`}`,
-    previo: todo ? 'YouTube, Instagram, TikTok y X: no tienes que hacer nada' : 'Algo no ha salido: abajo tienes qué y cómo arreglarlo',
+    previo: todo ? `${plataformas.map(p => p.n.replace(' Shorts', '')).join(', ').replace(/, ([^,]*)$/, ' y $1')}: no tienes que hacer nada` : 'Algo no ha salido: abajo tienes qué y cómo arreglarlo',
     texto: todo ? 'Se ha publicado solo en todas las plataformas. No tienes que hacer nada.' : 'Se ha publicado solo donde ha podido. Lo que sale en naranja no ha salido: tienes el motivo al lado y el vídeo por si quieres subirlo a mano (el enlace dura 7 días).',
     bloque: `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:4px 0 18px">${filas}</table>` + bloqueNota(`<b>Texto publicado</b><br><br>${escapar(v.caption || '').replace(/\n/g, '<br>')}`),
     boton: todo && ig ? 'Verlo en Instagram' : 'Descargar el vídeo', enlace: todo && ig ? ig : url,

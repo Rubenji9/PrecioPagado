@@ -189,7 +189,7 @@ async function main() {
   const PORTADA = { cifra: 2.0, sello: 1.0, duelo: 4.8, presupuesto: 3.8, opciones: 4.4, escalera: 3.5 }
   const ep = guion.escenas.find(e => PORTADA[e.tipo] != null) || guion.escenas.find(e => ['precio', 'rango', 'comparar', 'veredicto', 'factura'].includes(e.tipo))
   const portada = ep ? Math.round(Math.min(ep.fin - 0.3, ep.ini + (PORTADA[ep.tipo] ?? 2.2)) * 1000) : 1500
-  const r = await fetch(`${URLF}/publicarVideo?id=${encodeURIComponent(id)}&portada=${portada}${ytId ? `&yt=${ytId}` : ''}${xId ? `&x=${xId}` : ''}`, { method: 'POST', headers: { 'x-clave': CLAVE, 'Content-Type': 'video/mp4' }, body: readFileSync(final) })
+  const r = await fetch(`${URLF}/publicarVideo?id=${encodeURIComponent(id)}&portada=${portada}${ytId ? `&yt=${ytId}` : ''}${xId ? `&x=${xId}` : ''}${xListo() ? '' : '&sinx=1'}`, { method: 'POST', headers: { 'x-clave': CLAVE, 'Content-Type': 'video/mp4' }, body: readFileSync(final) })
   const txt = await r.text()
   if (!r.ok) { fallos++; console.error(`publicarVideo ${r.status}: ${txt}`) } else log('Publicado:', txt)
   if (fallos) process.exit(1)
