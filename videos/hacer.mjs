@@ -4,7 +4,8 @@
 //   node hacer.mjs --guion g.json       → usa un guion local (para pruebas)
 //   node hacer.mjs --sin-publicar       → hace el vídeo y no lo sube
 // Variables: PP_URL (https://europe-west1-preciopagado-bc090.cloudfunctions.net), PP_CLAVE (clave de vídeos),
-//            PP_WEB (https://preciopagado.es), PP_VOZ (es-ES-ElviraNeural)
+//            PP_WEB (https://preciopagado.es). Voz: ver voz.py (Chirp 3 HD de Google con respaldo a Edge).
+//   node hacer.mjs --voz es-ES-Chirp3-HD-Puck → prueba otra voz
 import { chromium } from 'playwright'
 import { spawn, execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs'
@@ -19,7 +20,6 @@ const tiene = k => process.argv.includes(k)
 const URLF = process.env.PP_URL || 'https://europe-west1-preciopagado-bc090.cloudfunctions.net'
 const CLAVE = process.env.PP_CLAVE || ''
 const WEB = process.env.PP_WEB || 'https://preciopagado.es'
-const VOZ = process.env.PP_VOZ || 'es-ES-AlvaroNeural'
 const FPS = 30
 const TMP = join(AQUI, 'salida'); mkdirSync(TMP, { recursive: true })
 const log = (...x) => console.log(new Date().toISOString().slice(11, 19), ...x)
@@ -39,10 +39,10 @@ async function pedirGuion() {
 }
 
 function voz(escenas) {
-  writeFileSync(join(TMP, 'voz.json'), JSON.stringify(escenas.map((e, i) => ({ i, texto: e.voz || '' }))))
+  writeFileSync(join(TMP, 'voz.json'), JSON.stringify(escenas.map((e, i) => ({ i, texto: e.voz || '', tono: e.tono || '' }))))
   try {
     const py = existsSync(join(AQUI, '.venv/bin/python')) ? join(AQUI, '.venv/bin/python') : 'python3'
-    return JSON.parse(execFileSync(py, [join(AQUI, 'voz.py'), join(TMP, 'voz.json'), TMP, VOZ], { encoding: 'utf8', maxBuffer: 1e7 }))
+    return JSON.parse(execFileSync(py, [join(AQUI, 'voz.py'), join(TMP, 'voz.json'), TMP, ...(arg('--voz') ? [arg('--voz')] : [])], { encoding: 'utf8', maxBuffer: 1e7, stdio: ['ignore', 'pipe', 'inherit'] }))
   } catch (e) { log('Sin voz (sigue sin ella):', String(e.message).split('\n')[0]); return null }
 }
 
@@ -92,11 +92,11 @@ async function main() {
   let t = 0.1
   const palabras = []
   guion.escenas.forEach((e, i) => {
-    const habla = v?.[i]?.dur || (e.voz ? e.voz.split(/\s+/).length / 2.7 : 0)
+    const habla = v?.[i]?.dur || (e.voz ? e.voz.replace(/\[pausa(?: larga)?\]/gi, ' ').split(/\s+/).filter(Boolean).length / 2.7 : 0)
     e.ini = t; e.fin = t + Math.max(minDe(e), habla + 0.3)
     if (v?.[i]) { e.audio = v[i].audio; v[i].palabras.forEach(p => palabras.push({ t: p.t, ini: e.ini + 0.15 + p.ini, fin: e.ini + 0.15 + p.fin })) }
     else if (e.voz) { // sin voz: subtítulos repartidos en el tiempo de la escena
-      const ws = e.voz.split(/\s+/).filter(Boolean), paso = (habla || 1) / ws.length
+      const ws = e.voz.replace(/\[pausa(?: larga)?\]/gi, ' ').split(/\s+/).filter(Boolean), paso = (habla || 1) / ws.length
       ws.forEach((w, j) => palabras.push({ t: w, ini: e.ini + 0.15 + j * paso, fin: e.ini + 0.15 + (j + 1) * paso }))
     }
     t = e.fin

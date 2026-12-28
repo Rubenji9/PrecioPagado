@@ -33,7 +33,12 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
-          pip install -q edge-tts
+          pip install -q edge-tts google-cloud-texttospeech
+      - name: Credenciales de Google para la voz (Chirp 3 HD)
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PRECIOPAGADO_BC090 }}
+        run: |
+          if [ -n "$SA" ]; then printf '%s' "$SA" > "$RUNNER_TEMP/gcp.json"; echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/gcp.json" >> "$GITHUB_ENV"; fi
       - name: Turno
         run: |
           T="${{ github.event.inputs.turno || '0' }}"
@@ -49,6 +54,9 @@ jobs:
           PP_VOZ: ${{ vars.PP_VOZ }}
           PP_RITMO: ${{ vars.PP_RITMO }}
           PP_TONO: ${{ vars.PP_TONO }}
+          PP_VOZ_CHIRP: ${{ vars.PP_VOZ_CHIRP }}
+          PP_RITMO_CHIRP: ${{ vars.PP_RITMO_CHIRP }}
+          PP_MOTOR: ${{ vars.PP_MOTOR }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

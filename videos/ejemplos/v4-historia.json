@@ -1,0 +1,96 @@
+{
+ "id": "v4-historia",
+ "estilo": 2,
+ "serie": "Factura real",
+ "numero": 1,
+ "escenas": [
+  {
+   "tipo": "pregunta",
+   "chip": "Factura real nº 1",
+   "sub": "¿Caro o normal? Piénsalo",
+   "voz": "Alguien paga 110 euros por los frenos del coche. [pausa] ¿Le han cobrado de más… o ha tenido suerte?",
+   "texto": "¿*110 €* por frenos?",
+   "tono": "intriga"
+  },
+  {
+   "tipo": "presupuesto",
+   "cabecera": "FACTURA REAL",
+   "lugar": "2026",
+   "lineas": [
+    {
+     "t": "Frenos",
+     "v": 110
+    }
+   ],
+   "total": 110,
+   "pega": "¿Caro o normal?",
+   "voz": "Es una factura real. Pero un número suelto no dice nada. Hay que compararlo.",
+   "tono": "intriga"
+  },
+  {
+   "tipo": "nube",
+   "nombre": "Frenos",
+   "texto": "Lo que pagó el resto",
+   "vs": [
+    80.93,
+    110,
+    180,
+    240,
+    290,
+    300,
+    400,
+    640,
+    656
+   ],
+   "n": 9,
+   "p25": 180,
+   "med": 290,
+   "p75": 400,
+   "voz": "Hemos juntado nueve facturas de frenos. Van desde 81 euros… [pausa] hasta 656. Y la mitad pagó entre 180 y 400.",
+   "tono": "sorpresa"
+  },
+  {
+   "tipo": "sello",
+   "arriba": "Veredicto",
+   "texto": "BARATO",
+   "fondo": "verde",
+   "abajo": "Si te piden más de 400 €, pregunta por qué",
+   "voz": "Así que esta factura… [pausa] es de las baratas.",
+   "tono": "sorpresa"
+  },
+  {
+   "tipo": "cifra",
+   "arriba": "Se ahorró",
+   "valor": 180,
+   "abajo": "frente a lo normal",
+   "fondo": "verde",
+   "voz": "Se ahorró 180 euros. ¿Y por qué tanta diferencia? Casi siempre, por los discos: cambiar solo las pastillas sale mucho más barato.",
+   "tono": "explica"
+  },
+  {
+   "tipo": "puntos",
+   "texto": "Antes de aceptar, pregunta",
+   "voz": "Así que antes de decir que sí, pregunta qué te cambian exactamente… y pide que te guarden la pieza vieja.",
+   "items": [
+    "¿Pastillas o también discos?",
+    "Pide el desglose por escrito",
+    "Que te guarden la pieza vieja"
+   ],
+   "tono": "complice"
+  },
+  {
+   "tipo": "cta",
+   "escribe": "Yo pagué…",
+   "voz": "¿Y tú cuánto pagaste por los frenos? Cuéntamelo, y compáralo en precio pagado punto es.",
+   "texto": "¿Cuánto pagaste *tú*?",
+   "tono": "cierre"
+  }
+ ],
+ "caption": "¿110 € por frenos?\n\nPrecios reales que ha pagado la gente, sin nombres de negocios. ¿Cuánto pagaste tú? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).",
+ "hashtags": [
+  "preciopagado",
+  "ahorro",
+  "consumo",
+  "presupuesto"
+ ]
+}
