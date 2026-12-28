@@ -104,7 +104,7 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
             </div>
             {enlaces.map(x => (
               <a key={x.k} href={url(x.k)} onPointerEnter={sobre} onFocus={sobre} className={cn('relative inline-flex h-9 items-center whitespace-nowrap rounded-full px-3 text-[14.5px] font-medium xl:px-3.5', h === x.k && 'text-azul after:absolute after:inset-x-3.5 after:-bottom-0.5 after:h-[2px] after:rounded-full after:bg-melocoton')}>
-                <span className="min-[1360px]:hidden">{x.t}</span><span className="hidden min-[1360px]:inline">{x.largo}</span>
+                {x.t}
               </a>
             ))}
             <div ref={cajaMas} className="relative" onPointerEnter={abrir('mas')} onPointerLeave={cerrarLuego}>
@@ -123,18 +123,24 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
             </div>
           </nav>
 
-          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-            <button type="button" onClick={() => abrirBuscador()} aria-label="Buscar" title={`Buscar (${atajoTeclado()})`}
-              className="group hidden h-10 items-center gap-2 rounded-full pl-3 pr-2 text-[14px] font-medium ring-1 ring-azul/15 transition-[box-shadow] hover:ring-azul/35 sm:inline-flex">
-              <Search className="h-4 w-4 transition-transform group-hover:scale-110" /><span className="hidden xl:inline">Buscar</span>
-              <kbd className="rounded-[7px] bg-[#F1EBE1] px-1.5 py-0.5 font-sans text-[11.5px] text-[#8a7f6e]">{atajoTeclado()}</kbd>
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
+            {/* Buscador: un campo relleno (no un botón más) que abre el buscador global */}
+            <button type="button" onClick={() => abrirBuscador()} aria-label={`Buscar (${atajoTeclado()})`} title={`Buscar (${atajoTeclado()})`}
+              className="group inline-flex h-10 w-10 shrink-0 items-center justify-center gap-2.5 rounded-full bg-[#F3EDE3] text-azul transition-[background-color,box-shadow] duration-200 hover:bg-[#EDE4D6] hover:shadow-[inset_0_0_0_1px_rgba(31,42,72,.12)] xl:w-[232px] xl:justify-start xl:pl-4 xl:pr-2">
+              <Search className="h-[17px] w-[17px] shrink-0 transition-transform duration-200 group-hover:scale-110" strokeWidth={2.1} />
+              <span className="hidden min-w-0 flex-1 truncate text-left text-[14px] text-[#8a7f6e] xl:block">Buscar un precio…</span>
+              <kbd className="hidden shrink-0 whitespace-nowrap rounded-[8px] bg-white px-1.5 py-[3px] font-sans text-[11.5px] font-medium leading-none text-[#8a7f6e] shadow-[0_1px_0_rgba(31,42,72,.08)] xl:block">{atajoTeclado()}</kbd>
             </button>
-            <button type="button" onClick={() => abrirBuscador()} aria-label="Buscar" className="grid h-10 w-10 place-items-center rounded-full ring-1 ring-azul/20 sm:hidden"><Search className="h-[18px] w-[18px]" /></button>
-            <BotonTema className="hidden sm:grid" />
-            <a href={url('mis-facturas')} onClick={e => { e.preventDefault(); ir('mis-facturas') }} title="Tus aportaciones" className={cn('relative hidden h-10 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[14px] font-medium ring-1 ring-azul/15 hover:ring-azul/35 sm:inline-flex min-[1280px]:px-4', h === 'mis-facturas' && 'bg-white ring-azul/30')}>
-              <Receipt className="h-4 w-4" /><span className="hidden min-[1280px]:inline">Mis facturas</span>
-              {nMias > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-melocoton px-1 text-[11.5px] font-semibold text-azul">{nMias}</span>}
-            </a>
+            {/* Tema y Mis facturas, juntos en una sola cápsula */}
+            <div className="hidden h-10 shrink-0 items-center rounded-full p-[3px] ring-1 ring-azul/[.13] sm:flex">
+              <BotonTema className="h-[34px] w-[34px] ring-0 hover:bg-[#F3EDE3] hover:ring-0" />
+              <span aria-hidden className="mx-0.5 h-4 w-px bg-azul/15" />
+              <a href={url('mis-facturas')} onClick={e => { e.preventDefault(); ir('mis-facturas') }} title="Mis facturas" aria-label={nMias ? `Mis facturas (${nMias})` : 'Mis facturas'}
+                className={cn('relative grid h-[34px] w-[34px] place-items-center rounded-full transition-colors hover:bg-[#F3EDE3]', h === 'mis-facturas' && 'bg-[#F3EDE3]')}>
+                <Receipt className="h-[17px] w-[17px]" strokeWidth={2} />
+                {nMias > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-melocoton px-1 text-[10.5px] font-bold leading-none text-azul ring-2 ring-white">{nMias}</span>}
+              </a>
+            </div>
             <button onClick={() => ir('subir')} className="pildora h-10 gap-2 whitespace-nowrap bg-azul px-4 text-[14px] text-white hover:bg-noche sm:px-5"><FileUp className="h-4 w-4" /><span className="hidden sm:inline">Subir factura</span><span className="sm:hidden">Subir</span></button>
             <button type="button" onClick={() => setMovil(m => !m)} aria-expanded={movil} aria-controls="menu-movil" aria-label={movil ? 'Cerrar menú' : 'Abrir menú'} className="relative grid h-10 w-10 place-items-center rounded-full ring-1 ring-azul/20 lg:hidden">
               <span aria-hidden className="relative block h-3.5 w-[18px]">
