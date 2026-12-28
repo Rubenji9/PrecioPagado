@@ -12,7 +12,7 @@ rm -rf .parcel-cache dist bundle.html
 bash /home/claude/skills-oficiales/skills/web-artifacts-builder/scripts/bundle-artifact.sh > bundle.log 2>&1 || { tail -30 bundle.log; exit 1; }
 python3 - <<'PY'
 s=open('bundle.html').read()
-s=s.replace('<title>Precio Pagado</title>','<title>Precio Pagado: lo que de verdad paga la gente</title><meta name="description" content="¿Te han dado un presupuesto? Compáralo con lo que otras personas han pagado por lo mismo. Precios reales con su fuente."><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2040%2040%27%3E%3Cg%20transform=%27rotate%28-8%2020%2020%29%27%3E%3Cpath%20d=%27M11%204.5%20L33%204.5%20Q37%204.5%2037%208.5%20L37%2031.5%20Q37%2035.5%2033%2035.5%20L11%2035.5%20L3.5%2026.5%20L3.5%2013.5%20Z%27%20fill=%27%231F2A48%27/%3E%3Ccircle%20cx=%2710.2%27%20cy=%2712.4%27%20r=%272.3%27%20fill=%27%23F6F0E6%27/%3E%3Cpath%20d=%27M14.5%2021.5%20L19.5%2026.5%20L29%2015%27%20fill=%27none%27%20stroke=%27%23F0A979%27%20stroke-width=%273.6%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3C/g%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@400;500;600;700&family=Doto:wght@600..900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">',1)
+s=s.replace('<title>Precio Pagado</title>','<title>Precio Pagado: lo que de verdad paga la gente</title><meta name="description" content="¿Te han dado un presupuesto? Compáralo con lo que otras personas han pagado por lo mismo. Precios reales con su fuente."><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@400;500;600;700&family=Doto:wght@600..900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">',1)
 # Vista previa al compartir en WhatsApp, Instagram, X, LinkedIn… (la imagen se sirve desde el dominio publicado)
 SITIO='https://preciopagado.es'
 T='¿Cuánto cuesta de verdad? Lo que paga la gente | Precio Pagado'
@@ -26,6 +26,8 @@ og=(f'<meta property="og:type" content="website"><meta property="og:site_name" c
     f'<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Precio Pagado">')
 s=s.replace('</title>','</title>'+og,1)
 s=s.replace('<html lang="en">','<html lang="es">',1)
+# Marca para Google: nombre, logo y perfiles de Precio Pagado (va en todas las páginas)
+ORG = '''<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://preciopagado.es/#org", "name": "Precio Pagado", "alternateName": ["PrecioPagado", "preciopagado.es"], "url": "https://preciopagado.es/", "logo": {"@type": "ImageObject", "url": "https://preciopagado.es/icono-512.png", "width": 512, "height": 512}, "email": "hola@preciopagado.es", "sameAs": ["https://www.instagram.com/preciopagado", "https://www.youtube.com/@PrecioPagado"]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "@id": "https://preciopagado.es/#web", "name": "Precio Pagado", "alternateName": "PrecioPagado", "url": "https://preciopagado.es/", "inLanguage": "es-ES", "publisher": {"@id": "https://preciopagado.es/#org"}}</script>'''
 # Tema claro u oscuro antes de pintar nada (mismo criterio que src/lib/tema.ts)
 TEMA = "<script>(function(){try{var d=document.documentElement;if(!('CSSScopeRule' in window)||/^\\/(insertar|boletin)/.test(location.pathname))return;var t=localStorage.getItem('pp-tema');if(t==='oscuro'||(t!=='claro'&&matchMedia('(prefers-color-scheme: dark)').matches)){d.classList.add('dark');d.style.colorScheme='dark';var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#10141F'}}catch(e){}})()</script>"
 s=s.replace('</head>', TEMA+'</head>',1) if '</head>' in s else s.replace('<body', TEMA+'<body',1)
@@ -34,10 +36,11 @@ import re as _re
 m=_re.search(r'<body[^>]*>', s)
 if m: s=s[:m.end()]+open('scripts/carga.html').read()+s[m.end():]
 if not s.lstrip().lower().startswith('<!doctype'): s='<!DOCTYPE html>'+s
+s=s.replace('</title>', '</title>' + ORG, 1)
 open('bundle.html','w').write(s)
 PY
 echo bundle ok
-mkdir -p publico && cp bundle.html publico/index.html && cp public/og.jpg public/municipios.json public/manifest.webmanifest public/sw.js public/icono-*.png public/apple-touch-icon.png public/*.webp public/dominio.txt public/d2f2f3e9d0fb14f1b454d19409262691.txt publico/ && (cp public/tiktok*.txt publico/ 2>/dev/null || true) && mkdir -p publico/pdfjs && cp public/pdfjs/* publico/pdfjs/ && rm -rf publico/ocr && cp -r public/ocr publico/ocr
+mkdir -p publico && cp bundle.html publico/index.html && cp public/og.jpg public/municipios.json public/manifest.webmanifest public/sw.js public/icono-*.png public/apple-touch-icon.png public/favicon.ico public/favicon.svg public/favicon-48.png public/favicon-96.png public/*.webp public/dominio.txt public/d2f2f3e9d0fb14f1b454d19409262691.txt publico/ && (cp public/tiktok*.txt publico/ 2>/dev/null || true) && mkdir -p publico/pdfjs && cp public/pdfjs/* publico/pdfjs/ && rm -rf publico/ocr && cp -r public/ocr publico/ocr
 # La web en archivos aparte (app-<huella>.js y .css): cada página HTML queda pequeña y el navegador guarda la web una vez
 rm -f publico/app-*.js publico/app-*.css
 python3 - <<'PY'
