@@ -1,39 +1,74 @@
-# Prueba de voces: genera un audio con cada voz disponible en español (de España y multilingües) a dos velocidades.
-# Se descarga al terminar (Artifacts → voces). Para elegir una: Settings → Secrets and variables → Actions → Variables:
-# PP_VOZ (p. ej. es-ES-XimenaNeural), PP_RITMO (p. ej. +20%) y PP_TONO (p. ej. +2Hz).
+# Prueba de voces Chirp 3 HD (Google, gratis hasta 1 millón de caracteres al mes) con el guion de ejemplo
+# en formato historia (videos/ejemplos/v4-historia.json). Deja un audio por voz y el vídeo entero con la primera.
+# Se escuchan en la rama «voces» del repositorio (desde el móvil) o descargando «voces» en la ejecución.
+# Para elegir una: Settings → Secrets and variables → Actions → Variables → PP_VOZ_CHIRP (y PP_RITMO_CHIRP).
 name: Probar voces
 on:
   workflow_dispatch:
     inputs:
-      frase: { description: 'Frase de prueba', default: '¿Cuánto cuesta abrir una puerta? La mitad de la gente paga entre 60 y 115 euros. ¡Pero hay quien ha pagado 400! ¿Tú cuánto pagaste? Compruébalo gratis en precio pagado punto es.' }
+      voces:
+        description: 'Voces separadas por comas (la primera hace también el vídeo)'
+        default: 'es-ES-Chirp3-HD-Puck,es-ES-Chirp3-HD-Charon,es-ES-Chirp3-HD-Algenib,es-ES-Chirp3-HD-Orus,es-ES-Chirp3-HD-Kore,es-ES-Chirp3-HD-Aoede,es-ES-Chirp3-HD-Zephyr,es-ES-Chirp3-HD-Leda'
+      ritmo: { description: 'Ritmo base (1 = normal)', default: '1.1' }
+      video: { description: 'Hacer también el vídeo entero', type: boolean, default: true }
 permissions:
   contents: write
 jobs:
   voces:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: videos
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install -q edge-tts
-      - name: Generar audios
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q google-cloud-texttospeech edge-tts
+      - name: Credenciales de Google (la cuenta de servicio de Firebase)
         env:
-          FRASE: ${{ github.event.inputs.frase }}
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PRECIOPAGADO_BC090 }}
         run: |
-          mkdir voces
-          edge-tts --list-voices > lista.txt
-          VOCES=$(awk 'NR>2 {print $1}' lista.txt | grep -E '^es-ES-|Multilingual' | grep -E '^es-|en-US-(Andrew|Ava|Brian|Emma)|fr-FR-(Vivienne|Remy)|it-IT-(Giuseppe|Isabella)|de-DE-(Seraphina|Florian)')
-          for v in $VOCES; do
-            for r in +10% +25%; do
-              edge-tts --voice "$v" --rate="$r" --pitch=+2Hz --text "$FRASE" --write-media "voces/${v}_ritmo${r/+/}.mp3" || true
-            done
+          printf '%s' "$SA" > "$RUNNER_TEMP/gcp.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/gcp.json" >> "$GITHUB_ENV"
+      - name: Audios de cada voz
+        env:
+          VOCES: ${{ github.event.inputs.voces }}
+          PP_RITMO_CHIRP: ${{ github.event.inputs.ritmo }}
+          PP_MOTOR: chirp
+        run: |
+          mkdir -p ../voces
+          ffmpeg -loglevel error -f lavfi -i anullsrc=r=44100:cl=mono -t 0.3 -c:a libmp3lame -q:a 9 /tmp/silencio.mp3
+          python3 -c "import json; d=json.load(open('ejemplos/v4-historia.json')); json.dump([{'i':i,'texto':e.get('voz',''),'tono':e.get('tono','')} for i,e in enumerate(d['escenas'])], open('/tmp/escenas.json','w'))"
+          for v in ${VOCES//,/ }; do
+            out="/tmp/v/$v"; mkdir -p "$out"
+            python3 voz.py /tmp/escenas.json "$out" "$v" > "$out/info.json" || { echo "::warning::Falló $v"; continue; }
+            # Une las escenas con un respiro de 0,3 s, como en el vídeo
+            ls "$out"/voz-*.mp3 | sort -V | while read f; do echo "file '$f'"; echo "file '/tmp/silencio.mp3'"; done > "$out/lista.txt"
+            ffmpeg -loglevel error -y -f concat -safe 0 -i "$out/lista.txt" -ar 44100 -ac 1 -b:a 128k "../voces/$v.mp3"
+            echo "✓ $v"
           done
-          ls voces
-      - uses: actions/upload-artifact@v4
-        with: { name: voces, path: voces/*.mp3, retention-days: 7 }
-      # También se dejan en la rama «voces» del repositorio, para escucharlas sin descargar el zip
-      - name: Guardar en la rama voces
+          ls -la ../voces
+      - name: Vídeo entero con la primera voz
+        if: github.event.inputs.video != 'false'
+        env:
+          VOCES: ${{ github.event.inputs.voces }}
+          PP_RITMO_CHIRP: ${{ github.event.inputs.ritmo }}
+          PP_MOTOR: chirp
         run: |
-          cd voces
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          node hacer.mjs --guion ejemplos/v4-historia.json --sin-publicar --voz "${VOCES%%,*}"
+          cp salida/v4-historia.mp4 ../voces/video-historia.mp4
+      - uses: actions/upload-artifact@v4
+        with: { name: voces, path: voces, retention-days: 7 }
+      - name: Subir a la rama «voces» para escucharlas desde el móvil
+        working-directory: voces
+        run: |
           git init -q -b voces && git config user.name voces && git config user.email voces@preciopagado.es
-          git add *.mp3 && git commit -qm "Prueba de voces" && git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" voces
+          git add . && git commit -qm "Prueba de voces Chirp 3 HD" && git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" voces

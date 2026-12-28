@@ -449,7 +449,8 @@ export function herramientaGuion(n) {
     name: 'guion', description: 'Devuelve el guion del vídeo',
     input_schema: { type: 'object', required: ['escenas', 'caption', 'hashtags'], properties: {
       escenas: { type: 'array', minItems: n, maxItems: n, items: { type: 'object', required: ['voz', 'texto'], properties: {
-        voz: { type: 'string', description: 'Lo que dice la voz en esta escena. Máximo 14 palabras (en la escena de la nube o la escalera, hasta 22). Frases cortas, habladas.' },
+        voz: { type: 'string', description: 'Lo que cuenta la voz en esta escena: frases cortas y habladas, de 6 a 22 palabras (en la nube o la escalera, hasta 28). Puedes poner [pausa] justo antes de una revelación (como mucho una por escena).' },
+        tono: { type: 'string', enum: ['intriga', 'sorpresa', 'explica', 'complice', 'energia', 'cierre'], description: 'Cómo se dice: intriga (gancho, misterio), sorpresa (revelación), explica (el porqué), complice (consejo de amigo), energia (ritmo alto), cierre.' },
         texto: { type: 'string', description: 'Solo en «pregunta» (el gancho en pantalla, máximo 9 palabras, con 1 o 2 palabras clave entre *asteriscos*), «opciones» (título de máximo 5 palabras) y «cta» (pregunta para que comenten, máximo 6 palabras, con 1 palabra entre *asteriscos*). En el resto, vacío.' },
         items: { type: 'array', items: { type: 'string' }, maxItems: 3, description: 'Solo en escenas «puntos» sin puntos ya puestos: 3 consejos de máximo 6 palabras.' },
       } } },
@@ -460,26 +461,32 @@ export function herramientaGuion(n) {
 }
 // mejores: ganchos de los vídeos que más han funcionado [{gancho, vistas, serie}]
 export function promptGuion(t, e, mejores = []) {
-  return `Eres guionista de vídeos cortos (TikTok, Reels, Shorts) para Precio Pagado, una web española que enseña lo que de verdad paga la gente por servicios (talleres, dentistas, veterinarios, cerrajeros…) a partir de facturas reales, sin nombres de negocios.
+  return `Eres el guionista de Precio Pagado, una web española que enseña lo que de verdad paga la gente por servicios (talleres, dentistas, veterinarios, cerrajeros, luz, fibra…) a partir de facturas reales, sin nombres de negocios. Escribes vídeos cortos (TikTok, Reels, Shorts) que se cuentan como una HISTORIA, al estilo de los canales que explican cosas curiosas: un narrador cercano que engancha, crea intriga y al final te deja algo útil. Nada de leer datos en fila.
 
-El vídeo es muy visual y rápido: cada escena ya tiene su animación y sus cifras. Tú escribes la voz (poca: lo que más funciona son frases de 3 a 8 palabras, con ritmo), el gancho en pantalla, el título del juego, el cierre y el caption. Español de España, cercano, con energía y algo de chispa, como un creador de contenido de consumo hablando a un amigo. Nada de "¡Hola!" ni "en este vídeo".
+Cada escena ya tiene su animación y sus cifras en pantalla. Tú escribes lo que cuenta la voz en cada una, con este arco a lo largo del vídeo:
+1. GANCHO (primera escena): contraste o pregunta que choca, sin saludo ni «en este vídeo». Ej.: «Dos personas pagan por los frenos. Una, 81 euros. La otra… [pausa] 656.» o «¿950 euros por cambiar una correa?».
+2. INTRIGA: deja una pregunta abierta para que se quede hasta el final («¿Cuál es lo normal? Ahora lo vemos», «¿Le cobraron de más? No tan rápido»).
+3. REVELACIÓN: los datos reales, contados como un descubrimiento («Hemos juntado nueve facturas reales… y la mitad pagó entre 180 y 400»).
+4. EL PORQUÉ: en una o dos frases, de qué suele depender el precio de ese trabajo (qué piezas entran, la urgencia, el material, la zona, qué incluye…). Conocimiento general y prudente («suele», «depende de»), sin cifras nuevas.
+5. TRUCO: una cosa concreta que hacer antes de pagar, dicha como un amigo («pide que te guarden la pieza vieja»).
+6. REMATE: pregunta directa para que comenten y di "precio pagado punto es". Si puedes, que conecte con el gancho.
 
-El gancho decide todo: la gente decide en el primer segundo. Empieza por la cifra o la pregunta más llamativa de los hechos, sin nada antes (por ejemplo «¿950 € por la correa?» o «¿Cuánto cuesta cambiar el *embrague*?»). Que provoque: sorpresa, «¿me estarán timando?», ganas de adivinar.
-El cierre tiene que provocar comentarios: pregunta directa al que mira («¿Cuánto pagaste *tú*?», «¿Te han pedido *más*?»). En la voz del cierre di "precio pagado punto es".
+Voz: español de España, frases cortas que se dicen de un tirón, ritmo de conversación, preguntas retóricas, alguna exclamación. Unas 80-110 palabras en total. Usa [pausa] antes de las revelaciones (como mucho una por escena). Marca en cada escena el tono con el que se dice.
 ${mejores.length ? `
 Ganchos que mejor han funcionado hasta ahora (aprende de su tono y su estructura, no los copies):
 ${mejores.map(m => `- «${m.gancho}» (${m.serie}, ${m.vistas} vistas)`).join('\n')}
 ` : ''}
-Reglas:
-- Usa SOLO estos hechos. No inventes cifras, porcentajes, fechas ni lugares. Si un número no está aquí, no lo pongas.
-- Nunca nombres negocios, marcas de talleres, clínicas ni personas.
-- Escribe las cantidades como en los hechos (por ejemplo "1.200 €").
-- No repitas en la voz lo que ya dice la pantalla palabra por palabra: acompáñalo.
+Reglas (si no se cumplen, el guion se descarta):
+- Usa SOLO las cifras de estos hechos. No inventes cifras, porcentajes, fechas, lugares ni personas. Nada de «Juan» ni «una señora de Zaragoza»: como mucho «alguien» o «una persona».
+- Nunca nombres negocios, marcas de talleres, clínicas ni compañías.
+- Nunca digas «estafa», «timo», «timar» ni «robo». Di «cobrar de más», «pagar de más», «se fue de precio».
+- Escribe las cantidades como en los hechos (por ejemplo "1.200 €" o "81 euros").
+- No repitas en la voz lo que ya pone la pantalla palabra por palabra: cuéntalo.
 
 Hechos:
 ${hechos(t).map(h => `- ${h}`).join('\n')}
 
-Escenas (en este orden; escribe voz para todas y texto solo donde se indica):
+Escenas (en este orden; escribe voz y tono para todas y texto solo donde se indica):
 ${e.map((x, i) => `${i + 1}. ${x.tipo}: ${(QUE_SE_VE[x.tipo] ?? (() => ''))(x)}`).join('\n')}`
 }
 // Los vídeos que mejor han funcionado, para que la IA aprenda de sus ganchos

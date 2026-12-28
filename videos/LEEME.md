@@ -3,7 +3,7 @@
 Cada día, a su hora, GitHub ejecuta `hacer.mjs` (el flujo está en `.github/workflows/reels.yml`, en la raíz del repositorio):
 
 1. Pide al servidor (`guionVideo`) el guion del día. El servidor elige el tema sin repetir: un precio publicado en las últimas 48 h, cuánto cuesta un trabajo, de lo más barato a lo más caro, una comparación (oficial frente a independiente, universitaria frente a privada…), algo de temporada o una función de la web. Calcula las cifras y la IA escribe el texto. Si la IA se inventa una cifra, se usa un guion de respaldo.
-2. Pone la voz (Edge TTS, gratis), monta las escenas con `plantilla.html` y saca el vídeo 1080×1920.
+2. Pone la voz (Chirp 3 HD de Google, gratis hasta 1 millón de caracteres al mes; si falla, Edge TTS), monta las escenas con `plantilla.html` y saca el vídeo 1080×1920.
    Desde diciembre de 2026 todos los vídeos usan el **estilo 2** (`estilo: 2` en el guion): fondos lisos que cambian por escena, gancho cinético, juego con cuenta atrás, cifras que giran, nube de precios reales, presupuesto marcado, escalera, duelo y cierre que invita a comentar, con efectos de sonido sintetizados. Con `--revision` saca una foto por escena para revisar el diseño.
 3. Lo manda a `publicarVideo`, que lo deja en Firebase Storage (se borra a los 7 días) y lo publica en Instagram como Reel.
 
@@ -44,7 +44,13 @@ Si pones `.mp3` libres de derechos en `musica/`, suenan bajitos debajo de la voz
 
 ## Voz
 
-Por defecto, `es-ES-ElviraNeural`. Para cambiarla, crea en GitHub la variable `PP_VOZ` (por ejemplo `es-ES-AlvaroNeural`) y añádela en el `env` del paso «Hacer y publicar el reel».
+Voces **Chirp 3 HD** de Google Cloud (proyecto `preciopagado-bc090`, con la cuenta de servicio de Firebase que ya está en los secretos de GitHub). Hace falta tener activada una vez la API «Cloud Text-to-Speech». Si no está o falla, el vídeo sale con Edge TTS como antes.
+
+- `PP_VOZ_CHIRP` (variable de GitHub): la voz, por defecto `es-ES-Chirp3-HD-Puck`. Para oírlas: Actions → «Probar voces».
+- `PP_RITMO_CHIRP`: ritmo base (por defecto `1.1`). Cada escena lo ajusta según su tono (intriga más despacio, energía más rápido).
+- `PP_MOTOR=edge`: vuelve a la voz de antes (`PP_VOZ`, `PP_RITMO`, `PP_TONO`).
+
+La IA escribe el guion como una historia (gancho, intriga, revelación, porqué, truco y remate), con un tono por escena y `[pausa]` antes de las revelaciones. Ejemplo: `ejemplos/v4-historia.json`.
 
 ## Aprender de lo que funciona
 
