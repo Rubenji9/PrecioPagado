@@ -324,3 +324,10 @@ html.cargando .pp-404 * { animation-play-state: paused !important; }
   .pp-cmp-sello { animation: none; opacity: 1; transform: rotate(-8deg); }
   .pp-cmp-banda, .pp-cmp-raya, .pp-cmp-marca { opacity: 1; animation: none !important; }
 }
+
+/* Tus aportaciones: las provincias donde has aportado se encienden y lanzan una onda */
+.pp-mapa-mia { animation: pp-mapa-mia .7s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes pp-mapa-mia { from { transform: scale(.6); opacity: 0 } to { transform: none; opacity: 1 } }
+.pp-mapa-onda { opacity: 0; animation: pp-mapa-onda 2.4s ease-out infinite; }
+@keyframes pp-mapa-onda { 0% { transform: scale(.4); opacity: .9 } 80%, 100% { transform: scale(3.2); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .pp-mapa-mia, .pp-mapa-onda { animation: none; } .pp-mapa-onda { display: none } }

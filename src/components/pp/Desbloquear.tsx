@@ -68,8 +68,11 @@ export function AvisoAcceso({ n, donde, className, compacta }: { n: number; dond
 }
 
 // Estado del acceso en una línea (para cabeceras oscuras, como Mis facturas)
-export function PildoraAcceso() {
+export function PildoraAcceso({ claro = false }: { claro?: boolean }) {
   const a = useAcceso()
+  if (claro) return a.completo
+    ? <p className="inline-flex items-center gap-2 rounded-full bg-[#7FB596]/18 px-3.5 py-1.5 text-[13.5px] font-medium text-[#2f6b4b] ring-1 ring-[#7FB596]/35"><LockOpen className="h-4 w-4" />Acceso completo a las facturas de la comunidad hasta el {fechaHasta(a.hasta)}</p>
+    : <button type="button" onClick={() => ir('subir')} className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3.5 py-1.5 text-[13.5px] font-medium ring-1 ring-[#e3d6c0] hover:bg-white"><Lock className="h-4 w-4" />Sube una factura y verás completas las de los demás durante un año</button>
   return a.completo
     ? <p className="inline-flex items-center gap-2 rounded-full bg-[#7FB596]/15 px-3.5 py-1.5 text-[13.5px] text-[#CFE8D8] ring-1 ring-[#7FB596]/30"><LockOpen className="h-4 w-4" />Acceso completo a las facturas de la comunidad hasta el {fechaHasta(a.hasta)}</p>
     : <button type="button" onClick={() => ir('subir')} className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-[13.5px] text-white/80 ring-1 ring-white/15 hover:bg-white/15"><Lock className="h-4 w-4" />Sube una factura y verás completas las de los demás durante un año</button>
