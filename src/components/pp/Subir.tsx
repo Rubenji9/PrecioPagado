@@ -10,9 +10,9 @@ import type { Objetivos } from '@/lib/zonasFactura'
 import { SeguirFactura } from './Seguimiento'
 import { AnalisisFactura } from './AnalisisFactura'
 import { useBorrador, hayBorrador, borrarBorrador } from '@/lib/borrador'
-import { facturaPendiente, sectorPendiente } from '@/lib/comprobar'
+import { facturaPendiente, sectorPendiente, MAX_LOTE } from '@/lib/comprobar'
 import { precioComparable } from '@/lib/fuentes'
-import { FileUp, X, Check, FileText, ArrowLeft, Plus, Trash2, Pencil, SquarePlus, Mail, LockOpen } from 'lucide-react'
+import { FileUp, X, Check, FileText, ArrowLeft, Plus, Trash2, Pencil, SquarePlus, Mail, LockOpen, ArrowRight, SkipForward, Files } from 'lucide-react'
 import { darAcceso } from '@/lib/acceso'
 import { TRABAJOS, SECTORES, SEGUROS_ACTIVO, eur, redondo } from '@/lib/datos'
 import { ICONOS_SECTOR, ir } from './comun'
@@ -65,6 +65,9 @@ export function Subir() {
   useEffect(() => { if (antes.current === 'leyendo' && lectura === 'listo' && !matchMedia('(prefers-reduced-motion: reduce)').matches) setImprimir(true); antes.current = lectura }, [lectura])
   const [arr, setArr] = useState(false), [error, setError] = useState(''), [enviando, setEnviando] = useState(false)
   const [retomado, setRetomado] = useState(() => hayBorrador() && !hecho)
+  // Varias facturas de golpe: se leen y se confirman una detrás de otra
+  const [cola, setCola] = useState<File[]>([])
+  const [lote, setLote] = useState<{ total: number; actual: number; enviadas: number; saltadas: number; descartadas: number } | null>(null)
   // Una vez enviada, al salir de la página se empieza de cero la próxima vez
   const hechoRef = useRef(hecho); hechoRef.current = hecho
   useEffect(() => () => { if (hechoRef.current) borrarBorrador() }, [])
@@ -160,7 +163,7 @@ export function Subir() {
     setAMano(false); setDetalle(false); setHecho(false); setOk(false); setEnvioId(''); setRevision({ abierta: false, comentario: '' }); setPublicaSola(true)
     setError(''); setSubida(null); setLectura(''); setDudas([]); setObjetivos(null); setEditando(null); setLeido(null); setHistorial([])
     setF({ sector: '', libre: '', coche: '', ciudad: '', provincia: '', taller: '', total: '', mes: '', anio: '' }); setTrabajos([trabajoVacio()]); setComunes([]); setNegocio('')
-    if (!archivo) { setFichero(null); return }
+    if (!archivo) { setFichero(null); setCola([]); setLote(null); return }
     const malo = validarFichero(archivo)
     if (malo) { setError(malo); return }
     setFichero(archivo)
@@ -179,8 +182,31 @@ export function Subir() {
       pendienteLeido.current = true; aplicar(l); setLectura('listo')
     } catch (e) { if (turno === turnoLectura) setLectura((e as { code?: string })?.code === 'functions/already-exists' ? 'repetida' : 'error') }
   }
-  // Si se eligió la factura en la portada, se empieza a leer nada más llegar
-  useEffect(() => { if (facturaPendiente.f) { const x = facturaPendiente.f; facturaPendiente.f = null; setRetomado(false); void elegir(x) } }, [])
+  const recibir = (fs: FileList | File[] | null | undefined) => {
+    const xs = [...(fs ?? [])]
+    if (xs.length <= 1) { setCola([]); setLote(null); void elegir(xs[0] ?? null); return }
+    const buenas = xs.filter(x => !validarFichero(x)), usadas = buenas.slice(0, MAX_LOTE)
+    if (!usadas.length) { void elegir(xs[0]); return }
+    if (usadas.length === 1) { setCola([]); setLote(null); void elegir(usadas[0]); return }
+    medir('lote_facturas', { n: usadas.length })
+    void elegir(usadas[0])
+    setCola(usadas.slice(1)); setLote({ total: usadas.length, actual: 1, enviadas: 0, saltadas: 0, descartadas: xs.length - usadas.length })
+  }
+  const siguiente = (saltada: boolean) => {
+    const [x, ...resto] = cola
+    setLote(l => l && { ...l, actual: l.actual + 1, saltadas: l.saltadas + (saltada ? 1 : 0) })
+    setCola(resto)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (x) void elegir(x)
+  }
+  const finLote = !!lote && lote.actual > lote.total
+  // Si se eligió la factura (o varias) en la portada, se empieza a leer nada más llegar
+  useEffect(() => {
+    if (!facturaPendiente.f) return
+    const xs = [facturaPendiente.f, ...(facturaPendiente.resto ?? [])], fuera = facturaPendiente.descartadas ?? 0
+    facturaPendiente.f = null; facturaPendiente.resto = []; facturaPendiente.descartadas = 0
+    setRetomado(false); recibir(xs); if (fuera && xs.length > 1) setLote(l => l && { ...l, descartadas: l.descartadas + fuera })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   // Desde el email de recordatorio (/subir?s=dentistas) el sector ya viene elegido
   useEffect(() => { const k = sectorPendiente.s || new URLSearchParams(location.search).get('s'); sectorPendiente.s = ''; if (k && SECTORES.some(z => z.k === k)) setF(x => x.sector ? x : { ...x, sector: k }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -208,7 +234,7 @@ export function Subir() {
     if (malo && resumen) { const k = sinNombre >= 0 ? sinNombre : sinPrecio >= 0 ? sinPrecio : raro; if (k >= 0) setEditando(k) }
     setError(malo); if (malo) { if (!pide && (raro >= 0 || /no cuadran|suman/.test(malo))) setRevision(v => ({ ...v, abierta: true })); return }
     setPublicaSola(!pide && !!fich && lectura === 'listo' && f.sector !== 'otro')
-    if (!firebaseActivo) { setHecho(true); window.scrollTo({ top: 0, behavior: 'smooth' }); return }
+    if (!firebaseActivo) { setLote(l => l && { ...l, enviadas: l.enviadas + 1 }); setHecho(true); window.scrollTo({ top: 0, behavior: 'smooth' }); return }
     setEnviando(true)
     try {
       const corta = (s: string, m: number) => s.trim().slice(0, m)
@@ -230,6 +256,7 @@ export function Subir() {
       }, subida, fich)
       medir('subir_enviado', { sector: f.sector, n: trabajos.length, conPrecio: lectura === 'listo' })
       setEnvioId(id); recordarEnvio({ id, t: Date.now(), n: trabajos.length, nombre: titulo(trabajos[0], f.sector) }); darAcceso('factura'); medir('acceso_dado')
+      setLote(l => l && { ...l, enviadas: l.enviadas + 1 })
       setHecho(true); window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch {
       setError('No se ha podido enviar. Comprueba tu conexión y vuelve a intentarlo.')
@@ -356,12 +383,24 @@ export function Subir() {
             </div>
           </div>}
           {retomado && !hecho && <p role="status" className="mt-4 flex max-w-md flex-wrap items-center gap-x-3 gap-y-1 rounded-[14px] bg-[#6E9E83]/15 px-4 py-2.5 text-[14.5px] text-[#2f5a43]"><Check className="h-4 w-4" />Seguimos donde lo dejaste.<button type="button" onClick={() => { borrarBorrador(); setRetomado(false); setError('') }} className="font-medium underline underline-offset-4">Empezar de nuevo</button></p>}
+          {lote && <div role="status" className="pp-lote mt-5 max-w-md rounded-[18px] bg-white p-4 ring-1 ring-[#EADFCE]">
+            <div className="flex items-center justify-between gap-3">
+              <p className="flex items-center gap-2 text-[15px] font-semibold"><Files className="h-4 w-4" />{finLote ? `Has terminado: ${lote.enviadas} ${lote.enviadas === 1 ? 'factura enviada' : 'facturas enviadas'}` : `Factura ${lote.actual} de ${lote.total}`}</p>
+              {!finLote && !hecho && <button type="button" onClick={() => siguiente(true)} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13.5px] font-medium text-[#8a7f6e] ring-1 ring-[#E3D8C6] hover:bg-[#F6F0E6] hover:text-azul"><SkipForward className="h-3.5 w-3.5" />{cola.length ? 'Saltar esta' : 'Saltar y terminar'}</button>}
+            </div>
+            <div className="mt-3 flex gap-1" aria-hidden>
+              {Array.from({ length: lote.total }, (_, k) => { const hecha = k < lote.actual - 1 || (k === lote.actual - 1 && hecho); return <span key={k} className={cn('h-1.5 flex-1 rounded-full transition-colors duration-500', hecha ? 'bg-[#4f9a72]' : k === lote.actual - 1 && !finLote ? 'pp-lote-actual bg-melocoton' : 'bg-[#EDE5D8]')} /> })}
+            </div>
+            <p className="mt-2 text-[12.5px] text-[#8a7f6e]">{finLote ? (lote.enviadas ? `${lote.saltadas ? `${lote.saltadas} saltada${lote.saltadas === 1 ? '' : 's'}. ` : ''}Gracias: cada factura hace los precios más fiables.` : 'No has enviado ninguna. Puedes subirlas cuando quieras.') : `Revisa y envía cada una; la siguiente se abre sola.${lote.descartadas ? ` ${lote.descartadas === 1 ? 'Un archivo no era PDF ni foto y se ha dejado fuera.' : `${lote.descartadas} archivos no eran PDF ni foto y se han dejado fuera.`}` : ''}`}</p>
+            {finLote && <button type="button" onClick={() => setLote(null)} className="mt-2 text-[13px] font-medium text-azul underline underline-offset-4">Cerrar</button>}
+          </div>}
         </div>
 
         {hecho ? (<>
           <div className="self-center rounded-[28px] bg-white p-8 text-center shadow-[0_30px_60px_-35px_rgba(70,50,20,.35)] sm:p-12">
             <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#6E9E83]/15"><Check className="h-7 w-7 text-[#4f7d63]" /></span>
-            <h2 className="mt-5 text-[26px] font-semibold">Factura enviada</h2>
+            <h2 className="mt-5 text-[26px] font-semibold">{lote && lote.total > 1 ? (cola.length ? `Factura ${lote.actual} de ${lote.total} enviada` : `¡${lote.enviadas} ${lote.enviadas === 1 ? 'factura enviada' : 'facturas enviadas'}!`) : 'Factura enviada'}</h2>
+            {lote && cola.length > 0 && <button type="button" onClick={() => siguiente(false)} className="pildora pp-lote-siguiente mx-auto mt-5 h-14 gap-2 bg-azul px-7 text-[16px] font-semibold text-white hover:bg-noche">Siguiente factura ({lote.actual + 1} de {lote.total})<ArrowRight className="h-5 w-5" /></button>}
             <p className="mx-auto mt-2 max-w-sm text-[16px] text-[#5f594d]">Gracias: cada factura real hace que los precios sean más fiables para todos.</p>
             <div className="mx-auto mt-5 flex max-w-md animate-[desvela_.8s_cubic-bezier(.22,1,.36,1)_.35s_both] items-start gap-3 rounded-[18px] bg-[#EEF5EF] p-4 text-left ring-1 ring-[#CFE3D3]">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#1F6B48] text-white"><LockOpen className="h-4 w-4" /></span>
@@ -388,14 +427,14 @@ export function Subir() {
               </div>
             ) : !aMano && (
               <div className="space-y-4">
-                <label onDragOver={e => { e.preventDefault(); setArr(true) }} onDragLeave={() => setArr(false)} onDrop={e => { e.preventDefault(); setArr(false); elegir(e.dataTransfer.files[0] ?? null) }}
+                <label onDragOver={e => { e.preventDefault(); setArr(true) }} onDragLeave={() => setArr(false)} onDrop={e => { e.preventDefault(); setArr(false); recibir(e.dataTransfer.files) }}
                   className={cn('group relative flex cursor-pointer flex-col items-center rounded-[22px] px-5 py-12 text-center transition-colors duration-300 sm:py-16', arr ? 'bg-[#F4E9D8]' : 'bg-[#FBF7F0] hover:bg-[#F8F1E6]')}>
                   <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"><rect x="0" y="0" width="100%" height="100%" rx="22" fill="none" stroke={arr ? '#1F2A48' : '#D9C9AE'} strokeWidth="2" strokeDasharray="8 7" className={cn('transition-[stroke] duration-300 group-hover:stroke-[#C9B48F]', arr ? '[animation:pp-hormigas_.6s_linear_infinite]' : 'group-hover:[animation:pp-hormigas_1.4s_linear_infinite]')} /></svg>
                   <span className={cn('relative grid h-16 w-16 place-items-center rounded-[20px] bg-white shadow-[0_10px_24px_-12px_rgba(70,50,20,.45)] ring-1 ring-[#EADBC5] transition-transform duration-300', arr && 'scale-110')}><FileUp className="h-7 w-7" /></span>
                   <span className="relative mt-5 text-[21px] font-semibold tracking-tight sm:text-[24px]"><span className="sm:hidden">Sube tu factura o presupuesto</span><span className="hidden sm:inline">{arr ? 'Suéltala aquí' : 'Arrastra aquí tu factura o presupuesto'}</span></span>
-                  <span className="relative mt-1.5 max-w-sm text-[15px] text-[#6b6455]">PDF o foto. Leemos cada trabajo y tú solo confirmas.</span>
+                  <span className="relative mt-1.5 max-w-sm text-[15px] text-[#6b6455]">PDF o foto, una o varias a la vez. Leemos cada trabajo y tú solo confirmas.</span>
                   <span className="pildora relative mt-6 h-[52px] gap-2 rounded-[14px] bg-azul px-6 text-[16px] text-white group-hover:bg-noche"><FileUp className="h-5 w-5" />Elegir archivo</span>
-                  <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={e => elegir(e.target.files?.[0] ?? null)} />
+                  <input type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={e => recibir(e.target.files)} />
                 </label>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <a href="mailto:hola@preciopagado.es?subject=Mi%20factura&body=Adjunto%20mi%20factura." className="flex items-center gap-3 rounded-[16px] px-3.5 py-3 text-[14px] ring-1 ring-[#EFE6D8] transition-colors hover:bg-[#FBF7F0]">

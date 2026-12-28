@@ -291,3 +291,10 @@ html.cargando .pp-404 * { animation-play-state: paused !important; }
 @keyframes pp-recordatorio-entra { from { opacity: 0; transform: translateY(24px) scale(.97) } to { opacity: 1; transform: none } }
 @keyframes pp-recordatorio-sale { to { opacity: 0; transform: translateY(16px) scale(.98) } }
 @media (prefers-reduced-motion: reduce) { .pp-ya-pagado-luego, .pp-recordatorio-entra, .pp-recordatorio-sale { animation: none; } }
+
+/* Varias facturas: la barra de la que se está revisando respira; el botón de la siguiente entra con un saltito */
+.pp-lote-actual { animation: pp-lote-actual 1.6s ease-in-out infinite; }
+@keyframes pp-lote-actual { 50% { opacity: .45 } }
+.pp-lote-siguiente { animation: pp-lote-siguiente .6s cubic-bezier(.2,1.3,.4,1) .25s both; }
+@keyframes pp-lote-siguiente { from { opacity: 0; transform: translateY(8px) scale(.96) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: reduce) { .pp-lote-actual, .pp-lote-siguiente { animation: none; } }

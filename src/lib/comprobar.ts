@@ -207,7 +207,9 @@ export function abrirResultado(op: Opcion, precio: number | null = null) {
   dispatchEvent(new Event('pp-abrir'))
 }
 // Factura elegida en la portada: la recoge la página de subir
-export const facturaPendiente: { f: File | null } = { f: null }
+export const facturaPendiente: { f: File | null; resto?: File[]; descartadas?: number } = { f: null }
+// Como mucho tantas facturas de golpe (el servidor lee 15 por hora y persona)
+export const MAX_LOTE = 10
 // Sector ya elegido al ir a subir la factura desde el comprobador o desde un recordatorio
 export const sectorPendiente: { s: string } = { s: '' }
 

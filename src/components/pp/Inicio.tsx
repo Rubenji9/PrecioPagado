@@ -15,7 +15,7 @@ import { SECTORES, eur, redondo } from '@/lib/datos'
 import { IndiceSectores } from './TarjetasSectores'
 import { SeccionApp } from './InstalarApp'
 import { totales, nombreSector, brechas } from '@/lib/todo'
-import { OPCIONES, analizar, abrirResultado, facturaPendiente, type Opcion } from '@/lib/comprobar'
+import { OPCIONES, analizar, abrirResultado, facturaPendiente, MAX_LOTE, type Opcion } from '@/lib/comprobar'
 import { validarFichero } from '@/lib/firebase'
 import { Comprobador } from './Comprobador'
 import { Ultimos } from './Ultimos'
@@ -117,17 +117,19 @@ function SeccionHabitual({ pop, abrir }: { pop: Pop[]; abrir: (op: Opcion) => vo
 
 function SubirAqui() {
   const [arr, setArr] = useState(false), [error, setError] = useState('')
-  const elegir = (f: File | null | undefined) => {
-    if (!f) return
-    const malo = validarFichero(f)
-    if (malo) { setError(malo); return }
-    facturaPendiente.f = f; ir('subir')
+  // Una o varias (hasta MAX_LOTE): las que no valen se saltan y se avisa en la página de subir
+  const elegir = (fs: FileList | File[] | null | undefined) => {
+    const xs = [...(fs ?? [])]
+    if (!xs.length) return
+    const buenas = xs.filter(f => !validarFichero(f))
+    if (!buenas.length) { setError(validarFichero(xs[0])); return }
+    facturaPendiente.f = buenas[0]; facturaPendiente.resto = buenas.slice(1, MAX_LOTE); facturaPendiente.descartadas = xs.length - buenas.length; ir('subir')
   }
   return (
     <div className="esc">
       <div
         onDragOver={e => { e.preventDefault(); setArr(true) }} onDragLeave={() => setArr(false)}
-        onDrop={e => { e.preventDefault(); setArr(false); elegir(e.dataTransfer.files[0]) }}
+        onDrop={e => { e.preventDefault(); setArr(false); elegir(e.dataTransfer.files) }}
         data-forma="" className={cn('pp-zona group relative flex flex-col items-center rounded-[22px] px-5 py-10 text-center transition-colors duration-300 sm:py-12', arr ? 'bg-[#F4E9D8]' : 'bg-[#FBF7F0] hover:bg-[#F8F1E6]')}>
         {/* Borde discontinuo que «camina» al pasar por encima o al arrastrar */}
         <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"><rect x="0" y="0" width="100%" height="100%" rx="22" fill="none" stroke={arr ? '#1F2A48' : '#D9C9AE'} strokeWidth="2" strokeDasharray="8 7" className={cn('transition-[stroke] duration-300 group-hover:stroke-[#C9B48F]', arr ? '[animation:pp-hormigas_.6s_linear_infinite]' : 'group-hover:[animation:pp-hormigas_1.4s_linear_infinite]')} /></svg>
@@ -135,15 +137,15 @@ function SubirAqui() {
           <FileUp className="h-7 w-7" /><span className="absolute -right-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full bg-melocoton text-[12px] font-bold text-azul ring-2 ring-white">€</span>
         </span>
         <p className="relative mt-5 text-[21px] font-semibold tracking-tight text-azul sm:text-[24px]"><span className="sm:hidden">Sube tu factura o presupuesto</span><span className="hidden sm:inline">{arr ? 'Suéltala aquí' : 'Arrastra aquí tu factura o presupuesto'}</span></p>
-        <p className="relative mt-1.5 text-[15px] text-[#6b6455]">PDF o foto. En unos segundos te decimos línea a línea si es caro.</p>
+        <p className="relative mt-1.5 text-[15px] text-[#6b6455]">PDF o foto, una o varias a la vez. En unos segundos te decimos línea a línea si es caro.</p>
         <div className="relative mt-6 flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
           <label className="pildora h-[52px] cursor-pointer gap-2 rounded-[14px] bg-azul px-6 text-[16px] text-white hover:bg-noche focus-within:ring-2 focus-within:ring-azul focus-within:ring-offset-2">
             <FileUp className="h-5 w-5" />Elegir archivo
-            <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={e => elegir(e.target.files?.[0])} />
+            <input type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={e => elegir(e.target.files)} />
           </label>
           <label className="pildora h-[52px] cursor-pointer gap-2 rounded-[14px] bg-white px-6 text-[16px] text-azul ring-1 ring-[#D9C9AE] hover:ring-azul focus-within:ring-2 focus-within:ring-azul sm:hidden">
             <Camera className="h-5 w-5" />Hacer una foto
-            <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={e => elegir(e.target.files?.[0])} />
+            <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={e => elegir(e.target.files)} />
           </label>
         </div>
       </div>

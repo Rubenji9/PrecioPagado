@@ -22,7 +22,8 @@ type Envio = { id: string; estado: string; motivos: string[]; sector: string; se
 type Cifras = { dias: number; eventos: number; recortado: boolean; visitas: number; movil: number; tipos: Record<string, number>; veredictos: Record<string, number>
   porDia: { dia: string; visitas: number; comprobar: number; subidas: number; productos?: number }[]; origen: { k: string; v: number }[]; buscados: { k: string; v: number; nombre: string }[]
   totales: { enRevision: number; publicados: number; alertas: number; avisos: number; precios: number }
-  ideas?: Record<string, number>; primas?: Record<string, number>; sugerencias?: { texto: string; fecha: string }[] }
+  ideas?: Record<string, number>; primas?: Record<string, number>; sugerencias?: { texto: string; fecha: string }[]
+  respuestas?: Record<string, number>; lotes?: { n: number; facturas: number }; subidasOrigen?: { k: string; v: number }[] }
 const NOMBRE_IDEA: Record<string, string> = { seguros: 'Seguros', banco: 'Comisiones del banco', luz: 'Luz y gas', movil: 'Móvil y fibra', comunidad: 'Comunidad de vecinos', reclamar: 'Reclamar un cobro', sello: 'Negocios que dan la cara', presupuesto: 'Pide presupuesto en tu zona', sectores: 'Más sectores' }
 type Pedido = { k: string; texto: string; busquedas: number; sugerencias: number; facturas: number; puntos: number; ultimo: string; ejemplos: { nombre: string; precio: number | null; provincia: string }[] }
 
@@ -238,6 +239,35 @@ function Lista({ titulo, filas }: { titulo: string; filas: { k: string; v: numbe
   )
 }
 
+// Embudo de facturas: de la visita a la factura subida, con lo que responde la gente en cada paso
+function Embudo({ c }: { c: Cifras }) {
+  const r = c.respuestas ?? {}, t = c.tipos
+  const pasos: { k: string; v: number; d?: string; sub?: boolean }[] = [
+    { k: 'Visitas', v: c.visitas },
+    { k: 'Comprueban un precio', v: t.comprobar ?? 0 },
+    { k: '«¿Ya lo has pagado?» → Sí, subir', v: r['ya_pagado:subir'] ?? 0, sub: true },
+    { k: '«Aún no»', v: r['ya_pagado:luego'] ?? 0, d: `${r['ya_pagado:recordar_aqui'] ?? 0} recordar al volver · ${t.recordatorio ?? 0} por email`, sub: true },
+    { k: 'Vuelven y ven la tarjeta', v: r['pendiente_factura:visto'] ?? 0, d: `${r['pendiente_factura:subir'] ?? 0} suben · ${r['pendiente_factura:luego'] ?? 0} todavía no · ${r['pendiente_factura:no'] ?? 0} no lo hicieron`, sub: true },
+    { k: 'Facturas enviadas', v: t.subir_enviado ?? 0, d: c.lotes?.n ? `${c.lotes.n} veces subieron varias a la vez (${c.lotes.facturas} facturas)` : 'Aún nadie ha subido varias a la vez' },
+  ]
+  const max = Math.max(1, ...pasos.map(p => p.v))
+  return (
+    <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="rounded-[22px] bg-white p-5 ring-1 ring-[#eadfce]">
+        <h2 className="text-[16px] font-semibold">De la visita a la factura</h2>
+        <p className="mt-1 text-[13px] text-[#8a7f6e]">Cada barra es frente a la más larga. El porcentaje, frente a las comprobaciones.</p>
+        <ul className="mt-4 space-y-3">{pasos.map(p => (
+          <li key={p.k} className={cn(p.sub && 'pl-4')}>
+            <div className="flex items-baseline justify-between gap-3 text-[14px]"><span className="min-w-0 truncate">{p.k}</span><span className="shrink-0 tabular-nums"><b>{p.v.toLocaleString('es-ES')}</b>{p.sub && (t.comprobar ?? 0) > 0 && <span className="ml-2 text-[12.5px] text-[#8a7f6e]">{Math.round(p.v / (t.comprobar ?? 1) * 100)} %</span>}</span></div>
+            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#F1EBE1]"><div className="h-full rounded-full bg-azul/80 transition-[width] duration-700" style={{ width: `${Math.max(p.v ? 2 : 0, p.v / max * 100)}%` }} /></div>
+            {p.d && <p className="mt-1 text-[12.5px] text-[#8a7f6e]">{p.d}</p>}
+          </li>))}</ul>
+      </div>
+      <Lista titulo="De dónde llegan las facturas" filas={c.subidasOrigen ?? []} />
+    </div>
+  )
+}
+
 function CifrasVista() {
   const [dias, setDias] = useState(30), [c, setC] = useState<Cifras | null>(null), [error, setError] = useState('')
   useEffect(() => { setC(null); setError(''); fn<{ dias: number }, Cifras>('panelCifras')({ dias }).then(setC).catch(e => setError(errorTexto(e))) }, [dias])
@@ -269,6 +299,7 @@ function CifrasVista() {
             <p className="mt-2 text-[40px] leading-none text-melocoton" style={LED_FUENTE}>{v.toLocaleString('es-ES')}</p>
             <p className="mt-2 text-[12.5px] text-white/50">{d}</p>
           </li>))}</ul>
+        <Embudo c={c} />
         <div className="mt-4 rounded-[22px] bg-white p-5 ring-1 ring-[#eadfce]">
           <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-[16px] font-semibold">Cada día</h2>
             <p className="flex gap-4 text-[13px] text-[#6b6455]"><span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-azul/80" />Visitas</span><span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-melocoton" />Comprobaciones</span><span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#6E9E83]" />Seguros y banco</span></p></div>
