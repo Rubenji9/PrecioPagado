@@ -290,7 +290,7 @@ function Comparacion({ pres, ejemplo }: { pres: Pres[]; ejemplo: boolean }) {
 
       <section aria-label="Las líneas de cada presupuesto" className="mt-8">
         <h3 className="text-[20px] font-semibold">Lo que pone cada presupuesto</h3>
-        <div className="mt-4 grid gap-3 md:grid-cols-3">{pres.map((p, i) => (
+        <div className="mt-4 grid items-start gap-3 md:grid-cols-3">{pres.map((p, i) => (
           <details key={p.id} className="group rounded-[20px] bg-white ring-1 ring-[#eadfce] open:shadow-[0_18px_34px_-28px_rgba(31,42,72,.5)]">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
               <span className="inline-flex items-center gap-2"><span className="grid h-6 w-6 place-items-center rounded-full text-[12px] font-bold text-white" style={{ background: col[i] }}>{p.n}</span>{p.lineas.length} líneas</span>
