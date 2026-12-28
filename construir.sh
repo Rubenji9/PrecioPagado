@@ -76,8 +76,12 @@ import json
 f = json.load(open('firebase.json')); h = f['hosting']
 nuevas = json.load(open('.cache-redirecciones.json')); fuentes = {r['source'] for r in nuevas}
 h['redirects'] = [r for r in h.get('redirects', []) if r.get('source') not in fuentes] + nuevas
+# Solo las direcciones que existen se sirven con la web; el resto devuelve 404.html con estado 404 de verdad
+rutas = json.load(open('.cache-rutas.json'))
+fijas = [r for r in h.get('rewrites', []) if 'function' in r or r.get('source') == '/panel']
+h['rewrites'] = fijas + [{'regex': x, 'destination': '/index.html'} for x in rutas]
 open('firebase.json', 'w').write(json.dumps(f, indent=2, ensure_ascii=False) + '\n')
-print('redirecciones', len(nuevas))
+print('redirecciones', len(nuevas), '· rutas de la web', len(rutas))
 PY
 python3 - <<'PY'
 import json, os, re, html
@@ -101,6 +105,11 @@ for p in json.load(open('.cache-paginas.json')):
     os.makedirs(os.path.dirname(destino), exist_ok=True)
     open(destino, 'w').write(s)
 print('páginas escritas', len(json.load(open('.cache-paginas.json'))))
+# Página 404: la misma web (que pinta «No encontrada»), con estado 404 y sin indexar
+s = base
+s = re.sub(r'<title>[^<]*</title>', '<title>Página no encontrada | Precio Pagado</title>', s, count=1)
+s = s.replace('</title>', '</title><meta name="robots" content="noindex">', 1)
+open('publico/404.html', 'w').write(s)
 PY
 
 # Panel privado (página aparte para no cargar el inicio de sesión en la web pública)

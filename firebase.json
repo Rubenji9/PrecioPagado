@@ -122,7 +122,107 @@
         }
       },
       {
-        "source": "**",
+        "regex": "^/(comprobar|subir|mapa|seguros|seguro-dental|banco|mis-facturas|lo-que-viene|ejemplo-factura|indice|precios|explorar|sectores|como-funciona|que-hacemos|preguntas|aviso-legal|privacidad|cookies|itv|precios-en)/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/talleres(/(embrague|distribucion|aceite|frenos|amortiguadores|aire|neumaticos|bateria|motor|diagnosis|hora|lunas|chapa|electricidad|llaves|itv))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/dentistas(/(empaste|endodoncia|limpieza|extraccion|cordal|corona|implante|corona_implante|implante_corona|reconstruccion|invisible|brackets|blanqueamiento|ferula|curetaje|revision))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/reformas(/(pintar_piso|pintar_habitacion|pintura_m2|alisar|banera_ducha|plato_ducha|reforma_bano|albanil_hora|contenedor|cinta_persiana|reparar_persiana|motorizar_persiana))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/hogar(/(desplazamiento|hora|urgencia|fuga|desatasco|grifo_cisterna|termo|radiador|electricidad))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/cerrajeros(/(apertura|apertura_urgencia|apertura_cambio|bombin|cerradura|desplazamiento))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/veterinarios(/(consulta|urgencia|vacuna|microchip|pasaporte|castracion_perro|esterilizacion_perra|castracion_gato|esterilizacion_gata|limpieza_dental|analitica|radiografia|ecografia|hospitalizacion|eutanasia))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/mudanzas(/(local|interprovincial|hora|m3|embalaje|guardamuebles))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/funerarias(/(entierro|incineracion|velatorio|cremacion|cementerio))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/autoescuelas(/(carnet|practica|matricula|presentacion|tasa))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/peluqueria_canina(/(bano_pequeno|bano_mediano|bano_grande|corte_pequeno|corte_mediano|corte_grande|deslanado|unas|gato))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/seguros(/(coche|moto|patinete|hogar|inquilino|salud|dental|vida|decesos|perro_rc|viaje|impago_alquiler))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/climatizacion(/(revision_caldera|mantenimiento_caldera|inspeccion_gas|cambio_caldera|split_instalado|instalacion_split))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/electronica(/(pantalla_iphone|bateria_iphone|pantalla_android|bateria_android|pantalla_portatil|formatear|limpieza_pc))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/electrodomesticos(/(desplazamiento|mano_obra_minima|reparar_lavadora|reparar_frigorifico|reparar_lavavajillas|reparar_secadora|reparar_horno))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/tramites(/(transferencia|gestoria_transferencia|informe_dgt|testamento|poder))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/luz(/(kwh_luz|potencia_luz|factura_luz))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/gas(/(kwh_gas|fijo_gas|butano))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/telecos(/(fibra|fibra_1gb|fibra_movil|movil_50gb|movil_100gb|movil_ilimitado))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/agua(/(agua_anual))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/salud(/(fisioterapia|podologo|psicologo))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/precios-en/(a-coruna|alava|albacete|alicante|almeria|asturias|avila|badajoz|barcelona|bizkaia|burgos|caceres|cadiz|cantabria|castellon|ceuta|ciudad-real|cordoba|cuenca|gipuzkoa|girona|granada|guadalajara|huelva|huesca|islas-baleares|jaen|la-rioja|las-palmas|leon|lleida|lugo|madrid|malaga|melilla|murcia|navarra|ourense|palencia|pontevedra|salamanca|santa-cruz-de-tenerife|segovia|sevilla|soria|tarragona|teruel|toledo|valencia|valladolid|zamora|zaragoza)(/(talleres|reformas|hogar|cerrajeros|climatizacion|dentistas|veterinarios|peluqueria_canina|seguros|mudanzas|funerarias|autoescuelas|electronica|electrodomesticos|tramites|luz|gas|telecos|agua|salud))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/(baja|mi-factura)/[\\w-]+$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/indice/\\d{4}-\\d{2}$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/mapa/[a-z_]+/[a-z0-9_]+$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/boletin/(confirmar|baja)/[\\w.]+$",
         "destination": "/index.html"
       }
     ],

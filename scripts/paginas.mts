@@ -119,4 +119,21 @@ for (const sc of sectoresConPagina()) {
 writeFileSync(new URL('../.cache-paginas.json', import.meta.url), JSON.stringify(paginas))
 // Redirecciones de las páginas antiguas de taller (/embrague → /talleres/embrague), para firebase.json
 writeFileSync(new URL('../.cache-redirecciones.json', import.meta.url), JSON.stringify(TRABAJOS.filter(t => t.k !== 'itv').map(t => ({ source: `/${t.k}`, destination: `/talleres/${t.k}`, type: 301 }))))
+// Direcciones válidas de la web que no tienen HTML propio: firebase.json las sirve con index.html y todo lo demás
+// devuelve un 404 de verdad (antes cualquier dirección inventada daba 200 y Google lo marcaba como «soft 404»)
+{
+  const { FUENTES } = await import('../src/lib/fuentes.ts')
+  const { PROVINCIAS } = await import('../src/lib/geo.ts')
+  const re = (xs: string[]) => xs.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
+  const fijas = ['comprobar', 'subir', 'mapa', 'seguros', 'seguro-dental', 'banco', 'mis-facturas', 'lo-que-viene', 'ejemplo-factura', 'indice', 'precios', 'explorar', 'sectores', 'como-funciona', 'que-hacemos', 'preguntas', 'aviso-legal', 'privacidad', 'cookies', 'itv', 'precios-en']
+  const subs: Record<string, string[]> = { talleres: TRABAJOS.map(t => t.k) }
+  for (const [k, f] of Object.entries(FUENTES)) subs[k] = (f as { items: { k: string }[] }).items.map(i => i.k)
+  const rutas = [
+    `^/(${re(fijas)})/?$`,
+    ...Object.entries(subs).map(([k, xs]) => `^/${k}(/(${re(xs)}))?/?$`),
+    `^/precios-en/(${re(PROVINCIAS.map(p => P.slugProvincia(p.c)))})(/(${re(SECTORES.map(x => x.k))}))?/?$`,
+    '^/(baja|mi-factura)/[\\w-]+$', '^/indice/\\d{4}-\\d{2}$', '^/mapa/[a-z_]+/[a-z0-9_]+$', '^/boletin/(confirmar|baja)/[\\w.]+$',
+  ]
+  writeFileSync(new URL('../.cache-rutas.json', import.meta.url), JSON.stringify(rutas))
+}
 console.log('páginas con HTML para Google', paginas.length)
