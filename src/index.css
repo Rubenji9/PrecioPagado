@@ -275,3 +275,10 @@ html.cargando .pp-404 * { animation-play-state: paused !important; }
 .pp-preguntas-cambia .pp-pregunta { animation: pp-pregunta-entra .5s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--i, 0) * 45ms); }
 @keyframes pp-pregunta-entra { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
 @media (prefers-reduced-motion: reduce) { .pp-respuesta, .pp-respuesta .pp-respuesta-texto, .pp-preguntas-cambia .pp-pregunta { animation: none !important; } }
+
+/* Mapa de la portada: el título cambia con un fundido y la barrita marca cuánto falta para el siguiente trabajo */
+.pp-mapa-titulo { animation: pp-mapa-titulo .5s cubic-bezier(.16,1,.3,1) both; }
+@keyframes pp-mapa-titulo { from { opacity: 0; transform: translateY(6px); filter: blur(3px) } to { opacity: 1; transform: none; filter: none } }
+.pp-mapa-progreso { animation: pp-mapa-progreso 5.2s linear both; }
+@keyframes pp-mapa-progreso { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+@media (prefers-reduced-motion: reduce) { .pp-mapa-titulo, .pp-mapa-progreso { animation: none; } }

@@ -25,9 +25,8 @@ import { LED_FUENTE } from './Led'
 import { ICONOS_SECTOR, ir } from './comun'
 import { SeccionComoFunciona, SeccionPreguntas } from './ComoFunciona'
 import { cn } from '@/lib/utils'
-import { MiniMapaZonas } from './MapaPrecios'
+import { MapaPortada } from './MapaPrecios'
 import { MINIMO } from '@/lib/zonasPrecios'
-import { trabajosConLugar } from '@/lib/zonas'
 
 type Modo = 'comprobar' | 'subir' | 'seguros'
 const SUBTITULO: Record<Modo, string> = {
@@ -332,10 +331,9 @@ export function Inicio() {
 // Precios cerca de ti: lleva al mapa con tu municipio ya buscado
 function SeccionZonas() {
   const [q, setQ] = useState('')
-  // El trabajo con precios en más sitios distintos: el que mejor luce en el mapa
-  const t = useMemo(() => trabajosConLugar(false)[0], [])
+  // El trabajo que enseña el mapa en ese momento (van pasando los que tienen más zonas con datos)
+  const [t, setT] = useState<{ sector: string; k: string } | null>(null)
   const ver = (m: string) => { try { if (m.trim()) sessionStorage.setItem('pp-mapa-municipio', m.trim()) } catch { /* sin almacenamiento */ } ir(t ? `mapa/${t.sector}/${t.k}` : 'mapa') }
-  if (!t) return null
   return (
     <section className="bloque blanco px-4 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto grid max-w-[1120px] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
@@ -348,11 +346,9 @@ function SeccionZonas() {
           </form>
           <button type="button" onClick={() => ver('')} className="mt-4 text-[14.5px] font-medium text-azul underline decoration-azul/30 underline-offset-4">Abrir el mapa de precios</button>
         </div>
-        <button type="button" onClick={() => ver('')} aria-label="Abrir el mapa de precios" className="group relative overflow-hidden rounded-[28px] bg-[#FCF9F4] p-5 text-left ring-1 ring-[#EADFCF] transition-shadow hover:shadow-[0_30px_70px_-40px_rgba(31,42,72,.5)] sm:p-7">
-          <div className="flex items-center justify-between gap-3"><span className="text-[14px] font-medium text-azul">{t.nombre}, por zonas</span><span className="text-[13px] text-[#8a7f6e] group-hover:text-azul">Ver el mapa →</span></div>
-          <MiniMapaZonas sector={t.sector} k={t.k} className="mt-4 h-auto w-full" />
-          <div className="mt-3 flex items-center gap-2 text-[12.5px] text-[#6b6455]">Más barato<span className="h-2.5 w-24 rounded-full bg-[linear-gradient(90deg,#2E8B64,#E7D9BF,#D2553A)]" />Más caro que en España</div>
-        </button>
+        <div className="relative rounded-[28px] bg-[#FCF9F4] p-5 ring-1 ring-[#EADFCF] sm:p-6">
+          <MapaPortada alElegir={setT} />
+        </div>
       </div>
     </section>
   )
