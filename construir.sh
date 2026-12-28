@@ -121,8 +121,9 @@ PY
 # Panel privado (página aparte para no cargar el inicio de sesión en la web pública)
 rm -rf dist-panel && pnpm exec parcel build panel.html --dist-dir dist-panel --no-source-maps >> bundle.log 2>&1 && pnpm exec html-inline dist-panel/panel.html > publico/panel.html && python3 -c "
 p='publico/panel.html'; s=open(p).read()
+s=s.replace('</title>','</title><link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\">',1)
 s=s.replace('</title>','</title><link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link href=\"https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@400;500;600;700&family=Doto:wght@600..900&display=swap\" rel=\"stylesheet\">',1)
-open(p,'w').write(s)" && python3 scripts/oscuro.py --html publico/panel.html && echo panel ok
+open(p,'w').write(s)" && python3 scripts/oscuro.py --html publico/panel.html && echo panel ok || { echo 'ERROR: el panel no se ha podido construir (mira bundle.log)'; tail -15 bundle.log; exit 1; }
 
 # Mapa del sitio y robots para Google (direcciones normales, sin #)
 python3 - <<'PY'
