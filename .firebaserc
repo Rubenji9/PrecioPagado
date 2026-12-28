@@ -1,3 +1,5 @@
 {
-  "projects": { "default": "preciopagado-bc090" }
+  "projects": {
+    "default": "preciopagado-bc090"
+  }
 }
