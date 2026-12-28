@@ -1263,6 +1263,69 @@ const IG = 'https://graph.instagram.com/v25.0'
 const claveVideos = req => { const c = String(req.get('x-clave') || ''); return c.length >= 20 && c === VIDEOS.value() }
 const hoyMadrid = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' })
 
+// ---------- Tarifas reguladas: luz (PVPC), gas (TUR) y butano ----------
+// Lo pide cada mes el programa de GitHub «Actualizar tarifas» (con la clave de vídeos). El PVPC sale de la API
+// pública de Red Eléctrica (media del último mes completo). La TUR y el butano los busca la IA solo en webs
+// oficiales (BOE, Ministerio, IDAE, CNMC) y cada valor tiene que traer su enlace; GitHub abre un PR para revisar.
+const OFICIALES = ['boe.es', 'miteco.gob.es', 'idae.es', 'cnmc.es']
+const esOficial = u => { try { const h = new URL(u).hostname.replace(/^www\./, ''); return OFICIALES.some(d => h === d || h.endsWith('.' + d)) } catch { return false } }
+async function pvpcMes(ahora = new Date()) {
+  const fin = new Date(Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth(), 0)), ini = new Date(Date.UTC(fin.getUTCFullYear(), fin.getUTCMonth(), 1))
+  const f = d => d.toISOString().slice(0, 10)
+  const url = `https://apidatos.ree.es/es/datos/mercados/precios-mercados-tiempo-real?start_date=${f(ini)}T00:00&end_date=${f(fin)}T23:59&time_trunc=day`
+  const r = await fetch(url, { headers: { Accept: 'application/json' } })
+  if (!r.ok) throw new Error(`REE ${r.status}`)
+  const j = await r.json()
+  const serie = (j.included ?? []).find(x => /pvpc/i.test(x.attributes?.title || '') || /pvpc/i.test(x.id || ''))
+  const vs = (serie?.attributes?.values ?? []).map(v => Number(v.value)).filter(v => v > 0)
+  if (vs.length < 20) throw new Error(`REE: solo ${vs.length} días con PVPC`)
+  const media = vs.reduce((a, b) => a + b, 0) / vs.length / 1000 // €/MWh → €/kWh
+  return { valor: Math.round(media * 10000) / 10000, mes: f(ini).slice(0, 7), dias: vs.length, url: 'https://www.ree.es/es/datos/mercados/precios-mercados-tiempo-real' }
+}
+async function reguladasIA(db) {
+  await gastoIA(db)
+  const herramienta = { name: 'resultado', description: 'Devuelve los precios regulados vigentes que has encontrado, cada uno con su enlace oficial', input_schema: { type: 'object', required: ['tur', 'butano'], properties: {
+    tur: { type: 'object', description: 'TUR de gas natural vigente ahora (la última resolución publicada)', properties: {
+      desde: { type: 'string', description: 'Mes desde el que se aplica, AAAA-MM' }, url: { type: 'string', description: 'Enlace al BOE con la resolución' },
+      tur1_kwh: { type: 'number', description: 'TUR 1, término variable en €/kWh sin impuestos' }, tur1_fijo: { type: 'number', description: 'TUR 1, término fijo en € al mes sin impuestos' },
+      tur2_kwh: { type: 'number', description: 'TUR 2, término variable en €/kWh sin impuestos' }, tur2_fijo: { type: 'number', description: 'TUR 2, término fijo en € al mes sin impuestos' } } },
+    butano: { type: 'object', description: 'Precio máximo vigente de la bombona de butano de 12,5 kg con impuestos (Península y Baleares)', properties: {
+      desde: { type: 'string', description: 'Mes desde el que se aplica, AAAA-MM' }, url: { type: 'string', description: 'Enlace oficial (BOE o Ministerio)' }, precio: { type: 'number', description: 'Euros por bombona con impuestos' } } },
+  } } }
+  const pedir = async modelo => {
+    let mensajes = [{ role: 'user', content: `Hoy es ${new Date().toISOString().slice(0, 10)}. Busca SOLO en fuentes oficiales españolas (BOE, Ministerio para la Transición Ecológica, IDAE, CNMC) los precios regulados que están vigentes hoy:
+1) La tarifa de último recurso (TUR) de gas natural: la resolución más reciente publicada en el BOE. Quiero TUR 1 y TUR 2, término variable (€/kWh) y término fijo (€ al mes), sin impuestos. Si el BOE da el fijo en €/año, divídelo entre 12.
+2) El precio máximo de la bombona de butano de 12,5 kg con impuestos en Península y Baleares (la última resolución).
+Devuélvelo con la herramienta «resultado». Si no encuentras un dato en una fuente oficial, déjalo vacío: no lo estimes.` }]
+    for (let paso = 0; paso < 4; paso++) {
+      const r = await new Anthropic({ apiKey: CLAVE.value() }).messages.create({ model: modelo, max_tokens: 2000, messages: mensajes,
+        tools: [{ type: 'web_search_20260318', name: 'web_search', max_uses: 6, allowed_domains: OFICIALES }, herramienta] })
+      const x = r.content.find(c => c.type === 'tool_use' && c.name === 'resultado')?.input
+      if (x) return x
+      if (r.stop_reason !== 'pause_turn') break
+      mensajes = [...mensajes, { role: 'assistant', content: r.content }]
+    }
+    return null
+  }
+  try { return await pedir(MODELO) } catch (e) { console.warn('Búsqueda con', MODELO, 'falló:', e.message); return await pedir('claude-sonnet-5-5') }
+}
+export const tarifasReguladas = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS], timeoutSeconds: 300, maxInstances: 1 }, async (req, res) => {
+  if (req.method !== 'POST' || !claveVideos(req)) { res.status(403).send('No autorizado'); return }
+  const db = getFirestore(), out = { pvpc: null, tur: null, butano: null, avisos: [] }
+  try { out.pvpc = await pvpcMes() } catch (e) { out.avisos.push(`PVPC: ${e.message}`) }
+  try {
+    const x = await reguladasIA(db)
+    const mes = v => /^\d{4}-\d{2}$/.test(String(v || ''))
+    const t = x?.tur
+    if (t && esOficial(t.url) && mes(t.desde) && [t.tur1_kwh, t.tur2_kwh].every(v => v > 0.01 && v < 0.2) && [t.tur1_fijo, t.tur2_fijo].every(v => v > 0.5 && v < 40)) out.tur = t
+    else out.avisos.push(`TUR: sin dato oficial válido (${JSON.stringify(t ?? null).slice(0, 200)})`)
+    const b = x?.butano
+    if (b && esOficial(b.url) && mes(b.desde) && b.precio > 8 && b.precio < 40) out.butano = b
+    else out.avisos.push(`Butano: sin dato oficial válido (${JSON.stringify(b ?? null).slice(0, 200)})`)
+  } catch (e) { out.avisos.push(`IA: ${e.message}`) }
+  res.json(out)
+})
+
 export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, CORREO], timeoutSeconds: 120, maxInstances: 2 }, async (req, res) => {
   if (req.method !== 'POST' || !claveVideos(req)) { res.status(403).send('No autorizado'); return }
   const db = getFirestore()

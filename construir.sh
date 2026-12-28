@@ -9,7 +9,7 @@ echo "// Fecha de la última actualización de los datos (la escribe construir.s
 export const ACTUALIZADO = '$(date +%F)'" > "$(dirname "$0")/src/lib/actualizado.ts"
 cd "$(dirname "$0")"
 rm -rf .parcel-cache dist bundle.html
-bash /home/claude/skills-oficiales/skills/web-artifacts-builder/scripts/bundle-artifact.sh > bundle.log 2>&1 || { tail -30 bundle.log; exit 1; }
+bash scripts/empaquetar.sh > bundle.log 2>&1 || { tail -30 bundle.log; exit 1; }
 python3 - <<'PY'
 s=open('bundle.html').read()
 s=s.replace('<title>Precio Pagado</title>','<title>Precio Pagado: lo que de verdad paga la gente</title><meta name="description" content="¿Te han dado un presupuesto? Compáralo con lo que otras personas han pagado por lo mismo. Precios reales con su fuente."><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@400;500;600;700&family=Doto:wght@600..900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">',1)
