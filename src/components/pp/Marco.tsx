@@ -50,6 +50,7 @@ const enlaces = [
 const MAS = [
   { k: 'precios-en', t: 'Precios por provincia', d: 'Lo que se paga en tu provincia frente a España' },
   { k: 'como-funciona', t: 'Cómo funciona', d: 'De dónde sale cada precio y cómo lo comprobamos' },
+  { k: 'guias', t: 'Guías de precios', d: 'Cuánto cuesta cada trabajo y qué preguntar' },
   { k: 'indice', t: 'Índice mensual', d: 'Lo que sube y baja cada mes' },
   { k: 'preguntas', t: 'Preguntas', d: 'Privacidad, fuentes y quién está detrás' },
   { k: 'lo-que-viene', t: 'Lo que viene', d: 'Vota lo próximo que construimos' },
@@ -305,6 +306,7 @@ export function Pie() {
             <li><a className={enl} href={url('precios')}>Todos los precios</a></li>
             <li><a className={enl} href={url('mapa')}>Mapa de precios por zonas</a></li>
             <li><a className={enl} href={url('precios-en')}>Precios por provincia</a></li>
+            <li><a className={enl} href={url('guias')}>Guías de precios</a></li>
             <li><a className={enl} href={url('como-funciona')}>Cómo funciona</a></li>
             <li><a className={enl} href={url('indice')}>Índice mensual de precios</a></li>
             {SEGUROS_ACTIVO && <li><a className={enl} href={url('seguros')}>Tus seguros, según tu vida</a></li>}
