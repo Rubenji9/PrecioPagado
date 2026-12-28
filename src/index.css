@@ -298,3 +298,29 @@ html.cargando .pp-404 * { animation-play-state: paused !important; }
 .pp-lote-siguiente { animation: pp-lote-siguiente .6s cubic-bezier(.2,1.3,.4,1) .25s both; }
 @keyframes pp-lote-siguiente { from { opacity: 0; transform: translateY(8px) scale(.96) } to { opacity: 1; transform: none } }
 @media (prefers-reduced-motion: reduce) { .pp-lote-actual, .pp-lote-siguiente { animation: none; } }
+
+/* Comparar presupuestos: entradas, escáner mientras lee, tickets que salen de la impresora a tirones, líneas que se
+   imprimen, el sello en el más barato y los números que se deslizan hasta su sitio en la franja */
+.pp-cmp-entra { animation: pp-aparece-e .6s cubic-bezier(.16,1,.3,1) both; }
+.pp-cmp-escaner { background: linear-gradient(180deg, rgba(240,169,121,0) 0%, rgba(240,169,121,.35) 70%, #F0A979 100%); border-bottom: 2px solid #E08A55; animation: pp-cmp-escanea 1.6s cubic-bezier(.65,0,.35,1) infinite alternate; }
+@keyframes pp-cmp-escanea { from { transform: translateY(-100%) } to { transform: translateY(140px) } }
+.pp-cmp-leido { animation: desvela .6s cubic-bezier(.16,1,.3,1) both; }
+.pp-cmp-imprime { animation: pp-404-imprime 1.5s steps(14, end) both; }
+.pp-cmp-linea { animation: pp-fila .45s cubic-bezier(.22,1,.36,1) both; }
+.pp-cmp-sello { opacity: 0; animation: pp-cmp-sello .55s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes pp-cmp-sello { 0% { opacity: 0; transform: rotate(-14deg) scale(2.3) } 55% { opacity: 1; transform: rotate(-7deg) scale(.93) } 100% { opacity: 1; transform: rotate(-8deg) scale(1) } }
+.pp-cmp-luz { background: #4f9a72; animation: pp-404-luz .45s steps(2, jump-none) 0s 8 alternate; }
+.pp-cmp-subraya { animation: barrido .9s cubic-bezier(.65,0,.35,1) .5s both; }
+.pp-cmp-marca { left: var(--x); }
+.pp-cmp-banda, .pp-cmp-raya, .pp-cmp-marca { opacity: 0; }
+.pp-cmp-visto .pp-cmp-banda { animation: barrido .7s cubic-bezier(.65,0,.35,1) both, pp-cmp-ve .01s both; }
+.pp-cmp-visto .pp-cmp-raya { animation: pp-cmp-ve .3s ease-out .55s both; }
+.pp-cmp-visto .pp-cmp-marca { animation: pp-cmp-desliza 1s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--k, 0) * 160ms + 650ms); }
+@keyframes pp-cmp-ve { from { opacity: 0 } to { opacity: 1 } }
+@keyframes pp-cmp-desliza { from { left: 0; opacity: 0 } 25% { opacity: 1 } to { left: var(--x); opacity: 1 } }
+@media (prefers-reduced-motion: reduce) {
+  .pp-cmp-entra, .pp-cmp-leido, .pp-cmp-imprime, .pp-cmp-linea, .pp-cmp-subraya, .pp-cmp-luz { animation: none; }
+  .pp-cmp-escaner { animation: none; opacity: .6; }
+  .pp-cmp-sello { animation: none; opacity: 1; transform: rotate(-8deg); }
+  .pp-cmp-banda, .pp-cmp-raya, .pp-cmp-marca { opacity: 1; animation: none !important; }
+}
