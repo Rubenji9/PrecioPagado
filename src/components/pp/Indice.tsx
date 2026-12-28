@@ -1,8 +1,8 @@
 // Índice Precio Pagado: resumen mensual de lo que paga la gente (/indice y /indice/2026-12) y suscripción al boletín.
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, ArrowRight, Equal, Mail, Check, Share2, Sparkles, Search, Receipt, TrendingUp, LoaderCircle } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowRight, CalendarDays, Equal, Mail, Check, Share2, Sparkles, Search, Receipt, TrendingUp, LoaderCircle } from 'lucide-react'
 import { leerIndices, suscribirBoletin, gestionarBoletin, type Indice as TIndice } from '@/lib/firebase'
-import { ICONOS_SECTOR } from '@/components/pp/comun'
+import { ICONOS_SECTOR, Logo } from '@/components/pp/comun'
 import { LED_FUENTE } from '@/components/pp/Led'
 import { eur } from '@/lib/datos'
 import { ir, url } from '@/lib/ruta'
@@ -209,31 +209,60 @@ export function BoletinEnlace({ accion, clave }: { accion: 'confirmar' | 'baja';
   )
 }
 
-// Avance del índice en la portada: el titular del último mes, tres precios de la cesta y la suscripción
+// Avance del índice en la portada: el titular del último mes y la cesta como un ticket de compra
 export function AvanceIndice() {
   const [x, setX] = useState<TIndice | null | undefined>(undefined)
   useEffect(() => { leerIndices().then(l => setX(l[0] ?? (local ? EJEMPLO : null))).catch(() => setX(local ? EJEMPLO : null)) }, [])
   if (x === undefined) return null
+  const cesta = x?.cesta.slice(0, 4) ?? []
+  const n = (v: number) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
   return (
     <section aria-labelledby="avance-indice" className="bg-suave px-4 pt-14 sm:px-8 sm:pt-20">
-      <div className="relative mx-auto max-w-[1040px] overflow-hidden rounded-[28px] bg-[#131a2e] p-6 text-suave sm:p-9">
-        <div className="relative grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center">
-          <div className="min-w-0">
-            <span className="inline-flex items-center gap-2 rounded-full bg-melocoton/15 px-3.5 py-1.5 text-[13px] font-semibold text-melocoton"><Sparkles className="h-4 w-4" />Índice Precio Pagado{x ? ` · ${x.etiqueta}` : ''}</span>
-            <h2 id="avance-indice" className="display mt-4 text-[30px] leading-[1.03] sm:text-[42px]">{x ? x.titulo : 'Lo que pagamos, cada mes'}</h2>
-            <p className="mt-3 max-w-xl text-[15.5px] leading-relaxed text-white/70">{x ? x.entradilla : 'El día 1 de cada mes publicamos lo que de verdad cuesta lo que más se busca, qué sube, qué baja y el precio más llamativo, con facturas reales.'}</p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <a href={url(x ? `indice/${x.id}` : 'indice')} className="pildora h-12 gap-2 bg-melocoton px-6 text-[15px] font-semibold text-azul hover:bg-[#f4b98f]">{x ? 'Ver el índice' : 'Saber más'}<ArrowRight className="h-4 w-4" /></a>
-              <button type="button" onClick={() => { ir('indice'); setTimeout(irASuscribirse, 700) }} className="pildora h-12 gap-2 px-6 text-[15px] text-white ring-1 ring-white/25 hover:bg-white/10"><Mail className="h-4 w-4" />Recibirlo cada mes</button>
-            </div>
+      <div className="mx-auto grid max-w-[1040px] grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] lg:items-center lg:gap-14">
+        <div className="min-w-0">
+          <p className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#B9562B]"><CalendarDays className="h-4 w-4" />Índice Precio Pagado{x ? ` · ${x.etiqueta}` : ''}</p>
+          <h2 id="avance-indice" className="display mt-3 text-[32px] leading-[1.03] text-azul [text-wrap:balance] sm:text-[44px]">{x ? x.titulo : 'Lo que pagamos, cada mes'}</h2>
+          <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-[#5f594d]">{x ? x.entradilla : 'El día 1 de cada mes publicamos lo que de verdad cuesta lo que más se busca, qué sube, qué baja y el precio más llamativo, con facturas reales.'}</p>
+          {x && <dl className="mt-6 grid max-w-md grid-cols-3 divide-x divide-[#EADFCE] rounded-[18px] bg-white ring-1 ring-[#EADFCE]">
+            {([['precios', x.totales.precios], ['trabajos', x.totales.trabajos], ['consultas', x.totales.consultas]] as const).map(([t, v]) => (
+              <div key={t} className="px-3 py-3 sm:px-4"><dt className="text-[12.5px] text-[#8a7f6e]">{t}</dt><dd className="mt-0.5 text-[22px] font-semibold leading-none text-azul tabular-nums">{n(v)}</dd></div>))}
+          </dl>}
+          <div className="mt-7 flex flex-wrap gap-2">
+            <a href={url(x ? `indice/${x.id}` : 'indice')} className="pildora h-12 gap-2 bg-azul px-6 text-[15px] font-semibold text-white hover:bg-noche">{x ? 'Ver el índice completo' : 'Saber más'}<ArrowRight className="h-4 w-4" /></a>
+            <button type="button" onClick={() => { ir('indice'); setTimeout(irASuscribirse, 700) }} className="pildora h-12 gap-2 bg-white px-6 text-[15px] font-semibold text-azul ring-1 ring-[#E3D8C6] hover:bg-[#F6F0E6]"><Mail className="h-4 w-4" />Recibirlo cada mes</button>
           </div>
-          {x && x.cesta.length > 0 && <ul className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5">{x.cesta.slice(0, 3).map(r => (
-            <li key={r.c} className="flex items-center justify-between gap-3 rounded-[18px] bg-white/[.06] px-4 py-3.5 ring-1 ring-white/10">
-              <span className="min-w-0"><span className="block text-[12px] text-white/50">{r.sector}</span><span className="block truncate text-[15.5px] font-semibold">{r.nombre}</span></span>
-              <span className="flex shrink-0 items-center gap-2"><span className="text-[26px] text-melocoton" style={LED_FUENTE}>{eur(r.med)}</span><Variacion v={r.variacion} /></span>
-            </li>))}</ul>}
         </div>
+        {cesta.length > 0 && <TicketCesta filas={cesta} etiqueta={x!.etiqueta} id={x!.id} />}
       </div>
     </section>
+  )
+}
+
+// La cesta del mes dibujada como un ticket: cada trabajo con lo normal, entre cuánto paga la mitad y si sube o baja
+function TicketCesta({ filas, etiqueta, id }: { filas: TIndice['cesta']; etiqueta: string; id: string }) {
+  const zigzag = 'conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%'
+  return (
+    <div className="mx-auto w-full max-w-[440px] lg:rotate-[.8deg]" style={{ filter: 'drop-shadow(0 18px 28px rgba(31,42,72,.10)) drop-shadow(0 2px 4px rgba(31,42,72,.06))' }}>
+      <div className="bg-white px-5 pb-9 pt-6 dark:bg-[#1F2535] sm:px-7" style={{ mask: zigzag, WebkitMask: zigzag, borderRadius: '20px 20px 0 0' }}>
+        <div className="flex items-start justify-between gap-3 border-b border-dashed border-[#DCCFBA] pb-4">
+          <div className="min-w-0"><p className="text-[17px] font-semibold text-azul">La cesta del mes</p><p className="text-[13px] text-[#8a7f6e] first-letter:uppercase">{etiqueta}</p></div>
+          <span className="shrink-0 text-azul"><Logo claro={false} texto={0} className="!gap-0" /></span>
+        </div>
+        <ul className="divide-y divide-dashed divide-[#E6DCCB]">
+          {filas.map(r => (
+            <li key={r.c}><a href={url(r.c)} className="group flex items-center justify-between gap-3 py-3.5">
+              <span className="min-w-0">
+                <span className="block truncate text-[15.5px] font-semibold text-azul group-hover:underline">{r.nombre}</span>
+                <span className="block text-[12.5px] leading-snug text-[#8a7f6e]">{r.sector} · <span className="whitespace-nowrap">la mitad paga {eur(r.p25)}–{eur(r.p75)}</span></span>
+              </span>
+              <span className="flex shrink-0 flex-col items-end gap-1"><span className="text-[24px] leading-none text-azul" style={LED_FUENTE}>{eur(r.med)}</span><Variacion v={r.variacion} claro /></span>
+            </a></li>))}
+        </ul>
+        <div className="flex items-center justify-between gap-3 border-t border-dashed border-[#DCCFBA] pt-4 text-[12.5px] text-[#8a7f6e]">
+          <span>Lo normal = lo que paga la mitad de la gente</span>
+          <a href={url(`indice/${id}`)} className="shrink-0 font-semibold text-azul hover:underline">Ver la cesta</a>
+        </div>
+      </div>
+    </div>
   )
 }

@@ -89,22 +89,29 @@ export function AvisoApp() {
 export function SeccionApp() {
   const instalado = typeof window !== 'undefined' && esApp()
   if (instalado) return null
+  const pasos = [['Mantén pulsada la foto o el PDF', 'En el chat de WhatsApp donde te lo han mandado.'], ['Toca Compartir y elige Precio Pagado', 'Aparece junto a tus otras apps.'], ['Lo revisamos línea a línea', 'Cada trabajo, con lo que paga la gente por él.']] as const
   return (
-    <section className="bg-suave px-4 pb-14 sm:px-8 sm:pb-20 [contain-intrinsic-size:auto_900px] [content-visibility:auto]">
-      <div className="mx-auto grid max-w-[1040px] items-center gap-8 overflow-hidden rounded-[32px] bg-[#131a2e] p-6 text-suave sm:p-10 md:grid-cols-[1.1fr_.9fr]">
-        <div>
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-[13.5px] font-semibold"><Smartphone className="h-4 w-4 text-melocoton" />App gratis, sin tienda</span>
-          <h2 className="display mt-5 text-[36px] leading-[1.02] sm:text-[50px]">¿Te mandan el presupuesto por WhatsApp?</h2>
-          <p className="mt-4 max-w-md text-[16.5px] leading-relaxed text-white/70">Instala Precio Pagado y compártele la foto directamente: te decimos al momento si es caro, trabajo por trabajo.</p>
-          <ul className="mt-6 space-y-2.5 text-[15px]">
-            {['Mantén pulsada la foto o el PDF en WhatsApp', 'Toca Compartir y elige Precio Pagado', 'Lo revisamos línea a línea'].map((t, i) => <li key={t} className="flex items-center gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-melocoton text-[13px] font-bold text-azul">{i + 1}</span>{t}</li>)}
-          </ul>
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <button onClick={() => void pedirInstalar()} className="pildora h-[52px] shrink-0 gap-2 whitespace-nowrap bg-melocoton px-6 text-[16px] font-semibold text-azul hover:bg-[#f4b98f]"><Download className="h-5 w-5" />Instalar la app</button>
-            <span className="text-[13px] text-white/50">{esIOS ? 'En iPhone se abre como app; compartir desde WhatsApp funciona en Android.' : 'En Android con Chrome. En iPhone, como app desde Safari.'}</span>
+    <section className="bg-white px-4 pb-14 sm:px-8 sm:pb-20 [contain-intrinsic-size:auto_820px] [content-visibility:auto]">
+      <div className="mx-auto grid max-w-[1040px] grid-cols-[minmax(0,1fr)] items-center gap-10 md:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] md:gap-14">
+        <div className="min-w-0">
+          <p className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#B9562B]"><Smartphone className="h-4 w-4" />App gratis, sin tienda de apps</p>
+          <h2 className="display mt-3 text-[34px] leading-[1.03] text-azul [text-wrap:balance] sm:text-[46px]">¿Te mandan el presupuesto por WhatsApp?</h2>
+          <p className="mt-4 max-w-md text-[16.5px] leading-relaxed text-[#5f594d]">Instala Precio Pagado y compártele la foto directamente: te decimos al momento si es caro, trabajo por trabajo.</p>
+          <ol className="relative mt-7 max-w-md space-y-5">
+            <span aria-hidden className="absolute bottom-4 left-[15px] top-4 w-px bg-[#E6DCCB]" />
+            {pasos.map(([t, d], i) => (
+              <li key={t} className="relative flex gap-4">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#FBE3D3] text-[14px] font-bold text-[#9b3b14] ring-4 ring-white">{i + 1}</span>
+                <span className="min-w-0 pt-0.5"><b className="block text-[15.5px] font-semibold text-azul">{t}</b><span className="text-[14px] text-[#8a7f6e]">{d}</span></span>
+              </li>))}
+          </ol>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <button onClick={() => void pedirInstalar()} className="pildora h-[52px] shrink-0 gap-2 whitespace-nowrap bg-azul px-6 text-[16px] font-semibold text-white hover:bg-noche"><Download className="h-5 w-5" />Instalar la app</button>
+            <span className="max-w-[260px] text-[13px] leading-snug text-[#8a7f6e]">{esIOS ? 'En iPhone se abre como app; compartir desde WhatsApp funciona en Android.' : 'En Android con Chrome. En iPhone, como app desde Safari.'}</span>
           </div>
         </div>
-        <div className="hidden md:block"><Telefono /></div>
+        {/* El móvil, sobre un panel crema */}
+        <div className="hidden justify-center rounded-[32px] bg-[#F6F0E6] px-6 py-10 ring-1 ring-[#EADFCE] md:flex"><Telefono /></div>
       </div>
     </section>
   )
@@ -113,8 +120,8 @@ export function SeccionApp() {
 // Móvil dibujado: chat con una foto de presupuesto y el menú Compartir con Precio Pagado resaltado
 function Telefono() {
   return (
-    <div className="relative mx-auto w-[250px] sm:w-[270px]" aria-hidden>
-      <div className="rounded-[42px] bg-[#0b0f1c] p-2.5 shadow-[0_30px_60px_-20px_rgba(0,0,0,.7)] ring-1 ring-white/10">
+    <div className="relative mx-auto w-[250px] sm:w-[270px]" aria-hidden data-tema-fijo>
+      <div className="rounded-[42px] bg-[#0b0f1c] p-2.5 shadow-[0_30px_60px_-24px_rgba(31,42,72,.45)]">
         <div className="relative h-[470px] overflow-hidden rounded-[34px] bg-[#e9e2d6]">
           <div className="flex items-center gap-2 bg-[#2a7a63] px-4 pb-3 pt-6 text-[13px] font-semibold text-white"><span className="h-7 w-7 rounded-full bg-white/30" />Taller Paco</div>
           <div className="space-y-2 p-3">
