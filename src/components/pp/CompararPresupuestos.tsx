@@ -39,6 +39,9 @@ function useVisto<T extends HTMLElement>() {
   return [ref, visto] as const
 }
 
+// Desde la portada se puede llegar directamente al ejemplo
+export const abrirEjemplo = { v: false }
+
 // Ejemplo para ver cómo funciona sin subir nada (presupuestos inventados, marcados como ejemplo)
 const L = (total: number, trabajos: Lectura['trabajos'], comunes: Lectura['comunes'] = []): Lectura => ({ es_valido: true, tipo_documento: 'presupuesto', sector: 'talleres', total, trabajos, comunes, dudas: [] })
 const EJEMPLO: Lectura[] = [
@@ -83,6 +86,7 @@ export function CompararPresupuestos() {
     setTimeout(() => resultados.current?.scrollIntoView({ behavior: quieto() ? 'auto' : 'smooth', block: 'start' }), 700)
   }
   const quitar = (id: number) => setHuecos(xs => xs.filter(x => x.id !== id))
+  useEffect(() => { if (abrirEjemplo.v) { abrirEjemplo.v = false; verEjemplo() } }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const pres: Pres[] = useMemo(() => huecos.filter(h => h.fase === 'listo' && h.lectura).map(h => {
     const r = analizarLectura(h.lectura!)
@@ -378,3 +382,44 @@ function Franja({ f, col }: { f: FilaComp; col: string[] }) {
     </div>
   )
 }
+
+// Tarjeta de la portada: tres tickets en miniatura, sello en el más barato y lo que te ahorras
+const MINI: [string, number][] = [['Nº 1', 1527], ['Nº 2', 865], ['Nº 3', 1180]]
+export function AvanceComparar() {
+  const ref = useRef<HTMLButtonElement>(null), [visto, setVisto] = useState(quieto())
+  useEffect(() => {
+    if (visto || !ref.current) return
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisto(true); io.disconnect() } }, { threshold: 0.35 })
+    io.observe(ref.current); return () => io.disconnect()
+  }, [visto])
+  const barato = 1, ahorro = MINI[0][1] - MINI[barato][1]
+  const abrir = (ejemplo: boolean) => { abrirEjemplo.v = ejemplo; ir('comparar-presupuestos') }
+  return (
+    <button ref={ref} type="button" onClick={() => abrir(false)} className="group flex flex-col overflow-hidden rounded-[28px] bg-white p-6 text-left ring-1 ring-[#e3d6c0] transition-shadow hover:shadow-[0_24px_50px_-30px_rgba(31,42,72,.35)] sm:p-8">
+      <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-melocoton/35 px-2.5 py-1 text-[12.5px] font-semibold text-[#8f4517] dark:text-azul">Nuevo</span>
+      <h2 className="display mt-3 text-[30px] leading-[1.02] sm:text-[38px]">¿Te han dado varios presupuestos?</h2>
+      <p className="mt-3 text-[15.5px] leading-relaxed text-[#5f594d]">Sube dos o tres. Los ponemos lado a lado frente a lo que paga la gente, te decimos cuál conviene y qué no incluye cada uno.</p>
+      <div aria-hidden className="mt-6 grid grid-cols-3 items-end gap-2.5 sm:gap-3">
+        {MINI.map(([n, v], i) => (
+          <div key={n} className={cn('relative', visto && 'pp-cmp-imprime')} style={{ animationDelay: `${i * 180}ms`, filter: 'drop-shadow(0 10px 16px rgba(31,42,72,.12))', opacity: visto ? undefined : 0 }}>
+            <div className={cn('bg-[#FBF7F0] px-3 pb-6 pt-3', i === barato && 'bg-white ring-2 ring-inset ring-[#2F7D58]/30')} style={{ mask: ZIGZAG_MINI, WebkitMask: ZIGZAG_MINI, borderRadius: '14px 14px 0 0' }}>
+              <p className="text-[11.5px] font-semibold text-[#8a7f6e]">{n}</p>
+              {[0, 1, 2].map(k => <span key={k} className="mt-1.5 block h-1.5 rounded-full bg-[#e8dccb]" style={{ width: `${[86, 64, 74][(k + i) % 3]}%` }} />)}
+              <p className={cn('mt-3 whitespace-nowrap text-[17px] leading-none sm:text-[24px]', i === barato ? 'text-[#2F7D58] dark:text-[#7FB596]' : 'text-azul')} style={LED_FUENTE}>{visto ? <Cuenta v={v} fmt={miles} /> : "0"}<span className="text-[13px]"> €</span></p>
+            </div>
+            {i === barato && visto && <span className="pp-cmp-sello absolute -top-3 left-1/2 -ml-[46px] whitespace-nowrap rounded-[8px] border-2 border-[#2F7D58] bg-white/90 px-1.5 py-0.5 text-[10.5px] font-black uppercase tracking-[.05em] text-[#2F7D58] dark:border-[#7FB596] dark:bg-[#141824]/90 dark:text-[#7FB596]" style={{ animationDelay: '1200ms' }}>Más barato</span>}
+          </div>))}
+      </div>
+      <p className="mt-5 flex items-center justify-between gap-3 rounded-[16px] bg-suave px-4 py-3">
+        <span className="text-[14px] text-[#5f594d]">Te ahorras frente al más caro</span>
+        <span className="shrink-0 whitespace-nowrap text-[26px] leading-none text-[#C9662F] dark:text-melocoton" style={LED_FUENTE}>{visto ? <Cuenta v={ahorro} /> : '0'} €</span>
+      </p>
+      <span className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span className="pildora h-12 w-fit gap-2 bg-azul px-6 text-[15px] text-white group-hover:bg-noche"><Scale className="h-4 w-4" />Comparar presupuestos</span>
+        <span role="link" tabIndex={0} onClick={e => { e.stopPropagation(); abrir(true) }} onKeyDown={e => { if (e.key === 'Enter') { e.stopPropagation(); e.preventDefault(); abrir(true) } }} className="text-[14.5px] font-semibold underline decoration-azul/30 underline-offset-4 hover:decoration-azul">Ver un ejemplo</span>
+      </span>
+    </button>
+  )
+}
+const miles = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+const ZIGZAG_MINI = 'conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 10px 100%'

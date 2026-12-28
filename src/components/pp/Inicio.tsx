@@ -2,7 +2,7 @@
 // paga la gente y, si quiere, sus precios alimentan la base. Buscar un precio sin papel queda en segundo plano.
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { medir } from '@/lib/medir'
-import { ArrowRight, FileUp, ShieldCheck, Mail, Camera, EyeOff, Sparkles, Check, Grid2X2, Box } from 'lucide-react'
+import { ArrowRight, FileUp, ShieldCheck, Mail, Camera, EyeOff, Sparkles, Check, Grid2X2, Box, Scale } from 'lucide-react'
 import { SkylinePrecios, type Vista } from '@/components/ui/skyline-precios'
 import { AvanceIndice } from './Indice'
 import { DemoFactura } from './DemoFactura'
@@ -10,7 +10,7 @@ import { PanelAcciones } from './PanelAcciones'
 import { pendienteSeguros } from '@/lib/asesorSeguros'
 import { plan as planSeguros, NIVELES as NIVELES_SEG, TIPOS as TIPOS_SEG, PERFIL_VACIO as PERFIL_SEG } from '@/lib/planSeguros'
 import { BANCO_ACTIVO } from '@/lib/banco'
-import { AvanceLoQueViene } from './LoQueViene'
+import { AvanceComparar } from './CompararPresupuestos'
 import { SECTORES, eur, redondo } from '@/lib/datos'
 import { IndiceSectores } from './TarjetasSectores'
 import { SeccionApp } from './InstalarApp'
@@ -23,6 +23,7 @@ import { numero } from '@/lib/catalogo'
 import { EjemploFactura } from './Confianza'
 import { LED_FUENTE } from './Led'
 import { ICONOS_SECTOR, ir } from './comun'
+import { url } from '@/lib/ruta'
 import { SeccionComoFunciona, SeccionPreguntas } from './ComoFunciona'
 import { cn } from '@/lib/utils'
 import { MapaPortada } from './MapaPrecios'
@@ -225,7 +226,12 @@ export function Inicio() {
         <div className="relative mx-auto mt-10 max-w-[880px] sm:mt-12">
           <PanelAcciones vista={modo} cambiar={setModo}
             subir={<SubirAqui />}
-            buscar={<div className="esc p-1 sm:p-2"><Comprobador grande /></div>}
+            buscar={<div className="esc p-1 sm:p-2"><Comprobador grande />
+              <a href={url('comparar-presupuestos')} onClick={e => { e.preventDefault(); ir('comparar-presupuestos') }} className="group mt-4 flex items-center gap-3 rounded-[16px] bg-suave px-4 py-3 text-[14.5px] ring-1 ring-[#eadfce] transition-colors hover:bg-[#f3ebde]">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white ring-1 ring-[#eadfce]"><Scale className="h-4 w-4" /></span>
+                <span className="min-w-0 flex-1"><b className="font-semibold">¿Te han dado varios presupuestos?</b> <span className="text-[#6b6455]">Compáralos lado a lado.</span></span>
+                <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+              </a></div>}
             seguros={<SegurosAqui />} />
         </div>
 
@@ -319,7 +325,7 @@ export function Inicio() {
               {[['Mantenimiento', '240 €', 'Se puede quitar', 'bg-[#e3f0e1] text-[#2f6b3a]'], ['Tarjeta de débito', '36 €', 'Se puede quitar', 'bg-[#e3f0e1] text-[#2f6b3a]'], ['Reclamación números rojos', '70 €', 'Revísala', 'bg-[#f8e1d6] text-[#B4552A]']].map(([t, v, n, c]) => <li key={t} className="flex items-center justify-between gap-3 rounded-[14px] bg-suave px-4 py-3"><span className="min-w-0"><span className="block font-medium">{t}</span><span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[12px] ${c}`}>{n}</span></span><b className="tabular-nums">{v}</b></li>)}
             </ul>
             <span className="pildora mt-6 h-12 w-fit gap-2 bg-azul px-6 text-[15px] text-white group-hover:bg-noche"><FileUp className="h-4 w-4" />Subir mi documento</span>
-          </button> : <AvanceLoQueViene />}
+          </button> : <AvanceComparar />}
         </div>
       </section>
       <div className="bloque crema pb-16 pt-2 sm:pb-24"><AvanceIndice /></div>
