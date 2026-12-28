@@ -1,5 +1,5 @@
-# Reels diarios de Precio Pagado. Los lanza Firebase a su hora (lanzarReel0…5); los horarios de aquí son el respaldo,
-# 35 min después (si el vídeo ya está hecho o en marcha, no se repite). Se ejecuta solo a seis horas del día; cuántas de ellas publican
+# Reels diarios de Precio Pagado. Los lanza Firebase 10 min antes de su hora (lanzarReel0…5) y el vídeo espera para publicarse a su hora exacta;
+# los horarios de aquí son el respaldo, 35 min después (si el vídeo ya está hecho o en marcha, no se repite). Se ejecuta solo a seis horas del día; cuántas de ellas publican
 # lo decide el servidor (config/videos.porDia en Firestore, 1 por defecto). También se puede lanzar a mano.
 name: Reels diarios
 on:
@@ -15,6 +15,7 @@ on:
       turno: { description: 'Turno (0 a 5)', default: '0' }
       publicar: { description: 'Publicar (Instagram y YouTube)', type: boolean, default: true }
       youtube: { description: 'Subir también a YouTube', type: boolean, default: true }
+      publicar_a: { description: 'No publicar antes de este momento (milisegundos; lo pone Firebase, que lanza 10 min antes)', default: '' }
 jobs:
   reel:
     runs-on: ubuntu-latest
@@ -25,14 +26,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with: { node-version: 22, cache: npm, cache-dependency-path: videos/package-lock.json }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - name: Instalar herramientas
+        # Todo sin apt (el espejo de Ubuntu a veces va a 60 kB/s y tardaba 8 minutos): ffmpeg ya compilado desde GitHub
+        # y el Chrome que ya trae la máquina. Si algo de eso falla, se instala a la antigua.
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          if curl -sfL --retry 3 -m 120 https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz -o "$RUNNER_TEMP/ff.tar.xz" \
+             && mkdir -p "$RUNNER_TEMP/ff" && tar -xJf "$RUNNER_TEMP/ff.tar.xz" -C "$RUNNER_TEMP/ff" --strip-components=1; then
+            echo "$RUNNER_TEMP/ff/bin" >> "$GITHUB_PATH"; "$RUNNER_TEMP/ff/bin/ffmpeg" -version | head -1
+          else
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
           npm install --no-audit --no-fund
-          npx playwright install --with-deps chromium
+          if [ -x /opt/google/chrome/chrome ]; then echo "PP_CHROME=chrome" >> "$GITHUB_ENV"; /opt/google/chrome/chrome --version
+          else npx playwright install --with-deps chromium; fi
           pip install -q edge-tts google-cloud-texttospeech
       - name: Credenciales de Google para la voz (Chirp 3 HD)
         env:
@@ -51,6 +60,7 @@ jobs:
       - name: Hacer y publicar el reel
         env:
           PP_CLAVE: ${{ secrets.PP_CLAVE }}
+          PP_PUBLICAR_A: ${{ github.event.inputs.publicar_a }}
           PP_VOZ: ${{ vars.PP_VOZ }}
           PP_RITMO: ${{ vars.PP_RITMO }}
           PP_TONO: ${{ vars.PP_TONO }}

@@ -105,7 +105,7 @@ async function main() {
   log(`Duración ${total.toFixed(1)} s ·`, guion.escenas.map(e => `${e.tipo} ${e.ini.toFixed(1)}`).join(' | '))
 
   // 2) Fotogramas
-  const navegador = await chromium.launch()
+  const navegador = await chromium.launch(process.env.PP_CHROME ? { channel: process.env.PP_CHROME } : {}).catch(e => { log('Sin el Chrome del sistema, uso el de Playwright:', e.message.split('\n')[0]); return chromium.launch() })
   await capturas(navegador, guion.escenas)
   const pag = await navegador.newPage({ viewport: { width: 1080, height: 1920 } })
   await pag.goto(pathToFileURL(join(AQUI, 'plantilla.html')).href)
@@ -167,6 +167,10 @@ async function main() {
 
   // 4) Publicar
   if (tiene('--sin-publicar')) { log('Sin publicar (--sin-publicar).'); return }
+  // Firebase lanza el vídeo 10 minutos antes de su hora para que esté hecho a tiempo: aquí espera a la hora exacta
+  // (como mucho 20 minutos; si va tarde, publica ya)
+  const espera = Number(process.env.PP_PUBLICAR_A || 0) - Date.now()
+  if (espera > 0 && espera < 20 * 60e3) { log(`Listo antes de hora: espero ${Math.round(espera / 1000)} s para publicar a su hora`); await new Promise(r => setTimeout(r, espera)) }
   let fallos = 0, ytId = '', xId = ''
   // YouTube Shorts (si están los permisos del canal)
   if (youtubeListo() && !tiene('--sin-youtube')) {

@@ -22,7 +22,7 @@ Ejemplos para probar en `ejemplos/v3-*.json`.
 
 En Firestore, documento `config/videos`:
 
-- `porDia`: de 1 a 6 (por defecto 1). Turnos, en hora de Madrid y por prioridad: 18:07 (turno 0), 21:13 (1), 13:47 (2), 16:09 (3), 09:23 (4) y 22:47 (5). Con `porDia` = 3 salen los tres primeros, etc. GitHub los repite 35 minutos después si Firebase no los ha lanzado.
+- `porDia`: de 1 a 6 (por defecto 1). Turnos, en hora de Madrid y por prioridad: 18:07 (turno 0), 21:13 (1), 13:47 (2), 16:09 (3), 09:23 (4) y 22:47 (5). Firebase lanza cada uno 10 minutos antes y el vídeo espera a publicarse a esa hora exacta. Con `porDia` = 3 salen los tres primeros, etc. GitHub los repite 35 minutos después si Firebase no los ha lanzado.
 - `pausa`: true para parar sin tocar nada más.
 
 Cada vídeo queda en la colección `videos` con su estado (`guion`, `subido`, `publicado`, `error`), el texto y el enlace a Instagram.
@@ -55,3 +55,14 @@ La IA escribe el guion como una historia (gancho, intriga, revelación, porqué,
 ## Aprender de lo que funciona
 
 Cada vídeo guarda su gancho y su estilo. El servidor da más peso a los tipos de vídeo con más vistas (en cuanto hay 6 vídeos del estilo 2, solo cuentan esos) y le pasa a la IA los ganchos de los vídeos con más vistas para que escriba en esa línea.
+
+## Aprende solo (repaso semanal)
+
+Cada mañana `medirVideos` guarda las vistas de YouTube e Instagram (y, si el token lo permite, alcance, compartidos, guardados y segundos vistos de media), y una foto fija a los 2-3 días (`stats48`) para comparar vídeos de distinta edad.
+
+Cada lunes a las 08:17 `repasoVideos` hace una sola llamada a Claude Haiku con una tabla corta de los vídeos de las últimas 6 semanas (céntimos al mes) y guarda en `config/estrategiaVideos`:
+- el peso de cada tipo de vídeo y de cada sector al elegir tema (entre 0,5 y 2, para que todo se siga probando);
+- hasta 5 consejos que se añaden al prompt del guionista;
+- un resumen que te llega por correo.
+
+Se aplica solo durante 3 semanas; si no hay repaso nuevo, se vuelve al cálculo simple por tipo. Necesita 8 vídeos medidos. En el panel, pestaña Vídeos, «Repasar ahora» lo lanza a mano.
