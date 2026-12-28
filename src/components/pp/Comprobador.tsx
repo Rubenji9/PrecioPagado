@@ -4,7 +4,7 @@ import { pendienteSeguros, ASESOR_ACTIVO } from '@/lib/asesorSeguros'
 import { SEGUROS_ACTIVO, redondo } from '@/lib/datos'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Search, X, ArrowRight, FileUp, CircleHelp, Share2, Check, LoaderCircle, Smartphone } from 'lucide-react'
+import { Search, X, ArrowRight, CircleHelp, Share2, Check, LoaderCircle, Smartphone } from 'lucide-react'
 import { dibujarTarjeta } from '@/lib/tarjetaStory'
 import { eur, pendiente } from '@/lib/datos'
 import { OPCIONES, sugerir, entenderSeguro, textoPeriodo, precioEn, analizar, juzgar, cifraRara, frente, paginaDe, nombreSector, compartido, enlaceDe, type Opcion, type Analisis } from '@/lib/comprobar'
@@ -12,6 +12,7 @@ import { medir, textoLibre } from '@/lib/medir'
 import { Avisos } from './Avisos'
 import { ComoCalculamos, fechaActualizado } from './Confianza'
 import { Responder } from './Responder'
+import { YaPagado } from './YaPagado'
 import { iaBuscador, entenderBusqueda } from '@/lib/firebase'
 import { ICONOS_SECTOR, ir } from './comun'
 import { CurvaLed } from './Curva'
@@ -158,6 +159,7 @@ export function Resultado({ a, precio, setPrecio, cerrar }: { a: Analisis; preci
         </div>
 
         <div className="space-y-6 px-5 py-6 sm:px-7">
+          <YaPagado key={`ya-${a.op.sector}.${a.op.k}`} a={a} precio={rara ? null : precio} alSubir={cerrar} />
           {precio && s && !s.pocos && !rara && precio > s.med && <Responder a={a} precio={precio} />}
           {a.rangos.length > 0 && <div>
             <h3 className="text-[15px] font-semibold">{precio ? 'Tu precio frente a cada tipo de referencia' : 'Referencias por tipo'}</h3>
@@ -185,7 +187,6 @@ export function Resultado({ a, precio, setPrecio, cerrar }: { a: Analisis; preci
             <button onClick={compartir} className="pildora h-12 gap-2 bg-melocoton px-5 text-[15px] font-semibold text-azul hover:bg-[#f4b98f]">{copiado ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}Compartir</button>
             {s && <button onClick={hacerStory} disabled={haciendo} className="pildora h-12 gap-2 bg-white px-5 text-[15px] font-semibold ring-1 ring-azul/15 hover:bg-suave disabled:opacity-60"><Smartphone className="h-4 w-4" />{haciendo ? 'Creando…' : 'Para Stories'}</button>}
             <button onClick={verCasos} className="pildora h-12 sm:flex-1 gap-2 bg-azul px-5 text-[15px] text-white hover:bg-noche">Ver cada precio y su fuente<ArrowRight className="h-4 w-4" /></button>
-            <button onClick={() => { cerrar(); ir('subir') }} className="pildora h-12 sm:flex-1 gap-2 px-5 text-[15px] ring-1 ring-azul/20 hover:bg-white"><FileUp className="h-4 w-4" />Cuando lo pagues, súbelo</button>
           </div>
         </div>
       </div>

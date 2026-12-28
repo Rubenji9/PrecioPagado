@@ -17,7 +17,7 @@ export function Avisos({ a, precio }: { a: Analisis; precio: number | null }) {
   const conMas = !s || s.pocos || s.pagados < 3
   const conAlerta = !!s && !s.pocos
   const sugerido = s ? Math.round(precio && precio > s.p25 ? Math.min(precio * 0.9, s.med) : s.p25) : 0
-  const [recordar, setRecordar] = useState(true), [dias, setDias] = useState(14)
+  const [recordar, setRecordar] = useState(false), [dias, setDias] = useState(14)
   const [mas, setMas] = useState(conMas), [alerta, setAlerta] = useState(false), [umbral, setUmbral] = useState(String(sugerido))
   const [email, setEmail] = useState(''), [estado, setEstado] = useState<'' | 'enviando' | 'hecho' | 'error'>(''), [aviso, setAviso] = useState('')
   const [hechos, setHechos] = useState<string[]>([])

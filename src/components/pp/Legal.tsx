@@ -168,6 +168,9 @@ export function Cookies() {
         <p>Precio Pagado no instala cookies propias ni de terceros: ni de análisis, ni de publicidad, ni de redes sociales. Por eso no te mostramos ningún aviso para aceptarlas.</p>
       </>}
 
+      <h2>Lo que guardamos en tu navegador cuando nos lo pides</h2>
+      <p>Algunas funciones guardan datos solo en tu navegador, sin cookies y sin enviarlos a ningún sitio, porque tú lo pides: el tema claro u oscuro que elijas (pp-tema), tus respuestas de «Tus seguros» y, si al comprobar un precio pulsas «Recuérdamelo cuando vuelva», el trabajo y el precio que miraste (pp-pendientes), para preguntarte días después si al final lo pagaste. Se borra al contestar o a los 60 días, y puedes borrarlo cuando quieras desde los ajustes de tu navegador.</p>
+
       <h2>Cómo contamos las visitas</h2>
       <p>Para saber qué funciona, contamos de forma anónima lo que pasa en la web: visitas, comprobaciones, resultados compartidos y envíos, junto con la web o red social desde la que llegas y si usas móvil. Esto se hace siempre sin cookies y sin identificadores, así que no se puede saber quién eres ni unir tus visitas. Más detalle en la <a href={url('privacidad')}>política de privacidad</a>.</p>
 
