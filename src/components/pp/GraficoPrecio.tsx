@@ -53,14 +53,20 @@ function Matriz({ valores, s, lo, hi, x, precio, onElegir }: { valores: Valor[];
   const mia = precio != null ? Math.min(COLS - 1, Math.max(0, Math.floor(((precio - lo) / (hi - lo)) * COLS))) : null
   const zonaMia = precio != null ? zonaDe(precio, s) : null
   const leyenda: { z: keyof typeof ZONAS; t: string; r: string }[] = [
-    { z: 'bien', t: 'Buen precio', r: `< ${eur(red(s.p25))}` },
-    { z: 'normal', t: 'Lo habitual', r: `${red(s.p25).toLocaleString('es-ES')}–${eur(red(s.p75))}` },
-    { z: 'caro', t: 'Caro', r: `> ${eur(red(s.p75))}` },
+    { z: 'bien', t: 'Buen precio', r: `< ${eur(Math.round(s.p25))}` },
+    { z: 'normal', t: 'Lo habitual', r: `${eur(Math.round(s.p25)).replace(/\s*€$/, '')}–${eur(Math.round(s.p75))}` },
+    { z: 'caro', t: 'Caro', r: `> ${eur(Math.round(s.p75))}` },
   ]
   return (
     <div className="select-none">
       <div className="relative pt-9 pb-1">
-        {precio != null && zonaMia && <Aguja x={x(precio)} precio={precio} color={ZONAS[zonaMia]} />}
+        {precio != null && zonaMia && mia != null && (() => { const c = ((mia + 0.5) / COLS) * 100, col = ZONAS[zonaMia]; return (
+          <span className="pointer-events-none absolute inset-x-0 top-0 z-10 h-9">
+            <span className="absolute top-0 transition-[left] duration-500 ease-[cubic-bezier(.34,1.4,.5,1)]" style={{ left: `${c}%` }}>
+              <span className="absolute top-0 whitespace-nowrap rounded-full px-2.5 py-[3px] text-[12.5px] font-semibold text-[#131a2e]" style={{ background: col, transform: `translateX(${-Math.min(88, Math.max(12, c))}%)`, boxShadow: `0 6px 18px -6px ${col}` }}>Tú · <span style={LED_FUENTE}>{eur(Math.round(precio))}</span></span>
+              <span className="absolute top-[24px] h-[9px] w-[2px] -translate-x-1/2 rounded-full" style={{ background: col, boxShadow: `0 0 8px ${col}` }} />
+            </span>
+          </span>) })()}
         {activa != null && cols[activa].v.length > 0 && <span className="pointer-events-none absolute top-0 z-20 -translate-x-1/2 whitespace-nowrap rounded-[10px] bg-[#F6F0E6] px-2.5 py-1 text-[12.5px] text-[#131a2e] shadow-lg" style={{ left: `${Math.min(85, Math.max(15, ((activa + 0.5) / COLS) * 100))}%` }}>
           <b>{cols[activa].v.length} {cols[activa].v.length === 1 ? 'precio' : 'precios'}</b> · {red(cols[activa].desde).toLocaleString('es-ES')}–{eur(red(cols[activa].hasta))}{cols[activa].pagados ? ` · ${cols[activa].pagados} ${cols[activa].pagados === 1 ? 'pagado' : 'pagados'}` : ''}
         </span>}
@@ -72,7 +78,8 @@ function Matriz({ valores, s, lo, hi, x, precio, onElegir }: { valores: Valor[];
                 aria-label={vacia ? undefined : `${c.v.length} ${c.v.length === 1 ? 'precio' : 'precios'} entre ${eur(red(c.desde))} y ${eur(red(c.hasta))}. Probar este precio`}
                 onPointerEnter={() => setActiva(i)} onFocus={() => setActiva(i)} onBlur={() => setActiva(null)}
                 onClick={() => { const o = [...c.v].sort((a, b) => a - b); onElegir(red(o[Math.floor(o.length / 2)])) }}
-                className="group flex flex-col-reverse gap-[3px] rounded-[4px] py-0.5 outline-none focus-visible:ring-2 focus-visible:ring-white/60 enabled:cursor-pointer">
+                className={cn('group flex flex-col-reverse gap-[3px] rounded-full px-[1px] py-1 outline-none transition-[background,box-shadow] duration-300 focus-visible:ring-2 focus-visible:ring-white/60 enabled:cursor-pointer', mia === i && 'bg-white/[.07]')}
+                style={mia === i && zonaMia ? { boxShadow: `inset 0 0 0 1.5px ${ZONAS[zonaMia]}99, 0 0 18px -4px ${ZONAS[zonaMia]}` } : undefined}>
                 {Array.from({ length: FILAS }, (_, f) => {
                   const on = f < c.luces
                   return <span key={f} className={cn('mx-auto block aspect-square w-full max-w-[11px] rounded-full transition-[opacity,transform] duration-300', on && 'pp-gp-led', on && 'group-hover:scale-110')}
@@ -90,7 +97,7 @@ function Matriz({ valores, s, lo, hi, x, precio, onElegir }: { valores: Valor[];
       </div>
       <div className="relative mt-1.5 h-5 text-[12px] text-white/45" style={LED_FUENTE}>
         <span className="absolute left-0">{eur(red(lo))}</span>
-        <span className="absolute -translate-x-1/2 whitespace-nowrap text-white/80" style={{ left: `${Math.min(80, Math.max(20, x(s.med)))}%` }}>▲ {eur(red(s.med))}</span>
+        <span className="absolute -translate-x-1/2 whitespace-nowrap text-white/80" style={{ left: `${Math.min(80, Math.max(20, x(s.med)))}%` }}>▲ {eur(Math.round(s.med))}</span>
         <span className="absolute right-0">{eur(red(hi))}</span>
       </div>
       <ul className="mt-3 grid grid-cols-3 gap-1.5 sm:gap-2">
