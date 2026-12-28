@@ -6,7 +6,7 @@ import { url } from '@/lib/ruta'
 // trabajos más buscados (con el precio habitual); en el móvil, un menú a pantalla completa.
 // Pie: llamada a la acción, cifras en vivo, enlaces y la marca en grande.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, ArrowUp, ChevronDown, FileUp, Mail, Search, Download, List, Receipt, Sparkles } from 'lucide-react'
+import { ArrowRight, ArrowUp, ChevronDown, FileUp, Mail, Search, Download, List, Receipt, Sparkles, ArrowUpRight } from 'lucide-react'
 import { BANCO_ACTIVO } from '@/lib/banco'
 import { Logo, ir, ICONOS_SECTOR } from './comun'
 import { esApp } from '@/lib/app'
@@ -322,10 +322,12 @@ export function Pie() {
           <nav aria-label="Legal"><p className={titulo}>Legal</p><ul className={col}>
             <li><a className={enl} href={url('aviso-legal')}>Aviso legal</a></li><li><a className={enl} href={url('privacidad')}>Privacidad</a></li><li><a className={enl} href={url('cookies')}>Cookies</a></li>
           </ul>
-            <a href="https://www.youtube.com/@PrecioPagado" target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex items-center gap-2.5 rounded-full bg-white/[.07] px-4 py-2.5 text-[14px] font-medium text-white/90 ring-1 ring-white/10 transition-colors hover:bg-white/[.12]">
-              <svg viewBox="0 0 28 20" className="h-[16px] w-[22px]" aria-hidden><rect width="28" height="20" rx="5.5" fill="#FF0000" /><path d="M11.2 5.8v8.4l7.2-4.2z" fill="#fff" /></svg>
-              Vídeos en YouTube
-            </a>
+            <p className={cn(titulo, 'mb-0 mt-7')}>Síguenos</p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {([['TikTok', 'https://www.tiktok.com/@preciopagado'], ['Instagram', 'https://www.instagram.com/preciopagado'], ['YouTube', 'https://www.youtube.com/@PrecioPagado']] as const).map(([t, h]) => (
+                <li key={t}><a href={h} target="_blank" rel="noopener noreferrer me" className="group inline-flex h-9 items-center gap-1.5 rounded-full bg-white/[.07] px-3.5 text-[13.5px] font-medium text-white/90 ring-1 ring-white/10 transition-colors hover:bg-white/[.12]">
+                  {t}<ArrowUpRight className="h-3.5 w-3.5 opacity-60 transition-transform group-hover:-translate-y-px group-hover:translate-x-px" /></a></li>))}
+            </ul>
             <p className="mb-2.5 mt-8 text-[13px] font-medium text-white/60">Tema</p>
             <SelectorTema />
             <p className="mt-8 text-[13px] leading-relaxed text-white/45">{GA_ID ? 'Sin publicidad.' : 'Sin cookies, sin publicidad.'} Las facturas se borran a los 30 días.</p>
