@@ -63,7 +63,7 @@ const provinciaDe = l => { const x = String(l || '').split(',').pop().trim(); re
 // Generador pseudoaleatorio con semilla (cada día y turno sale una muestra distinta, pero repetible)
 const azar = semilla => () => { semilla = (semilla * 1103515245 + 12345) % 2147483648; return semilla / 2147483648 }
 
-export function elegirTemas({ publicados, recientes, historial, nombres, sectores, provincias, ahora = new Date(), slot = 0, rendimiento = {} }) {
+export function elegirTemas({ publicados, recientes, historial, nombres, sectores, provincias, ahora = new Date(), slot = 0, rendimiento = {}, pesoSectores = {} }) {
   const trab = porTrabajo(publicados)
   const nombre = (s, k) => nombres?.[s]?.[k] || k
   const usado = c => historial.findIndex(h => h.clave === c) // -1 si no
@@ -201,7 +201,9 @@ export function elegirTemas({ publicados, recientes, historial, nombres, sectore
   // Se prefiere el tipo que hace más que no sale; dentro, el más pesado; y se varía con el día y el turno
   const semilla = Math.floor(ahora.getTime() / 864e5) * 7 + slot
   // Aprende de las vistas: el peso de cada tipo se multiplica por cómo le ha ido (0,5 a 2; 1 si aún no hay datos)
-  const nota = o => o.peso * 10 * (rendimiento[o.tipo] ?? 1) + Math.min(recienteTipo(o.tipo), 6) * 8 + ((semilla * 31 + o.clave.length * 17 + o.clave.charCodeAt(o.clave.length - 1)) % 13)
+  // y, si el repaso semanal de la IA lo ha visto claro, por cómo funciona su sector
+  const pesoSec = o => { const xs = temasDe(o).sectores.map(x => pesoSectores[x]).filter(Number.isFinite); return xs.length ? xs.reduce((a, x) => a + x, 0) / xs.length : 1 }
+  const nota = o => o.peso * 10 * (rendimiento[o.tipo] ?? 1) * pesoSec(o) + Math.min(recienteTipo(o.tipo), 6) * 8 + ((semilla * 31 + o.clave.length * 17 + o.clave.charCodeAt(o.clave.length - 1)) % 13)
   return opciones.sort((a, b) => nota(b) - nota(a))
 }
 
@@ -463,7 +465,7 @@ export function herramientaGuion(n) {
   }
 }
 // mejores: ganchos de los vídeos que más han funcionado [{gancho, vistas, serie}]
-export function promptGuion(t, e, mejores = []) {
+export function promptGuion(t, e, mejores = [], consejos = []) {
   return `Eres el guionista de Precio Pagado, una web española que enseña lo que de verdad paga la gente por servicios (talleres, dentistas, veterinarios, cerrajeros, luz, fibra…) a partir de facturas reales, sin nombres de negocios. Escribes vídeos cortos (TikTok, Reels, Shorts) que se cuentan como una HISTORIA, al estilo de los canales que explican cosas curiosas: un narrador cercano que engancha, crea intriga y al final te deja algo útil. Nada de leer datos en fila.
 
 Cada escena ya tiene su animación y sus cifras en pantalla. Tú escribes lo que cuenta la voz en cada una, con este arco a lo largo del vídeo:
@@ -478,6 +480,9 @@ Voz: español de España, frases cortas que se dicen de un tirón, ritmo de conv
 ${mejores.length ? `
 Ganchos que mejor han funcionado hasta ahora (aprende de su tono y su estructura, no los copies):
 ${mejores.map(m => `- «${m.gancho}» (${m.serie}, ${m.vistas} vistas)`).join('\n')}
+` : ''}${consejos.length ? `
+Lo que hemos aprendido de las vistas de nuestros vídeos (aplícalo si encaja con este tema):
+${consejos.map(c => `- ${c}`).join('\n')}
 ` : ''}
 Reglas (si no se cumplen, el guion se descarta):
 - Usa SOLO las cifras de estos hechos. No inventes cifras, porcentajes, fechas, lugares ni personas. Nada de «Juan» ni «una señora de Zaragoza»: como mucho «alguien» o «una persona».
@@ -492,9 +497,12 @@ ${hechos(t).map(h => `- ${h}`).join('\n')}
 Escenas (en este orden; escribe voz y tono para todas y texto solo donde se indica):
 ${e.map((x, i) => `${i + 1}. ${x.tipo}: ${(QUE_SE_VE[x.tipo] ?? (() => ''))(x)}`).join('\n')}`
 }
+// Vistas comparables entre vídeos: las que tenía a los 2-3 días (stats48, se guardan una vez) si ya están; si no, las de ahora
+export const vistasDe = v => { const x = v.stats48 || v.stats || {}; return (x.yt ?? 0) + (x.ig ?? 0) }
+
 // Los vídeos que mejor han funcionado, para que la IA aprenda de sus ganchos
 export function mejoresGanchos(videos, n = 6) {
-  const vistas = v => (v.stats?.yt ?? 0) + (v.stats?.ig ?? 0)
+  const vistas = vistasDe
   return videos.filter(v => v.stats && v.estado !== 'error' && (v.gancho || v.caption) && vistas(v) > 0)
     .sort((a, b) => vistas(b) - vistas(a)).slice(0, n)
     .map(v => ({ gancho: String(v.gancho || String(v.caption).split('\n')[0]).replace(/\*/g, '').slice(0, 90), vistas: vistas(v), serie: v.serie || serieDe(v.tipo) }))
@@ -507,7 +515,7 @@ export function rendimientoPorTipo(videos) {
   const todos = videos.filter(v => v.stats && v.tipo && v.estado !== 'error'), nuevos = todos.filter(v => v.estilo === 2)
   const con = nuevos.length >= 6 ? nuevos : todos
   if (con.length < 6) return {}
-  const vistas = v => (v.stats.yt ?? 0) + (v.stats.ig ?? 0)
+  const vistas = vistasDe
   const media = con.reduce((a, v) => a + vistas(v), 0) / con.length || 1
   const por = {}
   for (const v of con) (por[v.tipo] ??= []).push(vistas(v))
@@ -537,4 +545,44 @@ export function temasDe(t) {
   if (t.tipo === 'hoy' && t.s && t.k) return { trabajos: [`${t.s}/${t.k}`], sectores: [t.s] }
   if (t.tipo === 'ranking') return { trabajos: (t.items ?? []).map(x => x.c).filter(Boolean), sectores: base.sectores }
   return base
+}
+
+// ---------- Repaso semanal: la IA mira cómo ha ido cada vídeo y decide qué hacer más ----------
+// Una sola llamada barata a la semana con una tabla corta (un vídeo por línea); lo que decide se guarda en config/estrategiaVideos
+export const TIPOS_VIDEO = ['adivina', 'quiz', 'ranking', 'provincia', 'consejos', 'temporada', 'rango', 'extremos', 'comparar', 'par', 'hoy', 'factura', 'trio', 'anuncio', 'antes']
+const horaMadrid = d => d ? d.toLocaleString('es-ES', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : '?'
+export function filasEstratega(videos, ahora = Date.now()) {
+  return videos.filter(v => v.stats && v.tipo && v.estado !== 'error').map(v => {
+    const c = v.creado?.toDate?.() ?? null, dias = c ? (ahora - c.getTime()) / 864e5 : 0
+    const x = v.stats48 || v.stats, cuando = v.stats48 ? 'a 2-3 días' : `a ${Math.round(dias)} días`
+    const extra = [x.igAlcance != null && `alcance IG ${x.igAlcance}`, x.igCompartidos != null && `compartido ${x.igCompartidos}`, x.igGuardados != null && `guardado ${x.igGuardados}`, x.igSegundos != null && `visto de media ${x.igSegundos} s`, x.ytMegusta != null && `me gusta YT ${x.ytMegusta}`, x.ytComentarios != null && `coment. YT ${x.ytComentarios}`].filter(Boolean).join(', ')
+    return `- ${horaMadrid(c)} | ${v.tipo} (${v.serie || serieDe(v.tipo)}) | ${(v.sectores ?? []).join('+') || '-'} | «${String(v.gancho || String(v.caption || '').split('\n')[0]).replace(/\*/g, '').slice(0, 80)}» | YouTube ${x.yt ?? 0}, Instagram ${x.ig ?? 0} vistas ${cuando}${extra ? ` (${extra})` : ''}`
+  })
+}
+export const herramientaEstrategia = {
+  name: 'estrategia', description: 'Lo que hay que hacer más y menos en los próximos vídeos',
+  input_schema: { type: 'object', required: ['pesos', 'sectores', 'consejos', 'resumen'], properties: {
+    pesos: { type: 'object', description: 'Peso de cada tipo de vídeo al elegir tema: 1 = normal, entre 0.5 y 2. Pon solo los tipos de los que haya datos.', additionalProperties: { type: 'number' } },
+    sectores: { type: 'object', description: 'Peso por sector (clave del sector, p. ej. talleres), entre 0.6 y 1.6. Solo si se ve claro; si no, vacío.', additionalProperties: { type: 'number' } },
+    consejos: { type: 'array', maxItems: 5, items: { type: 'string' }, description: 'Hasta 5 instrucciones concretas para el guionista (tipo de gancho, ritmo, qué contar primero…), de menos de 140 caracteres' },
+    horas: { type: 'string', description: 'Qué horas o días funcionan mejor, en una frase, o «aún pocos datos»' },
+    resumen: { type: 'string', description: 'Para el dueño, 3 o 4 frases sencillas sin jerga: qué funciona, qué no y qué se va a hacer distinto esta semana' },
+  } },
+}
+export function promptEstrategia(filas, actual) {
+  return `Eres el responsable de crecimiento de los vídeos cortos de Precio Pagado (precios reales de servicios en España, a partir de facturas) en YouTube Shorts, Instagram Reels y TikTok. Se publica solo, varias veces al día, con estos tipos de vídeo: ${TIPOS_VIDEO.map(t => `${t} (${serieDe(t)})`).join(', ')}.
+
+Mira cómo le ha ido a cada vídeo y decide qué hacer más y qué menos. Las vistas no salen siempre a la misma edad: compáralas teniendo en cuenta los días. Lo más fiable es el tiempo visto y lo que se comparte o guarda; las vistas sueltas de un vídeo pueden ser suerte.
+
+Sé prudente: con pocos vídeos de un tipo, deja su peso cerca de 1 para que se siga probando, y nunca bajes nada de 0,5 (todo tiene que seguir saliendo de vez en cuando). Los consejos tienen que ser cosas que un guionista pueda aplicar (no «haz vídeos mejores») y no pueden pedir inventar cifras, nombrar negocios ni hablar de «estafas».
+${actual ? `\nLo que se decidió la semana pasada (corrígelo si los datos dicen otra cosa):\n${actual}\n` : ''}
+Vídeos (fecha y hora de Madrid | tipo | sector | gancho | resultados):
+${filas.join('\n')}`
+}
+export function sanearEstrategia(x) {
+  const num = (v, a, b) => Number.isFinite(+v) ? Math.max(a, Math.min(b, +v)) : null
+  const pesos = Object.fromEntries(Object.entries(x?.pesos ?? {}).filter(([k]) => TIPOS_VIDEO.includes(k)).map(([k, v]) => [k, num(v, 0.5, 2)]).filter(([, v]) => v != null))
+  const sectores = Object.fromEntries(Object.entries(x?.sectores ?? {}).filter(([k]) => /^[a-z_]{2,30}$/.test(k)).map(([k, v]) => [k, num(v, 0.6, 1.6)]).filter(([, v]) => v != null))
+  const consejos = (x?.consejos ?? []).map(c => String(c).replace(/\s+/g, ' ').trim().slice(0, 160)).filter(c => c && !/\b(estaf|tim[oa]|rob[oa])/i.test(c)).slice(0, 5)
+  return { pesos, sectores, consejos, horas: String(x?.horas || '').slice(0, 200), resumen: String(x?.resumen || '').slice(0, 700) }
 }

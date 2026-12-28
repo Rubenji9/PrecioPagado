@@ -5,7 +5,7 @@
 import { onCall, onRequest, HttpsError } from 'firebase-functions/v2/https'
 import { pintar } from './imagen.js'
 import { calcularIndice, hechosIndice, inventaNumerosIndice, herramientaIndice, promptIndice, textosBase, bloqueIndice } from './indice.js'
-import { elegirTemas, esqueleto, guionBase, herramientaGuion, promptGuion, inventaNumeros, rendimientoPorTipo, serieDe, resumenTema, temasDe, TEXTO_IA, mejoresGanchos } from './videos.js'
+import { elegirTemas, esqueleto, guionBase, herramientaGuion, promptGuion, inventaNumeros, rendimientoPorTipo, serieDe, resumenTema, temasDe, TEXTO_IA, mejoresGanchos, filasEstratega, herramientaEstrategia, promptEstrategia, sanearEstrategia } from './videos.js'
 import { correo, bloquePrecio, bloquePasos, bloqueTicket, bloqueFacturas, bloqueTres, bloqueNota, bloqueAnalisis, eur } from './correos.js'
 import { analizarTrabajos, titularAnalisis } from './analisis.js'
 import { particion, municipioDe, provinciaDe, huellaNegocio } from './zonas.js'
@@ -1341,10 +1341,13 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   if (enCurso && !req.body?.forzar) { res.status(204).end(); return }
   // Historial (para no repetir), precios publicados y los de las últimas 48 h
   const hist = (await db.collection('videos').orderBy('creado', 'desc').limit(250).get()).docs.map(d => d.data()).filter(h => h.clave)
-  const rendimiento = rendimientoPorTipo(hist)
+  // Lo que decidió el repaso semanal (si es reciente) manda; si no, el cálculo simple por tipo
+  const est = (await db.doc('config/estrategiaVideos').get()).data()
+  const fresca = !!est && Date.now() - (est.fecha?.toMillis?.() ?? 0) < 21 * DIA
+  const rendimiento = fresca && Object.keys(est.pesos ?? {}).length ? est.pesos : rendimientoPorTipo(hist)
   const pubs = (await db.collection('precios').limit(5000).get()).docs.map(d => ({ id: d.id, ...d.data() }))
   const recientes = pubs.filter(p => (p.creado?.toDate?.().getTime?.() ?? 0) > Date.now() - 2 * DIA)
-  const temas = elegirTemas({ publicados: pubs, recientes, historial: hist, nombres: REF.nombres, sectores: REF.sectores, provincias: REF.provincias, ahora: new Date(), slot: turno, rendimiento })
+  const temas = elegirTemas({ publicados: pubs, recientes, historial: hist, nombres: REF.nombres, sectores: REF.sectores, provincias: REF.provincias, ahora: new Date(), slot: turno, rendimiento, pesoSectores: fresca ? est.sectores ?? {} : {} })
   if (!temas.length) { res.status(204).end(); return }
   // El primer turno es la serie diaria «¿Caro o barato?». En el resto, la IA elige entre los mejores candidatos
   // el que crea que más va a enganchar hoy (sabiendo la fecha, lo último publicado y lo que mejor funciona)
@@ -1358,7 +1361,7 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
       const ult = hist.slice(0, 8).map(h => `- ${serieDe(h.tipo)}: ${String(h.caption || '').split('\n')[0].slice(0, 90)}`).join('\n')
       const mejor = Object.entries(rendimiento).sort((a, b) => b[1] - a[1]).map(([t, v]) => `${serieDe(t)} ×${v.toFixed(1)}`).join(', ')
       const r = await new Anthropic({ apiKey: CLAVE.value() }).messages.create({ model: MODELO, max_tokens: 300, tools: [{ name: 'elegir', description: 'Elige el tema del vídeo', input_schema: { type: 'object', required: ['indice', 'motivo'], properties: { indice: { type: 'integer' }, motivo: { type: 'string', description: 'Por qué, en una frase' } } } }], tool_choice: { type: 'tool', name: 'elegir' },
-        messages: [{ role: 'user', content: `Eres el responsable de contenido de Precio Pagado (precios reales de servicios en España) en Shorts y Reels. Hoy es ${hoy}. Elige el tema que más va a enganchar a la gente hoy: que sorprenda, que sea útil o que encaje con la fecha, y que no se parezca a lo último publicado.\n\nÚltimos vídeos:\n${ult || '(ninguno)'}\n${mejor ? `\nRendimiento por serie (más de 1 = funciona mejor que la media): ${mejor}\n` : ''}\nCandidatos:\n${cand.map((t, i) => `${i}. ${resumenTema(t)}`).join('\n')}` }] })
+        messages: [{ role: 'user', content: `Eres el responsable de contenido de Precio Pagado (precios reales de servicios en España) en Shorts y Reels. Hoy es ${hoy}. Elige el tema que más va a enganchar a la gente hoy: que sorprenda, que sea útil o que encaje con la fecha, y que no se parezca a lo último publicado.\n\nÚltimos vídeos:\n${ult || '(ninguno)'}\n${mejor ? `\nRendimiento por serie (más de 1 = funciona mejor que la media): ${mejor}\n` : ''}${fresca && est.resumen ? `\nLo que hemos aprendido de las vistas: ${est.resumen}\n` : ''}\nCandidatos:\n${cand.map((t, i) => `${i}. ${resumenTema(t)}`).join('\n')}` }] })
       const x = r.content.find(c => c.type === 'tool_use')?.input
       if (x && cand[x.indice]) { tema = cand[x.indice]; porque = String(x.motivo || '').slice(0, 200) }
     } catch (err) { console.warn('Sin IA para elegir tema:', err.message) }
@@ -1369,7 +1372,7 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   let g = null, porIA = false
   try {
     await gastoIA(db)
-    const r = await new Anthropic({ apiKey: CLAVE.value() }).messages.create({ model: MODELO, max_tokens: 1500, tools: [herramientaGuion(e.length)], tool_choice: { type: 'tool', name: 'guion' }, messages: [{ role: 'user', content: promptGuion(tema, e, mejoresGanchos(hist)) }] })
+    const r = await new Anthropic({ apiKey: CLAVE.value() }).messages.create({ model: MODELO, max_tokens: 1500, tools: [herramientaGuion(e.length)], tool_choice: { type: 'tool', name: 'guion' }, messages: [{ role: 'user', content: promptGuion(tema, e, mejoresGanchos(hist), fresca ? est.consejos ?? [] : []) }] })
     const x = r.content.find(c => c.type === 'tool_use')?.input
     const textos = x ? [...x.escenas.flatMap(z => [z.voz, z.texto, ...(z.items ?? [])]), x.caption] : []
     if (x && x.escenas?.length === e.length && x.escenas.every(z => z.voz && z.voz.replace(/\[pausa(?: larga)?\]/gi, ' ').split(/\s+/).filter(Boolean).length <= 34) && !inventaNumeros(textos, tema) && !tieneDatosPersonales(textos.join(' ')) && !/\b(estaf|tim[oa]|timar|timaron|rob[oa]r?)\w*/i.test(textos.join(' ')))
@@ -1725,7 +1728,9 @@ export const panelVideos = onCall({ region: REGION, secrets: [INSTAGRAM], timeou
   for (const { red, x } of sueltos) videos.push({ id: `${red}-${x.id}`, tipo: 'suelto', clave: '', estado: 'suelto', caption: x.titulo.slice(0, 140), creado: x.fecha, error: '', instagram: red === 'instagram' ? x : null, youtube: red === 'youtube' ? x : null })
   videos.sort((a, b) => ms(b.creado) - ms(a.creado))
   const suma = (lista, k) => lista.reduce((a, x) => a + (x[k] ?? 0), 0)
-  return { avisos, canal, rendimiento: rendimientoPorTipo(docs), totales: { youtube: { vistas: suma(ytLista, 'vistas'), megusta: suma(ytLista, 'megusta'), n: ytLista.length }, instagram: { vistas: suma(igLista, 'vistas'), megusta: suma(igLista, 'megusta'), n: igLista.length } }, videos }
+  const est = (await db.doc('config/estrategiaVideos').get()).data()
+  const estrategia = est ? { ...est, fecha: est.fecha?.toDate?.().toISOString?.() ?? null } : null
+  return { avisos, canal, estrategia, rendimiento: est && Object.keys(est.pesos ?? {}).length ? est.pesos : rendimientoPorTipo(docs), totales: { youtube: { vistas: suma(ytLista, 'vistas'), megusta: suma(ytLista, 'megusta'), n: ytLista.length }, instagram: { vistas: suma(igLista, 'vistas'), megusta: suma(igLista, 'megusta'), n: igLista.length } }, videos }
 })
 
 // Cada mañana guarda las vistas de los vídeos de los últimos 30 días: con eso aprende qué tipo de vídeo funciona
@@ -1738,18 +1743,65 @@ export const medirVideos = onSchedule({ schedule: 'every day 07:10', timeZone: '
   const ids = docs.map(d => d.data().yt).filter(Boolean)
   if (ids.length && cfg.youtubeApiKey) {
     const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${ids.join(',')}&key=${encodeURIComponent(cfg.youtubeApiKey)}`).then(x => x.json()).catch(() => ({}))
-    for (const it of r.items ?? []) yt[it.id] = +it.statistics?.viewCount || 0
+    for (const it of r.items ?? []) yt[it.id] = { v: +it.statistics?.viewCount || 0, mg: +it.statistics?.likeCount || 0, co: +it.statistics?.commentCount || 0 }
   }
   const token = await tokenInstagram(db)
   for (const d of docs) {
-    const v = d.data(); let ig = null
-    if (v.ig && token) { const ins = await ig_(v.ig, token); ig = ins }
-    await d.ref.update({ stats: { yt: v.yt ? (yt[v.yt] ?? v.stats?.yt ?? 0) : 0, ig: ig ?? v.stats?.ig ?? 0, fecha: FieldValue.serverTimestamp() } })
+    const v = d.data(), i = v.ig && token ? await ig_(v.ig, token) : null, y = v.yt ? yt[v.yt] : null
+    const stats = { yt: v.yt ? (y?.v ?? v.stats?.yt ?? 0) : 0, ig: i?.views ?? v.stats?.ig ?? 0, fecha: FieldValue.serverTimestamp(),
+      ...(y ? { ytMegusta: y.mg, ytComentarios: y.co } : {}),
+      ...(i?.reach != null ? { igAlcance: i.reach } : {}), ...(i?.shares != null ? { igCompartidos: i.shares } : {}), ...(i?.saved != null ? { igGuardados: i.saved } : {}),
+      ...(i?.ig_reels_avg_watch_time != null ? { igSegundos: Math.round(i.ig_reels_avg_watch_time / 100) / 10 } : {}) }
+    // Una foto fija a los 2-3 días: así se comparan vídeos de distinta edad (lo usa el repaso semanal)
+    const dias = (Date.now() - (v.creado?.toMillis?.() ?? Date.now())) / DIA
+    await d.ref.update({ stats, ...(!v.stats48 && dias >= 2 ? { stats48: { ...stats, fecha: new Date() } } : {}) })
   }
   async function ig_(id, token) {
-    const r = await ig(`/${id}/insights?metric=views`, token, {}, IG_FB).catch(() => null)
-    return r?.data?.[0]?.values?.[0]?.value ?? null
+    // Con tiempo visto, compartidos y guardados si el token lo permite; si no, solo las vistas
+    const r = await ig(`/${id}/insights?metric=views,reach,shares,saved,ig_reels_avg_watch_time`, token, {}, IG_FB).catch(() => null)
+      ?? await ig(`/${id}/insights?metric=views`, token, {}, IG_FB).catch(() => null)
+    const x = Object.fromEntries((r?.data ?? []).map(m => [m.name, m.values?.[0]?.value ?? m.total_value?.value ?? null]))
+    return Object.keys(x).length ? x : null
   }
+})
+
+// ---------- Repaso semanal de los vídeos ----------
+// Cada lunes, una llamada barata a la IA (unos pocos miles de tokens) mira cómo le ha ido a cada vídeo y decide
+// qué tipos y sectores hacer más, y da consejos al guionista. Se guarda en config/estrategiaVideos y se usa al
+// elegir tema y al escribir el guion durante las 3 semanas siguientes. Te llega un correo con el resumen.
+async function repasarVideos(db, { avisar = true } = {}) {
+  const desde = new Date(Date.now() - 45 * DIA)
+  const vids = (await db.collection('videos').where('creado', '>=', desde).get()).docs.map(d => d.data())
+    .filter(v => v.stats && (v.stats48 || (Date.now() - (v.creado?.toMillis?.() ?? 0)) / DIA >= 2))
+  if (vids.length < 8) return { saltado: `Aún hay pocos vídeos medidos (${vids.length} de 8) para sacar conclusiones` }
+  const filas = filasEstratega(vids.sort((a, b) => (a.creado?.toMillis?.() ?? 0) - (b.creado?.toMillis?.() ?? 0)).slice(-60))
+  const ref = db.doc('config/estrategiaVideos'), antes = (await ref.get()).data()
+  const actual = antes ? [`Pesos: ${JSON.stringify(antes.pesos ?? {})}`, `Sectores: ${JSON.stringify(antes.sectores ?? {})}`, ...(antes.consejos ?? []).map(c => `Consejo: ${c}`)].join('\n') : ''
+  await gastoIA(db)
+  const r = await new Anthropic({ apiKey: CLAVE.value() }).messages.create({ model: MODELO, max_tokens: 900, tools: [herramientaEstrategia], tool_choice: { type: 'tool', name: 'estrategia' }, messages: [{ role: 'user', content: promptEstrategia(filas, actual) }] })
+  const x = r.content.find(c => c.type === 'tool_use')?.input
+  if (!x) return { saltado: 'La IA no ha devuelto nada' }
+  const e = { ...sanearEstrategia(x), n: vids.length, fecha: FieldValue.serverTimestamp(), tokens: (r.usage?.input_tokens ?? 0) + (r.usage?.output_tokens ?? 0) }
+  await ref.set(e)
+  const a = ADMINS.value().split(',').map(z => z.trim()).filter(Boolean)[0]
+  if (avisar && a) {
+    const nombre = t => serieDe(t) === '¿Cuánto cuesta?' ? t : serieDe(t)
+    const pesos = Object.entries(e.pesos).sort((p, q) => q[1] - p[1]).map(([t, v]) => `${v >= 1.15 ? '⬆️' : v <= 0.85 ? '⬇️' : '➡️'} ${escapar(nombre(t))} ×${v.toFixed(1).replace('.', ',')}`).join('<br>')
+    await enviarEmail(CORREO.value(), a, 'Vídeos: lo que ha aprendido esta semana', plantillaEmail({
+      titulo: 'Lo que han aprendido los vídeos esta semana', previo: e.resumen.slice(0, 110),
+      texto: escapar(e.resumen),
+      bloque: bloqueNota(`${pesos ? `<b>Qué se hará más y qué menos</b><br>${pesos}<br><br>` : ''}${e.consejos.length ? `<b>Consejos para los guiones</b><br>${e.consejos.map(c => `· ${escapar(c)}`).join('<br>')}` : ''}${e.horas ? `<br><br><b>Horas</b><br>${escapar(e.horas)}` : ''}`),
+      boton: 'Ver los vídeos en el panel', enlace: `${SITIO}/panel`, motivo: `Repaso automático de ${vids.length} vídeos. No tienes que hacer nada: se aplica solo.`,
+    })).catch(err => console.warn('No se pudo mandar el repaso', err.message))
+  }
+  return { ok: true, ...e, fecha: new Date().toISOString() }
+}
+export const repasoVideos = onSchedule({ schedule: 'every monday 08:17', timeZone: 'Europe/Madrid', region: REGION, secrets: [CLAVE, CORREO], timeoutSeconds: 120 }, async () => {
+  const r = await repasarVideos(getFirestore()); if (r.saltado) console.log('Repaso de vídeos:', r.saltado)
+})
+export const repasoVideosAhora = onCall({ region: REGION, secrets: [CLAVE, CORREO], timeoutSeconds: 120, maxInstances: 1 }, async req => {
+  soloAdmin(req)
+  return repasarVideos(getFirestore(), { avisar: false })
 })
 
 // ---------- Facturas por email ----------
@@ -2009,25 +2061,28 @@ ${n >= 3 ? `<p class="m">${eur(Math.round(pc(0.5)))}</p><p class="r">Lo normal. 
 // Las tareas programadas de GitHub llegan con horas de retraso (o no llegan). Firebase (Cloud Scheduler) es puntual:
 // a cada hora pide a GitHub que fabrique el vídeo de ese turno. Los horarios de GitHub quedan de respaldo, más tarde.
 const GITHUB_REELS = defineSecret('GITHUB_REELS_TOKEN') // token de GitHub con permiso Actions: lectura y escritura en el repositorio
+// Se lanza 10 minutos antes de la hora de publicar (instalar, guion, voz y montaje tardan unos 4-5) y el vídeo espera
+// a su hora exacta: 18:07, 21:13, 13:47, 16:09, 09:23 y 22:47 (hora de Madrid)
+const ADELANTO_REEL = 10 * 60e3
 async function lanzarReel(turno) {
   const db = getFirestore(), cfg = (await db.doc('config/videos').get()).data() || {}
   const porDia = Number.isFinite(Number(cfg.porDia)) ? Number(cfg.porDia) : VIDEOS_POR_DIA
   if (cfg.pausa || turno >= porDia) return
   const r = await fetch('https://api.github.com/repos/Rubenji9/PrecioPagado/actions/workflows/reels.yml/dispatches', {
     method: 'POST', headers: { Authorization: `Bearer ${GITHUB_REELS.value()}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'preciopagado' },
-    body: JSON.stringify({ ref: 'main', inputs: { turno: String(turno) } }),
+    body: JSON.stringify({ ref: 'main', inputs: { turno: String(turno), publicar_a: String(Date.now() + ADELANTO_REEL) } }),
   })
   if (r.ok) return
   console.error('No se pudo lanzar el vídeo', turno, r.status, await r.text())
   const admin = ADMINS.value().split(',').map(x => x.trim()).filter(Boolean)[0]
   if (admin && [401, 403, 404].includes(r.status)) await enviarEmail(CORREO.value(), admin, 'Los vídeos no se han podido lanzar', plantillaEmail({ titulo: 'GitHub no acepta el token de los vídeos', texto: `Firebase intentó lanzar el vídeo del turno ${turno} y GitHub respondió ${r.status}. Seguramente el token ha caducado o no tiene permiso de Actions. Genera uno nuevo y guárdalo con <b>firebase functions:secrets:set GITHUB_REELS_TOKEN</b>. Mientras, los horarios de respaldo de GitHub siguen funcionando.`, boton: 'Abrir GitHub', enlace: 'https://github.com/settings/personal-access-tokens', motivo: 'Aviso interno para quien administra Precio Pagado.' })).catch(() => {})
 }
-export const lanzarReel0 = onSchedule({ schedule: '7 18 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(0))
-export const lanzarReel1 = onSchedule({ schedule: '13 21 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(1))
-export const lanzarReel2 = onSchedule({ schedule: '47 13 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(2))
-export const lanzarReel3 = onSchedule({ schedule: '9 16 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(3))
-export const lanzarReel4 = onSchedule({ schedule: '23 9 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(4))
-export const lanzarReel5 = onSchedule({ schedule: '47 22 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(5))
+export const lanzarReel0 = onSchedule({ schedule: '57 17 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(0))
+export const lanzarReel1 = onSchedule({ schedule: '3 21 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(1))
+export const lanzarReel2 = onSchedule({ schedule: '37 13 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(2))
+export const lanzarReel3 = onSchedule({ schedule: '59 15 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(3))
+export const lanzarReel4 = onSchedule({ schedule: '13 9 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(4))
+export const lanzarReel5 = onSchedule({ schedule: '37 22 * * *', timeZone: 'Europe/Madrid', region: REGION, secrets: [GITHUB_REELS, CORREO], retryCount: 1 }, () => lanzarReel(5))
 
 // ---------- TikTok a través de Buffer (gratis) ----------
 // Buffer ya está aprobado por TikTok, así que los vídeos salen públicos (con una app propia sin auditar saldrían en privado).

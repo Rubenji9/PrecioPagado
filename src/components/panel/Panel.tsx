@@ -53,7 +53,8 @@ const EJEMPLO: Record<string, unknown> = {
     { id: '2026-12-25-0', caption: 'Lo que cuesta la ITV este año', url: 'x', tiktok: null },
   ] },
   panelIndice: { suscriptores: 12, pendientes: 3, id: '2026-12', titulo: 'Abrir una puerta en Navidad: de 35 € a 400 € por lo mismo', enviados: null },
-  panelVideos: { rendimiento: { extremos: 1.4, comparar: 0.8 }, totales: { youtube: { vistas: 1898, megusta: 46, n: 4 }, instagram: { vistas: 812, megusta: 23, n: 3 } }, canal: { vistas: 2310, suscriptores: 18, videos: 7 }, avisos: ['Para ver las visualizaciones de Instagram, añade el permiso instagram_manage_insights al token'], videos: [
+  repasoVideosAhora: { pesos: { trio: 1.6, factura: 1.3, adivina: 1, ranking: 0.7 }, sectores: { talleres: 1.3, dentistas: 0.8 }, consejos: ['Abre con la cifra más alta en la primera frase', 'Los de talleres con dos precios enfrentados retienen más'], horas: 'La noche (21:13) va mejor que la mañana.', resumen: 'Los vídeos de «La barata, la normal y la cara» se ven el doble que la media y se comparten más. Los rankings largos se abandonan pronto. Esta semana habrá más tríos y facturas reales de talleres.', n: 14, fecha: new Date().toISOString() },
+  panelVideos: { estrategia: null, rendimiento: { extremos: 1.4, comparar: 0.8 }, totales: { youtube: { vistas: 1898, megusta: 46, n: 4 }, instagram: { vistas: 812, megusta: 23, n: 3 } }, canal: { vistas: 2310, suscriptores: 18, videos: 7 }, avisos: ['Para ver las visualizaciones de Instagram, añade el permiso instagram_manage_insights al token'], videos: [
     { id: '2026-12-23-0', serie: '¿Qué es más caro?', numero: 4, porque: 'Sorprende y cruza dos sectores; lo último publicado eran rangos.', tipo: 'quiz', clave: 'talleres/embrague', estado: 'publicado', caption: 'Lo que de verdad cuesta cambiar el embrague 👇', creado: new Date().toISOString(), error: '', instagram: { url: 'https://instagram.com', megusta: 14, comentarios: 2, vistas: 812, alcance: 640 }, youtube: { url: 'https://youtube.com', vistas: 1260, megusta: 31, comentarios: 4 } },
     { id: '2026-12-22-1', tipo: 'comparar', clave: 'dentistas/empaste', estado: 'publicado', caption: '¿Empaste a 40 € o a 120 €? Depende de dónde vivas', creado: new Date(Date.now() - 864e5).toISOString(), error: '', instagram: { url: 'https://instagram.com', megusta: 9, comentarios: 0, vistas: null, alcance: null }, youtube: { url: 'https://youtube.com', vistas: 540, megusta: 12, comentarios: 1 } },
     { id: 'youtube-abc', tipo: 'suelto', clave: '', estado: 'suelto', caption: 'Primer vídeo de prueba #Shorts', creado: new Date(Date.now() - 2 * 864e5).toISOString(), error: '', instagram: null, youtube: { url: 'https://youtube.com', vistas: 37, megusta: 2, comentarios: 0 } },
@@ -448,11 +449,35 @@ type Red = { url: string; vistas?: number | null; megusta?: number | null; comen
 type Tot = { vistas: number; megusta: number; n: number }
 type Video = { serie?: string; numero?: number; porque?: string; x?: string; id: string; tipo: string; clave: string; estado: string; caption: string; creado: string | null; error: string; instagram: Red | null; youtube: Red | null }
 const num = (v?: number | null) => v == null ? '—' : v.toLocaleString('es-ES')
-const TIPOS_VIDEO: Record<string, string> = { hoy: 'Factura de hoy', rango: 'Rango de precios', extremos: 'Del más barato al más caro', comparar: 'Comparación', temporada: 'De temporada', funcion: 'Función de la web', adivina: '¿Caro o barato? (serie diaria)', quiz: '¿Qué es más caro?', ranking: 'Top precios', provincia: '¿Dónde se paga más?', consejos: 'Antes de pagar', suelto: 'Pruebas o a mano' }
+const TIPOS_VIDEO: Record<string, string> = { hoy: 'Factura de hoy', rango: 'Rango de precios', extremos: 'Del más barato al más caro', comparar: 'Comparación', temporada: 'De temporada', funcion: 'Función de la web', adivina: '¿Caro o barato? (serie diaria)', quiz: '¿Qué es más caro?', ranking: 'Top precios', provincia: '¿Dónde se paga más?', consejos: 'Antes de pagar', factura: 'Factura real', trio: 'La barata, la normal y la cara', anuncio: 'Lo que anuncian y lo que se paga', antes: 'Antes y ahora', par: 'Dos trabajos', suelto: 'Pruebas o a mano' }
 const nombreTipo = (t: string) => TIPOS_VIDEO[t] || t
 type Plataforma = 'todas' | 'youtube' | 'instagram'
+type Estrategia = { pesos?: Record<string, number>; sectores?: Record<string, number>; consejos?: string[]; horas?: string; resumen?: string; n?: number; fecha?: string | null; saltado?: string }
+// Lo que decidió el repaso semanal de la IA (cada lunes) y un botón para repasar ya
+function RepasoVideos({ inicial }: { inicial?: Estrategia | null }) {
+  const [e, setE] = useState<Estrategia | null>(inicial ?? null), [cargando, setCargando] = useState(false), [nota, setNota] = useState('')
+  const repasar = () => { setCargando(true); setNota(''); fn<object, Estrategia>('repasoVideosAhora')({}).then(r => { if (r.saltado) setNota(r.saltado); else setE(r) }).catch(x => setNota(errorTexto(x))).finally(() => setCargando(false)) }
+  const pesos = Object.entries(e?.pesos ?? {}).sort((a, b) => b[1] - a[1])
+  const sectores = Object.entries(e?.sectores ?? {}).sort((a, b) => b[1] - a[1])
+  const chip = ([t, v]: [string, number], nombre: string) => <li key={t} className={cn('rounded-full px-3 py-1 text-[13px]', v >= 1.15 ? 'bg-[#e6f0e8] text-[#2f5d43]' : v <= 0.85 ? 'bg-[#fbe9d9] text-[#9b3b14]' : 'bg-[#f3ede3] text-[#6b6455]')}>{nombre} ×{v.toFixed(1).replace('.', ',')}</li>
+  return (
+    <div className="mt-3 rounded-[20px] bg-white p-5 ring-1 ring-[#eadfce]">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div><h2 className="text-[15px] font-semibold">Lo que ha aprendido la IA</h2>
+          <p className="mt-0.5 text-[13px] text-[#6b6455]">{e?.fecha ? `Repaso del ${new Date(e.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })} con ${e.n ?? '?'} vídeos. Se aplica solo al elegir tema y al escribir el guion.` : 'Cada lunes mira cómo le ha ido a cada vídeo y ajusta qué hacer más. Necesita 8 vídeos medidos.'}</p></div>
+        <button onClick={repasar} disabled={cargando} className="pildora h-9 gap-2 px-3.5 text-[13.5px] ring-1 ring-azul/20 hover:bg-[#fbf7f0] disabled:opacity-60"><RefreshCw className={cn('h-4 w-4', cargando && 'animate-spin')} />{cargando ? 'Repasando…' : 'Repasar ahora'}</button>
+      </div>
+      {nota && <p className="mt-3 text-[14px] text-[#6b6455]">{nota}</p>}
+      {e?.resumen && <p className="mt-3 text-[14.5px] leading-relaxed">{e.resumen}</p>}
+      {pesos.length > 0 && <><p className="mt-4 text-[13px] font-medium text-[#6b6455]">Tipos de vídeo</p><ul className="mt-1.5 flex flex-wrap gap-1.5">{pesos.map(x => chip(x, nombreTipo(x[0])))}</ul></>}
+      {sectores.length > 0 && <><p className="mt-3 text-[13px] font-medium text-[#6b6455]">Sectores</p><ul className="mt-1.5 flex flex-wrap gap-1.5">{sectores.map(x => chip(x, x[0].replace(/_/g, ' ')))}</ul></>}
+      {!!e?.consejos?.length && <><p className="mt-3 text-[13px] font-medium text-[#6b6455]">Consejos para los guiones</p><ul className="mt-1.5 space-y-1 text-[14px]">{e.consejos.map(c => <li key={c}>· {c}</li>)}</ul></>}
+      {e?.horas && <p className="mt-3 text-[13.5px] text-[#6b6455]"><b>Horas:</b> {e.horas}</p>}
+    </div>
+  )
+}
 function VideosVista() {
-  type Datos = { avisos: string[]; canal?: { vistas: number; suscriptores: number; videos: number } | null; rendimiento?: Record<string, number>; totales?: { youtube: Tot; instagram: Tot }; videos: Video[] }
+  type Datos = { avisos: string[]; canal?: { vistas: number; suscriptores: number; videos: number } | null; estrategia?: Estrategia | null; rendimiento?: Record<string, number>; totales?: { youtube: Tot; instagram: Tot }; videos: Video[] }
   const [d, setD] = useState<Datos | null>(null), [error, setError] = useState('')
   const [red, setRed] = useState<Plataforma>('todas'), [tipo, setTipo] = useState('todos'), [dias, setDias] = useState(30), [orden, setOrden] = useState<'recientes' | 'vistas'>('recientes')
   const cargar = useCallback(() => { setError(''); setD(null); fn<object, Datos>('panelVideos')({}).then(setD).catch(e => setError(errorTexto(e))) }, [])
@@ -517,6 +542,7 @@ function VideosVista() {
             <p className="mt-2 text-[12.5px] text-white/50">{x}</p>
           </li>))}</ul>
         {mejor && <p className="mt-3 rounded-[14px] bg-[#e6f0e8] px-4 py-3 text-[14.5px] text-[#2f5d43]"><b>Lo que mejor funciona:</b> {nombreTipo(mejor.t).toLowerCase()}, con {mejor.media.toLocaleString('es-ES')} vistas de media en {mejor.n} vídeos.{d.rendimiento?.[mejor.t] ? ` El sistema ya le da ${d.rendimiento[mejor.t] >= 1 ? 'más' : 'menos'} peso al elegir tema.` : ' El sistema empieza a ajustar los temas a partir de 6 vídeos medidos.'}</p>}
+        <RepasoVideos inicial={d.estrategia} />
         {d.avisos.map(a => <p key={a} className="mt-3 rounded-[14px] bg-[#fbf3e6] px-4 py-3 text-[14px]"><TriangleAlert className="mr-2 inline h-4 w-4 text-[#c0702f]" />{a}</p>)}
         <div className="mt-4 grid gap-3 lg:grid-cols-2">
           <div className="rounded-[20px] bg-white p-5 ring-1 ring-[#eadfce]">
