@@ -819,7 +819,7 @@ function PublicarTikTok({ v, c, cerrar, listo, llamar }: { v: VideoTT; c: Creado
             </fieldset>
             <label className="flex items-start gap-2.5 text-[14px]"><input type="checkbox" checked={acepta} onChange={e => setAcepta(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#1F2A48]" />
               <span>Al publicar, aceptas la <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noreferrer" className="underline">Confirmación de uso de música</a> de TikTok{deMarca && <> y su <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noreferrer" className="underline">Política de contenido de marca</a></>}.</span></label>
-            <p className="text-[12.5px] text-[#8a7f6e]">El vídeo se marca como generado con IA. Después de publicar, puede tardar unos minutos en procesarse y aparecer en tu perfil.</p>
+            <p className="text-[12.5px] text-[#8a7f6e]">Después de publicar, puede tardar unos minutos en procesarse y aparecer en tu perfil.</p>
             {error && <p role="alert" className="rounded-[12px] bg-[#E2774A]/10 px-3 py-2 text-[14px] text-[#9b3b14]">{error}</p>}
             <button onClick={publicar} disabled={enviando} className="pildora h-12 w-full gap-2 bg-azul px-6 text-[15px] font-semibold text-white hover:bg-noche disabled:opacity-60">{enviando ? 'Publicando…' : 'Publicar'}</button>
           </div>

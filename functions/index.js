@@ -2091,7 +2091,7 @@ export const lanzarReel5 = onSchedule({ schedule: '37 22 * * *', timeZone: 'Euro
 // - el panel no llama a Buffer al abrirse, solo al pulsar «Actualizar», y solo por los vídeos que están en camino;
 // - se cuentan las llamadas de los últimos 30 días (config/bufferUso): el panel deja de consultar a partir de 600
 //   y la publicación se para a partir de 950, para no pasarse nunca. Con 6 vídeos al día se gastan unas 180.
-// En config/videos: tiktokAuto=false lo pausa; tiktokIA=false quita la marca de contenido hecho con IA (por defecto se marca).
+// En config/videos: tiktokAuto=false lo pausa; tiktokIA=true marca el vídeo como contenido hecho con IA (por defecto no: son gráficos con datos y voz sintética, no imágenes realistas, y TikTok solo exige la etiqueta para contenido realista).
 const BUFFER_API = 'https://api.buffer.com'
 const BUFFER_LIMITE = 1000, BUFFER_PANEL = 600, BUFFER_TOPE = 950
 const claveBuffer = () => { try { const k = BUFFER.value().trim(); return k && k.toLowerCase() !== 'no' ? k : '' } catch { return '' } }
@@ -2173,7 +2173,7 @@ async function tiktokConBuffer(db, { id, url, caption }, forzar = false) {
     if (!canal) throw new Error('No hay ninguna cuenta de TikTok conectada en Buffer')
     const base = { channelId: canal, mode: 'shareNow', schedulingType: 'automatic', text: textoTikTok(caption), source: 'preciopagado' }
     // Lo aprendido de intentos anteriores (para no gastar llamadas en lo que Buffer no admite)
-    let conMeta = cfg.tiktokIA !== false && cfg.bufferSinMeta !== true, subir = cfg.bufferSubir === true
+    let conMeta = cfg.tiktokIA === true && cfg.bufferSinMeta !== true, subir = cfg.bufferSubir === true
     const crear = async video => {
       try { return await crearPostBuffer(db, key, { ...base, assets: [{ video }], ...(conMeta ? { metadata: { tiktok: { isAiGenerated: true } } } : {}) }) }
       catch (e) {
@@ -2231,7 +2231,7 @@ export const panelBuffer = onCall({ region: REGION, secrets: [BUFFER], timeoutSe
   }
   return {
     conectado: !!cfg.bufferCanal, motivo: motivo || (!cfg.bufferCanal ? 'La clave funciona, pero no hay ninguna cuenta de TikTok conectada en Buffer.' : ''),
-    canal: cfg.bufferCanalNombre || '', pausado: cfg.tiktokAuto === false, ia: cfg.tiktokIA !== false && cfg.bufferSinMeta !== true,
+    canal: cfg.bufferCanalNombre || '', pausado: cfg.tiktokAuto === false, ia: cfg.tiktokIA === true && cfg.bufferSinMeta !== true,
     uso: await usoBuffer(db), limite: BUFFER_LIMITE,
     videos: vs.map(v => ({ id: v.id, caption: String(v.caption || '').slice(0, 140), url: v.url || '', tiktok: v.tiktokBuffer || null })),
   }
@@ -2309,7 +2309,7 @@ export const panelTikTok = onCall({ region: REGION, secrets: [TIKTOK_KEY, TIKTOK
     if (!PRIV.includes(p.privacidad)) throw new HttpsError('invalid-argument', 'Elige quién puede ver el vídeo')
     if (p.acepta !== true) throw new HttpsError('invalid-argument', 'Hay que aceptar la confirmación de uso de música de TikTok')
     const d = await ttPost('/post/publish/video/init/', tok.access_token, {
-      post_info: { title: String(p.titulo || '').slice(0, 2200), privacy_level: p.privacidad, disable_comment: !p.comentarios, disable_duet: !p.duo, disable_stitch: !p.stitch, brand_content_toggle: !!p.contenidoMarca, brand_organic_toggle: !!p.tuMarca, is_aigc: true },
+      post_info: { title: String(p.titulo || '').slice(0, 2200), privacy_level: p.privacidad, disable_comment: !p.comentarios, disable_duet: !p.duo, disable_stitch: !p.stitch, brand_content_toggle: !!p.contenidoMarca, brand_organic_toggle: !!p.tuMarca, is_aigc: false },
       source_info: fuente,
     })
     await subirATikTok(d.upload_url, bytes)
