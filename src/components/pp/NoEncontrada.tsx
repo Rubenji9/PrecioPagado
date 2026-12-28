@@ -1,65 +1,14 @@
 // Página que no existe (404): un contador de precios que acaba en «404», un ticket que sale de la impresora
 // con el sello «No encontrada», sugerencias por si la dirección tenía una errata y un buscador de trabajos.
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, Search, FileUp, Home, CornerDownLeft } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { ArrowRight, Search, FileUp, Home } from 'lucide-react'
 import { ir, url, rutaActual } from '@/lib/ruta'
-import { SECTORES, eur } from '@/lib/datos'
-import { fichas } from '@/lib/catalogo'
-import { listadoProvincias } from '@/lib/provincias'
-import { norm } from '@/lib/municipios'
+import { parecidos } from '@/lib/buscador'
 import { LED_FUENTE } from '@/components/pp/Led'
 import { Logo } from '@/components/pp/comun'
-
-type Destino = { ruta: string; nombre: string; detalle: string; claves: string[]; precio?: number }
+import { BarraBuscar } from '@/components/pp/Buscador'
 
 const sinMovimiento = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
-
-// Todo lo que se puede visitar: sectores, trabajos y provincias, con las palabras con que se busca cada uno
-function destinos(): Destino[] {
-  const r: Destino[] = []
-  for (const s of SECTORES) {
-    r.push({ ruta: s.k, nombre: s.nombre, detalle: 'Sector', claves: [s.k, s.nombre] })
-    for (const f of fichas(s.k)) {
-      const precio = f.habitual?.med
-      r.push({ ruta: `${s.k}/${f.k}`, nombre: f.nombre, detalle: s.nombre, claves: [f.k, f.nombre], precio })
-    }
-  }
-  for (const p of listadoProvincias()) r.push({ ruta: `precios-en/${p.slug}`, nombre: `Precios en ${p.nombre}`, detalle: 'Provincia', claves: [p.slug, p.nombre] })
-  return r
-}
-
-// Distancia de edición (cuántas letras cambian de una palabra a otra), para las erratas en la dirección
-function distancia(a: string, b: string) {
-  if (Math.abs(a.length - b.length) > 6) return 99
-  let previa = Array.from({ length: b.length + 1 }, (_, i) => i)
-  for (let i = 1; i <= a.length; i++) {
-    const fila = [i]
-    for (let j = 1; j <= b.length; j++) fila[j] = Math.min(previa[j] + 1, fila[j - 1] + 1, previa[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
-    previa = fila
-  }
-  return previa[b.length]
-}
-const limpio = (t: string) => norm(t.replace(/[-_/]+/g, ' '))
-
-// «¿Querías decir…?»: lo más parecido a lo último de la dirección
-function parecidos(ruta: string, todos: Destino[]): Destino[] {
-  const trozos = ruta.split('/').filter(Boolean).map(limpio).filter(t => t.length >= 3)
-  if (!trozos.length) return []
-  const puntuados = todos.map(d => {
-    let mejor = 1
-    for (const t of trozos) for (const c of d.claves.map(limpio)) {
-      const x = c === t ? 0 : c.includes(t) || t.includes(c) ? 0.15 : distancia(t, c) / Math.max(t.length, c.length)
-      if (x < mejor) mejor = x
-    }
-    // Si el sector de la dirección coincide, el trabajo va primero
-    if (d.ruta.includes('/') && trozos.some(t => limpio(d.ruta.split('/')[0]) === t)) mejor -= 0.05
-    // Con dirección de dos trozos, lo que se buscaba es lo de dentro, no la portada del sector
-    else if (trozos.length > 1 && !d.ruta.includes('/')) mejor += 0.2
-    return { d, x: mejor }
-  }).filter(p => p.x <= 0.3).sort((a, b) => a.x - b.x)
-  const vistos = new Set<string>(), tope = (puntuados[0]?.x ?? 0) + 0.12
-  return puntuados.filter(p => p.x <= tope).map(p => p.d).filter(d => !vistos.has(d.ruta) && vistos.add(d.ruta)).slice(0, 3)
-}
 
 // Pantalla LED que va pasando precios hasta quedarse en 404
 function ContadorLed() {
@@ -142,20 +91,7 @@ function Ticket({ ruta }: { ruta: string }) {
 
 export function NoEncontrada() {
   const ruta = rutaActual().replace(/^\/+|\/+$/g, '')
-  const todos = useMemo(destinos, [])
-  const quizas = useMemo(() => parecidos(ruta, todos), [ruta, todos])
-  const [q, setQ] = useState('')
-  const entrada = useRef<HTMLInputElement>(null)
-  const resultados = useMemo(() => {
-    const t = limpio(q)
-    if (t.length < 2) return []
-    const palabras = t.split(' ')
-    return todos
-      .map(d => { const c = limpio(`${d.nombre} ${d.detalle}`); return { d, ok: palabras.every(p => c.includes(p)), pos: c.indexOf(palabras[0]) } })
-      .filter(x => x.ok).sort((a, b) => a.pos - b.pos || a.d.nombre.length - b.d.nombre.length).slice(0, 5).map(x => x.d)
-  }, [q, todos])
-  const [activo, setActivo] = useState(0)
-  useEffect(() => setActivo(0), [q])
+  const quizas = useMemo(() => parecidos(ruta), [ruta])
   const salidas: [typeof Search, string, string][] = [[Search, 'Comprobar un precio', 'comprobar'], [FileUp, 'Subir mi factura', 'subir'], [Home, 'Ir al inicio', '']]
 
   return (
@@ -177,27 +113,8 @@ export function NoEncontrada() {
             </ul>
           </div>}
 
-          <form role="search" onSubmit={e => { e.preventDefault(); const d = resultados[activo]; if (d) ir(d.ruta) }} className="max-w-lg">
-            <label htmlFor="busca-404" className="text-[14px] font-semibold">Busca lo que querías ver</label>
-            <div className="relative mt-2.5">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#8a7f6e]" />
-              <input ref={entrada} id="busca-404" value={q} onChange={e => setQ(e.target.value)} autoComplete="off"
-                onKeyDown={e => { if (e.key === 'ArrowDown') { e.preventDefault(); setActivo(a => Math.min(a + 1, resultados.length - 1)) } if (e.key === 'ArrowUp') { e.preventDefault(); setActivo(a => Math.max(a - 1, 0)) } }}
-                role="combobox" aria-expanded={resultados.length > 0} aria-controls="resultados-404" aria-activedescendant={resultados.length ? `r404-${activo}` : undefined}
-                placeholder="Embrague, empaste, abrir una puerta, Sevilla…" className="h-14 w-full rounded-[18px] bg-white pl-12 pr-12 text-[16px] text-azul ring-1 ring-[#E3D8C6] placeholder:text-[#a89d8b] focus:outline-none focus:ring-2 focus:ring-azul/40" />
-              {resultados.length > 0 && <CornerDownLeft className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a89d8b]" />}
-            </div>
-            {resultados.length > 0 && <ul id="resultados-404" role="listbox" className="mt-2 overflow-hidden rounded-[18px] bg-white ring-1 ring-[#E3D8C6]">
-              {resultados.map((d, i) => (
-                <li key={d.ruta} id={`r404-${i}`} role="option" aria-selected={i === activo}>
-                  <a href={url(d.ruta)} onMouseEnter={() => setActivo(i)} className={'pp-404-fila flex items-center justify-between gap-3 px-4 py-3 ' + (i === activo ? 'bg-[#F6F0E6]' : '')} style={{ ['--i' as string]: i }}>
-                    <span className="min-w-0"><span className="block truncate text-[15px] font-semibold">{d.nombre}</span><span className="block text-[12.5px] text-[#8a7f6e]">{d.detalle}</span></span>
-                    {d.precio != null && <span className="shrink-0 text-right"><span className="block text-[11.5px] text-[#8a7f6e]">lo normal</span><span className="text-[20px] leading-none" style={LED_FUENTE}>{eur(d.precio)}</span></span>}
-                  </a>
-                </li>))}
-            </ul>}
-            {q.trim().length >= 2 && !resultados.length && <p className="mt-3 text-[14px] text-[#8a7f6e]">No tenemos ese trabajo todavía. Prueba con otra palabra o <button type="button" onClick={() => ir('subir')} className="font-semibold text-azul underline">sube tu factura</button> y será el primero.</p>}
-          </form>
+          <p className="text-[14px] font-semibold">Busca lo que querías ver</p>
+          <BarraBuscar grande texto="Embrague, empaste, abrir una puerta, Sevilla…" className="mt-2.5 max-w-lg" />
 
           <ul className="mt-8 flex flex-wrap gap-2">
             {salidas.map(([I, t, h], i) => <li key={t}><button onClick={() => ir(h)} className={'pildora h-12 gap-2 px-5 text-[15px] font-semibold ' + (i === 0 ? 'bg-azul text-white hover:bg-noche' : 'bg-white ring-1 ring-[#E3D8C6] hover:bg-[#F6F0E6]')}><I className="h-4 w-4" />{t}</button></li>)}

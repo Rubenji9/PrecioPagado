@@ -25,6 +25,7 @@ import { MapaPrecios } from '@/components/pp/MapaPrecios'
 import { SeguroDental } from '@/components/pp/SeguroDental'
 import { Compartido } from '@/components/pp/Compartido'
 import { NoEncontrada } from '@/components/pp/NoEncontrada'
+import { Buscador } from '@/components/pp/Buscador'
 import { AvisoCookies } from '@/components/pp/AvisoCookies'
 import { iniciarAnalitica, paginaVista } from '@/lib/analitica'
 import { ListadoProvincias, PaginaProvincia } from '@/components/pp/Provincia'
@@ -135,6 +136,7 @@ export default function App() {
       <VolverFactura ruta={h} />
       <Compartido />
       <InstruccionesApp />
+      <Buscador />
       <AvisoApp />
       <AvisoCookies />
     </div>

@@ -248,3 +248,19 @@ html.cargando .pp-404 * { animation-play-state: paused !important; }
   .pp-404-sello { animation: none; opacity: .92; }
   .pp-404-luz { animation: none; background: #D9622B; }
 }
+
+/* Buscador global (⌘K): entra como una gota que se asienta y sale al revés */
+.pp-buscar-entra .pp-buscar-velo { animation: pp-buscar-velo .35s ease-out both; }
+.pp-buscar-entra .pp-buscar-caja { animation: pp-buscar-caja .62s cubic-bezier(.2,1.25,.4,1) both; transform-origin: 50% 0; }
+.pp-buscar-sale .pp-buscar-velo { animation: pp-buscar-velo .23s ease-in reverse both; }
+.pp-buscar-sale .pp-buscar-caja { animation: pp-buscar-caja-sale .23s ease-in both; transform-origin: 50% 0; }
+@keyframes pp-buscar-velo { from { opacity: 0 } to { opacity: 1 } }
+@keyframes pp-buscar-caja { from { opacity: 0; filter: blur(18px); transform: translateY(-10px) scale(1.28, 1.1) } 55% { opacity: 1; filter: blur(0) } to { opacity: 1; filter: none; transform: none } }
+@keyframes pp-buscar-caja-sale { to { opacity: 0; filter: blur(16px); transform: translateY(10px) scale(1.2, 1.06) } }
+.pp-buscar-marcador { display: inline-block; animation: pp-buscar-marcador .32s ease-out both; }
+@keyframes pp-buscar-marcador { from { opacity: 0; transform: translateY(10px); filter: blur(5px) } to { opacity: 1; transform: none; filter: none } }
+.pp-buscar-fila { animation: pp-buscar-fila .32s ease-out both; animation-delay: calc(var(--i, 0) * 35ms); }
+@keyframes pp-buscar-fila { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: reduce) {
+  .pp-buscar-entra .pp-buscar-caja, .pp-buscar-sale .pp-buscar-caja, .pp-buscar-marcador, .pp-buscar-fila { animation-duration: 1ms; animation-delay: 0ms; }
+}

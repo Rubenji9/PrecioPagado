@@ -19,6 +19,8 @@ import { misEnvios } from '@/lib/firebase'
 import { correoCorreccion } from './Confianza'
 import { TITULAR } from './Legal'
 import { BotonTema, SelectorTema } from './Tema'
+import { atajoTeclado } from './Buscador'
+import { abrirBuscador } from '@/lib/buscador'
 
 
 // Cifra que cuenta desde 0 cuando aparece
@@ -122,6 +124,12 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
+            <button type="button" onClick={() => abrirBuscador()} aria-label="Buscar" title={`Buscar (${atajoTeclado()})`}
+              className="group hidden h-10 items-center gap-2 rounded-full pl-3 pr-2 text-[14px] font-medium ring-1 ring-azul/15 transition-[box-shadow] hover:ring-azul/35 sm:inline-flex">
+              <Search className="h-4 w-4 transition-transform group-hover:scale-110" /><span className="hidden xl:inline">Buscar</span>
+              <kbd className="rounded-[7px] bg-[#F1EBE1] px-1.5 py-0.5 font-sans text-[11.5px] text-[#8a7f6e]">{atajoTeclado()}</kbd>
+            </button>
+            <button type="button" onClick={() => abrirBuscador()} aria-label="Buscar" className="grid h-10 w-10 place-items-center rounded-full ring-1 ring-azul/20 sm:hidden"><Search className="h-[18px] w-[18px]" /></button>
             <BotonTema className="hidden sm:grid" />
             <a href={url('mis-facturas')} onClick={e => { e.preventDefault(); ir('mis-facturas') }} title="Tus aportaciones" className={cn('relative hidden h-10 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[14px] font-medium ring-1 ring-azul/15 hover:ring-azul/35 sm:inline-flex min-[1280px]:px-4', h === 'mis-facturas' && 'bg-white ring-azul/30')}>
               <Receipt className="h-4 w-4" /><span className="hidden min-[1280px]:inline">Mis facturas</span>

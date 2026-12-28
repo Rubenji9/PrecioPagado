@@ -1,6 +1,7 @@
 // Página de un sector (la misma para todos, talleres incluido): pestañas para cambiar de sector,
 // lista compacta de trabajos con lo habitual y, al elegir uno, su detalle (fijo al lado en ordenador,
 // hoja que sube desde abajo en el móvil). Cada trabajo tiene su dirección: /dentistas/empaste.
+import { BarraBuscar } from './Buscador'
 import { colorGrupo, useColor, useTema } from '@/lib/tema'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -134,10 +135,7 @@ function Pestanas({ activo }: { activo: string }) {
         </button>
         <span className="ml-auto hidden text-[13px] text-[#8a7f6e] sm:block">{todos.length} sectores</span>
         {abierto && <div className="absolute left-4 right-4 top-full mt-2 max-h-[min(70vh,560px)] overflow-y-auto rounded-[22px] bg-white p-3 shadow-[0_30px_60px_-20px_rgba(31,42,72,.35)] ring-1 ring-[#e3d6c0] sm:left-8 sm:right-auto sm:w-[620px]">
-          {todos.length > 10 && <label className="mb-2 flex h-10 items-center gap-2 rounded-full bg-suave px-4">
-            <input autoFocus={matchMedia("(pointer: fine)").matches} value={q} onChange={e => setQ(e.target.value)} placeholder="Busca un sector o un trabajo" aria-label="Buscar sector" className="min-w-0 flex-1 bg-transparent text-[14.5px] outline-none placeholder:text-[#a89c87]" />
-            {q && <button type="button" aria-label="Borrar" onClick={() => setQ('')}><X className="h-4 w-4 text-azul/50" /></button>}
-          </label>}
+          {todos.length > 10 && <BarraBuscar texto="Busca un sector o un trabajo" className="mb-2 bg-suave ring-0" alAbrir={() => setAbierto(false)} />}
           <ul className="grid gap-1 sm:grid-cols-2">
             {lista.map(s => { const I = ICONOS_SECTOR[s.k], a = s.k === activo; return (
               <li key={s.k}><button type="button" aria-current={a ? 'page' : undefined} onClick={() => { setAbierto(false); if (!a) ir(s.k) }}

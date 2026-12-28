@@ -1,7 +1,8 @@
 // Tarjetas de sectores (portada y "Qué hacemos"): todas iguales, rectas y con algo útil antes de entrar:
 // cuántos precios hay, cuántos pagados de verdad y lo habitual en sus tres trabajos con más precios.
+import { BarraBuscar } from './Buscador'
 import { useState } from 'react'
-import { ArrowRight, Search, SquarePlus, X } from 'lucide-react'
+import { ArrowRight, SquarePlus } from 'lucide-react'
 import { fichas, resumenSector, sectoresConPagina, numero } from '@/lib/catalogo'
 import { eur, redondo } from '@/lib/datos'
 import { ir, url } from '@/lib/ruta'
@@ -50,23 +51,17 @@ export function TarjetasSectores({ className, conPedir = true, carrusel }: { cla
 }
 
 // Índice de sectores de la portada: una fila compacta por sector (icono, nombre y cuántos precios hay).
-// Pensado para crecer: con muchos sectores aparece un filtro y se muestran los primeros con "Ver todos".
-const sinTildes = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+// Pensado para crecer: con muchos sectores aparece el buscador y se muestran los primeros con "Ver todos".
 export function IndiceSectores({ className }: { className?: string }) {
   const lista = sectoresConPagina().map(s => ({ ...s, r: resumenSector(s.k) }))
-  const [q, setQ] = useState(''), [todos, setTodos] = useState(false), [pedir, setPedir] = useState(false)
-  const filtro = sinTildes(q.trim())
-  const xs = filtro ? lista.filter(s => sinTildes(s.nombre).includes(filtro) || fichas(s.k).some(f => sinTildes(f.nombre).includes(filtro))) : lista
+  const [todos, setTodos] = useState(false), [pedir, setPedir] = useState(false)
+  const filtro = '', xs = lista
   const LIMITE = 12, vis = todos || filtro ? xs : xs.slice(0, LIMITE)
   return (
     <div className={className}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 className="text-[24px] font-semibold sm:text-[30px]">Busca por sector</h2>
-        {lista.length > 8 && <label className="flex h-10 w-full items-center gap-2 rounded-full bg-white px-4 ring-1 ring-[#e3d6c0] focus-within:ring-2 focus-within:ring-azul sm:w-64">
-          <Search className="h-4 w-4 shrink-0 text-[#8a7f6e]" />
-          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Filtrar sectores" aria-label="Filtrar sectores" className="min-w-0 flex-1 bg-transparent text-[14.5px] outline-none placeholder:text-[#a89c87]" />
-          {q && <button type="button" aria-label="Borrar filtro" onClick={() => setQ('')} className="text-azul/50 hover:text-azul"><X className="h-4 w-4" /></button>}
-        </label>}
+        {lista.length > 8 && <BarraBuscar texto="Busca un sector o un trabajo" className="sm:w-80" />}
       </div>
       <ul className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4" aria-label="Sectores">
         {vis.map((s, i) => { const I = ICONOS_SECTOR[s.k]; return (
