@@ -21,6 +21,7 @@ const PAGINAS: [string, string, string, string[]][] = [
   ['seguros', 'Tus seguros', 'Revisa tus pólizas y si pagas de más', ['seguros', 'seguro', 'poliza', 'renovacion', 'aseguradora']],
   ['seguro-dental', 'Seguro dental', '¿Te compensa?', ['seguro dental', 'dental', 'dentista seguro']],
   ['mis-facturas', 'Mis facturas', 'Lo que has subido', ['mis facturas', 'mis', 'subidas', 'aportaciones', 'historial']],
+  ['comparar-presupuestos', 'Comparar presupuestos', 'Sube 2 o 3 y te decimos cuál conviene', ['comparar', 'comparador', 'presupuestos', 'varios presupuestos', 'cual elegir', 'dos presupuestos']],
   ['guias', 'Guías de precios', 'Cuánto cuesta cada trabajo y qué preguntar', ['guia', 'guias', 'cuanto cuesta', 'precio', 'consejos', 'que preguntar']],
   ['lo-que-viene', 'Lo que viene', 'Vota los próximos sectores', ['lo que viene', 'votar', 'votacion', 'proximo', 'nuevo sector', 'pedir']],
   ['preguntas', 'Preguntas frecuentes', 'Cómo funciona y de dónde salen los datos', ['preguntas', 'ayuda', 'faq', 'dudas', 'fuentes', 'datos']],

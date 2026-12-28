@@ -13,7 +13,7 @@ import { CompartirFactura } from './CompartirFactura'
 import { useBorrador, hayBorrador, borrarBorrador } from '@/lib/borrador'
 import { facturaPendiente, sectorPendiente, MAX_LOTE } from '@/lib/comprobar'
 import { precioComparable } from '@/lib/fuentes'
-import { FileUp, X, Check, FileText, ArrowLeft, Plus, Trash2, Pencil, SquarePlus, Mail, LockOpen, ArrowRight, SkipForward, Files } from 'lucide-react'
+import { FileUp, X, Check, FileText, ArrowLeft, Plus, Trash2, Pencil, SquarePlus, Mail, LockOpen, ArrowRight, SkipForward, Files, Scale } from 'lucide-react'
 import { darAcceso } from '@/lib/acceso'
 import { TRABAJOS, SECTORES, SEGUROS_ACTIVO, eur, redondo } from '@/lib/datos'
 import { ICONOS_SECTOR, ir } from './comun'
@@ -487,6 +487,7 @@ export function Subir() {
                 publicar={cierre('Publicar mis precios')}
                 soloComparar={() => { borrarBorrador(); ir('') }}
               />
+              {presupuesto && <a href="/comparar-presupuestos" className="mt-4 flex items-center gap-3 rounded-[18px] bg-white px-4 py-3.5 text-azul ring-1 ring-[#eadfce] hover:ring-azul/30"><Scale aria-hidden className="h-5 w-5 shrink-0" /><span className="text-[15px] leading-snug"><b className="font-semibold">¿Te han dado más de un presupuesto?</b> Compáralos y te decimos cuál conviene.</span></a>}
             </div></div>}
 
             {/* Sin factura o si no se ha podido leer: lo mínimo */}
