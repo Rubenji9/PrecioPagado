@@ -6,12 +6,13 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, Search, MapPin, ShieldCheck, Plus, Minus, RotateCcw, ArrowRight, FileUp, X, Users, Layers, LocateFixed, ExternalLink } from 'lucide-react'
 import MAPA from '@/data/mapa.json'
 import { trabajosConLugar } from '@/lib/zonas'
+import { todos } from '@/lib/todo'
 import { preciosPorZona, zonaDeMunicipio, municipios, NIVEL, queEs, MINIMO, type Celda } from '@/lib/zonasPrecios'
 import { norm, municipioDe, type Muni } from '@/lib/municipios'
-import { MapaTodos, resumenProvincias } from './MapaTodos'
+import { MapaTodos, resumenProvincias, colorCantidad } from './MapaTodos'
 import { eur, SECTORES } from '@/lib/datos'
 import { ccaaDeProvincia, nombreProvincia } from '@/lib/geo'
-import { ir } from '@/lib/ruta'
+import { ir, url } from '@/lib/ruta'
 import { ICONOS_SECTOR } from './comun'
 import { cn } from '@/lib/utils'
 
@@ -405,5 +406,125 @@ export function MiniMapaZonas({ sector, k, className }: { sector: string; k: str
       {(celdas ?? []).filter(c => c.zona.nivel === 'municipio' || c.zona.nivel === 'alrededores').map((c, i) => (
         <circle key={c.zona.id} className="pp-zona" style={{ ['--i' as string]: i }} cx={c.zona.x} cy={c.zona.y} r={Math.max(c.zona.r * KM, 10)} fill={colorRatio(c.ratio)} fillOpacity={0.9} stroke="#fff" strokeWidth={2} />))}
     </svg>
+  )
+}
+
+// Mapa de la portada: primero cuántos precios hay en cada provincia (todo el mapa con color) y después los
+// 4 trabajos con más zonas comparables, que van pasando solos (o se eligen) y repintan el mapa con una ola de oeste
+// a este. En cada trabajo: provincias y comunidades con zona propia (verde-rojo frente a España), puntos de
+// municipios y, en azul suave, donde ya hay precios pero aún no los 3 negocios que hacen falta para comparar.
+type Escena = { tipo: 'todos' } | { tipo: 'trabajo'; sector: string; k: string; nombre: string; sectorNombre: string; celdas: Celda[]; conPrecios: Set<string>; zonas: number }
+export function MapaPortada({ alElegir }: { alElegir?: (e: { sector: string; k: string } | null) => void }) {
+  const tema = useTema(), osc = tema === 'oscuro'
+  const resumen = useMemo(() => resumenProvincias(), [])
+  const [escenas, setEscenas] = useState<Escena[]>([{ tipo: 'todos' }])
+  const [i, setI] = useState(0)
+  const [quieto, setQuieto] = useState(false), [fijo, setFijo] = useState(false)
+  const [encima, setEncima] = useState<string | null>(null)
+  useEffect(() => {
+    let vivo = true
+    const candidatos = trabajosConLugar(false).slice(0, 16)
+    const lista = todos()
+    Promise.all(candidatos.map(async t => {
+      const { celdas } = await preciosPorZona(t.sector, t.k)
+      const prov = new Set<string>()
+      for (const c of celdas) {
+        if (c.zona.nivel === 'provincia') prov.add(c.zona.id.split(':p')[1])
+        if (c.zona.nivel === 'comunidad') { const cc = c.zona.id.split(':c')[1]; for (const f of M.prov) if (ccaaDeProvincia(f.c) === cc) prov.add(f.c) }
+      }
+      const locales = celdas.filter(c => c.zona.nivel === 'municipio' || c.zona.nivel === 'alrededores').length
+      const conPrecios = new Set(lista.filter(x => x.sector === t.sector && x.k === t.k && x.prov).map(x => x.prov))
+      return { tipo: 'trabajo' as const, sector: t.sector, k: t.k, nombre: t.nombre, sectorNombre: t.sectorNombre, celdas, conPrecios, zonas: prov.size + locales * 2 ? prov.size + locales * 2 + conPrecios.size * 0.5 : 0 }
+    })).then(xs => {
+      if (!vivo) return
+      // Los que más zonas pintan, sin repetir sector si se puede
+      const orden = xs.filter(x => x.zonas > 0).sort((a, b) => b.zonas - a.zonas)
+      const elegidas: typeof orden = [], vistos = new Set<string>()
+      for (const x of orden) if (elegidas.length < 4 && !vistos.has(x.sector)) { elegidas.push(x); vistos.add(x.sector) }
+      for (const x of orden) if (elegidas.length < 4 && !elegidas.includes(x)) elegidas.push(x)
+      setEscenas([{ tipo: 'todos' }, ...elegidas])
+    })
+    return () => { vivo = false }
+  }, [])
+  const n = escenas.length
+  useEffect(() => {
+    if (n < 2 || quieto || fijo || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const t = setTimeout(() => setI(x => (x + 1) % n), 5200)
+    return () => clearTimeout(t)
+  }, [i, n, quieto, fijo])
+  const e = escenas[i]
+  const tr = e.tipo === 'trabajo' ? e : null
+  useEffect(() => { alElegir?.(tr ? { sector: tr.sector, k: tr.k } : null) }, [e])
+  const pinta = useMemo(() => {
+    const m = new Map<string, { c: Celda; propia: boolean }>()
+    for (const c of tr?.celdas ?? []) if (c.zona.nivel === 'provincia') m.set(c.zona.id.split(':p')[1], { c, propia: true })
+    for (const c of tr?.celdas ?? []) if (c.zona.nivel === 'comunidad') { const cc = c.zona.id.split(':c')[1]; for (const f of M.prov) if (ccaaDeProvincia(f.c) === cc && !m.has(f.c)) m.set(f.c, { c, propia: false }) }
+    return m
+  }, [e])
+  const cuenta = useMemo(() => new Map(resumen.provs.map(p => [p.c, p.n])), [resumen])
+  const locales = (tr?.celdas ?? []).filter(c => c.zona.nivel === 'municipio' || c.zona.nivel === 'alrededores')
+  const [x0, , w] = M.vb.split(' ').map(Number)
+  const base = osc ? '#1D2335' : '#F1EADD', borde = osc ? '#141824' : '#fff', suave = osc ? '#2B3656' : '#DCE3F2'
+  const relleno = (c: string): [string, number] => {
+    if (!tr) { const k = cuenta.get(c) ?? 0; return [colorCantidad(k, resumen.max), 1] }
+    const p = pinta.get(c)
+    if (p) return [colorRatio(p.c.ratio), p.propia ? 0.8 : 0.45]
+    return tr.conPrecios.has(c) ? [suave, 1] : [base, 1]
+  }
+  const info = (() => {
+    if (!encima) return null
+    if (!tr) { const k = cuenta.get(encima) ?? 0; return k ? `${k.toLocaleString('es-ES')} precios con su fuente` : 'Aún sin precios' }
+    const p = pinta.get(encima)
+    if (p) return `Lo normal: ${eur(p.c.med)} · ${frente(p.c.ratio).toLowerCase()}${p.propia ? '' : ' (zona de la comunidad)'}`
+    return tr.conPrecios.has(encima) ? 'Hay precios, aún pocos para comparar' : 'Aún sin precios de este trabajo'
+  })()
+  const titulo = tr ? tr.nombre : 'Precios con su fuente, por provincia'
+  const sub = tr ? `${tr.sectorNombre} · lo normal en cada zona frente a España` : `${resumen.conLugar.toLocaleString('es-ES')} precios en ${resumen.provs.length} provincias`
+  const destino = tr ? `mapa/${tr.sector}/${tr.k}` : 'mapa'
+  return (
+    <div onPointerEnter={() => setQuieto(true)} onPointerLeave={() => { setQuieto(false); setEncima(null) }} onFocus={() => setQuieto(true)} onBlur={() => setQuieto(false)}>
+      <div className="flex min-h-[44px] items-start justify-between gap-3">
+        <span key={titulo} className="pp-mapa-titulo min-w-0">
+          <span className="block truncate text-[15px] font-semibold text-azul">{titulo}</span>
+          <span className="block text-[12.5px] text-[#8a7f6e]">{sub}</span>
+        </span>
+        <a href={url(destino)} onClick={ev => { ev.preventDefault(); ir(destino) }} className="shrink-0 pt-0.5 text-[13px] font-medium text-[#8a7f6e] hover:text-azul">Ver el mapa →</a>
+      </div>
+      <div className="relative">
+        <svg viewBox={M.vb} className="mt-3 h-auto w-full" role="img" aria-label={`Mapa: ${titulo}`}>
+          {M.prov.map(f => {
+            const [color, op] = relleno(f.c)
+            return <path key={f.c} d={f.d} onPointerEnter={() => setEncima(f.c)}
+              style={{ fill: color, fillOpacity: op, transition: 'fill .9s ease, fill-opacity .9s ease', transitionDelay: `${Math.round(((f.x - x0) / w) * 520)}ms` }}
+              stroke={encima === f.c ? (osc ? '#E3E9F9' : '#1F2A48') : borde} strokeWidth={encima === f.c ? 1.8 : 1.1} />
+          })}
+          <path d={M.canarias} fill="none" stroke={osc ? '#2A3147' : '#d8cbb3'} strokeWidth={1} strokeDasharray="4 5" />
+          <g key={titulo}>
+            {locales.map((c, j) => <circle key={c.zona.id} className="pp-zona" style={{ ['--i' as string]: j + 8 }} cx={c.zona.x} cy={c.zona.y} r={Math.max(c.zona.r * KM, 9)} fill={colorRatio(c.ratio)} fillOpacity={0.92} stroke={borde} strokeWidth={2} />)}
+          </g>
+        </svg>
+        {encima && info && <div className="pointer-events-none absolute left-3 top-1 rounded-[12px] bg-white/95 px-3 py-2 text-[12.5px] shadow-[0_10px_24px_-12px_rgba(31,42,72,.45)] ring-1 ring-[#EADFCF]">
+          <b className="block text-[13.5px] text-azul">{nombreProvincia(encima)}</b><span className="text-[#5f594d]">{info}</span>
+        </div>}
+      </div>
+      {/* Qué se ve, para elegir; la barrita se llena hasta el siguiente */}
+      <div className="mt-3 flex flex-wrap gap-1.5" role="tablist" aria-label="Qué enseña el mapa">
+        {escenas.map((x, j) => {
+          const I = x.tipo === 'trabajo' ? ICONOS_SECTOR[x.sector] : Layers, si = j === i
+          return (
+            <button key={x.tipo === 'trabajo' ? x.sector + x.k : 'todos'} type="button" role="tab" aria-selected={si} onClick={() => { setI(j); setFijo(true) }}
+              className={cn('relative inline-flex h-9 items-center gap-1.5 overflow-hidden rounded-full px-3 text-[13px] font-medium transition-colors duration-300', si ? 'bg-azul text-white' : 'bg-white text-azul ring-1 ring-[#E3D8C6] hover:bg-[#F6F0E6]')}>
+              {I && <I className="h-3.5 w-3.5" />}<span className="max-w-[160px] truncate">{x.tipo === 'trabajo' ? x.nombre : 'Todos los precios'}</span>
+              {si && !fijo && n > 1 && <span key={`${i}-${quieto}`} aria-hidden className={cn('pp-mapa-progreso absolute inset-x-0 bottom-0 h-[2px] origin-left bg-melocoton', quieto && '[animation-play-state:paused]')} />}
+            </button>)
+        })}
+      </div>
+      <div key={tr ? 'precio' : 'cantidad'} className="pp-mapa-titulo mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12.5px] text-[#6b6455]">
+        {tr ? <>
+          <span className="inline-flex items-center gap-2">Más barato<span className="h-2.5 w-20 rounded-full bg-[linear-gradient(90deg,#2E8B64,#E7D9BF,#D2553A)]" />Más caro que en España</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: suave }} />Con precios, aún pocos para comparar</span>
+        </> : <span className="inline-flex items-center gap-2">Pocos precios<span className="h-2.5 w-24 rounded-full" style={{ background: `linear-gradient(90deg,${colorCantidad(1, 100)},${colorCantidad(10, 100)},${colorCantidad(100, 100)})` }} />Muchos</span>}
+      </div>
+    </div>
   )
 }
