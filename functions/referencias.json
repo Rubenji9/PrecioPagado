@@ -20,7 +20,8 @@
    1200.0,
    2437.05,
    600.0,
-   1300.0
+   1300.0,
+   2400.0
   ],
   "talleres/distribucion": [
    500.0,
@@ -40,7 +41,8 @@
    1700.0,
    900.0,
    403.0,
-   445.0
+   445.0,
+   500.0
   ],
   "talleres/frenos": [
    300.0,
@@ -61,7 +63,8 @@
    45.0,
    62.0,
    776.82,
-   98.0
+   98.0,
+   837.04
   ],
   "talleres/aceite": [
    468.0,
@@ -75,7 +78,10 @@
    222.22,
    170.0,
    170.0,
-   490.0
+   490.0,
+   129.89,
+   137.0,
+   121.0
   ],
   "talleres/amortiguadores": [
    675.03,
@@ -233,7 +239,8 @@
    590,
    700,
    790,
-   790
+   790,
+   1216.99
   ],
   "dentistas/invisible": [
    3600.0,
@@ -278,7 +285,8 @@
    54.0,
    50,
    90,
-   40
+   40,
+   160
   ],
   "dentistas/curetaje": [
    200.0,
@@ -355,6 +363,9 @@
    295.0,
    280,
    382.9
+  ],
+  "dentistas/sobredentadura": [
+   6900
   ],
   "reformas/reforma_bano": [
    10000,
@@ -454,7 +465,8 @@
    45,
    25,
    42.35,
-   40
+   40,
+   217.18
   ],
   "hogar/hora": [
    260,
@@ -471,11 +483,15 @@
    847,
    90.75,
    150,
-   95.62
+   95.62,
+   1452,
+   169.4
   ],
   "hogar/termo": [
    266.2,
-   108
+   108,
+   438,
+   350
   ],
   "hogar/grifo_cisterna": [
    170,
@@ -494,7 +510,8 @@
    992.2,
    1004.3,
    609.84,
-   120
+   120,
+   1089
   ],
   "cerrajeros/apertura": [
    400,
@@ -510,13 +527,19 @@
    115,
    60,
    85,
-   80
+   80,
+   459.8,
+   781,
+   330
   ],
   "cerrajeros/apertura_urgencia": [
    400,
    300,
    120,
-   80
+   80,
+   1150,
+   701.8,
+   324
   ],
   "cerrajeros/bombin": [
    90,
@@ -589,7 +612,9 @@
    65,
    90,
    50,
-   145
+   145,
+   2187.43,
+   340
   ],
   "veterinarios/castracion_perro": [
    150,
@@ -704,6 +729,9 @@
   "veterinarios/eutanasia": [
    45,
    124.4
+  ],
+  "veterinarios/alergia": [
+   490
   ],
   "mudanzas/local": [
    1047,
@@ -820,6 +848,10 @@
    746.57,
    800,
    765.98
+  ],
+  "funerarias/corona_flores": [
+   260,
+   70
   ],
   "autoescuelas/practica": [
    43.89,
@@ -994,12 +1026,17 @@
    773,
    690,
    845,
-   1160
+   1160,
+   3222.23,
+   1169.1,
+   1591.2
   ],
   "climatizacion/instalacion_split": [
    290.4,
    329,
-   350
+   350,
+   1904.99,
+   300
   ],
   "climatizacion/revision_caldera": [
    67,
@@ -1009,7 +1046,8 @@
    96.38,
    70,
    70,
-   70
+   70,
+   49
   ],
   "climatizacion/mantenimiento_caldera": [
    161.88,
@@ -1029,6 +1067,15 @@
    1500,
    1790,
    1800
+  ],
+  "climatizacion/reparacion_caldera": [
+   120,
+   237.81,
+   111.56,
+   200
+  ],
+  "climatizacion/conductos": [
+   1723
   ],
   "electronica/pantalla_iphone": [
    269,
@@ -1078,7 +1125,8 @@
    31.91,
    32.85,
    31.44,
-   30.25
+   30.25,
+   69
   ],
   "electrodomesticos/mano_obra_minima": [
    29.13,
@@ -1114,6 +1162,9 @@
    120,
    100
   ],
+  "electrodomesticos/instalar_lavadora": [
+   253
+  ],
   "tramites/transferencia": [
    55.7,
    150,
@@ -1136,6 +1187,18 @@
    50,
    150,
    30.05
+  ],
+  "tramites/nota_simple": [
+   38.48,
+   42.11,
+   41.44,
+   53.99,
+   32.98,
+   30,
+   10.91
+  ],
+  "tramites/acta_notoriedad": [
+   131.67
   ],
   "luz/kwh_luz": [
    0.13,
@@ -1372,16 +1435,28 @@
    90,
    36,
    61
+  ],
+  "opticas/gafas_graduadas": [
+   419,
+   40,
+   306
+  ],
+  "opticas/progresivas": [
+   130,
+   500,
+   247
   ]
  },
  "subtipos": {
   "embrague": [
    "Embrague con bimasa",
-   "Embrague sin bimasa"
+   "Embrague sin bimasa",
+   "Embrague"
   ],
   "distribucion": [
    "Correa + bomba de agua",
-   "Solo correa"
+   "Solo correa",
+   "Correa de distribución"
   ],
   "frenos": [
    "Pastillas 4 ruedas",
@@ -1397,7 +1472,8 @@
   "aceite": [
    "Revisión",
    "Aceite y filtro",
-   "Revisión anual"
+   "Revisión anual",
+   "Aceite de la caja automática"
   ],
   "amortiguadores": [
    "Amortiguadores",
@@ -1457,6 +1533,7 @@
    "implante": "Implante (solo el tornillo)",
    "corona_implante": "Corona sobre implante",
    "implante_corona": "Implante completo",
+   "sobredentadura": "Implantes con sobredentadura",
    "reconstruccion": "Reconstrucción",
    "invisible": "Ortodoncia invisible",
    "brackets": "Brackets",
@@ -1510,6 +1587,7 @@
    "esterilizacion_gata": "Esterilización de gata",
    "limpieza_dental": "Limpieza dental",
    "analitica": "Análisis de sangre",
+   "alergia": "Pruebas de alergia",
    "radiografia": "Radiografía",
    "ecografia": "Ecografía",
    "hospitalizacion": "Hospitalización por día",
@@ -1527,6 +1605,7 @@
    "entierro": "Entierro completo",
    "incineracion": "Incineración completa",
    "velatorio": "Sala de velatorio",
+   "corona_flores": "Corona o centro de flores",
    "cremacion": "Solo la cremación",
    "cementerio": "Tasas del cementerio"
   },
@@ -1568,7 +1647,9 @@
    "inspeccion_gas": "Inspección del gas",
    "cambio_caldera": "Cambiar la caldera",
    "split_instalado": "Aire acondicionado con instalación",
-   "instalacion_split": "Solo la instalación del aire"
+   "instalacion_split": "Solo la instalación del aire",
+   "conductos": "Aire acondicionado por conductos",
+   "reparacion_caldera": "Reparar la caldera"
   },
   "electronica": {
    "pantalla_iphone": "Cambiar la pantalla de un iPhone",
@@ -1583,6 +1664,7 @@
    "desplazamiento": "Desplazamiento del técnico",
    "mano_obra_minima": "Mano de obra mínima o diagnóstico",
    "reparar_lavadora": "Reparar la lavadora",
+   "instalar_lavadora": "Instalar la lavadora o el lavavajillas",
    "reparar_frigorifico": "Reparar el frigorífico",
    "reparar_lavavajillas": "Reparar el lavavajillas",
    "reparar_secadora": "Reparar la secadora",
@@ -1593,7 +1675,9 @@
    "gestoria_transferencia": "Honorarios de la gestoría (transferencia)",
    "informe_dgt": "Informe del vehículo (DGT)",
    "testamento": "Testamento ante notario",
-   "poder": "Poder notarial"
+   "poder": "Poder notarial",
+   "nota_simple": "Nota simple del Registro",
+   "acta_notoriedad": "Acta de notoriedad"
   },
   "luz": {
    "kwh_luz": "Precio del kWh de luz",
@@ -1620,6 +1704,10 @@
    "fisioterapia": "Sesión de fisioterapia",
    "podologo": "Podólogo (visita o quiropodia)",
    "psicologo": "Sesión de psicología"
+  },
+  "opticas": {
+   "progresivas": "Gafas progresivas",
+   "gafas_graduadas": "Gafas graduadas"
   }
  },
  "nombres": {
@@ -1651,6 +1739,7 @@
    "implante": "Implante (solo el tornillo)",
    "corona_implante": "Corona sobre implante",
    "implante_corona": "Implante completo",
+   "sobredentadura": "Implantes con sobredentadura",
    "reconstruccion": "Reconstrucción",
    "invisible": "Ortodoncia invisible",
    "brackets": "Brackets",
@@ -1704,6 +1793,7 @@
    "esterilizacion_gata": "Esterilización de gata",
    "limpieza_dental": "Limpieza dental",
    "analitica": "Análisis de sangre",
+   "alergia": "Pruebas de alergia",
    "radiografia": "Radiografía",
    "ecografia": "Ecografía",
    "hospitalizacion": "Hospitalización por día",
@@ -1721,6 +1811,7 @@
    "entierro": "Entierro completo",
    "incineracion": "Incineración completa",
    "velatorio": "Sala de velatorio",
+   "corona_flores": "Corona o centro de flores",
    "cremacion": "Solo la cremación",
    "cementerio": "Tasas del cementerio"
   },
@@ -1762,7 +1853,9 @@
    "inspeccion_gas": "Inspección del gas",
    "cambio_caldera": "Cambiar la caldera",
    "split_instalado": "Aire acondicionado con instalación",
-   "instalacion_split": "Solo la instalación del aire"
+   "instalacion_split": "Solo la instalación del aire",
+   "conductos": "Aire acondicionado por conductos",
+   "reparacion_caldera": "Reparar la caldera"
   },
   "electronica": {
    "pantalla_iphone": "Cambiar la pantalla de un iPhone",
@@ -1777,6 +1870,7 @@
    "desplazamiento": "Desplazamiento del técnico",
    "mano_obra_minima": "Mano de obra mínima o diagnóstico",
    "reparar_lavadora": "Reparar la lavadora",
+   "instalar_lavadora": "Instalar la lavadora o el lavavajillas",
    "reparar_frigorifico": "Reparar el frigorífico",
    "reparar_lavavajillas": "Reparar el lavavajillas",
    "reparar_secadora": "Reparar la secadora",
@@ -1787,7 +1881,9 @@
    "gestoria_transferencia": "Honorarios de la gestoría (transferencia)",
    "informe_dgt": "Informe del vehículo (DGT)",
    "testamento": "Testamento ante notario",
-   "poder": "Poder notarial"
+   "poder": "Poder notarial",
+   "nota_simple": "Nota simple del Registro",
+   "acta_notoriedad": "Acta de notoriedad"
   },
   "luz": {
    "kwh_luz": "Precio del kWh de luz",
@@ -1814,6 +1910,10 @@
    "fisioterapia": "Sesión de fisioterapia",
    "podologo": "Podólogo (visita o quiropodia)",
    "psicologo": "Sesión de psicología"
+  },
+  "opticas": {
+   "progresivas": "Gafas progresivas",
+   "gafas_graduadas": "Gafas graduadas"
   }
  },
  "comparables": {
@@ -1897,6 +1997,10 @@
    [
     1300.0,
     2025
+   ],
+   [
+    2400.0,
+    2026
    ]
   ],
   "talleres/distribucion": [
@@ -1971,6 +2075,10 @@
    [
     445.0,
     2021
+   ],
+   [
+    500.0,
+    2025
    ]
   ],
   "talleres/frenos": [
@@ -2043,6 +2151,10 @@
    [
     98.0,
     2025
+   ],
+   [
+    837.04,
+    2025
    ]
   ],
   "talleres/aceite": [
@@ -2093,6 +2205,18 @@
    [
     490.0,
     2026
+   ],
+   [
+    129.89,
+    2025
+   ],
+   [
+    137.0,
+    null
+   ],
+   [
+    121.0,
+    2020
    ]
   ],
   "talleres/amortiguadores": [
@@ -2861,6 +2985,10 @@
    [
     95.62,
     2026
+   ],
+   [
+    169.4,
+    2026
    ]
   ],
   "hogar/urgencia": [
@@ -2872,6 +3000,16 @@
   "hogar/fuga": [
    [
     100,
+    2026
+   ]
+  ],
+  "hogar/termo": [
+   [
+    438,
+    2026
+   ],
+   [
+    350,
     2026
    ]
   ],
@@ -4197,6 +4335,12 @@
     2026
    ]
   ],
+  "tramites/nota_simple": [
+   [
+    10.91,
+    2026
+   ]
+  ],
   "luz/kwh_luz": [
    [
     0.13,
@@ -5026,7 +5170,8 @@
   "gas": "Gas y butano",
   "telecos": "Fibra y móvil",
   "agua": "Agua",
-  "salud": "Fisio, podólogo y psicólogo"
+  "salud": "Fisio, podólogo y psicólogo",
+  "opticas": "Ópticas"
  },
  "porUnidad": [
   "reformas/pintura_m2",

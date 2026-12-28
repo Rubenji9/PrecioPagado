@@ -3313,5 +3313,50 @@
   "fu": "Foro Forocoches (hilo «Implante dental en Turquía»)",
   "u": "https://forocoches.com/foro/showthread.php?t=10597701",
   "n": "Fecha aproximada, por la antigüedad del hilo"
+ },
+ {
+  "id": "D222",
+  "t": "sobredentadura",
+  "d": "Implantes con sobredentadura, pagado entero y sin terminar",
+  "p": 6900,
+  "g": "pagado",
+  "tp": "pagado",
+  "c": "sin seguro",
+  "l": "No consta",
+  "ce": "Clínica dental",
+  "f": "2026",
+  "fu": "Reclamación pública en OCU",
+  "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/tratamiento-inacabado/facce7e0635becc034",
+  "n": ""
+ },
+ {
+  "id": "D223",
+  "t": "extraccion",
+  "d": "Extracción de diente supernumerario (presupuesto 125 €)",
+  "p": 160,
+  "g": "pagado",
+  "tp": "pagado",
+  "c": "sin seguro",
+  "l": "Madrid",
+  "ce": "Clínica dental",
+  "f": "2023-03",
+  "fu": "Reclamación pública en OCU",
+  "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/negaci-C3-B3n-de-acceso-a-la-sanida/bf2574d662a278f2d4",
+  "n": ""
+ },
+ {
+  "id": "D224",
+  "t": "implante",
+  "d": "Implante dental (pagado y no realizado)",
+  "p": 1216.99,
+  "g": "pagado",
+  "tp": "pagado",
+  "c": "sin seguro",
+  "l": "No consta",
+  "ce": "Clínica dental",
+  "f": "2025",
+  "fu": "Reclamación pública en OCU",
+  "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/problemas-con-el-reembolso/a5bf3008b792914171",
+  "n": ""
  }
 ]
