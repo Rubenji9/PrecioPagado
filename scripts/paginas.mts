@@ -129,6 +129,18 @@ for (const sc of sectoresConPagina()) {
   paginas.push({ ruta: 'guias', t: sinMarca(c.t), d: c.d, ld: [migas([['Precio Pagado', ''], ['Guías de precios', 'guias']])],
     html: `<main><h1>${esc(sinMarca(c.t))}</h1><p>${esc(c.d)}</p>${porSector.map(({ sc, gs }) => `<h2>${esc(sc.nombre)}</h2><ul>${gs.map(f => `<li>${a(`${sc.k}/${f.k}`, G.guiaDe(sc.k, f.k)!.titulo)}: ${esc(G.respuesta(f))}</li>`).join('')}</ul>`).join('')}</main>` })
 }
+// Comparar presupuestos
+{
+  const c = cabeceraDe('comparar-presupuestos')
+  const qs = [
+    { p: '¿Cuántos presupuestos puedo comparar?', r: 'Hasta 3 a la vez, del mismo trabajo. Vale una foto con el móvil o el PDF.' },
+    { p: '¿Se publica algo de mis presupuestos?', r: 'No. Solo los leemos para compararlos. Los archivos se borran solos a los 2 días.' },
+    { p: '¿Qué comparáis?', r: 'El total, cada trabajo contra lo que paga la gente (con el IVA y los gastos comunes repartidos) y las partidas que aparecen en uno y no en otro.' },
+    { p: '¿De qué sectores?', r: 'De cualquiera que tengamos: talleres, dentistas, veterinarios, reformas, cerrajeros, mudanzas, electrodomésticos y más.' },
+  ]
+  paginas.push({ ruta: 'comparar-presupuestos', t: sinMarca(c.t), d: c.d, ld: [migas([['Precio Pagado', ''], ['Comparar presupuestos', 'comparar-presupuestos']]), faq(qs)],
+    html: `<main><h1>Compara tus presupuestos</h1><p>${esc(c.d)}</p><h2>Cómo funciona</h2><ol><li>Sube 2 o 3 presupuestos del mismo trabajo.</li><li>Los leemos línea a línea y comparamos cada trabajo con lo que paga la gente.</li><li>Te decimos cuál conviene, qué incluye cada uno y qué preguntar antes de aceptar.</li></ol>${preguntas(qs)}<p>${a('guias', 'Guías de precios')} · ${a('subir', 'Revisar un solo presupuesto')}</p></main>` })
+}
 // ITV: tarifa oficial de cada comunidad
 {
   const c = cabeceraDe('itv'), rs = REGISTROS.filter(r => r.g === 'itv' && (r.p ?? r.mn) != null)
@@ -145,7 +157,7 @@ writeFileSync(new URL('../.cache-redirecciones.json', import.meta.url), JSON.str
   const { FUENTES } = await import('../src/lib/fuentes.ts')
   const { PROVINCIAS } = await import('../src/lib/geo.ts')
   const re = (xs: string[]) => xs.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
-  const fijas = ['comprobar', 'subir', 'mapa', 'seguros', 'seguro-dental', 'banco', 'mis-facturas', 'lo-que-viene', 'ejemplo-factura', 'indice', 'precios', 'explorar', 'sectores', 'como-funciona', 'que-hacemos', 'preguntas', 'aviso-legal', 'privacidad', 'cookies', 'itv', 'precios-en', 'guias']
+  const fijas = ['comprobar', 'subir', 'mapa', 'seguros', 'seguro-dental', 'banco', 'mis-facturas', 'lo-que-viene', 'ejemplo-factura', 'indice', 'precios', 'explorar', 'sectores', 'como-funciona', 'que-hacemos', 'preguntas', 'aviso-legal', 'privacidad', 'cookies', 'itv', 'precios-en', 'guias', 'comparar-presupuestos']
   const subs: Record<string, string[]> = { talleres: TRABAJOS.map(t => t.k) }
   for (const [k, f] of Object.entries(FUENTES)) subs[k] = (f as { items: { k: string }[] }).items.map(i => i.k)
   const rutas = [

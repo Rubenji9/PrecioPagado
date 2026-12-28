@@ -16,9 +16,9 @@ import { cn } from '@/lib/utils'
 
 const PASOS = ['Subiendo el presupuesto', 'Leyendo cada línea', 'Separando los trabajos', 'Buscando lo que paga la gente', 'Comparando cada precio']
 type Fase = 'subiendo' | 'leyendo' | 'listo' | 'error' | 'novalido'
-type Fila = { nombre: string; precio: number; op: Opcion | null; med?: number; p25?: number; p75?: number; min?: number; max?: number; n?: number; nivel: 'bien' | 'normal' | 'caro' | 'muy' | 'pocos' | 'sin' }
+export type Fila = { nombre: string; precio: number; op: Opcion | null; med?: number; p25?: number; p75?: number; min?: number; max?: number; n?: number; nivel: 'bien' | 'normal' | 'caro' | 'muy' | 'pocos' | 'sin' }
 
-const NIVEL: Record<Fila['nivel'], { t: string; c: string }> = {
+export const NIVEL: Record<Fila['nivel'], { t: string; c: string }> = {
   bien: { t: 'Buen precio', c: 'bg-[#7FB596]/20 text-[#2f6b4b]' },
   normal: { t: 'Lo habitual', c: 'bg-[#efe5d4] text-azul' },
   caro: { t: 'Caro', c: 'bg-melocoton/35 text-[#8f4517]' },
@@ -27,7 +27,7 @@ const NIVEL: Record<Fila['nivel'], { t: string; c: string }> = {
   sin: { t: 'Sin datos aún', c: 'bg-[#efe5d4] text-[#8a7f6e]' },
 }
 
-function analizarLectura(l: Lectura): { filas: Fila[]; total: number; sector: string } {
+export function analizarLectura(l: Lectura): { filas: Fila[]; total: number; sector: string } {
   const sector = l.sector
   const ts: TrabajoF[] = (l.trabajos ?? []).slice(0, 15).map(t => ({ clave: t.clave ?? '', subtipo: t.subtipo ?? '', nombre: t.nombre ?? '', unidades: '', lineas: (t.lineas ?? []).map(z => ({ concepto: z.concepto, importe: aTexto(z.importe), tipo: z.tipo })), precio: '' }))
   const r = repartir(ts, (l.comunes ?? []).map(c => ({ concepto: c.concepto, importe: aTexto(c.importe) })), aTexto(l.total || 0))

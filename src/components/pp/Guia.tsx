@@ -35,6 +35,7 @@ export function GuiaTrabajo({ g, sector, nombre, otras = [] }: { g: Guia; sector
 
           <div className="mt-10"><H2 icono={<ListChecks className="h-5 w-5" />}>Qué preguntar antes de aceptar el presupuesto</H2>
             <ul className="mt-4 space-y-2.5">{g.preguntas.map(x => <li key={x} className="flex gap-3 text-[16px] leading-relaxed"><BadgeCheck aria-hidden className="mt-1 h-[18px] w-[18px] shrink-0 text-[#2f7d58]" />{x}</li>)}</ul>
+            <a href="/comparar-presupuestos" className="mt-4 flex items-center gap-3 rounded-[16px] bg-white px-4 py-3.5 ring-1 ring-[#eadfce] hover:ring-azul/30"><Scale aria-hidden className="h-5 w-5 shrink-0" /><span className="text-[15px] leading-snug"><b className="font-semibold">¿Tienes varios presupuestos?</b> Súbelos y te decimos cuál conviene.</span></a>
           </div>
 
           {g.faq.length > 0 && <div className="mt-10"><H2>Preguntas frecuentes</H2>

@@ -122,7 +122,7 @@
         }
       },
       {
-        "regex": "^/(comprobar|subir|mapa|seguros|seguro-dental|banco|mis-facturas|lo-que-viene|ejemplo-factura|indice|precios|explorar|sectores|como-funciona|que-hacemos|preguntas|aviso-legal|privacidad|cookies|itv|precios-en|guias)/?$",
+        "regex": "^/(comprobar|subir|mapa|seguros|seguro-dental|banco|mis-facturas|lo-que-viene|ejemplo-factura|indice|precios|explorar|sectores|como-funciona|que-hacemos|preguntas|aviso-legal|privacidad|cookies|itv|precios-en|guias|comparar-presupuestos)/?$",
         "destination": "/index.html"
       },
       {

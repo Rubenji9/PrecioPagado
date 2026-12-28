@@ -50,6 +50,7 @@ const enlaces = [
 const MAS = [
   { k: 'precios-en', t: 'Precios por provincia', d: 'Lo que se paga en tu provincia frente a España' },
   { k: 'como-funciona', t: 'Cómo funciona', d: 'De dónde sale cada precio y cómo lo comprobamos' },
+  { k: 'comparar-presupuestos', t: 'Comparar presupuestos', d: 'Sube 2 o 3 y te decimos cuál conviene' },
   { k: 'guias', t: 'Guías de precios', d: 'Cuánto cuesta cada trabajo y qué preguntar' },
   { k: 'indice', t: 'Índice mensual', d: 'Lo que sube y baja cada mes' },
   { k: 'preguntas', t: 'Preguntas', d: 'Privacidad, fuentes y quién está detrás' },
@@ -160,7 +161,7 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
         className={cn('fixed inset-x-0 bottom-0 top-16 z-30 overflow-y-auto bg-[#F6F0E6] px-5 pb-10 pt-4 text-azul transition-[opacity,transform,visibility] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:hidden', movil ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-3 opacity-0')}>
         {movil && <>
           <ul className="divide-y divide-azul/10 border-b border-azul/10">
-            {[{ k: 'comprobar', t: 'Comprobar presupuesto' }, { k: 'subir', t: 'Subir factura' }, { k: 'mapa', t: 'Mapa de precios' }, { k: 'seguros', t: 'Tus seguros' }, { k: 'mis-facturas', t: 'Mis facturas' }, ...MAS.slice(0, 4), { k: 'precios', t: 'Todos los precios' }, { k: 'lo-que-viene', t: 'Lo que viene: vota' }].map((x, i) => (
+            {[{ k: 'comprobar', t: 'Comprobar presupuesto' }, { k: 'comparar-presupuestos', t: 'Comparar presupuestos' }, { k: 'subir', t: 'Subir factura' }, { k: 'mapa', t: 'Mapa de precios' }, { k: 'seguros', t: 'Tus seguros' }, { k: 'mis-facturas', t: 'Mis facturas' }, ...MAS.slice(0, 4), { k: 'precios', t: 'Todos los precios' }, { k: 'lo-que-viene', t: 'Lo que viene: vota' }].map((x, i) => (
               <li key={x.k} className="animate-[entra_.45s_cubic-bezier(.16,1,.3,1)_both]" style={{ animationDelay: `${40 + i * 40}ms` }}>
                 <a href={url(x.k)} className="flex items-center justify-between py-4 font-ancha text-[24px] font-semibold" style={{ fontStretch: '112%', letterSpacing: '-0.02em' }}>{x.t}<ArrowRight className="h-5 w-5 opacity-40" /></a>
               </li>))}
