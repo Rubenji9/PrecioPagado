@@ -6,6 +6,7 @@ import { listadoProvincias } from '@/lib/provincias'
 import { sugerir, type Opcion } from '@/lib/comprobar'
 import { norm } from '@/lib/municipios'
 import { preguntas } from '@/lib/esnormal'
+import { CASOS } from '@/lib/reclamar'
 
 export type Tipo = 'comprobar' | 'trabajo' | 'sector' | 'provincia' | 'pagina'
 export type Resultado = { tipo: Tipo; ruta: string; nombre: string; detalle: string; sector?: string; precio?: number; claves: string[] }
@@ -59,6 +60,7 @@ function indice() {
   const provincias = listadoProvincias().map(p => ({ tipo: 'provincia' as const, ruta: `precios-en/${p.slug}`, nombre: `Precios en ${p.nombre}`, detalle: p.nombreCcaa, claves: [p.nombre, p.slug.replace(/-/g, ' ')] }))
   const paginas = PAGINAS.map(([ruta, nombre, detalle, claves]) => ({ tipo: 'pagina' as const, ruta, nombre, detalle, claves: [nombre, ...claves] }))
   for (const e of preguntas()) paginas.push({ tipo: 'pagina', ruta: `es-normal/${e.slug}`, nombre: e.pregunta, detalle: 'Respuesta con precios reales', claves: [e.pregunta, ...e.claves] })
+  for (const c of CASOS) paginas.push({ tipo: 'pagina', ruta: `reclamar/${c.slug}`, nombre: c.h1, detalle: 'Cómo reclamar, con el escrito listo', claves: [c.h1, c.t, `reclamar ${c.slug.split('-')[0]}`] })
   return (cache = { trabajos, sectores, provincias, paginas })
 }
 
