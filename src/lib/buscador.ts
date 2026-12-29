@@ -35,6 +35,7 @@ const PAGINAS: [string, string, string, string[]][] = [
   ['calculadoras/coste-coche', '¿Cuánto te cuesta el coche al año?', 'Calculadora', ['coste coche', 'gasolina', 'mantenimiento coche', 'cuanto cuesta un coche', 'itv']],
   ['calculadoras/reparar-o-comprar', '¿Lo reparo o compro uno nuevo?', 'Calculadora para electrodomésticos', ['reparar o comprar', 'lavadora rota', 'merece la pena reparar', 'frigorifico', 'lavavajillas']],
   ['calculadoras/seguro-decesos', '¿Te compensa el seguro de decesos?', 'Calculadora', ['decesos', 'seguro decesos', 'funeral', 'entierro', 'seguro funerario']],
+  ['reclamar', '¿Te han cobrado de más? Cómo reclamar', 'Qué dice la norma, qué pedir y el escrito listo', ['reclamar', 'reclamacion', 'hoja de reclamaciones', 'cobrado de mas', 'me han cobrado de mas', 'sin presupuesto', 'presupuesto', 'factura', 'consumo', 'omic', 'denunciar taller', 'devolucion dinero']],
   ['informe-2026', 'Informe Precio Pagado 2026', 'Lo que se cobra, y lo que se cobra de más', ['informe', 'informe 2026', 'prensa', 'estudio', 'datos', 'nota simple']],
   ['guias', 'Guías de precios', 'Cuánto cuesta cada trabajo y qué preguntar', ['guia', 'guias', 'cuanto cuesta', 'precio', 'consejos', 'que preguntar']],
   ['lo-que-viene', 'Lo que viene', 'Vota los próximos sectores', ['lo que viene', 'votar', 'votacion', 'proximo', 'nuevo sector', 'pedir']],

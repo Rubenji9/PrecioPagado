@@ -646,7 +646,7 @@ export const darDeBaja = onCall({ region: REGION, maxInstances: 5 }, async req =
   const id = String(req.data?.id || '')
   if (!/^[A-Za-z0-9]{15,40}$/.test(id)) throw new HttpsError('invalid-argument', 'Enlace no válido')
   const db = getFirestore()
-  await Promise.all([db.doc(`alertas/${id}`).delete(), db.doc(`avisos/${id}`).delete(), db.doc(`recordatorios/${id}`).delete(), db.doc(`renovaciones/${id}`).delete(), db.doc(`seguimientos/${id}`).delete()])
+  await Promise.all([db.doc(`alertas/${id}`).delete(), db.doc(`avisos/${id}`).delete(), db.doc(`recordatorios/${id}`).delete(), db.doc(`renovaciones/${id}`).delete(), db.doc(`fechas/${id}`).delete(), db.doc(`seguimientos/${id}`).delete()])
   return { ok: true }
 })
 
@@ -1272,6 +1272,38 @@ export const recordarRenovacion = onSchedule({ schedule: 'every day 10:45', time
       texto: 'Nos pediste que te avisáramos. Si te ha llegado la carta con el precio nuevo, súbela y te decimos si la subida es normal.',
       bloque: bloqueNota('<b>Si quieres cambiarte:</b> tienes que avisar por escrito a tu aseguradora al menos un mes antes de la fecha de renovación.'), motivo: 'Es el único aviso que te mandamos.',
       boton: 'Comprobar mi renovación', enlace: `${SITIO}/subir?s=seguros&ref=renovacion`, baja: `${SITIO}/baja/${d.id}`,
+    }))
+    if (ok) await d.ref.delete()
+  }
+})
+
+// "Avísame antes de que acabe la garantía / de la ITV": un email un mes antes de la fecha, y se borra.
+// Si la fecha ya ha pasado, se borra sin enviar.
+const MESES_TXT = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+export const recordarFechas = onSchedule({ schedule: 'every day 10:50', timeZone: 'Europe/Madrid', region: REGION, secrets: [CORREO] }, async () => {
+  const db = getFirestore(), clave = CORREO.value(), ahora = Date.now()
+  const q = await db.collection('fechas').limit(1000).get()
+  for (const d of q.docs) {
+    const r = d.data(), [a, m, dd] = String(r.fecha || '').split('-').map(Number)
+    if (!a || !m || !dd) { await d.ref.delete(); continue }
+    const fecha = new Date(a, m - 1, dd).getTime()
+    if (ahora > fecha + DIA) { await d.ref.delete(); continue }
+    if (ahora < fecha - 30 * DIA) continue
+    const cuando = `${dd} de ${MESES_TXT[m - 1]}`, que = escapar(String(r.que || '').trim())
+    const garantia = r.tipo === 'garantia'
+    const titulo = garantia ? `La garantía${que ? ` de ${que}` : ''} acaba el ${cuando}` : `Tu ITV caduca el ${cuando}`
+    const ok = await enviarEmail(clave, r.email, titulo, plantillaEmail({
+      titulo,
+      previo: garantia ? 'Si falla algo, reclámalo antes de esa fecha' : 'Pide cita con tiempo',
+      texto: garantia
+        ? 'Nos pediste que te avisáramos. Si le pasa algo, reclámalo antes de esa fecha: dentro de la garantía legal te lo tienen que arreglar o cambiar gratis.'
+        : 'Nos pediste que te avisáramos. Pide cita en la estación con tiempo: circular con la ITV caducada puede costarte una multa.',
+      bloque: bloqueNota(garantia
+        ? '<b>Cómo reclamar:</b> escribe a la tienda donde lo compraste (o al servicio técnico, si es una reparación) por correo o por su formulario, para que quede por escrito. En nuestra calculadora tienes el texto listo para copiar.'
+        : '<b>Antes de ir:</b> mira las luces, los neumáticos y los limpiaparabrisas, que son de lo que más se rechaza. En nuestra web tienes la tarifa de la ITV de cada comunidad.'),
+      motivo: 'Es el único aviso que te mandamos.',
+      boton: garantia ? 'Ver qué decir para reclamar' : 'Ver el precio de la ITV',
+      enlace: garantia ? `${SITIO}/calculadoras/garantia?ref=aviso` : `${SITIO}/itv?ref=aviso`, baja: `${SITIO}/baja/${d.id}`,
     }))
     if (ok) await d.ref.delete()
   }

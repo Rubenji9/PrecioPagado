@@ -12,8 +12,10 @@ import { eurC, textoReferencia } from '@/lib/calculadoras'
 import { eur } from '@/lib/datos'
 import { url } from '@/lib/ruta'
 import { cn } from '@/lib/utils'
-import { Cabecera, Campo, Compartir, Elegir, entero, Euros, Fuentes, H2, Otras, Pasos, Preguntas, Ref, Sello, Subir, Tarjeta, Ticket, useEnDireccion } from './CalcComun'
+import { Cabecera, Campo, Compartir, Elegir, entero, Euros, Fuentes, H2, Otras, SoloWeb, Pasos, Preguntas, Ref, Sello, Subir, Tarjeta, Ticket, useEnDireccion } from './CalcComun'
 import { LED_FUENTE } from './Led'
+import { AvisoFecha } from './AvisoFecha'
+import { AvisoRenovacion } from './Renovacion'
 import { NoEncontrada } from './NoEncontrada'
 
 export function PaginaCalculadoraMas({ slug }: { slug: string }) {
@@ -295,6 +297,11 @@ function Coche() {
         </div>
       </Rejilla>
       <Articulo>
+        <SoloWeb><H2>Que no se te pase</H2>
+        <div className="mt-4 mb-2 grid gap-3">
+          <AvisoFecha tipo="itv" className="bg-white ring-1 ring-[#eadfce]" titulo="Avísame antes de la ITV" texto="Pon la fecha que viene en la tarjeta o en la pegatina del parabrisas. Te mandamos un único email un mes antes." etiquetaFecha="Caduca la ITV" />
+          <AvisoRenovacion tipo="coche" className="bg-white ring-1 ring-[#eadfce]" />
+        </div></SoloWeb>
         <Preguntas qs={PREGUNTAS_COCHE} />
         <Subir titulo="¿Tienes una factura del taller?" texto="Súbela y te decimos si cada trabajo está en lo normal." />
         <Otras actual="calculadoras/coste-coche" />

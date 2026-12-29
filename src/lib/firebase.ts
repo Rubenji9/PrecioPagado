@@ -221,6 +221,11 @@ export async function guardarRenovacion(email: string, tipo: string, mes: string
   await setDoc(doc(collection(getFirestore(app()), 'renovaciones')), { email: email.trim().toLowerCase().slice(0, 120), tipo: tipo.slice(0, 20), mes, acepta: true, creado: serverTimestamp() })
 }
 
+// "Avísame antes de que acabe la garantía / de la ITV": un único email un mes antes de la fecha (lo envía y lo borra el servidor)
+export async function guardarFecha(email: string, tipo: 'garantia' | 'itv', fecha: string, que: string): Promise<void> {
+  await setDoc(doc(collection(getFirestore(app()), 'fechas')), { email: email.trim().toLowerCase().slice(0, 120), tipo, fecha, que: que.trim().slice(0, 60), acepta: true, creado: serverTimestamp() })
+}
+
 // Buscador: cuando no está claro qué trabajo busca alguien, se lo preguntamos a la IA (solo en la web publicada)
 export type Entendido = { sector: string; k: string; que: string; sectorNuevo: string; intencion?: 'precio' | 'asesor_seguros' | 'banco' }
 export const iaBuscador = () => firebaseActivo && location.protocol === 'https:' && !/claude|usercontent|localhost/.test(location.hostname)

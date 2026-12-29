@@ -211,10 +211,12 @@ export const APARATOS = [
   { k: 'frigorifico', t: 'Frigorífico', vida: 12.3, ficha: 'reparar_frigorifico' },
   { k: 'lavavajillas', t: 'Lavavajillas', vida: 11.6, ficha: 'reparar_lavavajillas' },
   { k: 'secadora', t: 'Secadora', vida: 11.4, ficha: 'reparar_secadora' },
+  { k: 'horno', t: 'Horno', vida: 12, ficha: 'reparar_horno' },
 ] as const
 export const FUENTES_REP: Fuente[] = [
   { t: 'OCU: duración media de frigoríficos (12,3 años), lavavajillas (11,6) y lavadoras (11,5)', u: 'https://www.ocu.org/vivienda-y-energia/equipamiento-hogar/noticias/cambiar-electrodomesticos' },
   { t: 'Xataka Home, con datos de OCU: una secadora dura de media 11 años y 5 meses', u: 'https://www.xatakahome.com/hogar/quiero-que-mi-proximo-electrodomestico-dure-monton-anos-estas-marcas-fiables-ultimo-estudio-ocu' },
+  { t: 'OCU: para el coste de un horno, cuenta que se tiene 12 años', u: 'https://www.ocu.org/electrodomesticos/hornos/noticias/hornos-consumo-anual' },
   { t: 'OCU: piezas y servicio técnico hasta 10 años después de dejar de fabricarse', u: 'https://www.ocu.org/consumo-familia/derechos-consumidor/informe/garantia-productos-y-reparaciones' },
 ]
 export type EntradaRep = { ap: typeof APARATOS[number]['k']; edad: number; rep: number; nuevo: number }
@@ -226,7 +228,7 @@ export function calcularRep(e: EntradaRep) {
   return { a, quedan, porAnoRep, porAnoNuevo, reparar: porAnoRep <= porAnoNuevo, garantia: e.edad < 3, pct: e.nuevo ? e.rep / e.nuevo : 0, viejo: e.edad >= a.vida }
 }
 export const PREGUNTAS_REP: Pregunta[] = [
-  { p: '¿Cuánto dura una lavadora?', r: 'Según las encuestas de OCU, de media 11,5 años; un frigorífico, 12,3 años; un lavavajillas, 11,6 años; y una secadora, unos 11 años y 5 meses. Hay mucha diferencia entre marcas.' },
+  { p: '¿Cuánto dura una lavadora?', r: 'Según las encuestas de OCU, de media 11,5 años; un frigorífico, 12,3 años; un lavavajillas, 11,6 años; y una secadora, unos 11 años y 5 meses. Para el horno, OCU calcula su coste contando con que se tiene 12 años. Hay mucha diferencia entre marcas.' },
   { p: '¿Cómo decide la calculadora?', r: 'Reparte el precio de cada opción entre los años que le quedan: lo nuevo, entre su vida media; la reparación, entre los años que le quedan al tuyo hasta esa vida media. Gana la que te sale más barata cada año. Es una cuenta orientativa: un aparato reparado puede volver a fallar.' },
   { p: '¿Y si tiene menos de 3 años?', r: 'Si lo compraste nuevo desde 2022, puede que siga en la garantía legal de 3 años y te lo tengan que arreglar gratis. Compruébalo antes de pagar una reparación.' },
 ]
@@ -262,6 +264,6 @@ export const CABECERAS_MAS: Record<string, [string, string]> = {
   'calculadoras/financiar': ['¿Cuánto pagas de verdad si lo financias? Calculadora de TAE', 'Precio, cuota y meses: la TAE real, lo que pagas de más y si el «sin intereses» lo es de verdad. Para dentista, reformas, electrodomésticos o el coche.'],
   'calculadoras/coste-mascota': ['¿Cuánto cuesta tener un perro o un gato al año?', 'Comida, veterinario, vacunas, peluquería y seguro, con precios reales de clínicas y peluquerías. Y lo que se paga solo el primer año.'],
   'calculadoras/coste-coche': ['¿Cuánto te cuesta el coche al año? Calculadora', 'Combustible, seguro, ITV oficial de tu comunidad y el mantenimiento repartido por kilómetros, con precios reales de taller.'],
-  'calculadoras/reparar-o-comprar': ['¿Reparo la lavadora o compro una nueva? Calculadora', 'Lavadora, frigorífico, lavavajillas o secadora: lo que te sale cada año reparar y comprar, con la vida media de cada aparato según OCU.'],
+  'calculadoras/reparar-o-comprar': ['¿Reparo la lavadora o compro una nueva? Calculadora', 'Lavadora, frigorífico, lavavajillas, secadora u horno: lo que te sale cada año reparar y comprar, con la vida media de cada aparato según OCU.'],
   'calculadoras/seguro-decesos': ['¿Te compensa el seguro de decesos? Calculadora', 'Lo que suman las cuotas del seguro de decesos frente a lo que cuesta un entierro o una incineración, con precios publicados de funerarias.'],
 }
