@@ -72,6 +72,7 @@ if os.path.exists('.cache-paginas.json'):
         if os.path.exists(f): os.remove(f)
 PY
 rm -rf publico/precios-en publico/precios-en.html
+npx --yes tsx scripts/validar_esnormal.mts || exit 1
 npx --yes tsx scripts/paginas.mts
 # Las páginas antiguas de taller (/embrague) redirigen a /talleres/embrague
 python3 - <<'PY'
