@@ -122,7 +122,7 @@
         }
       },
       {
-        "regex": "^/(comprobar|subir|mapa|seguros|seguro-dental|banco|mis-facturas|lo-que-viene|ejemplo-factura|indice|precios|explorar|sectores|como-funciona|que-hacemos|preguntas|aviso-legal|privacidad|cookies|itv|precios-en|guias|comparar-presupuestos)/?$",
+        "regex": "^/(comprobar|subir|mapa|seguros|seguro-dental|banco|mis-facturas|lo-que-viene|ejemplo-factura|indice|precios|explorar|sectores|como-funciona|que-hacemos|preguntas|aviso-legal|privacidad|cookies|itv|precios-en|guias|comparar-presupuestos|es-normal)/?$",
         "destination": "/index.html"
       },
       {
@@ -211,6 +211,10 @@
       },
       {
         "regex": "^/precios-en/(a-coruna|alava|albacete|alicante|almeria|asturias|avila|badajoz|barcelona|bizkaia|burgos|caceres|cadiz|cantabria|castellon|ceuta|ciudad-real|cordoba|cuenca|gipuzkoa|girona|granada|guadalajara|huelva|huesca|islas-baleares|jaen|la-rioja|las-palmas|leon|lleida|lugo|madrid|malaga|melilla|murcia|navarra|ourense|palencia|pontevedra|salamanca|santa-cruz-de-tenerife|segovia|sevilla|soria|tarragona|teruel|toledo|valencia|valladolid|zamora|zaragoza)(/(talleres|reformas|hogar|cerrajeros|climatizacion|dentistas|veterinarios|peluqueria_canina|seguros|mudanzas|funerarias|autoescuelas|electronica|electrodomesticos|tramites|luz|gas|telecos|agua|salud|opticas))?/?$",
+        "destination": "/index.html"
+      },
+      {
+        "regex": "^/es-normal/(cerrajero-abrir-puerta|cerrajero-urgencia-noche-festivo|cerrajero-abrir-y-cambiar-cerradura|fontanero-desplazamiento|desatasco|fontanero-electricista-urgencia|instalacion-aire-acondicionado-extras|revision-caldera|taller-diagnosis|taller-cambio-aceite|taller-embrague|taller-correa-distribucion|dentista-implante|dentista-endodoncia|veterinario-urgencias|veterinario-consulta|tecnico-electrodomesticos-desplazamiento|nota-simple-registro|funeral-incineracion|mudanza-misma-ciudad|pantalla-iphone)/?$",
         "destination": "/index.html"
       },
       {

@@ -34,9 +34,12 @@ export function respuesta(f: Ficha): string {
   const { desde, hasta } = f.a.periodo, periodo = !desde ? '' : desde === hasta ? ` de ${desde}` : ` de ${desde} a ${hasta}`
   const base = `${f.total} ${f.total === 1 ? 'precio' : 'precios'}${f.pagados ? `, ${f.pagados} ${f.pagados === 1 ? 'pagado' : 'pagados'} de verdad` : ''}`
   const n = f.a.s?.n ?? f.total
-  if (h && !h.pocos) return `Lo habitual es ${eur(redondo(h.med))}${hora}: la mitad de la gente paga entre ${rango(h.lo, h.hi)}${hora}. Calculado con ${n} precios comparables${periodo}.`
-  if (h) return `Con los casos que tenemos, se ha pagado entre ${rango(h.lo, h.hi)}${hora}. Son pocos todavía (${base}): tómalo como orientación.`
-  if (f.orientativo) return `Las referencias que tenemos están entre ${rango(f.orientativo.lo, f.orientativo.hi)}${hora}. ${f.pagados ? 'Aún hay pocos precios comparables' : 'Aún no hay facturas pagadas: son tarifas y presupuestos publicados'} (${base}), así que tómalo como orientación.`
+  // Si la franja es un solo precio («entre 70 €» no se dice): se dice el precio
+  const igual = (lo: number, hi: number) => redondo(lo) === redondo(hi)
+  if (h && !h.pocos) return `Lo habitual es ${eur(redondo(h.med))}${hora}: ${igual(h.lo, h.hi) ? 'es lo que paga la mayoría' : `la mitad de la gente paga entre ${rango(h.lo, h.hi)}${hora}`}. Calculado con ${n} precios comparables${periodo}.`
+  if (h) return `Con los casos que tenemos, se ha pagado ${igual(h.lo, h.hi) ? '' : 'entre '}${rango(h.lo, h.hi)}${hora}. Son pocos todavía (${base}): tómalo como orientación.`
+  if (f.orientativo?.soloReclamaciones) return `Aún no tenemos facturas pagadas ni tarifas publicadas: solo cobros denunciados en reclamaciones públicas de consumo (${base}).`
+  if (f.orientativo) return `${igual(f.orientativo.lo, f.orientativo.hi) ? `La referencia que tenemos es de ${rango(f.orientativo.lo, f.orientativo.hi)}` : `Las referencias que tenemos están entre ${rango(f.orientativo.lo, f.orientativo.hi)}`}${hora}. ${f.pagados ? 'Aún hay pocos precios comparables' : 'Aún no hay facturas pagadas: son tarifas y presupuestos publicados'} (${base}), así que tómalo como orientación.`
   return `Tenemos ${base}.`
 }
 // El año solo sale si hay precios de este año: «precios reales en 2027» tiene que ser verdad

@@ -8,6 +8,7 @@ const { SECTORES, REGISTROS, TRABAJOS, SEGUROS_ACTIVO } = await import('../src/l
 const { fichas, resumenSector, sectoresConPagina } = await import('../src/lib/catalogo.ts')
 const { cabeceraDe } = await import('../src/lib/cabecera.ts')
 const G = await import('../src/lib/guias.ts')
+const EN = await import('../src/lib/esnormal.ts')
 const { writeFileSync } = await import('node:fs')
 
 const SITIO = 'https://preciopagado.es'
@@ -129,6 +130,33 @@ for (const sc of sectoresConPagina()) {
   paginas.push({ ruta: 'guias', t: sinMarca(c.t), d: c.d, ld: [migas([['Precio Pagado', ''], ['Guías de precios', 'guias']])],
     html: `<main><h1>${esc(sinMarca(c.t))}</h1><p>${esc(c.d)}</p>${porSector.map(({ sc, gs }) => `<h2>${esc(sc.nombre)}</h2><ul>${gs.map(f => `<li>${a(`${sc.k}/${f.k}`, G.guiaDe(sc.k, f.k)!.titulo)}: ${esc(G.respuesta(f))}</li>`).join('')}</ul>`).join('')}</main>` })
 }
+// «¿Es normal lo que me han cobrado…?»: la respuesta con la cifra en la primera frase (lo que extraen Google y las IA)
+{
+  const c = cabeceraDe('es-normal'), es = EN.preguntas().filter(e => EN.fichaDe(e))
+  paginas.push({ ruta: 'es-normal', t: sinMarca(c.t), d: c.d, ld: [migas([['Precio Pagado', ''], ['¿Es normal lo que me han cobrado?', 'es-normal']])],
+    html: `<main><h1>¿Es normal lo que me han cobrado?</h1><p>${esc(c.d)}</p><ul>${es.map(e => `<li>${a(`es-normal/${e.slug}`, e.pregunta)} ${esc(EN.veredicto(EN.fichaDe(e)!).respuesta)}</li>`).join('')}</ul></main>` })
+  for (const e of es) {
+    const f = EN.fichaDe(e)!, v = EN.veredicto(f), ruta = `es-normal/${e.slug}`, ch = cabeceraDe(ruta), sec = G.derechosDe(e.sector)
+    const nombreSector = EN.nombreSectorDe(e), guia = G.guiaDe(e.sector, e.k)
+    const rec = v.reclamaciones ? EN.textoReclamaciones(v.reclamaciones, v.hora) : ''
+    const qs = [{ p: e.pregunta, r: [v.respuesta, ...v.umbrales].join(' ') }, ...e.faq]
+    const otras = EN.preguntas().filter(x => x.slug !== e.slug && EN.fichaDe(x))
+    paginas.push({ ruta, t: sinMarca(ch.t), d: ch.d,
+      ld: [migas([['Precio Pagado', ''], ['¿Es normal lo que me han cobrado?', 'es-normal'], [e.pregunta, ruta]]), faq(qs)],
+      html: `<main><nav>${a('es-normal', '¿Es normal lo que me han cobrado?')} › ${a(e.sector, nombreSector)}</nav><h1>${esc(e.pregunta)}</h1>`
+        + `<p><strong>${esc(v.respuesta)}</strong></p>${v.umbrales.length ? `<ul>${v.umbrales.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`
+        + `<p>${esc(e.corta)}</p>` + (rec ? `<p>${esc(rec)} No entran en lo habitual: son casos que la gente ha denunciado por cobrarle de más.</p>` : '')
+        + `<h2>Cuándo es normal que salga más caro</h2><dl>${e.normal.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>`
+        + `<h2>Cuándo no es normal</h2><ul>${e.alarma.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+        + (v.casos.length ? `<h2>Precios reales, con su fuente</h2><ul>${v.casos.map(y => `<li>${esc(P.eur(y.p))}: ${esc(y.com ? y.trabajo : y.d || y.trabajo)} (${esc(y.tipo)}${y.l && !/^(No consta|España)$/.test(y.l) ? `, ${esc(y.l)}` : ''}${esc(mes(y.fe))})${y.u ? ` · <a href="${esc(y.u)}" rel="nofollow noopener">${esc(y.fu || 'fuente')}</a>` : y.fu ? ` · ${esc(y.fu)}` : ''}</li>`).join('')}</ul><p>${a(`${e.sector}/${e.k}`, `Ver los ${f.total} precios de ${f.nombre.toLowerCase()}`)}</p>` : '')
+        + `<h2>Si ya lo has pagado y crees que es de más</h2><ol>${EN.SI_YA_PAGASTE.map(([t, d]) => `<li><strong>${esc(t)}.</strong> ${esc(d)}</li>`).join('')}</ol>`
+        + (sec?.derechos.length ? `<h2>Tus derechos</h2><ul>${sec.derechos.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${sec.fuentes.length ? `<p>Fuentes: ${sec.fuentes.map(x => `<a href="${esc(x.u)}" rel="noopener">${esc(x.t)}</a>`).join(', ')}.</p>` : ''}` : '')
+        + preguntas(e.faq)
+        + (guia ? `<p>${a(`${e.sector}/${e.k}`, guia.titulo)}</p>` : '')
+        + `<h2>Otras preguntas</h2><ul>${otras.map(x => `<li>${a(`es-normal/${x.slug}`, x.pregunta)}</li>`).join('')}</ul>`
+        + `<p>${a('subir', '¿Lo has pagado? Sube tu factura')}</p></main>` })
+  }
+}
 // Comparar presupuestos
 {
   const c = cabeceraDe('comparar-presupuestos')
@@ -157,13 +185,14 @@ writeFileSync(new URL('../.cache-redirecciones.json', import.meta.url), JSON.str
   const { FUENTES } = await import('../src/lib/fuentes.ts')
   const { PROVINCIAS } = await import('../src/lib/geo.ts')
   const re = (xs: string[]) => xs.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
-  const fijas = ['comprobar', 'subir', 'mapa', 'seguros', 'seguro-dental', 'banco', 'mis-facturas', 'lo-que-viene', 'ejemplo-factura', 'indice', 'precios', 'explorar', 'sectores', 'como-funciona', 'que-hacemos', 'preguntas', 'aviso-legal', 'privacidad', 'cookies', 'itv', 'precios-en', 'guias', 'comparar-presupuestos']
+  const fijas = ['comprobar', 'subir', 'mapa', 'seguros', 'seguro-dental', 'banco', 'mis-facturas', 'lo-que-viene', 'ejemplo-factura', 'indice', 'precios', 'explorar', 'sectores', 'como-funciona', 'que-hacemos', 'preguntas', 'aviso-legal', 'privacidad', 'cookies', 'itv', 'precios-en', 'guias', 'comparar-presupuestos', 'es-normal']
   const subs: Record<string, string[]> = { talleres: TRABAJOS.map(t => t.k) }
   for (const [k, f] of Object.entries(FUENTES)) subs[k] = (f as { items: { k: string }[] }).items.map(i => i.k)
   const rutas = [
     `^/(${re(fijas)})/?$`,
     ...Object.entries(subs).map(([k, xs]) => `^/${k}(/(${re(xs)}))?/?$`),
     `^/precios-en/(${re(PROVINCIAS.map(p => P.slugProvincia(p.c)))})(/(${re(SECTORES.map(x => x.k))}))?/?$`,
+    `^/es-normal/(${re(EN.preguntas().map(e => e.slug))})/?$`,
     '^/(baja|mi-factura)/[\\w-]+$', '^/indice/\\d{4}-\\d{2}$', '^/mapa/[a-z_]+/[a-z0-9_]+$', '^/boletin/(confirmar|baja)/[\\w.]+$',
   ]
   writeFileSync(new URL('../.cache-rutas.json', import.meta.url), JSON.stringify(rutas))

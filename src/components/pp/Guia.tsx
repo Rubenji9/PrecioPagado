@@ -2,16 +2,17 @@
 // te cobran de más, qué preguntar, tus derechos y preguntas frecuentes). El texto viene de src/data/guias.json;
 // las cifras las pone la cabecera de la página con los datos del momento. Las preguntas usan <details>, así que
 // las respuestas están en la página aunque estén plegadas (Google las lee igual).
-import { AlertTriangle, BadgeCheck, ChevronDown, ExternalLink, FileUp, ListChecks, Scale, SearchCheck } from 'lucide-react'
+import { AlertTriangle, BadgeCheck, ChevronDown, CircleHelp, ExternalLink, FileUp, ListChecks, Scale, SearchCheck } from 'lucide-react'
 import { derechosDe, mesTexto, type Guia } from '@/lib/guias'
-import { ir } from '@/lib/ruta'
+import { preguntaDeTrabajo } from '@/lib/esnormal'
+import { ir, url } from '@/lib/ruta'
 import { cn } from '@/lib/utils'
 
 const H2 = ({ children, icono }: { children: React.ReactNode; icono?: React.ReactNode }) =>
   <h2 className="flex items-center gap-2 text-[22px] font-semibold leading-tight sm:text-[24px]">{icono}{children}</h2>
 
-export function GuiaTrabajo({ g, sector, nombre, otras = [] }: { g: Guia; sector: string; nombre: string; otras?: { k: string; nombre: string }[] }) {
-  const sec = derechosDe(sector)
+export function GuiaTrabajo({ g, sector, nombre, otras = [], k }: { g: Guia; sector: string; nombre: string; otras?: { k: string; nombre: string }[]; k?: string }) {
+  const sec = derechosDe(sector), pregunta = k ? preguntaDeTrabajo(sector, k) : null
   const fuentes = [...g.fuentes, ...(sec?.fuentes ?? []).filter(x => !g.fuentes.some(y => y.u === x.u))]
   return (
     <section aria-label={`Guía: ${g.titulo}`} className="mx-auto max-w-[1200px] px-4 pb-4 pt-8 sm:px-8">
@@ -65,6 +66,7 @@ export function GuiaTrabajo({ g, sector, nombre, otras = [] }: { g: Guia; sector
             <p className="mt-1 text-[14px] leading-relaxed text-suave/70">Sube la factura de {nombre.toLowerCase()}: le sirve de referencia al siguiente y ves al momento si pagaste bien.</p>
             <button onClick={() => ir('subir')} className="pildora mt-4 h-11 gap-2 bg-melocoton px-5 text-[14.5px] font-semibold text-azul hover:bg-[#f4b98f]"><FileUp className="h-4 w-4" />Subir mi factura</button>
           </div>
+          {pregunta && <a href={url(`es-normal/${pregunta.slug}`)} className="flex items-center gap-2.5 rounded-[18px] bg-white px-4 py-3.5 text-[14.5px] leading-snug ring-1 ring-[#eadfce] hover:ring-azul/30"><CircleHelp aria-hidden className="h-[18px] w-[18px] shrink-0" /><span><b className="font-semibold">¿Ya te lo han cobrado?</b> Mira si es normal lo que pagaste.</span></a>}
           <a href="#todos-los-precios" className="flex items-center gap-2.5 rounded-[18px] bg-white px-4 py-3.5 text-[14.5px] font-medium ring-1 ring-[#eadfce] hover:ring-azul/30"><SearchCheck className="h-[18px] w-[18px]" />Ver cada precio con su fuente</a>
           {fuentes.length > 0 && <div className="rounded-[22px] p-1">
             <h2 className="text-[13.5px] font-semibold text-[#6b6455]">Fuentes del texto</h2>

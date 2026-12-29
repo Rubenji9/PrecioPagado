@@ -5,6 +5,7 @@ import { fichas } from '@/lib/catalogo'
 import { listadoProvincias } from '@/lib/provincias'
 import { sugerir, type Opcion } from '@/lib/comprobar'
 import { norm } from '@/lib/municipios'
+import { preguntas } from '@/lib/esnormal'
 
 export type Tipo = 'comprobar' | 'trabajo' | 'sector' | 'provincia' | 'pagina'
 export type Resultado = { tipo: Tipo; ruta: string; nombre: string; detalle: string; sector?: string; precio?: number; claves: string[] }
@@ -22,6 +23,7 @@ const PAGINAS: [string, string, string, string[]][] = [
   ['seguro-dental', 'Seguro dental', '¿Te compensa?', ['seguro dental', 'dental', 'dentista seguro']],
   ['mis-facturas', 'Mis facturas', 'Lo que has subido', ['mis facturas', 'mis', 'subidas', 'aportaciones', 'historial']],
   ['comparar-presupuestos', 'Comparar presupuestos', 'Sube 2 o 3 y te decimos cuál conviene', ['comparar', 'comparador', 'presupuestos', 'varios presupuestos', 'cual elegir', 'dos presupuestos']],
+  ['es-normal', '¿Es normal lo que me han cobrado?', 'Respuestas con precios reales', ['es normal', 'me han cobrado', 'cobrado de mas', 'abusivo', 'reclamar', 'reclamacion']],
   ['guias', 'Guías de precios', 'Cuánto cuesta cada trabajo y qué preguntar', ['guia', 'guias', 'cuanto cuesta', 'precio', 'consejos', 'que preguntar']],
   ['lo-que-viene', 'Lo que viene', 'Vota los próximos sectores', ['lo que viene', 'votar', 'votacion', 'proximo', 'nuevo sector', 'pedir']],
   ['preguntas', 'Preguntas frecuentes', 'Cómo funciona y de dónde salen los datos', ['preguntas', 'ayuda', 'faq', 'dudas', 'fuentes', 'datos']],
@@ -43,6 +45,7 @@ function indice() {
   }
   const provincias = listadoProvincias().map(p => ({ tipo: 'provincia' as const, ruta: `precios-en/${p.slug}`, nombre: `Precios en ${p.nombre}`, detalle: p.nombreCcaa, claves: [p.nombre, p.slug.replace(/-/g, ' ')] }))
   const paginas = PAGINAS.map(([ruta, nombre, detalle, claves]) => ({ tipo: 'pagina' as const, ruta, nombre, detalle, claves: [nombre, ...claves] }))
+  for (const e of preguntas()) paginas.push({ tipo: 'pagina', ruta: `es-normal/${e.slug}`, nombre: e.pregunta, detalle: 'Respuesta con precios reales', claves: [e.pregunta, ...e.claves] })
   return (cache = { trabajos, sectores, provincias, paginas })
 }
 
