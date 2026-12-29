@@ -157,6 +157,20 @@ for (const sc of sectoresConPagina()) {
         + `<p>${a('subir', '¿Lo has pagado? Sube tu factura')}</p></main>` })
   }
 }
+// Datos de las preguntas para los vídeos «¿Es normal?»: las mismas cifras que la página (lo habitual, la franja y los
+// precios comparables). Van a publico/ (el servidor de vídeos los lee de la web, así las preguntas nuevas salen sin
+// volver a subir las funciones) y una copia a functions/ por si la web no responde.
+{
+  const filas = EN.preguntas().map(e => ({ e, f: EN.fichaDe(e) })).filter(({ f }) => f?.habitual && !f.habitual.pocos && f.a.s && f.a.s.n >= 5).map(({ e, f }) => {
+    const s = f!.a.s!, v = EN.veredicto(f!)
+    return { slug: e.slug, s: e.sector, k: e.k, nombre: f!.nombre, pregunta: e.pregunta, corta: e.corta, normal: e.normal.map(x => x[0]), alarma: e.alarma,
+      n: s.n, min: s.min, p25: f!.habitual!.lo, med: f!.habitual!.med, p75: f!.habitual!.hi, max: s.max, vs: [...s.valores].sort((a, b) => a - b),
+      desde: f!.a.periodo.desde, hasta: f!.a.periodo.hasta, porHora: f!.porHora, reclamaciones: v.reclamaciones, total: f!.total }
+  })
+  const { writeFileSync: w } = await import('node:fs')
+  for (const destino of ['../publico/esnormal-videos.json', '../functions/esnormal.json']) w(new URL(destino, import.meta.url), JSON.stringify(filas))
+  console.log('preguntas para vídeos', filas.length)
+}
 // Comparar presupuestos
 {
   const c = cabeceraDe('comparar-presupuestos')
