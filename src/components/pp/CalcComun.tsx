@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Calculator, Car, Dog, Check, ChevronDown, CreditCard, ExternalLink, FileUp, Hammer, Minus, Plus, Share2, ShieldCheck, type LucideIcon } from 'lucide-react'
 import { CALCULADORAS, textoReferencia, type Fuente, type Pregunta, type Referencia } from '@/lib/calculadoras'
 import { SEGUROS_ACTIVO } from '@/lib/datos'
-import { ir, url } from '@/lib/ruta'
+import { conRutas, ir, rutaActual, url } from '@/lib/ruta'
+import { medir } from '@/lib/medir'
 import { cn } from '@/lib/utils'
 import { ICONOS_SECTOR } from './comun'
 import { LED_FUENTE } from './Led'
@@ -23,14 +24,17 @@ export const num = (s: string) => {
 // Lo que eliges vive en la dirección (?m=60&c=33…): se lee al entrar y se reescribe al cambiar, sin recargar
 export function useEnDireccion<T extends Record<string, unknown>>(inicial: T, leer: (q: URLSearchParams, base: T) => T, escribir: (v: T) => Record<string, string | number>) {
   const [v, setV] = useState<T>(() => { try { return leer(new URLSearchParams(location.search), inicial) } catch { return inicial } })
-  const primera = useRef(true)
+  const primera = useRef(true), usada = useRef(false)
   useEffect(() => {
     if (primera.current) { primera.current = false; return }
+    if (!usada.current) { usada.current = true; contar('uso') } // una vez por visita: alguien ha usado la calculadora
     const q = new URLSearchParams(Object.entries(escribir(v)).map(([k, x]) => [k, String(x)]))
     try { history.replaceState(history.state, '', `${location.pathname}?${q}${location.hash}`) } catch { /* sin historial */ }
   }, [v])
   return [v, setV] as const
 }
+// Uso de cada calculadora (anónimo, como el resto de la medición): para el panel
+export const contar = (accion: 'uso' | 'compartir') => { const h = rutaActual(); if (h.startsWith('calculadoras/')) medir('calculadora', { sector: h.slice(13), k: accion }) }
 export const entero = (q: URLSearchParams, k: string, def: number, min = 0, max = 1e6) => { const x = q.get(k); const n = x == null ? NaN : Number(x); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def }
 
 // Todas las calculadoras, también la del seguro dental (que vive en /seguro-dental)
@@ -134,10 +138,14 @@ export function Preguntas({ qs }: { qs: Pregunta[] }) {
     </div>
   )
 }
-export function Compartir({ texto }: { texto: string }) {
+// Al compartir, el enlace lleva la cifra (/r/calculadora/cifra?…): así la vista previa de WhatsApp o X enseña
+// el resultado. Al abrirlo, la web pasa a /calculadoras/calculadora con lo mismo elegido.
+export function Compartir({ texto, cifra }: { texto: string; cifra?: string }) {
   const [hecho, setHecho] = useState(false)
   const f = async () => {
-    const u = location.href
+    contar('compartir')
+    const h = rutaActual(), q = new URLSearchParams(location.search); q.set('ref', 'compartido')
+    const u = conRutas && cifra && h.startsWith('calculadoras/') ? `${location.origin}/r/${h.slice(13)}/${encodeURIComponent(cifra)}?${q}` : location.href
     try { if (navigator.share) { await navigator.share({ title: 'Precio Pagado', text: texto, url: u }); return } } catch (e) { if ((e as Error)?.name === 'AbortError') return }
     try { await navigator.clipboard.writeText(u); setHecho(true); setTimeout(() => setHecho(false), 2200) } catch { /* sin portapapeles */ }
   }

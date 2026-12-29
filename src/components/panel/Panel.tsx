@@ -15,6 +15,7 @@ import { SECTORES } from '@/lib/datos'
 import { categorias } from '@/lib/reparto'
 import { sugerir } from '@/lib/comprobar'
 import { cn } from '@/lib/utils'
+import { CALCULADORAS } from '@/lib/calculadoras'
 
 type Envio = { id: string; estado: string; motivos: string[]; sector: string; sectorLibre?: string; provincia: string; zona: string; negocio: string; total: number; mes: number; anio: number; ticket: string; creado: string | null; comentario: string; factura: string
   agente?: { decision: 'aprobar' | 'rechazar' | 'dudar'; motivo: string; confianza: number; mensaje: string; fecha: string | null } | null
@@ -24,7 +25,8 @@ type Cifras = { dias: number; eventos: number; recortado: boolean; visitas: numb
   totales: { enRevision: number; publicados: number; alertas: number; avisos: number; precios: number }
   ideas?: Record<string, number>; primas?: Record<string, number>; sugerencias?: { texto: string; fecha: string }[]
   respuestas?: Record<string, number>; lotes?: { n: number; facturas: number }; subidasOrigen?: { k: string; v: number }[]
-  ia?: { total: number; fuentes: { k: string; v: number }[]; paginas: { k: string; v: number }[] } }
+  ia?: { total: number; fuentes: { k: string; v: number }[]; paginas: { k: string; v: number }[] }
+  calculadoras?: { k: string; uso: number; compartir: number }[] }
 const NOMBRE_IDEA: Record<string, string> = { seguros: 'Seguros', banco: 'Comisiones del banco', luz: 'Luz y gas', movil: 'Móvil y fibra', comunidad: 'Comunidad de vecinos', reclamar: 'Reclamar un cobro', sello: 'Negocios que dan la cara', presupuesto: 'Pide presupuesto en tu zona', sectores: 'Más sectores' }
 type Pedido = { k: string; texto: string; busquedas: number; sugerencias: number; facturas: number; puntos: number; ultimo: string; ejemplos: { nombre: string; precio: number | null; provincia: string }[] }
 
@@ -38,6 +40,7 @@ const EJEMPLO: Record<string, unknown> = {
   panelCifras: { dias: 30, eventos: 1840, recortado: false, visitas: 612, movil: 441, tipos: { comprobar: 803, subir_enviado: 23, presupuesto: 41, compartir: 57, abrir_compartido: 96, alerta: 12, avisame: 9, asesor_seguros: 64, subida_seguro: 38, renovacion_seguro: 11, banco_comisiones: 27 }, veredictos: { normal: 290, caro: 180, bien: 120, pocos: 60, sin_precio: 153 },
     porDia: Array.from({ length: 30 }, (_, i) => { const v = Math.round(8 + i * 1.2 + (i % 7 === 5 ? 25 : 0) + Math.sin(i) * 4); return { dia: new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10), visitas: v, comprobar: Math.round(v * 1.3), subidas: i % 4 ? 0 : 2, productos: Math.round(v * 0.3) } }),
     origen: [{ k: 'instagram', v: 240 }, { k: 'directo', v: 160 }, { k: 'tiktok', v: 98 }, { k: 'compartido', v: 71 }, { k: 'google.com', v: 43 }],
+    calculadoras: [{ k: 'factura-luz', uso: 42, compartir: 6 }, { k: 'financiar', uso: 31, compartir: 2 }, { k: 'carnet-de-conducir', uso: 18, compartir: 3 }, { k: 'coste-mascota', uso: 9, compartir: 4 }],
     ia: { total: 17, fuentes: [{ k: 'ChatGPT', v: 11 }, { k: 'Perplexity', v: 4 }, { k: 'Gemini', v: 2 }], paginas: [{ k: 'es-normal/nota-simple-registro', v: 7 }, { k: 'talleres/embrague', v: 5 }, { k: 'es-normal/cerrajero-abrir-puerta', v: 3 }, { k: 'inicio', v: 2 }] },
     buscados: [{ k: 'talleres/embrague', v: 140, nombre: 'Embrague' }, { k: 'dentistas/empaste', v: 98, nombre: 'Empaste' }, { k: 'talleres/frenos', v: 77, nombre: 'Frenos' }, { k: 'dentistas/implante', v: 51, nombre: 'Implante' }],
     totales: { enRevision: 1, publicados: 18, alertas: 10, avisos: 6, precios: 49 },
@@ -315,6 +318,15 @@ function CifrasVista() {
           </div>
           {c.ia?.total ? <div className="mt-4 grid gap-4 text-azul sm:grid-cols-2"><Lista titulo="Desde qué IA" filas={c.ia.fuentes} /><Lista titulo="A qué página llegan" filas={c.ia.paginas} /></div>
             : <p className="mt-3 text-[14px] text-suave/70">Todavía ninguna en este periodo.</p>}
+        </div>
+        <div className="mt-4 rounded-[22px] bg-white p-5 ring-1 ring-[#eadfce]">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div><h2 className="text-[16px] font-semibold">Calculadoras</h2><p className="mt-1 text-[13px] text-[#8a7f6e]">Veces que alguien cambia algún dato (uso) y que comparte el resultado.</p></div>
+            <p className="text-[32px] leading-none" style={LED_FUENTE}>{(c.calculadoras ?? []).reduce((a, x) => a + x.uso, 0).toLocaleString('es-ES')}</p>
+          </div>
+          {(c.calculadoras ?? []).length ? <table className="mt-3 w-full text-[14px]"><thead><tr className="text-left text-[12.5px] text-[#8a7f6e]"><th className="py-1.5 font-medium">Calculadora</th><th className="py-1.5 text-right font-medium">Uso</th><th className="py-1.5 text-right font-medium">Compartida</th></tr></thead>
+            <tbody className="divide-y divide-[#efe6d8]">{c.calculadoras!.map(x => <tr key={x.k}><td className="py-2">{CALCULADORAS.find(y => y.slug === x.k)?.corto ?? x.k}</td><td className="py-2 text-right tabular-nums">{x.uso}</td><td className="py-2 text-right tabular-nums">{x.compartir}</td></tr>)}</tbody></table>
+            : <p className="mt-3 text-[14px] text-[#8a7f6e]">Todavía nadie las ha usado en este periodo.</p>}
         </div>
         <div className="mt-4 grid gap-4 lg:grid-cols-3">
           <Lista titulo="De dónde llegan" filas={c.origen} />

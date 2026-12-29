@@ -91,7 +91,7 @@ service cloud.firestore {
     match /eventos/{id} {
       allow read, update, delete: if false;
       allow create: if request.resource.data.keys().hasOnly(['tipo','sector','k','veredicto','conPrecio','n','origen','pagina','movil','t'])
-        && request.resource.data.tipo in ['comparar_presupuestos','visita','story','insertar','boletin','vista','comprobar','compartir','abrir_compartido','subir_enviado','avisame','presupuesto','alerta','sin_resultado','sugerencia','recordatorio','asesor_seguros','banco_comisiones','renovacion_seguro','subida_seguro','seguir_factura','mis_facturas','seguros_texto','seguros_plan','seguros_recibo','seguros_pregunta','seguros_aporte','acceso_vista','acceso_subir','acceso_dado','provincia_ver','provincia_mapa','provincia_trabajo','provincia_subir','ya_pagado','pendiente_factura','lote_facturas']
+        && request.resource.data.tipo in ['comparar_presupuestos','visita','story','insertar','boletin','vista','comprobar','compartir','abrir_compartido','subir_enviado','avisame','presupuesto','alerta','sin_resultado','sugerencia','recordatorio','asesor_seguros','banco_comisiones','renovacion_seguro','subida_seguro','seguir_factura','mis_facturas','seguros_texto','seguros_plan','seguros_recibo','seguros_pregunta','seguros_aporte','acceso_vista','acceso_subir','acceso_dado','provincia_ver','provincia_mapa','provincia_trabajo','provincia_subir','ya_pagado','pendiente_factura','lote_facturas','calculadora']
         && request.resource.data.sector is string && request.resource.data.sector.size() <= 40
         && request.resource.data.k is string && request.resource.data.k.size() <= 40
         && request.resource.data.veredicto is string && request.resource.data.veredicto.size() <= 40

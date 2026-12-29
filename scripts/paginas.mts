@@ -174,6 +174,62 @@ for (const sc of sectoresConPagina()) {
   for (const destino of ['../publico/esnormal-videos.json', '../functions/esnormal.json']) w(new URL(destino, import.meta.url), JSON.stringify(filas))
   console.log('preguntas para vídeos', filas.length)
 }
+// Vídeos de la serie «Calculadora»: casos de ejemplo calculados con las mismas cuentas que la web. Las funciones
+// los leen de la web (calculadoras-videos.json) o de la copia que va con ellas (functions/calculadoras.json).
+{
+  const R = Math.round, eu = (v: number) => P.eur(R(v)), casos: object[] = []
+  const caso = (slug: string, id: string, x: { caso: string; lineas: [string, number][]; total: number; totalTxt: string; cifra: { arriba: string; valor: number; abajo: string; pre?: string; suf?: string; dec?: number }; puntos: string[]; hechos: string[] }) => {
+    const c = CA.calculadoraDe(slug); if (!c) return
+    casos.push({ slug, id, clave: `calculadora:${slug}:${id}`, sector: c.sector, titulo: c.t, url: `calculadoras/${slug}`, ...x, lineas: x.lineas.map(([t, v]) => ({ t, v: R(v) })), total: R(x.total) })
+  }
+  for (const [kw, kwh] of [[3.45, 200], [4.6, 250], [5.75, 350]]) {
+    const e = { ...CM.luzInicial(), kw, kwh }, r = CM.calcularLuz(e), d = CM.datosLuz(), b = CM.calcularLuz({ ...e, pkwh: d.minKwh!.v, pkw: d.minKw!.v })
+    const ahorro = R((r.total - b.total) * 365 / 30), kwTxt = String(kw).replace('.', ',')
+    caso('factura-luz', `${kw}-${kwh}`, { caso: `${kwTxt} kW · ${kwh} kWh al mes`, lineas: [['Potencia', r.potencia], ['Energía', r.energia], ['Impuestos y otros', r.total - r.potencia - r.energia]], total: r.total, totalTxt: 'Deberías pagar',
+      cifra: { arriba: 'Con la tarifa más barata', valor: ahorro, abajo: 'menos al año' }, puntos: ['Mira el precio del kWh', 'Revisa la potencia contratada', 'Quita servicios que no usas'],
+      hechos: [`Serie «Calculadora»: cuánto debería pagar de luz una casa con ${kwTxt} kW de potencia y ${kwh} kWh al mes, con el precio habitual del kWh (${CA.eurC(e.pkwh)}) y de la potencia, el IVA del 21 % y el impuesto eléctrico: ${eu(r.total)} al mes, de ellos ${eu(r.impuestos)} de impuestos.`, `Con los precios más bajos que tenemos serían ${eu(b.total)}: unos ${eu(ahorro)} menos al año.`] })
+  }
+  for (const [precio, n, cuota] of [[3000, 24, 135], [1500, 12, 135], [6000, 36, 190]]) {
+    const r = CM.calcularFin({ ...CM.finInicial(), precio, n, cuota }), tae = Math.round(r.tae * 10) / 10
+    caso('financiar', `${precio}-${n}`, { caso: `${eu(precio)} en ${n} cuotas de ${eu(cuota)}`, lineas: [['Al contado', precio], [`${n} cuotas de ${eu(cuota)}`, cuota * n]], total: r.pagado, totalTxt: 'Pagas en total',
+      cifra: { arriba: 'Pagas de más', valor: R(r.extra), abajo: `con una TAE del ${String(tae).replace('.', ',')} %` }, puntos: ['Pide la TAE por escrito', 'Compara con el precio al contado', 'Tienes 14 días para echarte atrás'],
+      hechos: [`Serie «Calculadora»: lo que pagas de verdad si financias algo de ${eu(precio)} en ${n} cuotas de ${eu(cuota)}: ${eu(r.pagado)} en total, ${eu(r.extra)} de más, con una TAE del ${String(tae).replace('.', ',')} %.`, 'En un crédito al consumo tienes 14 días naturales para echarte atrás sin penalización. «Sin intereses» no siempre es gratis: si hay comisión de apertura, la TAE no es cero.'] })
+  }
+  for (const [n, st, sp] of [[15, 0, 0], [20, 0, 1], [30, 1, 2]]) {
+    const e = { ...CA.carnetInicial(), n, st, sp }, r = CA.calcularCarnet(e)
+    caso('carnet-de-conducir', `${n}-${st}-${sp}`, { caso: `${n} clases${st + sp ? `, ${st + sp} ${st + sp === 1 ? 'suspenso' : 'suspensos'}` : ', aprobando a la primera'}`, lineas: r.lineas.map(l => [l.t, l.v] as [string, number]), total: r.total, totalTxt: 'El carnet sale por',
+      cifra: r.suspender ? { arriba: 'Los suspensos suman', valor: R(r.suspender), abajo: 'más' } : { arriba: 'Cada clase de más', valor: R(e.c), abajo: 'lo habitual' }, puntos: ['Pregunta cuánto dura cada clase', 'Mira si el pack incluye las tasas', 'Cada tasa da 2 convocatorias'],
+      hechos: [`Serie «Calculadora»: lo que cuesta sacarse el carnet con ${n} clases prácticas${st + sp ? ` y ${st + sp} suspensos` : ', aprobando a la primera'}, con los precios habituales de autoescuela (matrícula ${eu(e.m)}, clase ${eu(e.c)}, presentación al práctico ${eu(e.p)}) y la tasa de Tráfico de ${CA.eurC(CA.TASA_DGT)}: ${eu(r.total)}.`, `La tasa da 2 convocatorias; si suspendes dos veces hay que pagar otra.${r.suspender ? ` Los suspensos suman ${eu(r.suspender)}.` : ''}`] })
+  }
+  for (const [comb, km, edad] of [['gasolina', 12000, 8], ['diesel', 20000, 12]] as const) {
+    const e = { ...CM.cocheInicial(), comb, km, edad, litro: CM.COMBUSTIBLE[comb] }, r = CM.calcularCoche(e), it = r.lineas.find(l => l.t === 'ITV')?.v ?? 0
+    caso('coste-coche', `${comb}-${km}`, { caso: `${comb === 'diesel' ? 'Diésel' : 'Gasolina'} de ${edad} años · ${km.toLocaleString('es-ES')} km al año`, lineas: [['Combustible', r.comb], ['Seguro', e.seguro], ['Mantenimiento', r.mantenimiento], ['ITV', it]], total: r.total, totalTxt: 'Al año',
+      cifra: { arriba: 'Al mes son', valor: R(r.mes), abajo: 'solo por tener el coche' }, puntos: ['Compara el seguro al renovar', 'Haz el mantenimiento a tiempo', 'Mira tu consumo real'],
+      hechos: [`Serie «Calculadora»: lo que cuesta al año un coche de ${comb === 'diesel' ? 'gasóleo' : 'gasolina'} de ${edad} años que hace ${km.toLocaleString('es-ES')} km: combustible ${eu(r.comb)}, seguro ${eu(e.seguro)}, mantenimiento repartido por kilómetros ${eu(r.mantenimiento)} e ITV ${eu(it)}. En total ${eu(r.total)}, ${eu(r.mes)} al mes.`] })
+  }
+  for (const [esp, tam, corte] of [['perro', 'pequeno', false], ['perro', 'grande', true], ['gato', 'mediano', false]] as const) {
+    const e = { ...CM.mascInicial(), esp, tam, corte, comida: esp === 'perro' ? 47 : 44, pelu: esp === 'perro' ? 4 : 0, vac: esp === 'perro' ? 2 : 1, rc: esp === 'perro' }, r = CM.calcularMasc(e)
+    const vet = r.lineas.filter(l => /Revisiones|Vacunas/.test(l.t)).reduce((a, l) => a + l.v, 0), pelu = r.lineas.find(l => l.t === 'Peluquería')?.v ?? 0
+    caso('coste-mascota', `${esp}-${tam}`, { caso: esp === 'gato' ? 'Un gato, un año normal' : `Un perro ${tam === 'pequeno' ? 'pequeño' : tam}, un año normal`, lineas: [['Comida', e.comida * 12], ['Veterinario', vet], ...(pelu ? [['Peluquería', pelu] as [string, number]] : []), ...(e.rc ? [['Seguro', CM.RC_PERRO] as [string, number]] : [])], total: r.total, totalTxt: 'Al año',
+      cifra: { arriba: 'Al mes son', valor: R(r.mes), abajo: 'sin contar imprevistos' }, puntos: ['Pide presupuesto en el veterinario', 'Compara la peluquería', 'Mira tu seguro de hogar'],
+      hechos: [`Serie «Calculadora»: lo que cuesta un año normal con ${esp === 'gato' ? 'un gato' : `un perro ${tam === 'pequeno' ? 'pequeño' : tam}`}: comida ${eu(e.comida * 12)} (los dueños dicen gastar ${e.comida} € al mes, encuesta de OCU), veterinario ${eu(vet)}${pelu ? `, peluquería ${eu(pelu)}` : ''}${e.rc ? `, seguro de responsabilidad civil ${eu(CM.RC_PERRO)}` : ''}. En total ${eu(r.total)}, ${eu(r.mes)} al mes. Sin enfermedades ni urgencias.`] })
+  }
+  for (const [fibra, lineas, datos, pago] of [['normal', 1, '50', 50], ['1gb', 2, '100', 80]] as const) {
+    const r = CM.calcularTel({ fibra, lineas, datos, pago })
+    caso('fibra-movil', `${fibra}-${lineas}-${pago}`, { caso: `${fibra === '1gb' ? 'Fibra de 1 Gb' : 'Fibra'} y ${lineas} ${lineas === 1 ? 'línea' : 'líneas'} por ${eu(pago)} al mes`, lineas: r.habitual.partes.map(x => [x.t, x.v] as [string, number]), total: r.habitual.total, totalTxt: 'Lo habitual al mes',
+      cifra: { arriba: 'Con lo más barato te ahorras', valor: R(r.ahorroAno), abajo: 'al año' }, puntos: ['Si te suben el precio, puedes irte', 'Mira la permanencia que te queda', 'Pregunta por una tarifa mejor'],
+      hechos: [`Serie «Calculadora»: alguien paga ${eu(pago)} al mes por ${fibra === '1gb' ? 'fibra de 1 Gb' : 'fibra'} y ${lineas} ${lineas === 1 ? 'línea móvil' : 'líneas móviles'}. Lo habitual por lo mismo son ${eu(r.habitual.total)} al mes y lo más barato que tenemos, ${eu(r.barato.total)}: se ahorraría unos ${eu(r.ahorroAno)} al año.`, 'Si la compañía te sube el precio, tiene que avisarte con un mes de antelación y puedes irte sin penalización.'] })
+  }
+  if (CA.calculadoraDe('seguro-mascota')) {
+    const e = CA.mascotaInicial(), r = CA.calcularMascota(e)
+    caso('seguro-mascota', '25-80', { caso: 'Seguro de 25 € al mes que devuelve el 80 %', lineas: [['Revisión y vacunas', r.rutina], ['Dos consultas y un análisis', r.problema]], total: r.sin, totalTxt: 'Un año en el veterinario',
+      cifra: { arriba: 'Para que compense, gasta más de', valor: R(r.necesario), abajo: 'al año en problemas de salud' }, puntos: ['Mira la carencia', 'Lo que ya tenía no lo cubre', 'Fíjate en el límite al año'],
+      hechos: [`Serie «Calculadora»: un seguro de mascota de 25 € al mes (300 € al año) que devuelve el 80 % de cada factura. Un año tranquilo en el veterinario (revisión y vacunas) son unos ${eu(r.rutina)}. Para que el seguro compense hay que gastar más de ${eu(r.necesario)} al año en enfermedades o accidentes que cubra.`] })
+  }
+  const { writeFileSync: w } = await import('node:fs')
+  for (const destino of ['../publico/calculadoras-videos.json', '../functions/calculadoras.json']) w(new URL(destino, import.meta.url), JSON.stringify(casos))
+  console.log('casos de calculadoras para vídeos', casos.length)
+}
 // Informe Precio Pagado 2026: cifras congeladas, con cada fuente enlazada (lo que lee un periodista o una IA)
 {
   const c = cabeceraDe('informe-2026'), ns = INF.notaSimple, ce = INF.cerrajero, inc = INF.incineracion

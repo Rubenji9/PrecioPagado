@@ -60,3 +60,20 @@ export async function pintar({ nombre, sector, precio, s }) {
   const svg = await satori(nodo, { width: 1200, height: 630, fonts: FUENTES })
   return new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng()
 }
+
+// Imagen para compartir el resultado de una calculadora (1200×630): de qué calculadora es, la cifra en LED y la frase
+export async function pintarCalculadora({ calculadora, cifra, frase }) {
+  const nodo = h('div', { position: 'relative', width: 1200, height: 630, flexDirection: 'column', padding: '54px 80px', backgroundColor: AZUL, color: CREMA, fontFamily: 'Geist' },
+    h('div', { width: 1040, alignItems: 'center', justifyContent: 'space-between' },
+      h('div', { alignItems: 'center', gap: 14 }, h('div', { fontFamily: 'Archivo', fontSize: 28, letterSpacing: -1 }, 'precio pagado')),
+      h('div', { fontSize: 22, color: 'rgba(246,240,230,.6)' }, 'Calculadora')),
+    h('div', { marginTop: 46, fontSize: 30, color: 'rgba(246,240,230,.75)' }, calculadora),
+    cifra ? h('div', { marginTop: 18, fontFamily: 'Doto', fontSize: cifra.length > 9 ? 96 : 132, color: MELOCOTON, lineHeight: 1 }, cifra) : null,
+    h('div', { marginTop: cifra ? 26 : 70, fontFamily: 'Archivo', fontSize: cifra ? (frase.length > 40 ? 48 : 60) : 84, lineHeight: 1.05, letterSpacing: -1.5, width: 1040 }, frase),
+    h('div', { position: 'absolute', left: 80, top: 548, width: 1040, justifyContent: 'space-between', alignItems: 'center', fontSize: 22, color: 'rgba(246,240,230,.55)' },
+      h('div', {}, 'Hazla con tus números, gratis'),
+      h('div', { color: MELOCOTON, fontWeight: 600 }, 'Precio Pagado')),
+  )
+  const svg = await satori(nodo, { width: 1200, height: 630, fonts: FUENTES })
+  return new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng()
+}

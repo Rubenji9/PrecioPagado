@@ -3,7 +3,8 @@
 // (los usa la web y el HTML para Google). Precios de nuestros datos; normas y cifras externas, con su fuente.
 import { fichas } from './catalogo'
 import { REGISTROS, eur } from './datos'
-import { eurC, referencia, type Fuente, type Pregunta, type Referencia } from './calculadoras'
+import { eurC, fechaLarga, referencia, type Fuente, type Pregunta, type Referencia } from './calculadoras'
+import COMB from '../data/combustible.json'
 
 const ref = (sector: string, k: string) => referencia(fichas(sector).find(f => f.k === k))
 // Lo más barato que tenemos de un trabajo (solo precios comparables: tarifas, presupuestos y pagados)
@@ -145,9 +146,10 @@ export const PREGUNTAS_MASC: Pregunta[] = [
 ]
 
 // ─────────────────────────────── El coche al año ───────────────────────────────
-export const COMBUSTIBLE = { gasolina: 1.432, diesel: 1.602, fecha: '23 de diciembre de 2026' }
+// Precio medio de los carburantes: lo actualiza cada miércoles la tarea automática «Datos oficiales» (scripts/AUTOMATICO.md)
+export const COMBUSTIBLE = { gasolina: COMB.gasolina, diesel: COMB.diesel, fecha: fechaLarga(COMB.fecha) }
 export const FUENTES_COCHE: Fuente[] = [
-  { t: 'Precio medio de los carburantes (Geoportal del Ministerio, 23 de diciembre de 2026, vía Vozpópuli)', u: 'https://www.vozpopuli.com/economia/energia/precio-de-la-gasolina-y-el-diesel-hoy-miercoles-23-de-diciembre-1432-euros-la-gasolina-y-1602-el-diesel.html' },
+  { t: `Precio medio de los carburantes (${COMB.fuente}, ${fechaLarga(COMB.fecha)})`, u: COMB.u },
   { t: 'Tu Europa (administracion.gob.es): cada cuánto se pasa la ITV', u: 'https://administracion.gob.es/pag_Home/Tu-espacio-europeo/derechos-obligaciones/ciudadanos/vehiculos/itv.html' },
   { t: 'RACE: cambiar el aceite cada año o cada 15.000 km', u: 'https://www.race.es/?p=340770' },
   { t: 'RACE: neumáticos cada 40.000–50.000 km', u: 'https://www.race.es/cada-cuantos-kilometros-se-cambian-las-ruedas' },

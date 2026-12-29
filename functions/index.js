@@ -3,7 +3,7 @@
 //  revisarEnvio: cuando alguien envía, comprueba que cuadra con la factura y publica cada trabajo
 //                en la colección pública "precios". Si algo no cuadra, lo deja en revisión.
 import { onCall, onRequest, HttpsError } from 'firebase-functions/v2/https'
-import { pintar } from './imagen.js'
+import { pintar, pintarCalculadora } from './imagen.js'
 import { calcularIndice, hechosIndice, inventaNumerosIndice, herramientaIndice, promptIndice, textosBase, bloqueIndice } from './indice.js'
 import { elegirTemas, esqueleto, guionBase, herramientaGuion, promptGuion, inventaNumeros, rendimientoPorTipo, serieDe, resumenTema, temasDe, TEXTO_IA, mejoresGanchos, filasEstratega, herramientaEstrategia, promptEstrategia, sanearEstrategia } from './videos.js'
 import { correo, bloquePrecio, bloquePasos, bloqueTicket, bloqueFacturas, bloqueTres, bloqueNota, bloqueAnalisis, eur } from './correos.js'
@@ -499,8 +499,51 @@ const eurTxt = v => `${String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.
 const escapar = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 let cacheHtml = { t: 0, html: '' }
 
+// Resultados de las calculadoras: /r/calculadora/cifra. Solo se admiten cifras con el formato de cada una (nunca
+// texto libre), para que nadie pueda fabricar una vista previa con frases inventadas a nombre de Precio Pagado.
+const miles = v => String(Math.abs(Math.round(v))).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+const CALCULADORAS = {
+  'factura-luz': { n: '¿Cuánto debería pagar de luz?', re: /^\d{1,4}$/, r: v => [`${miles(v)} €`, 'Lo que debería pagar de luz este mes'] },
+  'fibra-movil': { n: '¿Pagas de más en fibra y móvil?', re: /^-?\d{1,3}$/, r: v => +v > 1 ? [`${miles(v)} €`, 'Lo que pago al mes de más en fibra y móvil'] : ['', 'Pago lo habitual o menos en fibra y móvil'] },
+  financiar: { n: '¿Cuánto pagas de verdad si lo financias?', re: /^\d{1,6}$/, r: v => +v > 0 ? [`${miles(v)} €`, 'Lo que pago de más por pagarlo a plazos'] : ['', 'Esta financiación es sin intereses de verdad'] },
+  'carnet-de-conducir': { n: '¿Cuánto me va a costar el carnet?', re: /^\d{1,5}$/, r: v => [`${miles(v)} €`, 'Lo que me va a costar el carnet'] },
+  'coste-coche': { n: '¿Cuánto te cuesta el coche al año?', re: /^\d{1,6}$/, r: v => [`${miles(v)} €`, 'Lo que me cuesta el coche al año'] },
+  'coste-mascota': { n: '¿Cuánto cuesta tener un perro o un gato?', re: /^(perro|gato)-\d{1,5}$/, r: v => { const [a, b] = v.split('-'); return [`${miles(b)} €`, `Lo que me cuesta mi ${a} al año`] } },
+  'reparar-o-comprar': { n: '¿Lo reparo o compro uno nuevo?', re: /^(reparar|comprar)$/, r: v => ['', v === 'reparar' ? 'Me sale mejor repararlo' : 'Me sale mejor comprar uno nuevo'] },
+  garantia: { n: '¿Me lo tienen que arreglar gratis?', re: /^[md]\d{1,3}$/, r: v => { const n = +v.slice(1), m = v[0] === 'm'; return [`${n} ${m ? (n === 1 ? 'mes' : 'meses') : (n === 1 ? 'día' : 'días')}`, 'Lo que me queda de garantía legal'] } },
+  'seguro-mascota': { n: '¿Te compensa el seguro de tu mascota?', re: /^-?\d{1,5}$/, r: v => +v > 0 ? [`${miles(v)} €`, 'Lo que me ahorraría al año con el seguro de mi mascota'] : ['', 'El seguro de mi mascota no me compensa'] },
+  'seguro-decesos': { n: '¿Te compensa el seguro de decesos?', re: /^$/, r: () => ['', '¿Te compensa el seguro de decesos?'] },
+}
+function leerCalculadora(ruta) {
+  const m = /^\/(?:r|og\/calc)\/([a-z-]+)(?:\/([^/]*?))?(?:\.png)?\/?$/.exec(ruta), c = m && CALCULADORAS[m[1]]
+  if (!c) return null
+  const v = decodeURIComponent(m[2] ?? '')
+  const [cifra, frase] = c.re.test(v) ? c.r(v) : ['', c.n]
+  return { slug: m[1], nombre: c.n, cifra, frase, v: c.re.test(v) ? v : '' }
+}
+const cachePaginas = new Map()
+async function paginaDe(host, ruta) {
+  const x = cachePaginas.get(ruta)
+  if (x && Date.now() - x.t < 5 * 60e3) return x.html
+  const r = await fetch(`https://${host}/${ruta}`); const html = await r.text()
+  cachePaginas.set(ruta, { t: Date.now(), html }); return html
+}
+
 export const compartido = onRequest({ region: REGION, maxInstances: 10, memory: '256MiB' }, async (req, res) => {
   const host = req.get('x-forwarded-host') || req.hostname
+  if (req.path.startsWith('/r/')) {
+    const c = leerCalculadora(req.path)
+    if (!c) { res.redirect(302, '/calculadoras'); return }
+    let html = await paginaDe(host, `calculadoras/${c.slug}`)
+    const titulo = `${c.cifra ? `${c.frase}: ${c.cifra}` : c.frase} | Precio Pagado`, desc = `${c.nombre} Hazla con tus números, con los precios que paga la gente. Gratis.`
+    const img = `https://${host}/og/calc/${c.slug}${c.v ? '/' + encodeURIComponent(c.v) : ''}.png`
+    const pon = (re, valor) => { html = html.replace(re, (_, a) => `${a}${escapar(valor)}"`) }
+    html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapar(titulo)}</title>`)
+    pon(/(<meta property="og:title" content=")[^"]*"/, titulo); pon(/(<meta name="twitter:title" content=")[^"]*"/, titulo)
+    pon(/(<meta property="og:description" content=")[^"]*"/, desc); pon(/(<meta name="twitter:description" content=")[^"]*"/, desc)
+    pon(/(<meta property="og:image" content=")[^"]*"/, img); pon(/(<meta name="twitter:image" content=")[^"]*"/, img)
+    res.set('Cache-Control', 'public, max-age=300, s-maxage=3600').type('html').send(html); return
+  }
   if (!cacheHtml.html || Date.now() - cacheHtml.t > 5 * 60e3) {
     const r = await fetch(`https://${host}/index.html`); cacheHtml = { t: Date.now(), html: await r.text() }
   }
@@ -523,6 +566,12 @@ export const compartido = onRequest({ region: REGION, maxInstances: 10, memory: 
 })
 
 export const imagen = onRequest({ region: REGION, maxInstances: 10, memory: '512MiB' }, async (req, res) => {
+  if (req.path.startsWith('/og/calc/')) {
+    const k = leerCalculadora(req.path)
+    if (!k) { res.redirect(302, '/og.jpg'); return }
+    const png = await pintarCalculadora({ calculadora: k.nombre, cifra: k.cifra, frase: k.frase })
+    res.set('Cache-Control', 'public, max-age=86400, s-maxage=604800').type('png').send(png); return
+  }
   const c = leerSlug(decodeURIComponent(req.path.replace(/^\/og\//, '').replace(/\.png$/, '')))
   if (!c) { res.redirect(302, '/og.jpg'); return }
   const s = await estadistica(c.sector, c.k)
@@ -848,7 +897,7 @@ export const panelCifras = onCall({ region: REGION, maxInstances: 3, memory: '51
   const db = getFirestore()
   const desde = new Date(Date.now() - dias * 864e5)
   const ev = await db.collection('eventos').where('t', '>=', desde).orderBy('t', 'desc').limit(20000).select('tipo', 'origen', 'pagina', 'sector', 'k', 'movil', 't', 'veredicto', 'n').get()
-  const porDia = {}, origen = {}, iaFuente = {}, iaPagina = {}, buscados = {}, tipos = {}, veredictos = {}, respuestas = {}, subidasOrigen = {}
+  const porDia = {}, origen = {}, iaFuente = {}, iaPagina = {}, buscados = {}, tipos = {}, veredictos = {}, respuestas = {}, subidasOrigen = {}, calc = {}
   let lotes = 0, enLote = 0
   let movil = 0, visitas = 0
   for (const d of ev.docs) {
@@ -857,6 +906,8 @@ export const panelCifras = onCall({ region: REGION, maxInstances: 3, memory: '51
     // Embudo de facturas: qué responde la gente a «¿ya lo has pagado?» y a la tarjeta al volver, y de dónde llegan las subidas
     if ((x.tipo === 'ya_pagado' || x.tipo === 'pendiente_factura') && x.veredicto) respuestas[`${x.tipo}:${x.veredicto}`] = (respuestas[`${x.tipo}:${x.veredicto}`] || 0) + 1
     if (x.tipo === 'lote_facturas') { lotes++; enLote += Number(x.n) || 0 }
+    // Calculadoras: cuántas veces se usa cada una (se cambia algún dato) y cuántas se comparte el resultado
+    if (x.tipo === 'calculadora' && x.sector) { calc[x.sector] ??= { uso: 0, compartir: 0 }; if (x.k === 'compartir') calc[x.sector].compartir++; else calc[x.sector].uso++ }
     if (x.tipo === 'subir_enviado') subidasOrigen[x.origen || 'directo'] = (subidasOrigen[x.origen || 'directo'] || 0) + 1
     if (dia) { porDia[dia] ??= { visitas: 0, comprobar: 0, subidas: 0, productos: 0 }; if (x.tipo === 'visita') porDia[dia].visitas++; if (x.tipo === 'comprobar') porDia[dia].comprobar++; if (x.tipo === 'subir_enviado') porDia[dia].subidas++; if (PRODUCTOS.includes(x.tipo)) porDia[dia].productos++ }
     if (x.tipo === 'visita') { visitas++; if (x.movil) movil++; origen[x.origen || 'directo'] = (origen[x.origen || 'directo'] || 0) + 1 }
@@ -873,6 +924,7 @@ export const panelCifras = onCall({ region: REGION, maxInstances: 3, memory: '51
   const datos = {
     dias, eventos: ev.size, recortado: ev.size >= 20000, visitas, movil, tipos, veredictos, respuestas, lotes: { n: lotes, facturas: enLote }, subidasOrigen: top(subidasOrigen, 10),
     porDia: Object.entries(porDia).sort((a, b) => a[0].localeCompare(b[0])).map(([dia, v]) => ({ dia, ...v })),
+    calculadoras: Object.entries(calc).map(([k, v]) => ({ k, ...v })).sort((a, b) => b.uso - a.uso),
     origen: top(origen, 12), ia: { total: Object.values(iaFuente).reduce((a, b) => a + b, 0), fuentes: top(iaFuente, 8), paginas: top(iaPagina, 10) }, buscados: top(buscados, 15).map(x => ({ ...x, nombre: REF.nombres?.[x.k.split('/')[0]]?.[x.k.split('/')[1]] || x.k })),
     totales: { enRevision, publicados, alertas, avisos, precios },
     ideas: Object.fromEntries((await db.collection('ideas').get()).docs.map(d => [d.id, d.data().n || 0])),
@@ -1348,6 +1400,16 @@ async function preguntasEsNormal() {
   } catch (e) { console.warn('Sin esnormal-videos.json de la web:', e.message) }
   try { return JSON.parse(readFileSync(new URL('./esnormal.json', import.meta.url))) } catch { return [] }
 }
+// Los casos de ejemplo de las calculadoras, igual: de la web o de la copia que va con las funciones
+let cacheCalc = { t: 0, v: null }
+async function casosCalculadoras() {
+  if (cacheCalc.v && Date.now() - cacheCalc.t < 30 * 60e3) return cacheCalc.v
+  try {
+    const r = await fetch(`${SITIO}/calculadoras-videos.json`, { signal: AbortSignal.timeout(5000) })
+    if (r.ok) { const v = await r.json(); if (Array.isArray(v)) { cacheCalc = { t: Date.now(), v }; return v } }
+  } catch (e) { console.warn('Sin calculadoras-videos.json de la web:', e.message) }
+  try { return JSON.parse(readFileSync(new URL('./calculadoras.json', import.meta.url))) } catch { return [] }
+}
 export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, CORREO], timeoutSeconds: 120, maxInstances: 2 }, async (req, res) => {
   if (req.method !== 'POST' || !claveVideos(req)) { res.status(403).send('No autorizado'); return }
   const db = getFirestore()
@@ -1371,8 +1433,8 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   const rendimiento = fresca && Object.keys(est.pesos ?? {}).length ? est.pesos : rendimientoPorTipo(hist)
   const pubs = (await db.collection('precios').limit(5000).get()).docs.map(d => ({ id: d.id, ...d.data() }))
   const recientes = pubs.filter(p => (p.creado?.toDate?.().getTime?.() ?? 0) > Date.now() - 2 * DIA)
-  const esnormal = await preguntasEsNormal()
-  const temas = elegirTemas({ publicados: pubs, recientes, historial: hist, nombres: REF.nombres, sectores: REF.sectores, provincias: REF.provincias, ahora: new Date(), slot: turno, rendimiento, pesoSectores: fresca ? est.sectores ?? {} : {}, esnormal })
+  const esnormal = await preguntasEsNormal(), calculadoras = await casosCalculadoras()
+  const temas = elegirTemas({ publicados: pubs, recientes, historial: hist, nombres: REF.nombres, sectores: REF.sectores, provincias: REF.provincias, ahora: new Date(), slot: turno, rendimiento, pesoSectores: fresca ? est.sectores ?? {} : {}, esnormal, calculadoras })
   if (!temas.length) { res.status(204).end(); return }
   // El primer turno es la serie diaria «¿Caro o barato?». En el resto, la IA elige entre los mejores candidatos
   // el que crea que más va a enganchar hoy (sabiendo la fecha, lo último publicado y lo que mejor funciona)
@@ -1407,6 +1469,7 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   if (!g || g.escenas.some(z => (['lista', 'puntos'].includes(z.tipo) && !(z.items ?? []).length) || (TEXTO_IA.has(z.tipo) && z.tipo !== 'opciones' && !String(z.texto || '').trim()))) { g = guionBase(tema); porIA = false }
   const gancho = String(g.escenas.find(z => z.tipo === 'pregunta')?.texto || '').replace(/\*/g, '')
   // En «¿Es normal?», la dirección de su página (en YouTube es un enlace; en Instagram y TikTok, para escribirla)
+  if (tema.tipo === 'calculadora' && tema.q?.url) g.caption = `${g.caption}\n\nHazla con tus números: preciopagado.es/${tema.q.url}`
   if (tema.tipo === 'esnormal' && tema.q?.slug) g.caption = `${g.caption}\n\nLa respuesta completa: preciopagado.es/es-normal/${tema.q.slug}`
   const caption = `${g.caption}\n\n${['preciopagado', ...g.hashtags.filter(h => h !== 'preciopagado')].map(h => `#${h}`).join(' ')}`
   const sobre = temasDe(tema)

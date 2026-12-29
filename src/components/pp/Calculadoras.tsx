@@ -4,7 +4,7 @@
 import { useMemo, useState } from 'react'
 import { ArrowRight, Check, Copy, ExternalLink, Info, ShieldCheck } from 'lucide-react'
 import {
-  avisosCarnet, calcularCarnet, calcularMascota, CALCULADORAS, carnetInicial, cartaGarantia, datosCarnet, duracion, ESTUDIOS_CARNET, eurC, fechaLarga,
+  avisosCarnet, calculadoraDe, calcularCarnet, calcularMascota, CALCULADORAS, carnetInicial, cartaGarantia, datosCarnet, duracion, ESTUDIOS_CARNET, eurC, fechaLarga,
   FUENTES_CARNET, FUENTES_GARANTIA, FUENTES_MASCOTA, garantia, garantiaInicial, GASTOS_MASCOTA, MERCADO_MASCOTA, mascotaInicial, precioArreglo, preciosMascota,
   PREGUNTAS_CARNET, PREGUNTAS_GARANTIA, PREGUNTAS_MASCOTA, PRODUCTOS_GARANTIA, RC_MASCOTA, TASA_DGT, tiempo,
   type EntradaCarnet, type EntradaGarantia, type EntradaMascota,
@@ -15,20 +15,35 @@ import { cn } from '@/lib/utils'
 import { LED_FUENTE } from './Led'
 import { iconoDe, Cabecera, Campo, Compartir, Elegir, Euros, Fuentes, H2, hoyLocal, Otras, Pasos, Preguntas, Ref, Sello, Subir, Tarjeta, Ticket, TODAS, useEnDireccion, entero, ZIGZAG } from './CalcComun'
 import { PaginaCalculadoraMas } from './CalculadorasMas'
-import { calcularFin, calcularLuz, calcularMasc, finInicial, luzInicial, mascInicial } from '@/lib/calculadoras-mas'
+import { calcularCoche, calcularFin, calcularLuz, calcularMasc, calcularTel, cocheInicial, finInicial, luzInicial, mascInicial, telInicial } from '@/lib/calculadoras-mas'
 
 // Bloque de la portada: cada calculadora como un tique con una cifra de verdad
+// Las destacadas de la portada cambian con el mes: lo que la gente está mirando en cada época del año
+const TEMPORADA: { meses: number[]; motivo: string; slugs: string[] }[] = [
+  { meses: [0, 1], motivo: 'Para la cuesta de enero y los propósitos del año', slugs: ['financiar', 'factura-luz', 'carnet-de-conducir', 'fibra-movil'] },
+  { meses: [2, 3], motivo: 'Primavera: la ITV, los arreglos de casa y la luz', slugs: ['coste-coche', 'reparar-o-comprar', 'garantia', 'factura-luz'] },
+  { meses: [4, 5], motivo: 'Antes del verano: el carnet, el coche y las mascotas', slugs: ['carnet-de-conducir', 'coste-coche', 'coste-mascota', 'financiar'] },
+  { meses: [6, 7], motivo: 'Para las vacaciones: el coche, tu mascota y el aire acondicionado', slugs: ['coste-coche', 'coste-mascota', 'factura-luz', 'fibra-movil'] },
+  { meses: [8], motivo: 'Vuelta a la rutina: la fibra, el carnet y lo que se paga a plazos', slugs: ['fibra-movil', 'carnet-de-conducir', 'financiar', 'factura-luz'] },
+  { meses: [9, 10], motivo: 'Llega el frío y las rebajas: la luz, las compras y sus garantías', slugs: ['factura-luz', 'garantia', 'reparar-o-comprar', 'financiar'] },
+  { meses: [11], motivo: 'Regalos y fin de año: la garantía, los plazos y la luz', slugs: ['garantia', 'financiar', 'factura-luz', 'coste-mascota'] },
+]
 export function SeccionCalculadoras() {
-  // Cuatro destacadas, cada una con una cifra calculada con lo habitual; el resto, debajo
+  const mes = new Date().getMonth(), tem = TEMPORADA.find(t => t.meses.includes(mes)) ?? TEMPORADA[0]
   const destacadas = useMemo(() => {
-    const luz = calcularLuz(luzInicial()).total, fin = calcularFin(finInicial()), carnet = calcularCarnet(carnetInicial()).total, perro = calcularMasc(mascInicial()).total
-    return [
-      ['calculadoras/factura-luz', eur(Math.round(luz)), 'al mes con 4,6 kW, 250 kWh y los impuestos de hoy'],
-      ['calculadoras/financiar', eur(Math.round(fin.extra)), `de más por pagar 3.000 € en ${fin.n} cuotas de ${eur(Math.round(fin.cuota))}`],
-      ['calculadoras/carnet-de-conducir', eur(Math.round(carnet)), 'con 20 clases y aprobando a la primera'],
-      ['calculadoras/coste-mascota', eur(Math.round(perro)), 'al año con un perro mediano, sin imprevistos'],
-    ] as [string, string, string][]
-  }, [])
+    const c: Record<string, () => [string, string]> = {
+      'factura-luz': () => [eur(Math.round(calcularLuz(luzInicial()).total)), 'al mes con 4,6 kW, 250 kWh y los impuestos de hoy'],
+      financiar: () => { const f = calcularFin(finInicial()); return [eur(Math.round(f.extra)), `de más por pagar 3.000 € en ${f.n} cuotas de ${eur(Math.round(f.cuota))}`] },
+      'carnet-de-conducir': () => [eur(Math.round(calcularCarnet(carnetInicial()).total)), 'con 20 clases y aprobando a la primera'],
+      'coste-mascota': () => [eur(Math.round(calcularMasc(mascInicial()).total)), 'al año con un perro mediano, sin imprevistos'],
+      'coste-coche': () => [eur(Math.round(calcularCoche(cocheInicial()).total)), 'al año con 12.000 km en un gasolina de 8 años'],
+      'fibra-movil': () => [eur(Math.round(calcularTel(telInicial()).habitual.total)), 'al mes es lo habitual por fibra y una línea móvil'],
+      garantia: () => ['3 años', 'de garantía en lo que compras nuevo. ¿Cuánto te queda?'],
+      'reparar-o-comprar': () => ['11,5 años', 'dura de media una lavadora, según OCU. ¿Merece la pena repararla?'],
+      'seguro-mascota': () => [eur(Math.round(calcularMascota(mascotaInicial()).necesario)), 'al año en el veterinario para que compense un seguro de 25 € al mes'],
+    }
+    return tem.slugs.filter(sl => c[sl] && calculadoraDe(sl)).map(sl => [`calculadoras/${sl}`, ...c[sl]()] as [string, string, string])
+  }, [tem])
   const todas = TODAS(), resto = todas.filter(c => !destacadas.some(([h]) => h === c.h))
   return (
     <section className="bg-azul px-4 py-20 text-suave sm:px-8 sm:py-28">
@@ -38,6 +53,7 @@ export function SeccionCalculadoras() {
             <p className="text-[14px] font-medium text-melocoton">{todas.length} calculadoras</p>
             <h2 className="titular mt-3 text-[36px] sm:text-[54px]">Haz la cuenta antes de pagar</h2>
             <p className="mt-4 text-[16.5px] leading-relaxed text-suave/75">Con los precios que paga la gente y las normas oficiales enlazadas. Cambia lo que quieras y comparte el resultado.</p>
+            <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-suave/10 px-3.5 py-1.5 text-[13.5px] text-suave/85"><span aria-hidden className="h-2 w-2 rounded-full bg-melocoton" />{tem.motivo}</p>
           </div>
           <a href={url('calculadoras')} className="pildora h-12 gap-2 bg-suave/10 px-6 text-[15px] text-suave ring-1 ring-suave/20 hover:bg-suave/15">Ver todas<ArrowRight className="h-4 w-4" /></a>
         </div>
@@ -155,7 +171,7 @@ function Carnet() {
             </Ticket>
             {avisos.length > 0 && <ul className="mt-4 space-y-2">{avisos.map(a => <li key={a} className="flex gap-2.5 rounded-[14px] bg-[#fbf1e6] px-4 py-3 text-[14px] leading-relaxed dark:bg-[#2a2219]"><Info aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-[#c0702f]" />{a}</li>)}</ul>}
             <div className="mt-4 flex flex-wrap gap-2">
-              <Compartir texto={`El carnet me sale por ${eur(Math.round(r.total))}. Calcula el tuyo:`} />
+              <Compartir cifra={String(Math.round(r.total))} texto={`El carnet me sale por ${eur(Math.round(r.total))}. Calcula el tuyo:`} />
               <a href={url(`c=autoescuelas.practica.${e.c}`)} className="pildora h-11 gap-2 bg-white px-5 text-[14.5px] font-semibold ring-1 ring-[#e3d6c0] hover:bg-[#fffdf8]">Comprobar el precio de la clase</a>
             </div>
           </div>
@@ -253,7 +269,7 @@ function Garantia() {
             {v.pasos.length > 0 && <ol className="mt-6 space-y-2.5 border-t border-dashed border-suave/20 pt-5">{v.pasos.map((p, i) => (
               <li key={p} className="flex gap-3 text-[14.5px] leading-relaxed text-suave/85"><span aria-hidden className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-suave/10 text-[13px]" style={LED_FUENTE}>{i + 1}</span>{p}</li>))}
             </ol>}
-            <div className="mt-6"><Compartir texto="¿Te lo tienen que arreglar gratis? Compruébalo:" /></div>
+            <div className="mt-6"><Compartir cifra={v.nivel !== 'no' && v.nivel !== 'uso' && v.quedan != null && v.quedan >= 0 ? (v.quedan >= 60 ? `m${Math.round(v.quedan / 30.44)}` : `d${v.quedan}`) : undefined} texto="¿Te lo tienen que arreglar gratis? Compruébalo:" /></div>
           </div>
         </div>
 
@@ -354,7 +370,7 @@ function Mascota() {
             <p className="mt-6 border-t border-dashed border-suave/20 pt-5 text-[15px] leading-relaxed text-suave/85">{r.alcanzable
               ? r.necesario > 0 ? <>Para que te compense, en un año tendrías que gastarte más de <b className="text-melocoton">{eur(Math.round(r.necesario))}</b> en enfermedades o accidentes que cubra.</> : <>Lo que te incluye ya vale más que la cuota.</>
               : <>Con este límite al año, el seguro no llega a devolverte lo que pagas de cuota.</>}</p>
-            <div className="mt-5"><Compartir texto={compensa ? `Con seguro ahorraría ${eur(Math.round(r.ahorro))} al año en el veterinario. Calcula el tuyo:` : '¿Te compensa el seguro de tu mascota? Calcúlalo:'} /></div>
+            <div className="mt-5"><Compartir cifra={String(Math.round(r.ahorro))} texto={compensa ? `Con seguro ahorraría ${eur(Math.round(r.ahorro))} al año en el veterinario. Calcula el tuyo:` : '¿Te compensa el seguro de tu mascota? Calcúlalo:'} /></div>
           </div>
         </div>
 

@@ -56,8 +56,13 @@ Objetivo: que los precios oficiales de la web estén al día y salir los primero
    - Es un precio para cualquier persona, no un caso concreto.
    Se añade como fila en `src/data/<sector>.json` (en talleres, `src/data/precios.json`, que va compacto: guárdalo con `separators=(',',':')`), copiando el formato de una fila oficial que ya exista (por ejemplo `TRA021` en `tramites.json`): `g` «sin», `tp` «tarifa», `fu` con el organismo y la fecha, `u` con el enlace al documento oficial, `f` con el mes. Si sustituye a un precio oficial anterior del mismo trabajo y la misma fuente, cambia esa fila en lugar de añadir otra.
 3. Todo lo demás (noticias, OCU, FACUA, foros, reclamaciones, precios de empresas, trabajos que no tenemos) NO se publica: se apunta en «Propuestas pendientes» con el enlace y una línea de qué aporta.
-4. Comprobaciones, commit «Datos oficiales: …», push, y una fila por cambio en el registro del doc.
-5. Si no hay nada nuevo, no se sube nada y no se apunta nada.
+4. Precio de los carburantes (siempre, cada miércoles): actualiza `src/data/combustible.json`, que usa la calculadora «¿Cuánto te cuesta el coche al año?».
+   - Solo vale un dato oficial: el precio medio en España de la gasolina 95 y del gasóleo A del Geoportal de Gasolineras del Ministerio para la Transición Ecológica (o su servicio de datos en sedeaplicaciones.minetur.gob.es), o el Boletín Petrolero de la Comisión Europea. Si solo lo encuentras en una noticia, vale si la noticia dice de forma expresa que el dato es del Geoportal o del Boletín Petrolero, y en `fuente` lo pones así: «Geoportal de Gasolineras del Ministerio (vía Medio)».
+   - Campos: `gasolina` y `diesel` en euros por litro con 3 decimales, `fecha` (AAAA-MM-DD del dato, no de hoy), `fuente` y `u` (el enlace que has abierto).
+   - Antes de guardar: los dos precios entre 0,9 y 2,6 €; ninguno cambia más de un 15 % respecto al valor anterior (si cambia más, no lo guardes: apúntalo en propuestas para revisarlo); la fecha es de los últimos 14 días.
+   - Si no encuentras un dato oficial de los últimos 14 días, no lo toques.
+5. Comprobaciones, commit «Datos oficiales: …», push, y una fila por cambio en el registro del doc.
+6. Si no hay nada nuevo, no se sube nada y no se apunta nada.
 
 ## Al terminar (las dos tareas)
 

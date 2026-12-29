@@ -37,5 +37,12 @@ for (const e of es) {
     if (textos.some(t => t.length > 400)) mal(e, 'algún texto pasa de 400 caracteres')
   }
 }
+// El precio de los carburantes (lo actualiza la tarea «Datos oficiales»): cifras con sentido y con su fuente
+{
+  const c = JSON.parse(readFileSync(new URL('../src/data/combustible.json', import.meta.url), 'utf8'))
+  for (const k of ['gasolina', 'diesel']) if (!(typeof c[k] === 'number' && c[k] >= 0.9 && c[k] <= 2.6)) fallos.push(`combustible.json: «${k}» tiene que estar entre 0,9 y 2,6 €`)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(c.fecha ?? '')) fallos.push('combustible.json: «fecha» tiene que ser AAAA-MM-DD')
+  if (!c.fuente || !/^https:\/\//.test(c.u ?? '')) fallos.push('combustible.json: falta la fuente o el enlace')
+}
 if (fallos.length) { console.error('✗ esnormal.json no cumple:\n' + fallos.map(x => '  - ' + x).join('\n')); process.exit(1) }
 console.log(`✓ esnormal.json: ${es.length} preguntas (${es.filter(e => e.auto).length} automáticas)`)

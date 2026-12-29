@@ -82,7 +82,7 @@ function Luz() {
           </Ticket>
           {barato && <Nota>Con los precios más bajos que tenemos ({unidad(d.minKwh!.v)} el kWh y {unidad(d.minKw!.v)} el kW al día), esta factura serían <b>{eur(Math.round(barato.total))}</b>: {eur(Math.round(r.total - barato.total))} menos, unos {eur(Math.round((r.total - barato.total) * 365 / e.dias))} al año.</Nota>}
           <div className="mt-4 flex flex-wrap gap-2">
-            <Compartir texto={`Mi factura de luz debería ser de ${eur(Math.round(r.total))}. Calcula la tuya:`} />
+            <Compartir cifra={String(Math.round(r.total))} texto={`Mi factura de luz debería ser de ${eur(Math.round(r.total))}. Calcula la tuya:`} />
             <a href={url('luz')} className="pildora h-11 gap-2 bg-white px-5 text-[14.5px] font-semibold ring-1 ring-[#e3d6c0] hover:bg-[#fffdf8]">Ver las tarifas</a>
           </div>
         </div>
@@ -124,7 +124,7 @@ function Tel() {
               <li className="flex justify-between gap-3 pt-1 font-semibold"><span>Lo habitual por lo mismo</span><span style={LED_FUENTE}>{eurC(Math.round(r.habitual.total * 100) / 100)}</span></li>
             </ul>
             {r.ahorroAno > 12 && <p className="mt-5 text-[15px] leading-relaxed text-suave/85">Con lo más barato que tenemos para lo mismo ({eurC(Math.round(r.barato.total * 100) / 100)} al mes) te ahorrarías unos <b className="text-melocoton">{eur(Math.round(r.ahorroAno))}</b> al año.</p>}
-            <div className="mt-5"><Compartir texto="¿Pagas de más en fibra y móvil? Compruébalo:" /></div>
+            <div className="mt-5"><Compartir cifra={String(Math.round(r.deMas))} texto={r.deMas > 1 ? `Pago ${eur(Math.round(r.deMas))} al mes de más en fibra y móvil. ¿Y tú?` : '¿Pagas de más en fibra y móvil? Compruébalo:'} /></div>
           </>}
         </div>
       </Rejilla>
@@ -168,7 +168,7 @@ function Fin() {
               <li key={t as string} className={cn('flex justify-between gap-3', t === 'Total a plazos' && 'pt-1 font-semibold')}><span className="text-suave/80">{t}</span><span style={LED_FUENTE}>{eurC(Math.round((v as number) * 100) / 100)}</span></li>))}
           </ul>
           <p className="mt-5 text-[14.5px] leading-relaxed text-suave/80">{r.sinIntereses ? 'Las cuotas suman lo mismo que el precio al contado y no hay comisiones: esta financiación no te cuesta dinero.' : e.com && r.tae > 0 && e.modo === 'tin' && e.tin === 0 ? 'Aunque el TIN sea 0 %, la comisión hace que pagues de más: por eso la TAE no es cero.' : `La TAE recoge los intereses y las comisiones. Compárala con la de un préstamo de tu banco antes de firmar.`}</p>
-          <div className="mt-5"><Compartir texto="¿Cuánto pagas de verdad si lo financias? Calcúlalo:" /></div>
+          <div className="mt-5"><Compartir cifra={String(Math.round(Math.max(0, r.extra)))} texto="¿Cuánto pagas de verdad si lo financias? Calcúlalo:" /></div>
         </div>
       </Rejilla>
       <Articulo>
@@ -228,7 +228,7 @@ function Masc() {
           </Ticket>
           <Nota>Según la encuesta de OCU, un {e.esp} cuesta de media {eur(r.ocu)} al año. Esta cuenta no incluye enfermedades ni urgencias: para eso, mira si te compensa un seguro.</Nota>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Compartir texto={`Mi ${e.esp} me cuesta ${eur(Math.round(r.total))} al año. Calcula el tuyo:`} />
+            <Compartir cifra={`${e.esp}-${Math.round(r.total)}`} texto={`Mi ${e.esp} me cuesta ${eur(Math.round(r.total))} al año. Calcula el tuyo:`} />
             <a href={url('calculadoras/seguro-mascota')} className="pildora h-11 gap-2 bg-white px-5 text-[14.5px] font-semibold ring-1 ring-[#e3d6c0] hover:bg-[#fffdf8]">¿Te compensa un seguro?<ArrowRight className="h-4 w-4" /></a>
           </div>
         </div>
@@ -289,7 +289,7 @@ function Coche() {
             <Total t="Al año" v={eur(Math.round(r.total))} nota={`${eur(Math.round(r.mes))} al mes · ${coma(r.km, 2)} € por kilómetro`} />
           </Ticket>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Compartir texto={`Mi coche me cuesta ${eur(Math.round(r.total))} al año. Calcula el tuyo:`} />
+            <Compartir cifra={String(Math.round(r.total))} texto={`Mi coche me cuesta ${eur(Math.round(r.total))} al año. Calcula el tuyo:`} />
             <a href={url('talleres')} className="pildora h-11 gap-2 bg-white px-5 text-[14.5px] font-semibold ring-1 ring-[#e3d6c0] hover:bg-[#fffdf8]">Precios de taller</a>
           </div>
         </div>
@@ -333,7 +333,7 @@ function Rep() {
           </ul>
           {r.garantia && <p className="mt-6 rounded-[14px] bg-[#7FB596]/20 px-4 py-3 text-[14.5px] leading-relaxed">Con {e.edad} {e.edad === 1 ? 'año' : 'años'}, si lo compraste nuevo puede que siga en garantía y te lo tengan que arreglar gratis. <a href={url('calculadoras/garantia')} className="font-semibold underline underline-offset-2">Compruébalo</a>.</p>}
           {r.viejo && <p className="mt-4 text-[14px] leading-relaxed text-suave/75">Ya ha pasado su vida media: aunque lo repares, es más probable que vuelva a fallar pronto.</p>}
-          <div className="mt-5"><Compartir texto="¿Reparar o comprar nuevo? Hazte la cuenta:" /></div>
+          <div className="mt-5"><Compartir cifra={r.reparar ? 'reparar' : 'comprar'} texto="¿Reparar o comprar nuevo? Hazte la cuenta:" /></div>
         </div>
       </Rejilla>
       <Articulo>
