@@ -24,6 +24,7 @@ const PAGINAS: [string, string, string, string[]][] = [
   ['mis-facturas', 'Mis facturas', 'Lo que has subido', ['mis facturas', 'mis', 'subidas', 'aportaciones', 'historial']],
   ['comparar-presupuestos', 'Comparar presupuestos', 'Sube 2 o 3 y te decimos cuál conviene', ['comparar', 'comparador', 'presupuestos', 'varios presupuestos', 'cual elegir', 'dos presupuestos']],
   ['es-normal', '¿Es normal lo que me han cobrado?', 'Respuestas con precios reales', ['es normal', 'me han cobrado', 'cobrado de mas', 'abusivo', 'reclamar', 'reclamacion']],
+  ['informe-2026', 'Informe Precio Pagado 2026', 'Lo que se cobra, y lo que se cobra de más', ['informe', 'informe 2026', 'prensa', 'estudio', 'datos', 'nota simple']],
   ['guias', 'Guías de precios', 'Cuánto cuesta cada trabajo y qué preguntar', ['guia', 'guias', 'cuanto cuesta', 'precio', 'consejos', 'que preguntar']],
   ['lo-que-viene', 'Lo que viene', 'Vota los próximos sectores', ['lo que viene', 'votar', 'votacion', 'proximo', 'nuevo sector', 'pedir']],
   ['preguntas', 'Preguntas frecuentes', 'Cómo funciona y de dónde salen los datos', ['preguntas', 'ayuda', 'faq', 'dudas', 'fuentes', 'datos']],

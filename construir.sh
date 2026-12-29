@@ -40,7 +40,7 @@ s=s.replace('</title>', '</title>' + ORG, 1)
 open('bundle.html','w').write(s)
 PY
 echo bundle ok
-mkdir -p publico && cp bundle.html publico/index.html && cp public/og.jpg public/municipios.json public/manifest.webmanifest public/sw.js public/icono-*.png public/apple-touch-icon.png public/favicon.ico public/favicon.svg public/favicon-48.png public/favicon-96.png public/*.webp public/dominio.txt public/d2f2f3e9d0fb14f1b454d19409262691.txt publico/ && (cp public/tiktok*.txt publico/ 2>/dev/null || true) && mkdir -p publico/pdfjs && cp public/pdfjs/* publico/pdfjs/ && rm -rf publico/ocr && cp -r public/ocr publico/ocr
+mkdir -p publico && cp bundle.html publico/index.html && cp public/og.jpg public/informe-2026-datos.csv public/municipios.json public/manifest.webmanifest public/sw.js public/icono-*.png public/apple-touch-icon.png public/favicon.ico public/favicon.svg public/favicon-48.png public/favicon-96.png public/*.webp public/dominio.txt public/d2f2f3e9d0fb14f1b454d19409262691.txt publico/ && (cp public/tiktok*.txt publico/ 2>/dev/null || true) && mkdir -p publico/pdfjs && cp public/pdfjs/* publico/pdfjs/ && rm -rf publico/ocr && cp -r public/ocr publico/ocr
 # La web en archivos aparte (app-<huella>.js y .css): cada página HTML queda pequeña y el navegador guarda la web una vez
 rm -f publico/app-*.js publico/app-*.css
 python3 - <<'PY'

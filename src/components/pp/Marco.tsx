@@ -310,6 +310,7 @@ export function Pie() {
             <li><a className={enl} href={url('precios-en')}>Precios por provincia</a></li>
             <li><a className={enl} href={url('guias')}>Guías de precios</a></li>
             <li><a className={enl} href={url('es-normal')}>¿Es normal lo que me han cobrado?</a></li>
+            <li><a className={enl} href={url('informe-2026')}>Informe 2026</a></li>
             <li><a className={enl} href={url('como-funciona')}>Cómo funciona</a></li>
             <li><a className={enl} href={url('indice')}>Índice mensual de precios</a></li>
             {SEGUROS_ACTIVO && <li><a className={enl} href={url('seguros')}>Tus seguros, según tu vida</a></li>}

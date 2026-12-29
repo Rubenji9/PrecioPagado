@@ -9,6 +9,7 @@ const { fichas, resumenSector, sectoresConPagina } = await import('../src/lib/ca
 const { cabeceraDe } = await import('../src/lib/cabecera.ts')
 const G = await import('../src/lib/guias.ts')
 const EN = await import('../src/lib/esnormal.ts')
+const INF = JSON.parse((await import('node:fs')).readFileSync(new URL('../src/data/informe2026.json', import.meta.url), 'utf8'))
 const { writeFileSync } = await import('node:fs')
 
 const SITIO = 'https://preciopagado.es'
@@ -171,6 +172,28 @@ for (const sc of sectoresConPagina()) {
   for (const destino of ['../publico/esnormal-videos.json', '../functions/esnormal.json']) w(new URL(destino, import.meta.url), JSON.stringify(filas))
   console.log('preguntas para vídeos', filas.length)
 }
+// Informe Precio Pagado 2026: cifras congeladas, con cada fuente enlazada (lo que lee un periodista o una IA)
+{
+  const c = cabeceraDe('informe-2026'), ns = INF.notaSimple, ce = INF.cerrajero, inc = INF.incineracion
+  const ex = (v: number) => v.toLocaleString('es-ES', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'
+  const fuentes = (xs: { t: string; u: string }[]) => `<ul>${xs.map(x => `<li><a href="${esc(x.u)}" rel="noopener">${esc(x.t)}</a></li>`).join('')}</ul>`
+  const qs = [
+    { p: '¿Cuánto cuesta una nota simple del Registro?', r: `En la sede oficial de los Registradores cuesta ${ns.oficial.n} (${ex(ns.oficial.p)}) por finca, según el arancel publicado en el BOE. En ${ns.casos.length} reclamaciones públicas hay quien pagó entre ${ex(ns.min)} y ${ex(ns.max)} en webs intermediarias.` },
+    { p: '¿Cuánto cobra un cerrajero por abrir una puerta?', r: `Con ${ce.habitual.n} precios de ${ce.habitual.desde} a ${ce.habitual.hasta}, lo habitual en horario normal son ${P.eur(ce.habitual.med)}; la mitad está entre ${P.eur(ce.habitual.lo)} y ${P.eur(ce.habitual.hi)}. En ${ce.casos.length} reclamaciones públicas hay cobros de ${P.eur(ce.min)} a ${P.eur(ce.max)} por aperturas sin romper nada.` },
+    { p: '¿Cuánto cuesta un funeral con incineración?', r: `Las ${inc.tarifas} tarifas publicadas que hemos reunido (${inc.habitual.desde}–${inc.habitual.hasta}) van de ${P.eur(inc.min)} a ${P.eur(inc.max)}. Lo habitual son ${P.eur(inc.habitual.med)} y la mitad está entre ${P.eur(inc.habitual.lo)} y ${P.eur(inc.habitual.hi)}.` },
+  ]
+  paginas.push({ ruta: 'informe-2026', t: sinMarca(c.t), d: c.d,
+    ld: [migas([['Precio Pagado', ''], ['Informe 2026', 'informe-2026']]), faq(qs),
+      { '@context': 'https://schema.org', '@type': 'Article', headline: sinMarca(c.t), description: c.d, datePublished: INF.fecha, dateModified: INF.fecha, inLanguage: 'es-ES', mainEntityOfPage: `${SITIO}/informe-2026`, author: { '@type': 'Organization', name: 'Precio Pagado', url: SITIO }, publisher: { '@type': 'Organization', name: 'Precio Pagado', logo: { '@type': 'ImageObject', url: `${SITIO}/icono-512.png` } } },
+      { '@context': 'https://schema.org', '@type': 'Dataset', name: 'Precios reales de servicios en España (Precio Pagado, 2026)', description: `${INF.totales.precios} precios de ${INF.totales.sectores} sectores (talleres, dentistas, veterinarios, cerrajeros, funerarias, trámites…), cada uno con su fuente: facturas, presupuestos, tarifas publicadas, aranceles oficiales y reclamaciones públicas.`, url: `${SITIO}/informe-2026`, dateModified: INF.fecha, inLanguage: 'es-ES', isAccessibleForFree: true, creator: { '@type': 'Organization', name: 'Precio Pagado', url: SITIO }, spatialCoverage: 'España', distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${SITIO}/informe-2026-datos.csv` }] }],
+    html: `<main><h1>${esc(sinMarca(c.t))}</h1><p>Datos a ${esc(INF.fecha)}. ${esc(c.d)}</p>`
+      + `<p>${INF.totales.precios} precios con su fuente, ${INF.totales.pagados} pagados de verdad, ${INF.totales.trabajos} trabajos y ${INF.totales.sectores} sectores.</p>`
+      + `<h2>1. La nota simple que cuesta ${esc(ex(ns.oficial.p))} y se paga hasta a ${esc(ex(ns.max))}</h2><p>${esc(qs[0].r)} Hasta ${esc(String(ns.veces).replace('.', ','))} veces la tarifa oficial.</p>${fuentes([{ t: ns.oficial.fuente, u: ns.oficial.u }, ...ns.casos.map((x: { p: number; u: string }) => ({ t: `Reclamación pública en OCU: ${ex(x.p)}`, u: x.u }))])}`
+      + `<h2>2. Abrir una puerta: ${esc(P.eur(ce.habitual.med))} lo habitual, hasta ${esc(P.eur(ce.max))} en reclamaciones</h2><p>${esc(qs[1].r)}</p>${fuentes([{ t: 'Los precios de referencia, cada uno con su fuente', u: `${SITIO}/${ce.habitual.ruta}` }, ...ce.casos.map((x: { p: number; u: string }) => ({ t: `Reclamación pública en OCU: ${P.eur(x.p)}`, u: x.u }))])}`
+      + `<h2>3. Un funeral con incineración: de ${esc(P.eur(inc.min))} a ${esc(P.eur(inc.max))}</h2><p>${esc(qs[2].r)}</p>${fuentes([{ t: 'Las tarifas, cada una con su fuente', u: `${SITIO}/${inc.habitual.ruta}` }])}`
+      + `<h2>Cómo se ha hecho y sus límites</h2><p>Precios de reclamaciones públicas, foros, facturas subidas a la web, tarifas publicadas por los negocios, aranceles oficiales y estudios publicados, cada uno con su enlace. Lo habitual es la mediana de los precios comparables; las reclamaciones se enseñan aparte. No es una encuesta ni una muestra representativa. No se nombra a ningún negocio. Las cifras de esta página están congeladas a ${esc(INF.fecha)}.</p>`
+      + `<h2>Para medios</h2><p>Puedes usar las cifras citando «Precio Pagado» con un enlace a esta página. <a href="/informe-2026-datos.csv">Descargar los datos (CSV)</a>. Contacto: hola@preciopagado.es.</p></main>` })
+}
 // Comparar presupuestos
 {
   const c = cabeceraDe('comparar-presupuestos')
@@ -199,7 +222,7 @@ writeFileSync(new URL('../.cache-redirecciones.json', import.meta.url), JSON.str
   const { FUENTES } = await import('../src/lib/fuentes.ts')
   const { PROVINCIAS } = await import('../src/lib/geo.ts')
   const re = (xs: string[]) => xs.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
-  const fijas = ['comprobar', 'subir', 'mapa', 'seguros', 'seguro-dental', 'banco', 'mis-facturas', 'lo-que-viene', 'ejemplo-factura', 'indice', 'precios', 'explorar', 'sectores', 'como-funciona', 'que-hacemos', 'preguntas', 'aviso-legal', 'privacidad', 'cookies', 'itv', 'precios-en', 'guias', 'comparar-presupuestos', 'es-normal']
+  const fijas = ['comprobar', 'subir', 'mapa', 'seguros', 'seguro-dental', 'banco', 'mis-facturas', 'lo-que-viene', 'ejemplo-factura', 'indice', 'precios', 'explorar', 'sectores', 'como-funciona', 'que-hacemos', 'preguntas', 'aviso-legal', 'privacidad', 'cookies', 'itv', 'precios-en', 'guias', 'comparar-presupuestos', 'es-normal', 'informe-2026']
   const subs: Record<string, string[]> = { talleres: TRABAJOS.map(t => t.k) }
   for (const [k, f] of Object.entries(FUENTES)) subs[k] = (f as { items: { k: string }[] }).items.map(i => i.k)
   const rutas = [
