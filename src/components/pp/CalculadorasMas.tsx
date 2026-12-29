@@ -276,7 +276,7 @@ function Coche() {
             <h2 className="text-[17px] font-semibold">Mantenimiento</h2>
             <p className="mt-1 text-[13.5px] text-[#8a7f6e]">Con lo habitual en talleres. Los intervalos son orientativos: mira el manual de tu coche.</p>
             <div className="mt-4">{MANTENIMIENTO.map(m => (
-              <Campo key={m.k} id={`co-${m.k}`} etiqueta={`${m.t}, ${m.nota}`} ayuda={m.k === 'neumaticos' ? (juego ? <>Los cuatro montados: entre {eur(juego.lo)} y {eur(juego.hi)} en los {juego.n} precios que tenemos (aún pocos). Depende mucho de la medida: <a href={url('talleres/neumaticos')} className="underline underline-offset-2">ver los precios</a></> : 'Aún tenemos pocos precios: pon lo que te cuesten.') : undefined}>
+              <Campo key={m.k} id={`co-${m.k}`} etiqueta={`${m.t}, ${m.nota}`} ayuda={m.k === 'neumaticos' ? (juego ? <>Los cuatro montados: entre {eur(juego.lo)} y {eur(juego.hi)} en los {juego.n} precios que tenemos{juego.n < 5 ? ' (aún pocos)' : ''}. Depende mucho de la medida y de la marca: <a href={url('talleres/neumaticos')} className="underline underline-offset-2">ver los precios</a></> : 'Aún tenemos pocos precios: pon lo que te cuesten.') : undefined}>
                 <Euros id={`co-${m.k}`} v={e.p[m.k] ?? 0} cambia={n => setE(o => ({ ...o, p: { ...o.p, [m.k]: n } }))} max={1e4} />
               </Campo>))}
               <Campo id="co-o" etiqueta="Otros al año" ayuda="Impuesto de circulación, aparcamiento, peajes…"><Euros id="co-o" v={e.otros} cambia={pon('otros')} max={1e4} /></Campo>
