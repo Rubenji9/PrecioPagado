@@ -11,7 +11,7 @@ import { spawn, execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { youtubeListo, subirYoutube } from './youtube.mjs'
+import { youtubeListo, subirYoutube, interactuarYoutube } from './youtube.mjs'
 import { xListo, publicarX, textoX } from './x.mjs'
 
 const AQUI = dirname(fileURLToPath(import.meta.url))
@@ -175,12 +175,14 @@ async function main() {
   // YouTube Shorts (si están los permisos del canal)
   if (youtubeListo() && !tiene('--sin-youtube')) {
     try {
-      const gancho = (guion.escenas.find(e => e.tipo === 'gancho' || e.tipo === 'pregunta')?.texto || String(guion.caption || '').split(/[.?!]\s/)[0] || 'Precio Pagado').replace(/\*/g, '').trim()
+      const gancho = (guion.escenas.find(e => e.tipo === 'gancho' || e.tipo === 'pregunta' || e.tipo === 'escena')?.texto || String(guion.caption || '').split(/[.?!]\s/)[0] || 'Precio Pagado').replace(/\*/g, '').trim()
       const cuerpo = String(guion.caption || '').replace(/\n\n#.*$/s, '').trim()
       const tags = [...String(guion.caption || '').matchAll(/#([\p{L}\d]+)/gu)].map(m => m[1])
       const yt = await subirYoutube(final, { titulo: `${gancho.slice(0, 85)} #Shorts`, descripcion: `${cuerpo}\n\n👉 Comprueba tu presupuesto gratis: https://preciopagado.es\n\n${tags.map(t => '#' + t).join(' ')}`, etiquetas: [...tags, 'precios', 'ahorro'] })
       ytId = yt.id
       log('YouTube:', yt.url, yt.privado === 'private' ? '(privado: hasta que aprueben la auditoría de la API)' : '')
+      // Like del canal y primer comentario (si falla, no pasa nada: el vídeo ya está subido)
+      if (yt.privado !== 'private') try { const x = await interactuarYoutube(yt.id); log('YouTube: like', x.like ? 'sí' : 'no', '· comentario', x.comentario ? 'sí' : 'no', x.aviso ? `(${x.aviso})` : '') } catch (e) { log('YouTube: sin like ni comentario:', e.message) }
     } catch (e) { fallos++; console.error(e.message) }
   }
   // X (Twitter): el mismo vídeo con un texto corto y sin enlaces

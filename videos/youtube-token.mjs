@@ -1,4 +1,5 @@
-// Consigue el permiso para subir vídeos a tu canal de YouTube (se hace UNA vez, en tu ordenador).
+// Consigue el permiso para subir vídeos a tu canal de YouTube, darles like y comentar en ellos (se hace UNA vez, en tu ordenador;
+// si ya lo hiciste solo con permiso de subir, vuelve a hacerlo para que el canal pueda dar like y comentar).
 //   node youtube-token.mjs ID_DE_CLIENTE SECRETO_DE_CLIENTE
 // Abre el navegador, eliges el canal de Precio Pagado, aceptas y te enseña el YT_REFRESH_TOKEN para GitHub.
 import http from 'node:http'
@@ -6,7 +7,7 @@ import { exec } from 'node:child_process'
 const [id, secreto] = process.argv.slice(2)
 if (!id || !secreto) { console.log('Uso: node youtube-token.mjs ID_DE_CLIENTE SECRETO_DE_CLIENTE'); process.exit(1) }
 const PUERTO = 53682, vuelta = `http://127.0.0.1:${PUERTO}`
-const url = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: id, redirect_uri: vuelta, response_type: 'code', scope: 'https://www.googleapis.com/auth/youtube.upload', access_type: 'offline', prompt: 'consent' })
+const url = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: id, redirect_uri: vuelta, response_type: 'code', scope: 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl', access_type: 'offline', prompt: 'consent' })
 http.createServer(async (req, res) => {
   const code = new URL(req.url, vuelta).searchParams.get('code')
   if (!code) { res.end('Esperando…'); return }

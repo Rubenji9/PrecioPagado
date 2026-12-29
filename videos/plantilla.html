@@ -139,7 +139,112 @@ const tam = (txt, base) => {
   return Math.min(porLargo, 900 / (larga * 0.62)) // que la palabra más larga quepa en una línea
 }
 
+// ---------- Historias: dibujos animados de cada situación ----------
+// Todo se mueve con mover(o, l): depende solo del tiempo, como el resto del vídeo. Un personaje sin cara (el que mira),
+// el objeto de la historia y el ambiente del momento (nieve, noche, sol, lluvia o un día normal).
+const ILU = {
+  // El personaje: brazos que se animan con data-bi / data-bd, cuerpo del color de la tinta del fondo
+  persona(x, y, s = 1) {
+    return `<g data-p transform="translate(${x} ${y}) scale(${s})">
+      <rect x="-34" y="70" width="26" height="120" rx="13" fill="var(--tinta)" opacity=".85"/><rect x="8" y="70" width="26" height="120" rx="13" fill="var(--tinta)" opacity=".85"/>
+      <rect x="-58" y="-70" width="116" height="160" rx="54" fill="var(--tinta)"/>
+      <g data-bi transform="translate(-48 -40)"><rect x="-14" y="0" width="28" height="118" rx="14" fill="var(--tinta)"/></g>
+      <g data-bd transform="translate(48 -40)"><rect x="-14" y="0" width="28" height="118" rx="14" fill="var(--tinta)"/></g>
+      <circle cy="-128" r="54" fill="#F0A979"/></g>`
+  },
+  ambiente(a) {
+    const est = Array.from({ length: 14 }, (_, i) => `<circle data-st cx="${(i * 137) % 900 + 10}" cy="${(i * 71) % 260 + 20}" r="${3 + (i % 3)}" fill="#F6F0E6"/>`).join('')
+    if (a === 'noche' || a === 'nieve') return `${est}<circle cx="790" cy="90" r="56" fill="#F6F0E6"/><circle cx="812" cy="74" r="50" fill="var(--fondo)"/>${a === 'nieve' ? Array.from({ length: 26 }, (_, i) => `<circle data-nv="${i}" cx="${(i * 97) % 900}" cy="0" r="${5 + (i % 4)}" fill="#F6F0E6" opacity=".9"/>`).join('') : ''}`
+    if (a === 'sol') return `<g data-sol transform="translate(790 110)">${Array.from({ length: 10 }, (_, i) => `<rect x="-6" y="-112" width="12" height="34" rx="6" fill="#F0A979" transform="rotate(${i * 36})"/>`).join('')}<circle r="62" fill="#F0A979"/></g>`
+    if (a === 'lluvia') return `<g opacity=".55">${Array.from({ length: 22 }, (_, i) => `<rect data-ll="${i}" x="${(i * 89) % 900}" y="0" width="6" height="46" rx="3" fill="var(--tinta)" transform="rotate(12)"/>`).join('')}</g><g data-nube><ellipse cx="700" cy="90" rx="150" ry="58" fill="var(--tinta)" opacity=".18"/><ellipse cx="610" cy="110" rx="90" ry="46" fill="var(--tinta)" opacity=".18"/></g>`
+    return `<g data-nube><ellipse cx="720" cy="100" rx="130" ry="46" fill="var(--tinta)" opacity=".12"/><ellipse cx="640" cy="116" rx="80" ry="38" fill="var(--tinta)" opacity=".12"/></g>`
+  },
+  suelo: () => `<rect x="0" y="600" width="920" height="16" rx="8" fill="var(--tinta)" opacity=".2"/>`,
+  puerta: () => `${ILU.suelo()}<rect x="560" y="160" width="260" height="444" rx="18" fill="none" stroke="var(--tinta)" stroke-width="14"/>
+    <g data-hoja transform="translate(567 167)"><rect width="246" height="430" rx="10" fill="#F0A979"/><rect x="40" y="40" width="166" height="120" rx="12" fill="var(--fondo)" opacity=".55"/>
+      <g transform="translate(123 100)"><circle r="20" fill="none" stroke="var(--tinta)" stroke-width="9"/><rect x="14" y="-5" width="46" height="10" rx="5" fill="var(--tinta)"/></g><circle cx="210" cy="240" r="16" fill="var(--tinta)"/></g>
+    ${ILU.persona(330, 420)}<g data-q opacity="0"><circle cx="420" cy="200" r="46" fill="var(--tinta)"/><text x="420" y="222" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="64" fill="var(--fondo)">?</text></g>`,
+  coche: () => `${ILU.suelo()}<g data-coche transform="translate(380 0)"><path d="M0 520 q10-90 110-100 l60-70 q20-20 60-20 h150 q40 0 60 30 l50 60 q80 10 90 100 v40 h-580z" fill="#F0A979"/>
+      <path d="M190 345 h120 v75 h-170z M330 345 h80 l50 75 h-130z" fill="var(--fondo)" opacity=".6"/>
+      <g data-rueda transform="translate(130 560)"><circle r="54" fill="var(--tinta)"/><rect x="-6" y="-40" width="12" height="80" rx="6" fill="var(--fondo)"/></g><g data-rueda transform="translate(450 560)"><circle r="54" fill="var(--tinta)"/><rect x="-6" y="-40" width="12" height="80" rx="6" fill="var(--fondo)"/></g>
+      ${[0, 1, 2].map(i => `<circle data-humo="${i}" cx="40" cy="430" r="34" fill="var(--tinta)" opacity="0"/>`).join('')}
+      <g data-aviso transform="translate(470 250)"><path d="M0 -46 L42 30 H-42z" fill="#D9503C"/><rect x="-5" y="-20" width="10" height="28" rx="5" fill="#fff"/><circle cy="18" r="6" fill="#fff"/></g></g>
+    ${ILU.persona(210, 420)}`,
+  lavadora: () => `${ILU.suelo()}<ellipse data-charco cx="560" cy="604" rx="10" ry="12" fill="#7FB2E5" opacity=".8"/><g transform="translate(420 230)"><rect width="300" height="370" rx="30" fill="#F6F0E6" stroke="var(--tinta)" stroke-width="10"/><rect x="24" y="22" width="120" height="26" rx="13" fill="var(--tinta)" opacity=".25"/><circle cx="246" cy="35" r="14" fill="#D9503C"/>
+      <circle cx="150" cy="210" r="110" fill="var(--tinta)" opacity=".12"/><circle cx="150" cy="210" r="86" fill="#7FB2E5"/><g data-tambor transform="translate(150 210)"><rect x="-70" y="-6" width="140" height="12" rx="6" fill="#fff" opacity=".7"/><rect x="-6" y="-70" width="12" height="140" rx="6" fill="#fff" opacity=".7"/></g></g>
+    ${[0, 1, 2, 3].map(i => `<circle data-gota="${i}" cx="${470 + i * 60}" cy="600" r="10" fill="#7FB2E5"/>`).join('')}${ILU.persona(250, 420)}`,
+  nevera: () => `${ILU.suelo()}<g transform="translate(470 120)"><rect width="250" height="480" rx="30" fill="#F6F0E6" stroke="var(--tinta)" stroke-width="10"/><rect x="0" y="170" width="250" height="10" fill="var(--tinta)"/><rect x="200" y="60" width="14" height="70" rx="7" fill="var(--tinta)"/><rect x="200" y="220" width="14" height="90" rx="7" fill="var(--tinta)"/></g>
+    <g transform="translate(790 230)"><rect x="-16" y="0" width="32" height="220" rx="16" fill="#F6F0E6" stroke="var(--tinta)" stroke-width="6"/><rect data-termo x="-8" y="210" width="16" height="0" rx="8" fill="#D9503C"/><circle cy="236" r="30" fill="#D9503C"/></g>
+    ${[0, 1, 2].map(i => `<path data-onda="${i}" d="M${510 + i * 70} 90 q15 -20 0 -40 q-15 -20 0 -40" fill="none" stroke="#D9503C" stroke-width="8" stroke-linecap="round" opacity="0"/>`).join('')}${ILU.persona(250, 420)}`,
+  horno: () => `${ILU.suelo()}<g transform="translate(430 250)"><rect width="320" height="350" rx="26" fill="#F6F0E6" stroke="var(--tinta)" stroke-width="10"/>${[0, 1, 2].map(i => `<circle cx="${60 + i * 60}" cy="44" r="16" fill="#1F2A48" opacity=".35"/>`).join('')}<rect x="30" y="90" width="260" height="200" rx="18" fill="#1F2A48" opacity=".9"/><rect data-luz x="30" y="90" width="260" height="200" rx="18" fill="#F0A979" opacity=".7"/><ellipse cx="160" cy="250" rx="90" ry="18" fill="#F6F0E6" opacity=".6"/></g>
+    ${[0, 1, 2].map(i => `<circle data-humo="${i}" cx="${520 + i * 60}" cy="250" r="30" fill="var(--tinta)" opacity="0"/>`).join('')}${ILU.persona(240, 420)}`,
+  caldera: () => `${ILU.suelo()}<g transform="translate(500 140)"><rect width="230" height="300" rx="26" fill="#F6F0E6" stroke="var(--tinta)" stroke-width="10"/><rect x="40" y="40" width="150" height="70" rx="14" fill="#1F2A48"/><text data-temp x="115" y="92" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="50" fill="#7FB2E5">12°</text>
+      <path data-llama d="M115 250 q-40-40 0-90 q40 50 0 90z" fill="#F0A979"/><rect x="60" y="300" width="14" height="80" fill="var(--tinta)" opacity=".5"/><rect x="156" y="300" width="14" height="80" fill="var(--tinta)" opacity=".5"/></g>
+    ${Array.from({ length: 8 }, (_, i) => `<g data-copo="${i}" transform="translate(${80 + i * 110} 60)"><rect x="-3" y="-16" width="6" height="32" rx="3" fill="#7FB2E5"/><rect x="-3" y="-16" width="6" height="32" rx="3" fill="#7FB2E5" transform="rotate(60)"/><rect x="-3" y="-16" width="6" height="32" rx="3" fill="#7FB2E5" transform="rotate(-60)"/></g>`).join('')}${ILU.persona(260, 420)}`,
+  aire: () => `${ILU.suelo()}<g transform="translate(470 150)"><rect width="360" height="110" rx="28" fill="#F6F0E6" stroke="var(--tinta)" stroke-width="10"/><rect x="30" y="74" width="300" height="12" rx="6" fill="var(--tinta)" opacity=".3"/></g>
+    ${[0, 1, 2].map(i => `<path data-onda="${i}" d="M${500 + i * 100} 330 q20 -25 0 -50 q-20 -25 0 -50" fill="none" stroke="#D9503C" stroke-width="9" stroke-linecap="round" opacity="0"/>`).join('')}${ILU.persona(330, 420)}`,
+  muela: () => `<g data-muela transform="translate(600 330)"><path d="M-130 -150 q65 -40 130 0 q65 -40 130 0 q40 60 0 170 q-20 140 -60 150 q-30 0 -40 -110 q-30 -20 -60 0 q-10 110 -40 110 q-40 -10 -60 -150 q-40 -110 0 -170z" fill="#F6F0E6" stroke="var(--tinta)" stroke-width="10"/>
+      <circle data-dolor r="60" cx="70" cy="-60" fill="none" stroke="#D9503C" stroke-width="12"/><path data-rayo d="M150 -200 l-40 70 h40 l-50 80" fill="none" stroke="#D9503C" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g>${ILU.persona(200, 420, .9)}`,
+  perro: () => `${ILU.suelo()}<g data-perro transform="translate(560 520)"><ellipse rx="160" ry="62" fill="#F0A979"/><circle cx="170" cy="-30" r="62" fill="#F0A979"/><ellipse cx="200" cy="-82" rx="22" ry="44" fill="var(--tinta)" opacity=".6" transform="rotate(25 200 -82)"/><path d="M150 -30 q10 10 22 0" fill="none" stroke="var(--tinta)" stroke-width="7" stroke-linecap="round"/><rect x="-150" y="30" width="40" height="50" rx="16" fill="#F0A979"/><rect x="90" y="30" width="40" height="50" rx="16" fill="#F0A979"/></g>
+    ${[0, 1].map(i => `<path data-onda="${i}" d="M${700 + i * 50} 380 q20 -20 0 -40 q-20 -20 0 -40" fill="none" stroke="var(--tinta)" stroke-width="8" stroke-linecap="round" opacity="0"/>`).join('')}${ILU.persona(230, 420)}`,
+  movil: () => `${ILU.suelo()}<g data-tel transform="translate(600 120)"><rect x="-80" y="-150" width="160" height="300" rx="30" fill="var(--tinta)"/><rect x="-66" y="-132" width="132" height="264" rx="20" fill="#7FB2E5"/>
+      <g data-grietas opacity="0" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"><path d="M0 0 l-50 -90 M0 0 l60 -60 M0 0 l-40 110 M0 0 l55 100 M0 0 l-66 10 M-30 -50 l-30 10 M30 -30 l30 -30"/></g></g>${ILU.persona(260, 420)}`,
+  pintura: () => `${ILU.suelo()}<rect x="420" y="110" width="440" height="490" rx="10" fill="var(--tinta)" opacity=".12"/><rect data-pintado x="420" y="110" width="0" height="490" rx="10" fill="#F0A979"/>
+    <g data-rodillo transform="translate(420 300)"><rect x="-20" y="-60" width="40" height="120" rx="18" fill="#F6F0E6" stroke="var(--tinta)" stroke-width="8"/><rect x="-6" y="60" width="12" height="160" rx="6" fill="var(--tinta)"/></g>${ILU.persona(240, 420)}`,
+  camion: () => `${ILU.suelo()}<g data-camion transform="translate(330 0)"><rect x="0" y="260" width="380" height="270" rx="20" fill="#F0A979"/><path d="M380 340 h110 q30 0 50 30 l40 60 v100 h-200z" fill="#F0A979"/><rect x="410" y="360" width="90" height="70" rx="10" fill="var(--fondo)" opacity=".6"/>
+      ${[0, 1, 2, 3].map(i => `<rect data-caja="${i}" x="${30 + (i % 2) * 150}" y="${300 + Math.floor(i / 2) * 110}" width="130" height="96" rx="8" fill="#F6F0E6" stroke="var(--tinta)" stroke-width="6"/>`).join('')}
+      <g data-rueda transform="translate(110 560)"><circle r="50" fill="var(--tinta)"/><rect x="-6" y="-36" width="12" height="72" rx="6" fill="var(--fondo)"/></g><g data-rueda transform="translate(480 560)"><circle r="50" fill="var(--tinta)"/><rect x="-6" y="-36" width="12" height="72" rx="6" fill="var(--fondo)"/></g></g>${ILU.persona(170, 420, .9)}`,
+  llamada: () => `<g data-tel transform="translate(460 330)">${[0, 1, 2].map(i => `<circle data-anillo="${i}" r="120" fill="none" stroke="#F0A979" stroke-width="10" opacity="0"/>`).join('')}
+      <rect x="-130" y="-250" width="260" height="500" rx="46" fill="var(--tinta)"/><rect x="-112" y="-226" width="224" height="452" rx="34" fill="var(--fondo)"/>
+      <circle cy="-90" r="56" fill="#F0A979"/><rect x="-80" y="0" width="160" height="22" rx="11" fill="var(--tinta)" opacity=".7"/><rect x="-56" y="40" width="112" height="16" rx="8" fill="var(--tinta)" opacity=".35"/>
+      ${[0, 1, 2].map(i => `<circle data-punto="${i}" cx="${-30 + i * 30}" cy="110" r="9" fill="var(--tinta)"/>`).join('')}<circle cx="0" cy="180" r="34" fill="#2E8B64"/></g>`,
+}
+function moverIlu(o, l) {
+  const q = s => o.svg.querySelector(s), qa = s => [...o.svg.querySelectorAll(s)], d = o.e.dibujo
+  qa('[data-st]').forEach((x, i) => x.setAttribute('opacity', (.35 + .65 * Math.abs(Math.sin(l * 2 + i))).toFixed(2)))
+  qa('[data-nv]').forEach((x, i) => { const y = ((i * 53 + l * (55 + (i % 5) * 12)) % 640); x.setAttribute('cy', y.toFixed(1)); x.setAttribute('cx', (((i * 97) % 900) + Math.sin(l + i) * 14).toFixed(1)) })
+  qa('[data-ll]').forEach((x, i) => x.setAttribute('y', (((i * 61 + l * 420) % 700) - 60).toFixed(1)))
+  const sol = q('[data-sol]'); if (sol) sol.setAttribute('transform', `translate(790 110) rotate(${(l * 18).toFixed(1)})`)
+  qa('[data-nube]').forEach(x => x.setAttribute('transform', `translate(${(Math.sin(l * .5) * 30).toFixed(1)} 0)`))
+  const p = q('[data-p]'), bi = q('[data-bi]'), bd = q('[data-bd]')
+  // La posición de partida del personaje se lee una sola vez (luego se va moviendo desde ahí)
+  if (p && !o.pBase) { const tr = p.getAttribute('transform'); o.pBase = [...tr.match(/translate\(([^)]+)\)/)[1].split(' ').map(Number), Number(tr.match(/scale\(([^)]+)\)/)?.[1] ?? 1)] }
+  const [px, py, sc] = o.pBase ?? [0, 0, 1], entra = (1 - ease(l / .6)) * -260, bob = Math.sin(l * 6) * 4
+  let tiembla = 0, ai = 10, ad = -10
+  if (d === 'puerta') { ad = l > .7 ? -150 + Math.sin(l * 14) * 18 : -10 - ease((l - .3) / .4) * 140; const h = q('[data-hoja]'), k = ease(clamp((l - .15) / .35)); h.setAttribute('transform', `translate(567 167) scale(${(.25 + .75 * k).toFixed(3)} 1)`); if (l > .5 && l < .75) tiembla = Math.sin(l * 90) * 6; const qq = q('[data-q]'), b2 = back(clamp((l - 1.1) / .4)); qq.setAttribute('opacity', clamp((l - 1.1) / .15)); qq.setAttribute('transform', `translate(420 200) scale(${b2.toFixed(3)}) translate(-420 -200)`) }
+  if (d === 'coche' || d === 'camion') { qa('[data-rueda]').forEach(r => r.setAttribute('transform', r.getAttribute('transform').replace(/ rotate\([^)]*\)/, '') + ` rotate(${(l * (d === 'camion' ? 240 : 30)).toFixed(1)})`)); qa('[data-humo]').forEach((h, i) => { const c = ((l * .8 + i / 3) % 1); h.setAttribute('cy', (430 - c * 180).toFixed(1)); h.setAttribute('cx', (40 - c * 60).toFixed(1)); h.setAttribute('r', (20 + c * 50).toFixed(1)); h.setAttribute('opacity', (Math.sin(c * Math.PI) * .45).toFixed(2)) }); const av = q('[data-aviso]'); if (av) av.setAttribute('opacity', Math.sin(l * 9) > 0 ? 1 : .25); ai = -150; ad = 150; const cam = q('[data-camion]'); if (cam) cam.setAttribute('transform', `translate(${(330 + (1 - ease(l / 1)) * 500).toFixed(1)} ${Math.abs(Math.sin(l * 10)) * -3})`); if (d === 'camion') { ai = -40; ad = 40 } }
+  if (d === 'lavadora') { const t = q('[data-tambor]'); t.setAttribute('transform', `translate(150 210) rotate(${(l * 200).toFixed(1)})`); q('[data-charco]').setAttribute('rx', (10 + ease(clamp(l / 2.5)) * 230).toFixed(1)); qa('[data-gota]').forEach((g, i) => { const c = (l * 1.3 + i * .25) % 1; g.setAttribute('cy', (560 + c * 40).toFixed(1)); g.setAttribute('opacity', (1 - c).toFixed(2)) }); tiembla = Math.sin(l * 40) * 1.5; ai = -60; ad = 60 }
+  if (d === 'nevera' || d === 'aire') { qa('[data-onda]').forEach((w, i) => { const c = (l * .9 + i / 3) % 1; w.setAttribute('opacity', (Math.sin(c * Math.PI) * .9).toFixed(2)); w.setAttribute('transform', `translate(0 ${(-c * 40).toFixed(1)})`) }); const tm = q('[data-termo]'); if (tm) { const hh = ease(clamp(l / 2)) * 190; tm.setAttribute('height', hh.toFixed(1)); tm.setAttribute('y', (210 - hh).toFixed(1)) } ad = -120 + Math.sin(l * 12) * 30 }
+  if (d === 'horno') { q('[data-luz]').setAttribute('opacity', (.7 * (1 - ease(clamp((l - .4) / 1)))).toFixed(2)); qa('[data-humo]').forEach((h, i) => { const c = ((l * .6 + i / 3) % 1); h.setAttribute('cy', (250 - c * 200).toFixed(1)); h.setAttribute('opacity', (Math.sin(c * Math.PI) * .35).toFixed(2)) }); ai = -150; ad = 150 }
+  if (d === 'caldera') { q('[data-llama]').setAttribute('opacity', clamp(1 - l / 1.2).toFixed(2)); q('[data-temp]').textContent = `${Math.round(19 - ease(clamp(l / 2)) * 7)}°`; qa('[data-copo]').forEach((c, i) => c.setAttribute('transform', `translate(${80 + i * 110} ${(60 + ((l * 40 + i * 30) % 120)).toFixed(1)}) rotate(${(l * 60).toFixed(0)})`)); tiembla = Math.sin(l * 70) * 3; ai = 40; ad = -40 }
+  if (d === 'muela') { const k = (l * 1.6) % 1; q('[data-dolor]').setAttribute('r', (30 + k * 70).toFixed(1)); q('[data-dolor]').setAttribute('opacity', (1 - k).toFixed(2)); q('[data-rayo]').setAttribute('opacity', Math.sin(l * 8) > 0 ? 1 : .2); q('[data-muela]').setAttribute('transform', `translate(600 330) rotate(${(Math.sin(l * 20) * 2).toFixed(2)})`); ad = -160 }
+  if (d === 'perro') { qa('[data-onda]').forEach((w, i) => { const c = (l * .8 + i / 2) % 1; w.setAttribute('opacity', (Math.sin(c * Math.PI) * .8).toFixed(2)); w.setAttribute('transform', `translate(0 ${(-c * 30).toFixed(1)})`) }); q('[data-perro]').setAttribute('transform', `translate(560 ${(520 + Math.sin(l * 3) * 3).toFixed(1)})`); ad = -70 }
+  if (d === 'movil') { const k = clamp(l / .55), y = 120 + easeIO(k) * 360, gol = l > .55; q('[data-tel]').setAttribute('transform', `translate(600 ${y.toFixed(1)}) rotate(${(k * 200).toFixed(1)})`); q('[data-grietas]').setAttribute('opacity', gol ? 1 : 0); if (l > .55 && l < .75) tiembla = Math.sin(l * 80) * 8; ai = -160; ad = 160 }
+  if (d === 'pintura') { const k = ease(clamp(l / 2.6)); q('[data-pintado]').setAttribute('width', (k * 440).toFixed(1)); q('[data-rodillo]').setAttribute('transform', `translate(${(420 + k * 440).toFixed(1)} ${(300 + Math.sin(l * 6) * 120).toFixed(1)})`); ad = -110 + Math.sin(l * 6) * 20 }
+  if (d === 'llamada') { const t = q('[data-tel]'); t.setAttribute('transform', `translate(${(460 + Math.sin(l * 60) * (Math.sin(l * 3) > 0 ? 6 : 0)).toFixed(1)} 330) rotate(${(Math.sin(l * 60) * (Math.sin(l * 3) > 0 ? 3 : 0)).toFixed(2)})`); qa('[data-anillo]').forEach((a, i) => { const c = (l * .8 + i / 3) % 1; a.setAttribute('r', (150 + c * 160).toFixed(1)); a.setAttribute('opacity', (1 - c).toFixed(2)) }); qa('[data-punto]').forEach((x, i) => x.setAttribute('opacity', Math.floor(l * 3) % 3 >= i ? 1 : .25)) }
+  if (p) p.setAttribute('transform', `translate(${(px + entra + tiembla).toFixed(1)} ${(py + bob).toFixed(1)}) scale(${sc})`)
+  if (bi) bi.setAttribute('transform', `translate(-48 -40) rotate(${ai.toFixed(1)})`)
+  if (bd) bd.setAttribute('transform', `translate(48 -40) rotate(${ad.toFixed(1)})`)
+}
+
 const V2 = {
+  // Historias: el momento (reloj), el dibujo animado y el rótulo
+  escena: {
+    min: 3,
+    hacer(e) {
+      const el = $(`<div class="v2e" style="justify-content:flex-start;padding-top:30px">
+        ${e.hora ? `<div class="k-chip" data-chip style="margin-bottom:30px;font-family:Archivo;font-stretch:104%"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(e.hora)}${e.cuando ? ` · ${esc(e.cuando)}` : ''}</div>` : ''}
+        <svg data-ilu viewBox="0 0 920 640" width="920" height="640" style="overflow:visible">${ILU.ambiente(e.ambiente)}${(ILU[e.dibujo] || ILU.llamada)()}</svg>
+        <div style="margin-top:20px">${cinetico(e.texto || '', tam(e.texto, 118))}</div></div>`)
+      return { el, svg: el.querySelector('[data-ilu]'), chip: el.querySelector('[data-chip]'), ws: [...el.querySelectorAll('.w')], hls: [...el.querySelectorAll('.hl')], tHl: 0.5 + (e.texto || '').split(/\s+/).length * 0.085 }
+    },
+    sonidos(e) { if (e.dibujo === 'puerta' || e.dibujo === 'movil') suena(e.ini + 0.5, 'golpe', 1); else suena(e.ini + 0.05, 'pop', 0.5) },
+    sacudida(e, l) { return (e.dibujo === 'puerta' || e.dibujo === 'movil') && l > .5 && l < .8 ? Math.sin(l * 90) * 14 * (1 - (l - .5) / .3) : 0 },
+    mover(o, l) {
+      moverIlu(o, l); moverCinetico(o, l, 0.085, 0.35)
+      if (o.chip) { const a = back(clamp(l / .3)); o.chip.style.transform = `scale(${(.6 + a * .4).toFixed(3)})`; o.chip.style.opacity = clamp(l / .1) }
+    },
+  },
   // Gancho: la pregunta o la frase que para el dedo. Ya se ve algo desde el primer fotograma.
   pregunta: {
     min: 2.2,
@@ -374,7 +479,7 @@ const V2 = {
   },
 }
 // Fondo de cada escena en estilo 2 (si la escena no lo dice)
-const FONDO_DEF = { pregunta: 'crema', opciones: 'noche', cifra: 'melo', nube: 'noche', presupuesto: 'noche', sello: 'rojo', escalera: 'crema', duelo: 'crema', cta: 'crema', puntos: 'noche', factura: 'noche', movil: 'noche' }
+const FONDO_DEF = { escena: 'crema', pregunta: 'crema', opciones: 'noche', cifra: 'melo', nube: 'noche', presupuesto: 'noche', sello: 'rojo', escalera: 'crema', duelo: 'crema', cta: 'crema', puntos: 'noche', factura: 'noche', movil: 'noche' }
 
 // ---------- construcción de las escenas ----------
 let G, nodos = []

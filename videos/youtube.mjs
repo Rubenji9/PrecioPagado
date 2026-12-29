@@ -29,3 +29,23 @@ export async function subirYoutube(ruta, { titulo, descripcion, etiquetas = [], 
   if (!r.ok || !j.id) throw new Error(`YouTube: la subida falló (${r.status}: ${JSON.stringify(j.error || j).slice(0, 300)})`)
   return { id: j.id, url: `https://youtube.com/shorts/${j.id}`, privado: j.status?.privacyStatus }
 }
+
+// Tras publicar: el canal da like a su Short y deja el primer comentario invitando a contar lo que pagaron.
+// Necesita el permiso youtube.force-ssl (youtube-token.mjs lo pide). Si el token es antiguo, avisa y sigue.
+// Fijar el comentario no se puede por la API: se hace a mano desde la app si se quiere.
+export const COMENTARIOS_YT = ['¿Cuánto te cobraron a ti? Cuéntalo aquí o compáralo en preciopagado.es 👇', '¿Te ha pasado? Deja aquí lo que pagaste y ayuda a la siguiente persona 👇', 'Si tienes la factura, súbela en preciopagado.es: se publica sin tus datos y ayuda a otros 🧾']
+export async function interactuarYoutube(id, comentario = COMENTARIOS_YT[new Date().getDate() % COMENTARIOS_YT.length]) {
+  const tok = await acceso(), out = { like: false, comentario: false }
+  const r1 = await fetch(`https://www.googleapis.com/youtube/v3/videos/rate?id=${encodeURIComponent(id)}&rating=like`, { method: 'POST', headers: { Authorization: `Bearer ${tok}` } })
+  out.like = r1.ok
+  const r2 = await fetch('https://www.googleapis.com/youtube/v3/commentThreads?part=snippet', {
+    method: 'POST', headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json; charset=UTF-8' },
+    body: JSON.stringify({ snippet: { videoId: id, topLevelComment: { snippet: { textOriginal: comentario } } } }),
+  })
+  out.comentario = r2.ok
+  if (!r1.ok || !r2.ok) {
+    const txt = !r2.ok ? (await r2.text()).slice(0, 200) : (await r1.text()).slice(0, 200)
+    out.aviso = /insufficient|scope|403/i.test(txt) ? 'El permiso de YouTube es el antiguo (solo subir): vuelve a ejecutar youtube-token.mjs y actualiza YT_REFRESH_TOKEN en GitHub.' : txt
+  }
+  return out
+}
