@@ -175,7 +175,7 @@ async function main() {
   // YouTube Shorts (si están los permisos del canal)
   if (youtubeListo() && !tiene('--sin-youtube')) {
     try {
-      const gancho = (guion.escenas.find(e => e.tipo === 'gancho' || e.tipo === 'pregunta' || e.tipo === 'escena')?.texto || String(guion.caption || '').split(/[.?!]\s/)[0] || 'Precio Pagado').replace(/\*/g, '').trim()
+      const gancho = (guion.escenas.find(e => ['gancho', 'pregunta', 'escena', 'plano'].includes(e.tipo) && String(e.texto || '').trim())?.texto || String(guion.caption || '').split(/[.?!]\s/)[0] || 'Precio Pagado').replace(/\*/g, '').trim()
       const cuerpo = String(guion.caption || '').replace(/\n\n#.*$/s, '').trim()
       const tags = [...String(guion.caption || '').matchAll(/#([\p{L}\d]+)/gu)].map(m => m[1])
       const yt = await subirYoutube(final, { titulo: `${gancho.slice(0, 85)} #Shorts`, descripcion: `${cuerpo}\n\n👉 Comprueba tu presupuesto gratis: https://preciopagado.es\n\n${tags.map(t => '#' + t).join(' ')}`, etiquetas: [...tags, 'precios', 'ahorro'] })
@@ -193,8 +193,10 @@ async function main() {
   // Portada: el momento con la cifra ya animada (ticket, barra, comparación o veredicto)
   // (estilo 2: la cifra ya girada, el sello estampado, el duelo resuelto o el presupuesto marcado)
   const PORTADA = { cifra: 2.0, sello: 1.0, duelo: 4.8, presupuesto: 3.8, opciones: 4.4, escalera: 3.5 }
+  // (series de Paco: el plano marcado como portada, cuando ya ha pasado lo principal: el sello, el mazo, la ruta…)
+  const marcada = guion.escenas.find(e => e.portada && e.fin != null) || guion.escenas.find(e => e.tipo === 'plano' && e.tablero && e.fin != null)
   const ep = guion.escenas.find(e => PORTADA[e.tipo] != null) || guion.escenas.find(e => ['precio', 'rango', 'comparar', 'veredicto', 'factura'].includes(e.tipo))
-  const portada = ep ? Math.round(Math.min(ep.fin - 0.3, ep.ini + (PORTADA[ep.tipo] ?? 2.2)) * 1000) : 1500
+  const portada = marcada ? Math.round((marcada.ini + (marcada.fin - marcada.ini) * 0.7) * 1000) : ep ? Math.round(Math.min(ep.fin - 0.3, ep.ini + (PORTADA[ep.tipo] ?? 2.2)) * 1000) : 1500
   const r = await fetch(`${URLF}/publicarVideo?id=${encodeURIComponent(id)}&portada=${portada}${ytId ? `&yt=${ytId}` : ''}${xId ? `&x=${xId}` : ''}${xListo() ? '' : '&sinx=1'}`, { method: 'POST', headers: { 'x-clave': CLAVE, 'Content-Type': 'video/mp4' }, body: readFileSync(final) })
   const txt = await r.text()
   if (!r.ok) { fallos++; console.error(`publicarVideo ${r.status}: ${txt}`) } else log('Publicado:', txt)
