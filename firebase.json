@@ -214,7 +214,7 @@
         "destination": "/index.html"
       },
       {
-        "regex": "^/es-normal/(cerrajero-abrir-puerta|cerrajero-urgencia-noche-festivo|cerrajero-abrir-y-cambiar-cerradura|fontanero-desplazamiento|desatasco|fontanero-electricista-urgencia|instalacion-aire-acondicionado-extras|revision-caldera|taller-diagnosis|taller-cambio-aceite|taller-embrague|taller-correa-distribucion|dentista-implante|dentista-endodoncia|veterinario-urgencias|veterinario-consulta|tecnico-electrodomesticos-desplazamiento|nota-simple-registro|funeral-incineracion|mudanza-misma-ciudad|pantalla-iphone)/?$",
+        "regex": "^/es-normal/(cerrajero-abrir-puerta|cerrajero-urgencia-noche-festivo|cerrajero-abrir-y-cambiar-cerradura|fontanero-desplazamiento|desatasco|fontanero-electricista-urgencia|instalacion-aire-acondicionado-extras|revision-caldera|taller-diagnosis|taller-cambio-aceite|taller-embrague|taller-correa-distribucion|dentista-implante|dentista-endodoncia|veterinario-urgencias|veterinario-consulta|tecnico-electrodomesticos-desplazamiento|nota-simple-registro|funeral-incineracion|mudanza-misma-ciudad|pantalla-iphone|taller-frenos|taller-amortiguadores|taller-recarga-aire-acondicionado|pintar-piso|aire-acondicionado-con-instalacion|cambiar-caldera|mantenimiento-caldera-anual|dentista-empaste|dentista-corona-funda|ortodoncia-invisible|dentista-blanqueamiento|muela-del-juicio|limpieza-dental|esterilizar-perra|castrar-perro|esterilizar-gata|castrar-gato|veterinario-analisis-sangre|peluqueria-canina|entierro|autoescuela-clase-practica|fibra-y-movil|factura-del-agua|podologo)/?$",
         "destination": "/index.html"
       },
       {

@@ -905,5 +905,1033 @@
    "pantalla iphone precio",
    "iphone pantalla rota"
   ]
+ },
+ {
+  "slug": "taller-frenos",
+  "sector": "talleres",
+  "k": "frenos",
+  "pregunta": "¿Es normal lo que me han cobrado por cambiar las pastillas de freno?",
+  "corta": "Cambiar las pastillas de freno de un eje, con o sin discos.",
+  "normal": [
+   [
+    "Discos además de pastillas",
+    "Si los discos están gastados por debajo de su medida mínima, se cambian a la vez y el precio sube mucho."
+   ],
+   [
+    "Los dos ejes",
+    "No es lo mismo cambiar las de delante que las de delante y detrás."
+   ],
+   [
+    "Coche con freno de mano eléctrico",
+    "En muchos coches hay que conectar la máquina para abrir las pinzas traseras, y eso lleva más tiempo."
+   ]
+  ],
+  "alarma": [
+   "Te cambian los discos sin enseñarte que estaban por debajo de su medida mínima.",
+   "La factura no separa pastillas, discos, líquido de frenos y mano de obra.",
+   "Te cobran líquido de frenos sin que lo pidieras ni tocara cambiarlo.",
+   "No te devuelven las piezas cambiadas aunque las pediste."
+  ],
+  "faq": [
+   {
+    "p": "¿Hay que cambiar siempre los discos con las pastillas?",
+    "r": "No. Los discos se cambian cuando bajan de su grosor mínimo o están dañados. Pide que te digan la medida o que te enseñen las piezas."
+   },
+   {
+    "p": "¿La reparación tiene garantía?",
+    "r": "Sí: al menos 3 meses o 2.000 km."
+   }
+  ],
+  "claves": [
+   "pastillas de freno",
+   "cambiar pastillas",
+   "frenos precio",
+   "discos de freno",
+   "frenos taller"
+  ]
+ },
+ {
+  "slug": "taller-amortiguadores",
+  "sector": "talleres",
+  "k": "amortiguadores",
+  "pregunta": "¿Es normal lo que me piden por cambiar los amortiguadores?",
+  "corta": "Cambiar los amortiguadores de un eje o de todo el coche.",
+  "normal": [
+   [
+    "Los cuatro, no dos",
+    "Muchos presupuestos son de los cuatro amortiguadores; dos cuestan bastante menos."
+   ],
+   [
+    "Copelas, topes y alineado",
+    "Al cambiarlos suelen ponerse copelas y topes nuevos y hacer la alineación de la dirección."
+   ],
+   [
+    "Suspensión especial",
+    "Los amortiguadores de suspensión adaptativa o neumática cuestan mucho más."
+   ]
+  ],
+  "alarma": [
+   "Te dicen que hay que cambiar los cuatro sin haber revisado los traseros.",
+   "El presupuesto no separa amortiguadores, copelas, alineado y mano de obra.",
+   "No te dicen la marca de los amortiguadores que ponen.",
+   "Te cobran una alineación que no se hizo o sin dejarte el informe."
+  ],
+  "faq": [
+   {
+    "p": "¿Se cambian siempre por parejas?",
+    "r": "Sí, se cambian los dos del mismo eje a la vez para que el coche frene y gire igual a los dos lados. Los cuatro solo si los otros también están gastados."
+   },
+   {
+    "p": "¿Hace falta alinear después?",
+    "r": "Normalmente sí, en el eje delantero. Pide el informe de la alineación."
+   }
+  ],
+  "claves": [
+   "amortiguadores",
+   "cambiar amortiguadores",
+   "amortiguadores precio",
+   "suspension coche"
+  ]
+ },
+ {
+  "slug": "taller-recarga-aire-acondicionado",
+  "sector": "talleres",
+  "k": "aire",
+  "pregunta": "¿Es normal lo que me han cobrado por recargar el aire del coche?",
+  "corta": "Vaciar, comprobar y volver a cargar el gas del aire acondicionado del coche.",
+  "normal": [
+   [
+    "Gas nuevo (R1234yf)",
+    "Los coches más recientes usan un gas bastante más caro que el antiguo, y la recarga sube mucho."
+   ],
+   [
+    "Fuga",
+    "Si pierde gas, hay que encontrar la fuga con tinte o detector y repararla: eso va aparte."
+   ],
+   [
+    "Filtro de habitáculo",
+    "A veces se cambia a la vez, y se suma."
+   ]
+  ],
+  "alarma": [
+   "Te recargan el gas sin hacer la prueba de vacío, y a las pocas semanas vuelve a enfriar mal.",
+   "Te cobran la recarga completa cuando solo «rellenaron» un poco.",
+   "No te dicen qué gas y cuántos gramos cargaron.",
+   "Te cobran una reparación de fuga sin decirte dónde estaba."
+  ],
+  "faq": [
+   {
+    "p": "¿Cada cuánto hay que recargarlo?",
+    "r": "Un circuito sin fugas no necesita recargas frecuentes. Si cada año enfría peor, lo normal es que haya una fuga."
+   },
+   {
+    "p": "¿Por qué a mi coche le cobran más que a otro?",
+    "r": "Sobre todo por el gas: el R1234yf de los coches nuevos cuesta mucho más que el R134a de los antiguos."
+   }
+  ],
+  "claves": [
+   "recargar aire acondicionado coche",
+   "carga aire coche",
+   "gas aire acondicionado coche",
+   "aire coche precio"
+  ]
+ },
+ {
+  "slug": "pintar-piso",
+  "sector": "reformas",
+  "k": "pintar_piso",
+  "pregunta": "¿Es normal lo que me piden por pintar el piso?",
+  "corta": "Pintar paredes y techos de un piso, normalmente en blanco o un color claro.",
+  "normal": [
+   [
+    "Paredes en mal estado",
+    "Tapar grietas, alisar o quitar gotelé sube mucho el precio."
+   ],
+   [
+    "Colores oscuros o varios colores",
+    "Necesitan más manos de pintura."
+   ],
+   [
+    "Techos altos o muebles",
+    "Más altura o tener que mover y tapar muebles lleva más tiempo."
+   ]
+  ],
+  "alarma": [
+   "El presupuesto no dice cuántos metros de pared ni cuántas manos de pintura.",
+   "No dice qué pintura ni qué marca van a usar.",
+   "Al acabar aparecen «extras» de preparación que no estaban en el presupuesto.",
+   "Te piden pagarlo casi todo por adelantado.",
+   "Te cobran el IVA del 21 % cuando tu caso cumple las condiciones del 10 %."
+  ],
+  "faq": [
+   {
+    "p": "¿Se cobra por metros del suelo o de pared?",
+    "r": "Lo justo es por metros de pared y techo. Los metros del suelo son solo una aproximación: pide que te digan los metros que cuentan."
+   },
+   {
+    "p": "¿Qué IVA lleva?",
+    "r": "Puede ser el 10 % si es tu vivienda, tiene más de dos años, la obra la encargas tú y los materiales no pasan del 40 % del precio."
+   }
+  ],
+  "claves": [
+   "pintar piso",
+   "pintar casa",
+   "pintor precio",
+   "pintar paredes",
+   "cuanto cuesta pintar"
+  ]
+ },
+ {
+  "slug": "aire-acondicionado-con-instalacion",
+  "sector": "climatizacion",
+  "k": "split_instalado",
+  "pregunta": "¿Es normal lo que me piden por un aire acondicionado instalado?",
+  "corta": "Un split de pared con su instalación básica, todo junto.",
+  "normal": [
+   [
+    "Más potencia",
+    "Un aparato para un salón grande cuesta más que uno para un dormitorio."
+   ],
+   [
+    "Marca y eficiencia",
+    "Las marcas de gama alta y los más eficientes son más caros."
+   ],
+   [
+    "Extras de instalación",
+    "Más metros de tubo, bomba de condensados o soportes especiales se suman."
+   ]
+  ],
+  "alarma": [
+   "El precio «con instalación» no dice qué incluye la instalación.",
+   "El día de montarlo aparecen extras que no te dijeron.",
+   "No te dan el certificado de la instalación.",
+   "Te venden más potencia de la que necesita la habitación."
+  ],
+  "faq": [
+   {
+    "p": "¿Qué incluye una instalación básica?",
+    "r": "Depende de la tienda: pide por escrito cuántos metros de tubo, qué soporte y si va el desagüe. Lo demás se cobra aparte."
+   },
+   {
+    "p": "¿Tiene garantía?",
+    "r": "El aparato tiene la garantía legal de 3 años si es nuevo, y la instalación tiene la suya. Guarda la factura."
+   }
+  ],
+  "claves": [
+   "aire acondicionado instalado",
+   "split con instalacion",
+   "aire acondicionado precio",
+   "comprar aire acondicionado"
+  ]
+ },
+ {
+  "slug": "cambiar-caldera",
+  "sector": "climatizacion",
+  "k": "cambio_caldera",
+  "pregunta": "¿Es normal lo que me piden por cambiar la caldera?",
+  "corta": "Quitar la caldera vieja y poner una de condensación nueva, con su instalación.",
+  "normal": [
+   [
+    "Cambio de sitio o de salida de humos",
+    "Si la caldera nueva va en otro sitio o hay que adaptar la chimenea, sube."
+   ],
+   [
+    "Caldera mixta y potencia",
+    "Las de más potencia para casas grandes o con dos baños cuestan más."
+   ],
+   [
+    "Desagüe de condensados",
+    "Las calderas de condensación necesitan desagüe; si no hay, hay que ponerlo."
+   ]
+  ],
+  "alarma": [
+   "El presupuesto no separa caldera, desmontaje, adaptaciones y retirada de la vieja.",
+   "No dice marca y modelo de la caldera.",
+   "Te piden firmar en el momento con una «oferta que acaba hoy».",
+   "No te dan la documentación de la instalación al terminar."
+  ],
+  "faq": [
+   {
+    "p": "¿Hay ayudas para cambiar la caldera?",
+    "r": "A veces hay ayudas de las comunidades o de los ayuntamientos para equipos más eficientes. Pregunta en tu comunidad antes de firmar."
+   },
+   {
+    "p": "¿Puedo elegir el instalador?",
+    "r": "Sí, cualquier empresa habilitada puede hacerlo, no tiene que ser tu compañía de gas."
+   }
+  ],
+  "claves": [
+   "cambiar caldera",
+   "caldera nueva precio",
+   "instalar caldera",
+   "caldera condensacion precio"
+  ]
+ },
+ {
+  "slug": "mantenimiento-caldera-anual",
+  "sector": "climatizacion",
+  "k": "mantenimiento_caldera",
+  "pregunta": "¿Es normal lo que pago al año por el mantenimiento de la caldera?",
+  "corta": "El contrato anual de mantenimiento de la caldera, con la revisión incluida.",
+  "normal": [
+   [
+    "Averías incluidas",
+    "Los contratos que cubren mano de obra o piezas cuestan más que los que solo incluyen la revisión."
+   ],
+   [
+    "Urgencias 24 horas",
+    "La atención urgente incluida sube la cuota."
+   ],
+   [
+    "Caldera y aire juntos",
+    "Algunos contratos incluyen también el aire acondicionado."
+   ]
+  ],
+  "alarma": [
+   "Lo contrataste creyendo que era obligatorio: lo obligatorio es la revisión cada dos años, no el contrato.",
+   "Se renueva solo cada año y el precio sube sin que te avisen.",
+   "Te cobran la revisión aparte aunque el contrato la incluía.",
+   "Viene en la factura del gas sin que recuerdes haberlo contratado."
+  ],
+  "faq": [
+   {
+    "p": "¿Es obligatorio tener contrato de mantenimiento?",
+    "r": "No. Lo obligatorio es la revisión de la caldera, cada dos años en casi toda España (cada año en el País Vasco)."
+   },
+   {
+    "p": "¿Me compensa?",
+    "r": "Compara lo que pagas al año con lo que costaría solo la revisión cada dos años. Si tu caldera es nueva y no da problemas, muchas veces no compensa."
+   }
+  ],
+  "claves": [
+   "mantenimiento caldera",
+   "contrato mantenimiento caldera",
+   "servicio mantenimiento caldera",
+   "mantenimiento gas"
+  ]
+ },
+ {
+  "slug": "dentista-empaste",
+  "sector": "dentistas",
+  "k": "empaste",
+  "pregunta": "¿Es normal lo que me cobra el dentista por un empaste?",
+  "corta": "Un empaste de una caries en un diente, normalmente de composite (del color del diente).",
+  "normal": [
+   [
+    "Caries grande",
+    "Si la caries es profunda o afecta a varias caras del diente, el empaste es más grande y más caro."
+   ],
+   [
+    "Clínica en zona cara",
+    "En el centro de las ciudades grandes los precios suelen ser más altos."
+   ],
+   [
+    "Radiografía o anestesia aparte",
+    "Algunas clínicas las cobran por separado."
+   ]
+  ],
+  "alarma": [
+   "Te proponen varios empastes en una revisión sin enseñarte las caries ni las radiografías.",
+   "El presupuesto no dice cuántas caras del diente tiene cada empaste.",
+   "Te cobran revisión, radiografía y empaste en la misma visita sin habértelo dicho.",
+   "Te proponen una corona cuando bastaba un empaste, sin explicarte por qué."
+  ],
+  "faq": [
+   {
+    "p": "¿Puedo pedir que me enseñen las caries?",
+    "r": "Sí. Puedes pedir el diagnóstico y el presupuesto por escrito, y copia de las radiografías para pedir otra opinión."
+   },
+   {
+    "p": "¿Un empaste grande es una reconstrucción?",
+    "r": "Cuando el empaste cubre buena parte del diente muchas clínicas lo llaman reconstrucción y cuesta más."
+   }
+  ],
+  "claves": [
+   "empaste",
+   "empaste precio",
+   "empaste dentista",
+   "caries precio"
+  ]
+ },
+ {
+  "slug": "dentista-corona-funda",
+  "sector": "dentistas",
+  "k": "corona",
+  "pregunta": "¿Es normal lo que me piden por una corona o funda dental?",
+  "corta": "Una corona o funda para cubrir un diente natural.",
+  "normal": [
+   [
+    "Material",
+    "Las coronas de circonio o de cerámica sin metal cuestan más que las de metal-cerámica."
+   ],
+   [
+    "Endodoncia o perno antes",
+    "Si antes hay que matar el nervio o poner un perno, se suma."
+   ],
+   [
+    "Diente de delante",
+    "La estética de los dientes de delante puede encarecer la corona."
+   ]
+  ],
+  "alarma": [
+   "El presupuesto no dice de qué material es la corona.",
+   "No te explican por qué hace falta corona y no basta una reconstrucción.",
+   "Te cobran provisional, tallado y corona por separado sin habértelo dicho.",
+   "Te piden pagarlo todo por adelantado."
+  ],
+  "faq": [
+   {
+    "p": "¿Puedo elegir el laboratorio?",
+    "r": "Sí, puedes elegir laboratorio o protésico aunque la clínica tenga el suyo."
+   },
+   {
+    "p": "¿Me tienen que dar presupuesto por escrito?",
+    "r": "Sí, con el precio completo y desglosado. Si el tratamiento cambia, tienen que hacerte uno nuevo."
+   }
+  ],
+  "claves": [
+   "corona dental",
+   "funda dental",
+   "corona precio",
+   "funda diente precio"
+  ]
+ },
+ {
+  "slug": "ortodoncia-invisible",
+  "sector": "dentistas",
+  "k": "invisible",
+  "pregunta": "¿Es normal lo que me piden por la ortodoncia invisible?",
+  "corta": "Un tratamiento completo de ortodoncia con alineadores transparentes.",
+  "normal": [
+   [
+    "Tratamiento largo o complejo",
+    "Más alineadores y más meses suben el precio."
+   ],
+   [
+    "Marca de los alineadores",
+    "Las marcas más conocidas cuestan más que otras."
+   ],
+   [
+    "Retenedores incluidos o no",
+    "Los retenedores del final a veces van aparte."
+   ]
+  ],
+  "alarma": [
+   "El precio no dice si incluye los retenedores, las revisiones y los alineadores de corrección.",
+   "Te piden firmar la financiación en la primera visita.",
+   "Te cobran el tratamiento entero por adelantado.",
+   "No te dan un plan por escrito con la duración y el número de alineadores."
+  ],
+  "faq": [
+   {
+    "p": "¿Qué pasa si financio y la clínica cierra?",
+    "r": "Si el préstamo se tramitó en la clínica solo para ese tratamiento, puede ser un crédito vinculado y puedes reclamar también a la financiera. Evita pagar todo por adelantado."
+   },
+   {
+    "p": "¿Los retenedores van incluidos?",
+    "r": "Depende de la clínica. Pregúntalo antes: sin retenedores, los dientes tienden a volver a su sitio."
+   }
+  ],
+  "claves": [
+   "ortodoncia invisible",
+   "invisalign precio",
+   "alineadores precio",
+   "ortodoncia invisible precio"
+  ]
+ },
+ {
+  "slug": "dentista-blanqueamiento",
+  "sector": "dentistas",
+  "k": "blanqueamiento",
+  "pregunta": "¿Es normal lo que me han cobrado por un blanqueamiento dental?",
+  "corta": "Un blanqueamiento de los dientes en la clínica, en casa con férulas o combinado.",
+  "normal": [
+   [
+    "En clínica y en casa",
+    "El tratamiento combinado cuesta más que solo uno de los dos."
+   ],
+   [
+    "Limpieza antes",
+    "Muchas clínicas hacen antes una limpieza, que se cobra aparte."
+   ],
+   [
+    "Varias sesiones",
+    "Si hace falta más de una sesión en clínica, se suma."
+   ]
+  ],
+  "alarma": [
+   "El precio anunciado era solo una parte y las férulas o el gel se cobran aparte.",
+   "No te revisan antes los dientes ni las encías.",
+   "Te cobran limpieza y blanqueamiento sin decirte que eran dos cosas."
+  ],
+  "faq": [
+   {
+    "p": "¿Es un tratamiento sanitario?",
+    "r": "Sí: lo debe hacer o supervisar un dentista. Pide el precio completo y por escrito antes de empezar."
+   },
+   {
+    "p": "¿Cuánto dura el efecto?",
+    "r": "Depende de cada persona y de lo que comas y bebas. Pregunta si incluyen gel para mantenerlo."
+   }
+  ],
+  "claves": [
+   "blanqueamiento dental",
+   "blanqueamiento precio",
+   "blanquear dientes",
+   "blanqueamiento dientes precio"
+  ]
+ },
+ {
+  "slug": "muela-del-juicio",
+  "sector": "dentistas",
+  "k": "cordal",
+  "pregunta": "¿Es normal lo que me cobran por sacar una muela del juicio?",
+  "corta": "Extraer una muela del juicio (cordal).",
+  "normal": [
+   [
+    "Muela incluida en el hueso",
+    "Si no ha salido o está tumbada, es una pequeña cirugía y cuesta más."
+   ],
+   [
+    "Radiografía panorámica o TAC",
+    "Suele hacer falta antes, y a veces se cobra aparte."
+   ],
+   [
+    "Sedación",
+    "Si pides sedación, se suma."
+   ]
+  ],
+  "alarma": [
+   "No te explican si es una extracción simple o quirúrgica, y te cobran como quirúrgica.",
+   "El presupuesto no incluye las pruebas ni la revisión posterior y luego se cobran.",
+   "Te proponen sacar las cuatro a la vez sin explicarte por qué."
+  ],
+  "faq": [
+   {
+    "p": "¿Hay que sacarlas siempre?",
+    "r": "No. Se sacan si dan problemas o hay riesgo de que los den. Pide que te expliquen el motivo."
+   },
+   {
+    "p": "¿Me tienen que dar presupuesto?",
+    "r": "Sí, por escrito y desglosado."
+   }
+  ],
+  "claves": [
+   "muela del juicio",
+   "sacar muela del juicio",
+   "cordal precio",
+   "extraccion muela juicio"
+  ]
+ },
+ {
+  "slug": "limpieza-dental",
+  "sector": "dentistas",
+  "k": "limpieza",
+  "pregunta": "¿Es normal lo que me han cobrado por una limpieza dental?",
+  "corta": "Una limpieza dental (tartrectomía) en la clínica.",
+  "normal": [
+   [
+    "Con curetaje",
+    "Si hay que limpiar por debajo de la encía (curetaje), es otro tratamiento y cuesta más."
+   ],
+   [
+    "Con pulido o aeropulido",
+    "Algunas clínicas lo incluyen y otras lo cobran aparte."
+   ],
+   [
+    "Revisión incluida o no",
+    "Algunas clínicas cobran también la revisión."
+   ]
+  ],
+  "alarma": [
+   "Te anuncian limpieza gratis y luego te cobran un curetaje.",
+   "Te proponen curetaje en todas las zonas sin enseñarte por qué.",
+   "Te cobran revisión y limpieza por separado sin habértelo dicho."
+  ],
+  "faq": [
+   {
+    "p": "¿Qué diferencia hay entre limpieza y curetaje?",
+    "r": "La limpieza quita el sarro por encima de la encía. El curetaje limpia por debajo y se hace cuando hay enfermedad de las encías."
+   },
+   {
+    "p": "¿Lo cubre el seguro dental?",
+    "r": "Muchos seguros dentales incluyen una limpieza al año."
+   }
+  ],
+  "claves": [
+   "limpieza dental",
+   "limpieza dientes precio",
+   "tartrectomia",
+   "limpieza dental precio"
+  ]
+ },
+ {
+  "slug": "esterilizar-perra",
+  "sector": "veterinarios",
+  "k": "esterilizacion_perra",
+  "pregunta": "¿Es normal lo que me piden por esterilizar a mi perra?",
+  "corta": "La esterilización de una perra (quitar ovarios y, a veces, útero).",
+  "normal": [
+   [
+    "Perra grande",
+    "Más peso, más anestesia y más tiempo de quirófano."
+   ],
+   [
+    "En celo o con sobrepeso",
+    "Hay más riesgo y algunas clínicas cobran más."
+   ],
+   [
+    "Pruebas antes",
+    "La analítica previa a la anestesia suele ir aparte."
+   ],
+   [
+    "Laparoscopia",
+    "La técnica por laparoscopia cuesta más que la abierta."
+   ]
+  ],
+  "alarma": [
+   "El precio no dice si incluye analítica, anestesia, medicación y revisión.",
+   "Te cobran el collar isabelino o los puntos aparte sin habértelo dicho.",
+   "No te dan presupuesto antes de operar."
+  ],
+  "faq": [
+   {
+    "p": "¿Qué debería incluir el precio?",
+    "r": "Pregunta si van incluidos la analítica previa, la anestesia, la medicación para casa, el collar y la revisión de los puntos."
+   },
+   {
+    "p": "¿Hay campañas más baratas?",
+    "r": "Algunos ayuntamientos, protectoras y colegios de veterinarios hacen campañas. Pregunta en tu zona."
+   }
+  ],
+  "claves": [
+   "esterilizar perra",
+   "esterilizacion perra precio",
+   "castrar perra",
+   "esterilizacion perra"
+  ]
+ },
+ {
+  "slug": "castrar-perro",
+  "sector": "veterinarios",
+  "k": "castracion_perro",
+  "pregunta": "¿Es normal lo que me piden por castrar a mi perro?",
+  "corta": "La castración de un perro macho.",
+  "normal": [
+   [
+    "Perro grande",
+    "Más peso, más anestesia."
+   ],
+   [
+    "Testículo no descendido",
+    "Si un testículo no ha bajado, la operación es más compleja."
+   ],
+   [
+    "Pruebas antes",
+    "La analítica previa suele ir aparte."
+   ]
+  ],
+  "alarma": [
+   "El precio no dice si incluye analítica, anestesia, medicación y revisión.",
+   "Te cobran extras al recogerlo que no estaban en el presupuesto.",
+   "No te dan presupuesto antes de operar."
+  ],
+  "faq": [
+   {
+    "p": "¿Qué debería incluir?",
+    "r": "Pregunta por la analítica previa, la anestesia, la medicación, el collar y la revisión."
+   },
+   {
+    "p": "¿Es obligatorio castrarlo?",
+    "r": "Depende de la normativa de tu comunidad y del registro; pregunta a tu veterinario."
+   }
+  ],
+  "claves": [
+   "castrar perro",
+   "castracion perro precio",
+   "castrar perro macho"
+  ]
+ },
+ {
+  "slug": "esterilizar-gata",
+  "sector": "veterinarios",
+  "k": "esterilizacion_gata",
+  "pregunta": "¿Es normal lo que me cobran por esterilizar a mi gata?",
+  "corta": "La esterilización de una gata.",
+  "normal": [
+   [
+    "Gata en celo o preñada",
+    "La operación es más compleja."
+   ],
+   [
+    "Pruebas antes",
+    "La analítica previa suele ir aparte."
+   ],
+   [
+    "Técnica",
+    "Algunas clínicas usan técnicas o materiales más caros."
+   ]
+  ],
+  "alarma": [
+   "El precio no dice qué incluye.",
+   "Te cobran el collar o el traje quirúrgico aparte sin habértelo dicho.",
+   "No te dan presupuesto antes de operar."
+  ],
+  "faq": [
+   {
+    "p": "¿Es obligatorio esterilizar a los gatos?",
+    "r": "La Ley 7/2023 obliga a esterilizar a los gatos antes de los seis meses, salvo los inscritos como reproductores."
+   },
+   {
+    "p": "¿Hay campañas más baratas?",
+    "r": "Algunos ayuntamientos y protectoras hacen campañas de esterilización."
+   }
+  ],
+  "claves": [
+   "esterilizar gata",
+   "esterilizacion gata precio",
+   "castrar gata"
+  ]
+ },
+ {
+  "slug": "castrar-gato",
+  "sector": "veterinarios",
+  "k": "castracion_gato",
+  "pregunta": "¿Es normal lo que me cobran por castrar a mi gato?",
+  "corta": "La castración de un gato macho.",
+  "normal": [
+   [
+    "Pruebas antes",
+    "La analítica previa suele ir aparte."
+   ],
+   [
+    "Testículo no descendido",
+    "La operación es más compleja."
+   ],
+   [
+    "Medicación",
+    "La medicación para casa puede ir aparte."
+   ]
+  ],
+  "alarma": [
+   "El precio no dice qué incluye.",
+   "Aparecen extras al recogerlo.",
+   "No te dan presupuesto antes de operar."
+  ],
+  "faq": [
+   {
+    "p": "¿Es obligatorio?",
+    "r": "La Ley 7/2023 obliga a esterilizar a los gatos antes de los seis meses, salvo los inscritos como reproductores."
+   },
+   {
+    "p": "¿Qué debería incluir?",
+    "r": "Pregunta por la anestesia, la medicación y la revisión."
+   }
+  ],
+  "claves": [
+   "castrar gato",
+   "castracion gato precio",
+   "esterilizar gato"
+  ]
+ },
+ {
+  "slug": "veterinario-analisis-sangre",
+  "sector": "veterinarios",
+  "k": "analitica",
+  "pregunta": "¿Es normal lo que me han cobrado por un análisis de sangre en el veterinario?",
+  "corta": "Una analítica de sangre de un perro o un gato.",
+  "normal": [
+   [
+    "Perfil completo",
+    "Una analítica con muchos valores cuesta más que una básica."
+   ],
+   [
+    "Laboratorio externo",
+    "Algunas pruebas se mandan fuera y tardan y cuestan más."
+   ],
+   [
+    "Urgencia",
+    "De noche o en festivo, sube."
+   ]
+  ],
+  "alarma": [
+   "Te hacen la analítica sin decirte antes lo que cuesta.",
+   "Te cobran la extracción, la consulta y la analítica sin desglosar.",
+   "No te dan los resultados por escrito."
+  ],
+  "faq": [
+   {
+    "p": "¿Puedo pedir los resultados?",
+    "r": "Sí, pide copia de los resultados para tu historial o para otra opinión."
+   },
+   {
+    "p": "¿Hace falta antes de una operación?",
+    "r": "Muchas clínicas la piden antes de la anestesia, sobre todo en animales mayores."
+   }
+  ],
+  "claves": [
+   "analisis sangre perro",
+   "analitica perro precio",
+   "analisis sangre gato",
+   "analitica veterinario"
+  ]
+ },
+ {
+  "slug": "peluqueria-canina",
+  "sector": "peluqueria_canina",
+  "k": "corte_mediano",
+  "pregunta": "¿Es normal lo que me cobran en la peluquería canina?",
+  "corta": "Baño y corte de pelo de un perro mediano (de unos 10 a 25 kg).",
+  "normal": [
+   [
+    "Muchos nudos",
+    "Desenredar lleva tiempo y se cobra aparte o sube el precio."
+   ],
+   [
+    "Pelo largo o de raza",
+    "Algunas razas necesitan cortes a tijera que llevan más tiempo."
+   ],
+   [
+    "Extras",
+    "Cortar uñas, limpiar oídos o vaciar glándulas a veces van aparte."
+   ]
+  ],
+  "alarma": [
+   "Te cobran como perro grande a un perro mediano.",
+   "Aparecen «extras» por nudos sin avisarte antes.",
+   "No te dicen qué incluye el precio."
+  ],
+  "faq": [
+   {
+    "p": "¿Las uñas van incluidas?",
+    "r": "En muchas peluquerías sí, en otras se cobran aparte. Pregúntalo al pedir cita."
+   },
+   {
+    "p": "¿Por qué me cobran más si tiene nudos?",
+    "r": "Desenredar o rapar lleva más tiempo. Lo normal es que te avisen antes de empezar."
+   }
+  ],
+  "claves": [
+   "peluqueria canina",
+   "peluqueria perro precio",
+   "baño perro",
+   "cortar pelo perro"
+  ]
+ },
+ {
+  "slug": "entierro",
+  "sector": "funerarias",
+  "k": "entierro",
+  "pregunta": "¿Es normal lo que me piden por un entierro?",
+  "corta": "El servicio funerario completo con inhumación: ataúd, traslado, tanatorio y entierro.",
+  "normal": [
+   [
+    "Velatorio largo o sala grande",
+    "Más horas o una sala mayor suben el precio."
+   ],
+   [
+    "Ataúd",
+    "Hay mucha diferencia de precio entre modelos."
+   ],
+   [
+    "Tasas del cementerio",
+    "La sepultura, el nicho y sus tasas van aparte y cambian mucho entre municipios."
+   ]
+  ],
+  "alarma": [
+   "Te dan un precio total sin desglose.",
+   "Te dicen que tienes que contratar con la funeraria del hospital o la residencia.",
+   "Te añaden flores, recordatorios o esquelas sin preguntarte.",
+   "No comprueban si la persona tenía seguro de decesos."
+  ],
+  "faq": [
+   {
+    "p": "¿Puedo elegir funeraria?",
+    "r": "Sí. No tienes que contratar con la del hospital o la residencia. Puedes pedir presupuesto sin compromiso, también por teléfono."
+   },
+   {
+    "p": "¿Las tasas del cementerio van incluidas?",
+    "r": "Muchas veces no: las cobra el cementerio o el ayuntamiento. Pregúntalo."
+   }
+  ],
+  "claves": [
+   "entierro precio",
+   "funeral entierro precio",
+   "cuanto cuesta un entierro",
+   "funeraria precio"
+  ]
+ },
+ {
+  "slug": "autoescuela-clase-practica",
+  "sector": "autoescuelas",
+  "k": "practica",
+  "pregunta": "¿Es normal lo que me cobra la autoescuela por cada clase práctica?",
+  "corta": "Una clase práctica de conducir para el carnet B.",
+  "normal": [
+   [
+    "Clase de 60 minutos",
+    "Algunas autoescuelas dan clases de 45 minutos y otras de 60: compara por minuto."
+   ],
+   [
+    "Ciudad grande",
+    "En las ciudades grandes suelen costar más."
+   ],
+   [
+    "Clases sueltas",
+    "Los bonos suelen salir más baratos por clase que las sueltas."
+   ]
+  ],
+  "alarma": [
+   "No te dicen cuánto dura cada clase.",
+   "Los bonos caducan y pierdes clases pagadas.",
+   "Te cobran la presentación al examen aparte sin que te lo dijeran al apuntarte.",
+   "Te recomiendan muchas más clases de las que necesitas antes de presentarte."
+  ],
+  "faq": [
+   {
+    "p": "¿Puedo cambiarme de autoescuela?",
+    "r": "Sí, puedes cambiarte llevándote el expediente."
+   },
+   {
+    "p": "¿La tasa de la DGT va incluida?",
+    "r": "No, es aparte y la misma en toda España. Te da derecho a presentarte dos veces a cada examen."
+   }
+  ],
+  "claves": [
+   "clase practica autoescuela",
+   "autoescuela precio clase",
+   "precio practicas coche",
+   "autoescuela cara"
+  ]
+ },
+ {
+  "slug": "fibra-y-movil",
+  "sector": "telecos",
+  "k": "fibra_movil",
+  "pregunta": "¿Es normal lo que pago al mes por la fibra y el móvil?",
+  "corta": "Un pack de fibra con una línea móvil, sin televisión.",
+  "normal": [
+   [
+    "Televisión o fútbol",
+    "Los packs con televisión o fútbol cuestan bastante más."
+   ],
+   [
+    "Compañía grande",
+    "Las grandes compañías suelen ser más caras que las de bajo coste."
+   ],
+   [
+    "Más líneas o más gigas",
+    "Cada línea móvil o más gigas se suma."
+   ]
+  ],
+  "alarma": [
+   "Terminó la promoción y el precio subió sin que te dieras cuenta.",
+   "Te cobran servicios que no pediste (seguro del móvil, antivirus, llamadas a numeración especial).",
+   "La factura sube y no te avisaron con un mes.",
+   "Te dicen que tienes permanencia y no la firmaste."
+  ],
+  "faq": [
+   {
+    "p": "¿Me pueden subir el precio?",
+    "r": "Te tienen que avisar con un mes, y entonces puedes irte sin penalización."
+   },
+   {
+    "p": "¿Pierdo el número si cambio?",
+    "r": "No: la portabilidad se pide a la compañía nueva y es gratis."
+   }
+  ],
+  "claves": [
+   "fibra y movil",
+   "precio fibra",
+   "fibra movil precio",
+   "tarifa fibra",
+   "pago mucho de fibra"
+  ]
+ },
+ {
+  "slug": "factura-del-agua",
+  "sector": "agua",
+  "k": "agua_anual",
+  "pregunta": "¿Es normal lo que pago de agua al año?",
+  "corta": "Lo que paga al año un hogar de 3 personas por el agua del grifo.",
+  "normal": [
+   [
+    "Dónde vives",
+    "La tarifa la aprueba tu ayuntamiento o consorcio, y hay mucha diferencia entre ciudades."
+   ],
+   [
+    "Consumo alto",
+    "Muchas tarifas suben el precio del metro cúbico por tramos: cuanto más gastas, más caro."
+   ],
+   [
+    "Tasas incluidas",
+    "En algunos municipios el recibo incluye también saneamiento, depuración o basuras."
+   ]
+  ],
+  "alarma": [
+   "La factura sube de golpe sin que hayas cambiado tus hábitos: puede ser una fuga o una lectura estimada.",
+   "La lectura es estimada varios periodos seguidos.",
+   "Te cobran un tramo de consumo alto que no corresponde a tu hogar.",
+   "No te aplican una bonificación que te corresponde (familia numerosa, muchas personas en casa)."
+  ],
+  "faq": [
+   {
+    "p": "¿Puedo cambiar de compañía de agua?",
+    "r": "No. La tarifa la aprueba tu ayuntamiento o el consorcio de tu zona."
+   },
+   {
+    "p": "¿Qué hago si me llega una factura muy alta?",
+    "r": "Pide la lectura real del contador y revisa si hay una fuga (mira si el contador gira con todo cerrado)."
+   }
+  ],
+  "claves": [
+   "factura agua",
+   "recibo agua",
+   "agua precio",
+   "pago mucho de agua",
+   "factura agua alta"
+  ]
+ },
+ {
+  "slug": "podologo",
+  "sector": "salud",
+  "k": "podologo",
+  "pregunta": "¿Es normal lo que me ha cobrado el podólogo?",
+  "corta": "Una visita al podólogo o una quiropodia (uñas, callos y durezas).",
+  "normal": [
+   [
+    "Uñas encarnadas",
+    "Tratar una uña encarnada o una cirugía menor cuesta más."
+   ],
+   [
+    "Estudio de la pisada",
+    "Va aparte y cuesta bastante más que la quiropodia."
+   ],
+   [
+    "Plantillas",
+    "Las plantillas a medida se cobran aparte."
+   ]
+  ],
+  "alarma": [
+   "Te proponen plantillas en la primera visita sin estudio de la pisada.",
+   "Te cobran la visita y la quiropodia por separado sin habértelo dicho.",
+   "No te dan factura."
+  ],
+  "faq": [
+   {
+    "p": "¿El podólogo cobra IVA?",
+    "r": "La mayoría de los servicios sanitarios están exentos de IVA."
+   },
+   {
+    "p": "¿Lo cubre el seguro de salud?",
+    "r": "Muchos seguros incluyen algunas sesiones de podología o las abaratan."
+   }
+  ],
+  "claves": [
+   "podologo precio",
+   "quiropodia precio",
+   "podologo",
+   "cuanto cuesta podologo"
+  ]
  }
 ]
