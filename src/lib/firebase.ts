@@ -235,6 +235,12 @@ export async function entenderPerfil(texto: string): Promise<Leido | null> {
   if (!iaBuscador()) return null
   try { return (await httpsCallable<{ texto: string }, Leido>(getFunctions(app(), 'europe-west1'), 'entenderPerfil', { timeout: 20000 })({ texto })).data } catch { return null }
 }
+// Reclamar: la IA entiende el caso y pregunta lo que falta. Se manda la conversación; no se guarda.
+export type Reclamo = { n: string; m: string; sector: string; trabajo: string; que: string; cobrado: number | null; presupuesto: number | null; fecha: string | null; pregunta: string; opciones: string[]; explica: string; listo: boolean }
+export async function entenderReclamacion(mensajes: { de: 'tu' | 'pp'; t: string }[], caso?: { n?: string; m?: string }): Promise<Reclamo | null> {
+  if (!iaBuscador()) return null
+  try { return (await httpsCallable<{ mensajes: typeof mensajes; caso?: typeof caso }, Reclamo>(getFunctions(app(), 'europe-west1'), 'entenderReclamacion', { timeout: 25000 })({ mensajes, caso })).data } catch { return null }
+}
 // Recibo o póliza: el archivo va directo a la función, se lee y se olvida (no se guarda en ningún sitio)
 export type LecturaRecibo = { es_seguro: boolean; k: string; compania: string; donde: string; prima: number | null; modalidad: string; capital: number | null; personas: number | null; renovacion: string | null; coberturas: string[]; firma: string }
 export async function leerRecibo(f: File): Promise<LecturaRecibo> {
