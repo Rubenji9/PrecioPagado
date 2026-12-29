@@ -1,0 +1,1150 @@
+{
+"": {
+"h": "a70bd381f0dad11e",
+"f": "2026-12-29"
+},
+"agua": {
+"h": "494dfe871e41db2e",
+"f": "2026-12-29"
+},
+"agua/agua_anual": {
+"h": "b6da8a83fac2d928",
+"f": "2026-12-29"
+},
+"autoescuelas": {
+"h": "ce19af304baf3929",
+"f": "2026-12-29"
+},
+"autoescuelas/carnet": {
+"h": "a4ba7ab595230709",
+"f": "2026-12-29"
+},
+"autoescuelas/matricula": {
+"h": "9fa58be2dd2f86ea",
+"f": "2026-12-29"
+},
+"autoescuelas/practica": {
+"h": "fa5408c7370d8884",
+"f": "2026-12-29"
+},
+"autoescuelas/presentacion": {
+"h": "7d658454a863cee6",
+"f": "2026-12-29"
+},
+"aviso-legal": {
+"h": "a70bd381f0dad11e",
+"f": "2026-12-29"
+},
+"calculadoras": {
+"h": "22e5ded54c5eca8d",
+"f": "2026-12-29"
+},
+"calculadoras/carnet-de-conducir": {
+"h": "03271ae156d76e22",
+"f": "2026-12-29"
+},
+"calculadoras/coste-coche": {
+"h": "7010b8dbd0b5e08b",
+"f": "2026-12-29"
+},
+"calculadoras/coste-mascota": {
+"h": "f60c806a7e721666",
+"f": "2026-12-29"
+},
+"calculadoras/factura-luz": {
+"h": "8b7e0cb3783922dd",
+"f": "2026-12-29"
+},
+"calculadoras/fibra-movil": {
+"h": "73e0a5d8a93646e7",
+"f": "2026-12-29"
+},
+"calculadoras/financiar": {
+"h": "dcb452e7246e4533",
+"f": "2026-12-29"
+},
+"calculadoras/garantia": {
+"h": "ec84b72a29532376",
+"f": "2026-12-29"
+},
+"calculadoras/reparar-o-comprar": {
+"h": "f3e1ea059a7e49ad",
+"f": "2026-12-29"
+},
+"calculadoras/seguro-decesos": {
+"h": "4d3955b6db890b7c",
+"f": "2026-12-29"
+},
+"calculadoras/seguro-mascota": {
+"h": "f354bd3112f98b07",
+"f": "2026-12-29"
+},
+"cerrajeros": {
+"h": "f91e007836e36d92",
+"f": "2026-12-29"
+},
+"cerrajeros/apertura": {
+"h": "c7724c7f79192990",
+"f": "2026-12-29"
+},
+"cerrajeros/apertura_cambio": {
+"h": "70d811fa05ab0c05",
+"f": "2026-12-29"
+},
+"cerrajeros/apertura_urgencia": {
+"h": "1a9a520774f87e72",
+"f": "2026-12-29"
+},
+"cerrajeros/bombin": {
+"h": "bf7afc364353a728",
+"f": "2026-12-29"
+},
+"cerrajeros/cerradura": {
+"h": "049b6fe5e095f4c0",
+"f": "2026-12-29"
+},
+"cerrajeros/desplazamiento": {
+"h": "0f94735432df311e",
+"f": "2026-12-29"
+},
+"climatizacion": {
+"h": "45adf5b4e25d321d",
+"f": "2026-12-29"
+},
+"climatizacion/cambio_caldera": {
+"h": "ce4326c845ea0725",
+"f": "2026-12-29"
+},
+"climatizacion/instalacion_split": {
+"h": "16f712128354ecfe",
+"f": "2026-12-29"
+},
+"climatizacion/mantenimiento_caldera": {
+"h": "80f990f2293df133",
+"f": "2026-12-29"
+},
+"climatizacion/reparacion_caldera": {
+"h": "a2acab59d5bef54c",
+"f": "2026-12-29"
+},
+"climatizacion/revision_caldera": {
+"h": "b4642b171b330aaa",
+"f": "2026-12-29"
+},
+"climatizacion/split_instalado": {
+"h": "c91417873735bcd7",
+"f": "2026-12-29"
+},
+"comparar-presupuestos": {
+"h": "575deadaae7c96e8",
+"f": "2026-12-29"
+},
+"cookies": {
+"h": "a70bd381f0dad11e",
+"f": "2026-12-29"
+},
+"dentistas": {
+"h": "c4061489cf7fec66",
+"f": "2026-12-29"
+},
+"dentistas/blanqueamiento": {
+"h": "58847246e9bad5a4",
+"f": "2026-12-29"
+},
+"dentistas/brackets": {
+"h": "dec29e7bc458daab",
+"f": "2026-12-29"
+},
+"dentistas/cordal": {
+"h": "fb9671946ffbbc02",
+"f": "2026-12-29"
+},
+"dentistas/corona": {
+"h": "d6429e5cd563789a",
+"f": "2026-12-29"
+},
+"dentistas/corona_implante": {
+"h": "cfefe63d3d3fe1f4",
+"f": "2026-12-29"
+},
+"dentistas/curetaje": {
+"h": "99e0bef77bd254dd",
+"f": "2026-12-29"
+},
+"dentistas/empaste": {
+"h": "ccd08c6118c71152",
+"f": "2026-12-29"
+},
+"dentistas/endodoncia": {
+"h": "70c5de7dc7049010",
+"f": "2026-12-29"
+},
+"dentistas/extraccion": {
+"h": "82a8f41cf0850e6d",
+"f": "2026-12-29"
+},
+"dentistas/ferula": {
+"h": "3ab9e856e1a6390e",
+"f": "2026-12-29"
+},
+"dentistas/implante": {
+"h": "0db9c0242feac969",
+"f": "2026-12-29"
+},
+"dentistas/implante_corona": {
+"h": "a04a2a398fb75302",
+"f": "2026-12-29"
+},
+"dentistas/invisible": {
+"h": "a195dd2d0f95c853",
+"f": "2026-12-29"
+},
+"dentistas/limpieza": {
+"h": "7fb4486e9a9ae25b",
+"f": "2026-12-29"
+},
+"dentistas/reconstruccion": {
+"h": "6f451b08d432a241",
+"f": "2026-12-29"
+},
+"dentistas/revision": {
+"h": "ff9aaadd88dce624",
+"f": "2026-12-29"
+},
+"electrodomesticos": {
+"h": "e04c8c878683e74c",
+"f": "2026-12-29"
+},
+"electrodomesticos/desplazamiento": {
+"h": "083afb0b73833c49",
+"f": "2026-12-29"
+},
+"electrodomesticos/mano_obra_minima": {
+"h": "4d846050316dcea1",
+"f": "2026-12-29"
+},
+"electrodomesticos/reparar_frigorifico": {
+"h": "3f2118d56476f96a",
+"f": "2026-12-29"
+},
+"electrodomesticos/reparar_horno": {
+"h": "71f20b4afc3d71c5",
+"f": "2026-12-29"
+},
+"electrodomesticos/reparar_lavadora": {
+"h": "d77f237aa01b01b3",
+"f": "2026-12-29"
+},
+"electrodomesticos/reparar_lavavajillas": {
+"h": "3519c72e326a0613",
+"f": "2026-12-29"
+},
+"electrodomesticos/reparar_secadora": {
+"h": "a57e6ca47e4c6200",
+"f": "2026-12-29"
+},
+"electronica": {
+"h": "724f2b79a7923bf1",
+"f": "2026-12-29"
+},
+"electronica/bateria_android": {
+"h": "16c4b1211c4ddfb7",
+"f": "2026-12-29"
+},
+"electronica/bateria_iphone": {
+"h": "e68ca6b3b55d7d06",
+"f": "2026-12-29"
+},
+"electronica/formatear": {
+"h": "6b94e2499fc369a3",
+"f": "2026-12-29"
+},
+"electronica/limpieza_pc": {
+"h": "d8d1812593b926c3",
+"f": "2026-12-29"
+},
+"electronica/pantalla_android": {
+"h": "97d358daea085fc3",
+"f": "2026-12-29"
+},
+"electronica/pantalla_iphone": {
+"h": "2da96006f2e4fd00",
+"f": "2026-12-29"
+},
+"electronica/pantalla_portatil": {
+"h": "08e75281e1a6c88a",
+"f": "2026-12-29"
+},
+"es-normal": {
+"h": "2a9885ce1fe9c195",
+"f": "2026-12-29"
+},
+"es-normal/aire-acondicionado-con-instalacion": {
+"h": "af8ee603cb623f7d",
+"f": "2026-12-29"
+},
+"es-normal/autoescuela-clase-practica": {
+"h": "5e650912539f5f74",
+"f": "2026-12-29"
+},
+"es-normal/cambiar-caldera": {
+"h": "fc1d5805b56fce45",
+"f": "2026-12-29"
+},
+"es-normal/castrar-gato": {
+"h": "5a4d9f6ea5d258a1",
+"f": "2026-12-29"
+},
+"es-normal/castrar-perro": {
+"h": "90aef4f87a6f1ccd",
+"f": "2026-12-29"
+},
+"es-normal/cerrajero-abrir-puerta": {
+"h": "3286c969aec4d730",
+"f": "2026-12-29"
+},
+"es-normal/cerrajero-abrir-y-cambiar-cerradura": {
+"h": "2327d0c7cf7be7a7",
+"f": "2026-12-29"
+},
+"es-normal/cerrajero-urgencia-noche-festivo": {
+"h": "b05ac140ddd299ab",
+"f": "2026-12-29"
+},
+"es-normal/dentista-blanqueamiento": {
+"h": "496190e1a6df76f1",
+"f": "2026-12-29"
+},
+"es-normal/dentista-corona-funda": {
+"h": "854b8283f2776b40",
+"f": "2026-12-29"
+},
+"es-normal/dentista-empaste": {
+"h": "3b39d493c08a04ea",
+"f": "2026-12-29"
+},
+"es-normal/dentista-endodoncia": {
+"h": "fc8009ca870989e0",
+"f": "2026-12-29"
+},
+"es-normal/dentista-implante": {
+"h": "1cb12208c81b1afb",
+"f": "2026-12-29"
+},
+"es-normal/desatasco": {
+"h": "8520957fe8b43a6c",
+"f": "2026-12-29"
+},
+"es-normal/entierro": {
+"h": "270f96eecce7dc10",
+"f": "2026-12-29"
+},
+"es-normal/esterilizar-gata": {
+"h": "977066a92a111aa9",
+"f": "2026-12-29"
+},
+"es-normal/esterilizar-perra": {
+"h": "586c1d2afc03c1aa",
+"f": "2026-12-29"
+},
+"es-normal/factura-del-agua": {
+"h": "bf2bd316391703e5",
+"f": "2026-12-29"
+},
+"es-normal/fibra-y-movil": {
+"h": "14d749b21d959dba",
+"f": "2026-12-29"
+},
+"es-normal/fontanero-desplazamiento": {
+"h": "bd5d99f696700f30",
+"f": "2026-12-29"
+},
+"es-normal/fontanero-electricista-urgencia": {
+"h": "b66e5ed424945881",
+"f": "2026-12-29"
+},
+"es-normal/funeral-incineracion": {
+"h": "f432628ac9913236",
+"f": "2026-12-29"
+},
+"es-normal/instalacion-aire-acondicionado-extras": {
+"h": "289ef67c360c9d08",
+"f": "2026-12-29"
+},
+"es-normal/limpieza-dental": {
+"h": "57aa64f1f392c36e",
+"f": "2026-12-29"
+},
+"es-normal/mantenimiento-caldera-anual": {
+"h": "7d7f6abd259fdf4d",
+"f": "2026-12-29"
+},
+"es-normal/mudanza-misma-ciudad": {
+"h": "0c20efe98f5e9b1d",
+"f": "2026-12-29"
+},
+"es-normal/muela-del-juicio": {
+"h": "246fc610ee8b68df",
+"f": "2026-12-29"
+},
+"es-normal/nota-simple-registro": {
+"h": "6c4e0c66cd5d67f8",
+"f": "2026-12-29"
+},
+"es-normal/ortodoncia-invisible": {
+"h": "8acf4569a2cf427a",
+"f": "2026-12-29"
+},
+"es-normal/pantalla-iphone": {
+"h": "9d76f8312da6fb59",
+"f": "2026-12-29"
+},
+"es-normal/peluqueria-canina": {
+"h": "026d3400e2625ee8",
+"f": "2026-12-29"
+},
+"es-normal/pintar-piso": {
+"h": "6fc3007b1d6c34c1",
+"f": "2026-12-29"
+},
+"es-normal/podologo": {
+"h": "bfeab82bac5071ed",
+"f": "2026-12-29"
+},
+"es-normal/revision-caldera": {
+"h": "f4c44a8f03eaf28c",
+"f": "2026-12-29"
+},
+"es-normal/taller-amortiguadores": {
+"h": "e3fcc8e5232a4289",
+"f": "2026-12-29"
+},
+"es-normal/taller-cambio-aceite": {
+"h": "e87fc53ae774d619",
+"f": "2026-12-29"
+},
+"es-normal/taller-correa-distribucion": {
+"h": "da75fa020ab6572c",
+"f": "2026-12-29"
+},
+"es-normal/taller-diagnosis": {
+"h": "86ff033087469e1c",
+"f": "2026-12-29"
+},
+"es-normal/taller-embrague": {
+"h": "dcb3721d7954715d",
+"f": "2026-12-29"
+},
+"es-normal/taller-frenos": {
+"h": "da12c2afb4fef082",
+"f": "2026-12-29"
+},
+"es-normal/taller-recarga-aire-acondicionado": {
+"h": "621021e32f31dbaa",
+"f": "2026-12-29"
+},
+"es-normal/tecnico-electrodomesticos-desplazamiento": {
+"h": "c165b1790a4b689e",
+"f": "2026-12-29"
+},
+"es-normal/veterinario-analisis-sangre": {
+"h": "0f90cad59677eb21",
+"f": "2026-12-29"
+},
+"es-normal/veterinario-consulta": {
+"h": "0621dce39120ff26",
+"f": "2026-12-29"
+},
+"es-normal/veterinario-urgencias": {
+"h": "cd2e7b5bdc6d0f3b",
+"f": "2026-12-29"
+},
+"funerarias": {
+"h": "47ff52f06c5a6f81",
+"f": "2026-12-29"
+},
+"funerarias/cementerio": {
+"h": "da5ca33627ab46d2",
+"f": "2026-12-29"
+},
+"funerarias/corona_flores": {
+"h": "8ff3bb7a6b8b3314",
+"f": "2026-12-29"
+},
+"funerarias/cremacion": {
+"h": "8ecae1d2c5f2edbe",
+"f": "2026-12-29"
+},
+"funerarias/entierro": {
+"h": "3b508427c85446d2",
+"f": "2026-12-29"
+},
+"funerarias/incineracion": {
+"h": "8bdbfbd79a6c1f8b",
+"f": "2026-12-29"
+},
+"funerarias/velatorio": {
+"h": "1eb7f6649dda703b",
+"f": "2026-12-29"
+},
+"gas": {
+"h": "d5d251fc21fe61da",
+"f": "2026-12-29"
+},
+"gas/butano": {
+"h": "dc6e4ad99363c161",
+"f": "2026-12-29"
+},
+"gas/fijo_gas": {
+"h": "a48f98e441ea2535",
+"f": "2026-12-29"
+},
+"gas/kwh_gas": {
+"h": "4e6ad4baaad07d25",
+"f": "2026-12-29"
+},
+"guias": {
+"h": "5ef9a86de8537d1b",
+"f": "2026-12-29"
+},
+"hogar": {
+"h": "3428cb5535d1132a",
+"f": "2026-12-29"
+},
+"hogar/desatasco": {
+"h": "a1ea1a201dc85800",
+"f": "2026-12-29"
+},
+"hogar/desplazamiento": {
+"h": "3ac3d64504e48309",
+"f": "2026-12-29"
+},
+"hogar/electricidad": {
+"h": "472a139bbc736c8a",
+"f": "2026-12-29"
+},
+"hogar/fuga": {
+"h": "e900d6e2d6f58d54",
+"f": "2026-12-29"
+},
+"hogar/grifo_cisterna": {
+"h": "6824f690c69b9968",
+"f": "2026-12-29"
+},
+"hogar/hora": {
+"h": "4d83b0bb37d65815",
+"f": "2026-12-29"
+},
+"hogar/termo": {
+"h": "2633a5d50cf87d49",
+"f": "2026-12-29"
+},
+"hogar/urgencia": {
+"h": "f768b1d98983361c",
+"f": "2026-12-29"
+},
+"indice": {
+"h": "a70bd381f0dad11e",
+"f": "2026-12-29"
+},
+"informe-2026": {
+"h": "bc4a7d5eaa16521a",
+"f": "2026-12-29"
+},
+"itv": {
+"h": "39c69d166edebe65",
+"f": "2026-12-29"
+},
+"lo-que-viene": {
+"h": "a70bd381f0dad11e",
+"f": "2026-12-29"
+},
+"luz": {
+"h": "fc11027804e1f532",
+"f": "2026-12-29"
+},
+"luz/factura_luz": {
+"h": "32113119fbe956e5",
+"f": "2026-12-29"
+},
+"luz/kwh_luz": {
+"h": "869d711a2c6e7587",
+"f": "2026-12-29"
+},
+"luz/potencia_luz": {
+"h": "f72b57eb8c3a9d02",
+"f": "2026-12-29"
+},
+"mapa": {
+"h": "a70bd381f0dad11e",
+"f": "2026-12-29"
+},
+"mudanzas": {
+"h": "a69cf72d3e8cc298",
+"f": "2026-12-29"
+},
+"mudanzas/embalaje": {
+"h": "c5cfd2110eabbc88",
+"f": "2026-12-29"
+},
+"mudanzas/guardamuebles": {
+"h": "b674cd3c99ddd2f8",
+"f": "2026-12-29"
+},
+"mudanzas/hora": {
+"h": "59a96fe22c53023b",
+"f": "2026-12-29"
+},
+"mudanzas/interprovincial": {
+"h": "bbe9737088c1b921",
+"f": "2026-12-29"
+},
+"mudanzas/local": {
+"h": "1a3af4e77902d606",
+"f": "2026-12-29"
+},
+"mudanzas/m3": {
+"h": "b11f8ed1895602b0",
+"f": "2026-12-29"
+},
+"opticas": {
+"h": "085c9608d8c68b90",
+"f": "2026-12-29"
+},
+"opticas/gafas_graduadas": {
+"h": "b547a224c5f10c7d",
+"f": "2026-12-29"
+},
+"opticas/progresivas": {
+"h": "fc0efc7d690af0df",
+"f": "2026-12-29"
+},
+"peluqueria_canina": {
+"h": "7f35c615f3a4e33a",
+"f": "2026-12-29"
+},
+"peluqueria_canina/bano_grande": {
+"h": "6a04266bb0e6c0b2",
+"f": "2026-12-29"
+},
+"peluqueria_canina/bano_mediano": {
+"h": "99941541c7fa5970",
+"f": "2026-12-29"
+},
+"peluqueria_canina/bano_pequeno": {
+"h": "014cd2da263a6413",
+"f": "2026-12-29"
+},
+"peluqueria_canina/corte_grande": {
+"h": "ee5c741d40b2914e",
+"f": "2026-12-29"
+},
+"peluqueria_canina/corte_mediano": {
+"h": "c24cda24eea3f3e9",
+"f": "2026-12-29"
+},
+"peluqueria_canina/corte_pequeno": {
+"h": "839f577bc9903cfe",
+"f": "2026-12-29"
+},
+"peluqueria_canina/deslanado": {
+"h": "659c194b9f44a1ef",
+"f": "2026-12-29"
+},
+"peluqueria_canina/gato": {
+"h": "4d20edfa30a5c04c",
+"f": "2026-12-29"
+},
+"peluqueria_canina/unas": {
+"h": "857af1433fe55279",
+"f": "2026-12-29"
+},
+"precios-en": {
+"h": "056024d5f796d52d",
+"f": "2026-12-29"
+},
+"precios-en/badajoz": {
+"h": "b77b48c18ec96ea7",
+"f": "2026-12-29"
+},
+"precios-en/badajoz/peluqueria_canina": {
+"h": "8b083aa1f6e5f30b",
+"f": "2026-12-29"
+},
+"precios-en/barcelona": {
+"h": "0adb9dac02ef8547",
+"f": "2026-12-29"
+},
+"precios-en/barcelona/climatizacion": {
+"h": "c92433bb28ca4c12",
+"f": "2026-12-29"
+},
+"precios-en/barcelona/dentistas": {
+"h": "49035134ae4c287f",
+"f": "2026-12-29"
+},
+"precios-en/barcelona/funerarias": {
+"h": "d8cf04bf691fe972",
+"f": "2026-12-29"
+},
+"precios-en/barcelona/salud": {
+"h": "884e7da15a0b1899",
+"f": "2026-12-29"
+},
+"precios-en/barcelona/veterinarios": {
+"h": "3f81a312840fe578",
+"f": "2026-12-29"
+},
+"precios-en/bizkaia": {
+"h": "b47a4b64bef09b95",
+"f": "2026-12-29"
+},
+"precios-en/madrid": {
+"h": "62fab20be62e6b3b",
+"f": "2026-12-29"
+},
+"precios-en/madrid/climatizacion": {
+"h": "2e909211cf21c37d",
+"f": "2026-12-29"
+},
+"precios-en/madrid/dentistas": {
+"h": "e562c222e20cda9b",
+"f": "2026-12-29"
+},
+"precios-en/madrid/funerarias": {
+"h": "5bf916186c00551b",
+"f": "2026-12-29"
+},
+"precios-en/madrid/peluqueria_canina": {
+"h": "6838e4212d849784",
+"f": "2026-12-29"
+},
+"precios-en/madrid/reformas": {
+"h": "0964b50a0f58a9c5",
+"f": "2026-12-29"
+},
+"precios-en/madrid/veterinarios": {
+"h": "26b53573fdc73e37",
+"f": "2026-12-29"
+},
+"precios-en/malaga": {
+"h": "9ecdf76ba4268437",
+"f": "2026-12-29"
+},
+"precios-en/malaga/peluqueria_canina": {
+"h": "d0485b8dc4769484",
+"f": "2026-12-29"
+},
+"precios-en/murcia": {
+"h": "97fe6fd1cfff5c3d",
+"f": "2026-12-29"
+},
+"precios-en/murcia/dentistas": {
+"h": "c114cd8c4645a454",
+"f": "2026-12-29"
+},
+"precios-en/sevilla": {
+"h": "2204cb64dbd43708",
+"f": "2026-12-29"
+},
+"precios-en/sevilla/peluqueria_canina": {
+"h": "4f0ea6d45ebb7b37",
+"f": "2026-12-29"
+},
+"precios-en/sevilla/veterinarios": {
+"h": "7bb0cccbf41a218f",
+"f": "2026-12-29"
+},
+"precios-en/tarragona": {
+"h": "d91e13b64422f6b6",
+"f": "2026-12-29"
+},
+"precios-en/tarragona/veterinarios": {
+"h": "c28648f92a20417d",
+"f": "2026-12-29"
+},
+"precios-en/valencia": {
+"h": "193dc7a3103294f9",
+"f": "2026-12-29"
+},
+"precios-en/valencia/autoescuelas": {
+"h": "065b8ae6cdda47da",
+"f": "2026-12-29"
+},
+"precios-en/valencia/dentistas": {
+"h": "bfa1e06fa70d10c3",
+"f": "2026-12-29"
+},
+"precios-en/valencia/hogar": {
+"h": "a9ca25baca887384",
+"f": "2026-12-29"
+},
+"precios-en/valladolid": {
+"h": "8e692fca27e9c4a5",
+"f": "2026-12-29"
+},
+"precios-en/valladolid/veterinarios": {
+"h": "d495cb7ddbd4f6e2",
+"f": "2026-12-29"
+},
+"precios-en/zaragoza": {
+"h": "eae6162f81795712",
+"f": "2026-12-29"
+},
+"privacidad": {
+"h": "a70bd381f0dad11e",
+"f": "2026-12-29"
+},
+"reclamar": {
+"h": "81e2a676a6725f0a",
+"f": "2026-12-29"
+},
+"reclamar/cerrajero-urgencia-sin-precio": {
+"h": "ad28f6e5f1fe7f2c",
+"f": "2026-12-29"
+},
+"reclamar/dentista-cobra-mas-que-presupuesto": {
+"h": "f9f4511e9d48f812",
+"f": "2026-12-29"
+},
+"reclamar/fontanero-cobro-sin-presupuesto": {
+"h": "2e7370361f5612c6",
+"f": "2026-12-29"
+},
+"reclamar/reforma-mas-cara-que-presupuesto": {
+"h": "bb41736dd5d45745",
+"f": "2026-12-29"
+},
+"reclamar/reparacion-electrodomestico-vuelve-a-fallar": {
+"h": "a285716b3b09a876",
+"f": "2026-12-29"
+},
+"reclamar/servicio-tecnico-sin-presupuesto": {
+"h": "5cc57ca05603c88e",
+"f": "2026-12-29"
+},
+"reclamar/taller-factura-mas-cara-que-presupuesto": {
+"h": "448815b8109bf5e8",
+"f": "2026-12-29"
+},
+"reclamar/taller-no-da-factura": {
+"h": "460f746273ff0c84",
+"f": "2026-12-29"
+},
+"reclamar/taller-reparacion-vuelve-a-fallar": {
+"h": "3367ad498430c878",
+"f": "2026-12-29"
+},
+"reclamar/taller-sin-presupuesto": {
+"h": "1b6192e214ad0656",
+"f": "2026-12-29"
+},
+"reclamar/taller-trabajos-no-autorizados": {
+"h": "9a15f6dca05934b6",
+"f": "2026-12-29"
+},
+"reformas": {
+"h": "3e5876e4e01fee49",
+"f": "2026-12-29"
+},
+"reformas/albanil_hora": {
+"h": "1d4d529ba5d327a3",
+"f": "2026-12-29"
+},
+"reformas/alisar": {
+"h": "3e43f0d6cbea8ba9",
+"f": "2026-12-29"
+},
+"reformas/banera_ducha": {
+"h": "48a3e8366df44274",
+"f": "2026-12-29"
+},
+"reformas/cinta_persiana": {
+"h": "5abea91c5dc83e05",
+"f": "2026-12-29"
+},
+"reformas/contenedor": {
+"h": "5521cf681802cb21",
+"f": "2026-12-29"
+},
+"reformas/motorizar_persiana": {
+"h": "65e0bfdd35f6bb97",
+"f": "2026-12-29"
+},
+"reformas/pintar_habitacion": {
+"h": "b33fa60d8ea4181a",
+"f": "2026-12-29"
+},
+"reformas/pintar_piso": {
+"h": "f945dc58b3e7ccbe",
+"f": "2026-12-29"
+},
+"reformas/pintura_m2": {
+"h": "c2b9a7a276d757c9",
+"f": "2026-12-29"
+},
+"reformas/reforma_bano": {
+"h": "7f2d424b9209ed27",
+"f": "2026-12-29"
+},
+"reformas/reparar_persiana": {
+"h": "cf2defac3eed7a26",
+"f": "2026-12-29"
+},
+"salud": {
+"h": "f41985ea45463dfc",
+"f": "2026-12-29"
+},
+"salud/fisioterapia": {
+"h": "70b9f4d841381222",
+"f": "2026-12-29"
+},
+"salud/podologo": {
+"h": "f80c32bc3165872c",
+"f": "2026-12-29"
+},
+"salud/psicologo": {
+"h": "e984515f7626f1e7",
+"f": "2026-12-29"
+},
+"seguro-dental": {
+"h": "a70bd381f0dad11e",
+"f": "2026-12-29"
+},
+"seguros": {
+"h": "a70bd381f0dad11e",
+"f": "2026-12-29"
+},
+"seguros/coche": {
+"h": "5f98583e782e6307",
+"f": "2026-12-29"
+},
+"seguros/decesos": {
+"h": "c6e190d97055d0ac",
+"f": "2026-12-29"
+},
+"seguros/dental": {
+"h": "645a90003b8d5458",
+"f": "2026-12-29"
+},
+"seguros/hogar": {
+"h": "8ec2b3e0982473de",
+"f": "2026-12-29"
+},
+"seguros/impago_alquiler": {
+"h": "784a60e585144982",
+"f": "2026-12-29"
+},
+"seguros/inquilino": {
+"h": "797587cb8e7a2d0e",
+"f": "2026-12-29"
+},
+"seguros/moto": {
+"h": "223a389d707a0a0a",
+"f": "2026-12-29"
+},
+"seguros/patinete": {
+"h": "87191cf52fb2a4ee",
+"f": "2026-12-29"
+},
+"seguros/perro_rc": {
+"h": "243577a9f12a56f3",
+"f": "2026-12-29"
+},
+"seguros/salud": {
+"h": "3e1c87d141943d4e",
+"f": "2026-12-29"
+},
+"seguros/viaje": {
+"h": "a9b33c252f21f727",
+"f": "2026-12-29"
+},
+"seguros/vida": {
+"h": "cca2c3b629ed25c3",
+"f": "2026-12-29"
+},
+"subir": {
+"h": "a70bd381f0dad11e",
+"f": "2026-12-29"
+},
+"talleres": {
+"h": "7393ea45aa65a4e0",
+"f": "2026-12-29"
+},
+"talleres/aceite": {
+"h": "eed8e433ab169e9f",
+"f": "2026-12-29"
+},
+"talleres/aire": {
+"h": "25abe558a5c944b5",
+"f": "2026-12-29"
+},
+"talleres/amortiguadores": {
+"h": "6fbd1ee2d0b3c136",
+"f": "2026-12-29"
+},
+"talleres/bateria": {
+"h": "c168bcc1b51caf4b",
+"f": "2026-12-29"
+},
+"talleres/chapa": {
+"h": "9904624c23452b37",
+"f": "2026-12-29"
+},
+"talleres/diagnosis": {
+"h": "4691d696a23a1846",
+"f": "2026-12-29"
+},
+"talleres/distribucion": {
+"h": "fb4adc5f844b223e",
+"f": "2026-12-29"
+},
+"talleres/electricidad": {
+"h": "2bc00296737af370",
+"f": "2026-12-29"
+},
+"talleres/embrague": {
+"h": "72085b8bc66148fa",
+"f": "2026-12-29"
+},
+"talleres/frenos": {
+"h": "3a66d15df1979e1b",
+"f": "2026-12-29"
+},
+"talleres/hora": {
+"h": "1f6561e653749108",
+"f": "2026-12-29"
+},
+"talleres/llaves": {
+"h": "aeb43da15e83a9a4",
+"f": "2026-12-29"
+},
+"talleres/lunas": {
+"h": "1ada11128f549ce4",
+"f": "2026-12-29"
+},
+"talleres/motor": {
+"h": "3b1ec31098dac39a",
+"f": "2026-12-29"
+},
+"talleres/neumaticos": {
+"h": "c9f861d275c48ed5",
+"f": "2026-12-29"
+},
+"telecos": {
+"h": "15a47056ae37d595",
+"f": "2026-12-29"
+},
+"telecos/fibra": {
+"h": "ae69c94d85d93273",
+"f": "2026-12-29"
+},
+"telecos/fibra_1gb": {
+"h": "0708a2b3e79c2e5a",
+"f": "2026-12-29"
+},
+"telecos/fibra_movil": {
+"h": "2078190f16548442",
+"f": "2026-12-29"
+},
+"telecos/movil_100gb": {
+"h": "55aa2800bed929a3",
+"f": "2026-12-29"
+},
+"telecos/movil_50gb": {
+"h": "2e35734a236be5fa",
+"f": "2026-12-29"
+},
+"telecos/movil_ilimitado": {
+"h": "79fae290bb9a31e7",
+"f": "2026-12-29"
+},
+"tramites": {
+"h": "ae858016fe661ec8",
+"f": "2026-12-29"
+},
+"tramites/gestoria_transferencia": {
+"h": "20c6deff99b66a0d",
+"f": "2026-12-29"
+},
+"tramites/nota_simple": {
+"h": "36e89d9ec1d4e0db",
+"f": "2026-12-29"
+},
+"tramites/poder": {
+"h": "da7cd57e63219b37",
+"f": "2026-12-29"
+},
+"tramites/testamento": {
+"h": "58aac497b958d74d",
+"f": "2026-12-29"
+},
+"tramites/transferencia": {
+"h": "039af131fcb01688",
+"f": "2026-12-29"
+},
+"veterinarios": {
+"h": "f192422d75af5893",
+"f": "2026-12-29"
+},
+"veterinarios/analitica": {
+"h": "bea277e112839c70",
+"f": "2026-12-29"
+},
+"veterinarios/castracion_gato": {
+"h": "5b553de81427a0c7",
+"f": "2026-12-29"
+},
+"veterinarios/castracion_perro": {
+"h": "db9816ece5436f8d",
+"f": "2026-12-29"
+},
+"veterinarios/consulta": {
+"h": "4d703ec630ca88f5",
+"f": "2026-12-29"
+},
+"veterinarios/ecografia": {
+"h": "6b5f870dd3617f99",
+"f": "2026-12-29"
+},
+"veterinarios/esterilizacion_gata": {
+"h": "1d192e11202ac8ba",
+"f": "2026-12-29"
+},
+"veterinarios/esterilizacion_perra": {
+"h": "dbe353ff5f5367de",
+"f": "2026-12-29"
+},
+"veterinarios/eutanasia": {
+"h": "d26dc9f7e6fc85e4",
+"f": "2026-12-29"
+},
+"veterinarios/hospitalizacion": {
+"h": "263d4c757a6e02fc",
+"f": "2026-12-29"
+},
+"veterinarios/limpieza_dental": {
+"h": "a8143bc5357efc0a",
+"f": "2026-12-29"
+},
+"veterinarios/microchip": {
+"h": "12a4adcf3f686608",
+"f": "2026-12-29"
+},
+"veterinarios/pasaporte": {
+"h": "0fb89dff5ebe4eae",
+"f": "2026-12-29"
+},
+"veterinarios/radiografia": {
+"h": "c79e0c99b1f8fa33",
+"f": "2026-12-29"
+},
+"veterinarios/urgencia": {
+"h": "764cc844b348651a",
+"f": "2026-12-29"
+},
+"veterinarios/vacuna": {
+"h": "ce18e56cb21b5653",
+"f": "2026-12-29"
+}
+}
