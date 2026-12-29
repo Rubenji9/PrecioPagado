@@ -111,7 +111,7 @@ for (const sc of sectoresConPagina()) {
     const otrasGuias = g ? fs.filter(x => x.k !== f.k && G.guiaDe(sc.k, x.k)) : []
     paginas.push({ ruta, t: sinMarca(c.t), d: c.d,
       ld: [migas([['Precio Pagado', ''], ['Precios', 'precios'], [sc.nombre, sc.k], [f.nombre, ruta]]), faq(qs),
-        ...(g ? [{ '@context': 'https://schema.org', '@type': 'Article', headline: sinMarca(c.t), description: c.d, dateModified: new Date().toISOString().slice(0, 10), inLanguage: 'es-ES', mainEntityOfPage: `${SITIO}/${ruta}`, author: { '@type': 'Organization', name: 'Precio Pagado', url: SITIO }, publisher: { '@type': 'Organization', name: 'Precio Pagado', logo: { '@type': 'ImageObject', url: `${SITIO}/icono-512.png` } } }] : [])],
+        ...(g ? [{ '@context': 'https://schema.org', '@type': 'Article', headline: sinMarca(c.t), description: c.d, dateModified: '__FECHA__', inLanguage: 'es-ES', mainEntityOfPage: `${SITIO}/${ruta}`, author: { '@type': 'Organization', name: 'Precio Pagado', url: SITIO }, publisher: { '@type': 'Organization', name: 'Precio Pagado', logo: { '@type': 'ImageObject', url: `${SITIO}/icono-512.png` } } }] : [])],
       html: `<main><nav>${a('precios', 'Precios')} › ${a(sc.k, sc.nombre)} › ${esc(f.nombre)}</nav><h1>${esc(sinMarca(c.t))}</h1>${g ? htmlGuia : `<p>${esc(c.d)}</p>`}`
         + (otrasGuias.length ? `<h2>Otras guías de precios</h2><ul>${otrasGuias.map(x => `<li>${a(`${sc.k}/${x.k}`, x.nombre)}</li>`).join('')}</ul>` : '')
         + `<h2>Lo habitual</h2><p>${esc(qs[0].r)}</p>`

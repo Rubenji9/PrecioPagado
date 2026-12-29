@@ -88,9 +88,21 @@ open('firebase.json', 'w').write(json.dumps(f, indent=2, ensure_ascii=False) + '
 print('redirecciones', len(nuevas), '· rutas de la web', len(rutas))
 PY
 python3 - <<'PY'
-import json, os, re, html
+import json, os, re, html, hashlib, datetime
 base = open('publico/index.html').read()
 SITIO = 'https://preciopagado.es'
+# Fecha de última modificación de cada página: solo cambia cuando cambia lo que dice la página (título, descripción,
+# contenido y datos estructurados), no en cada build. Se guarda en scripts/fechas-paginas.json, que va en el repo.
+HOY = os.environ.get('PP_HOY') or datetime.date.today().isoformat()
+try: FECHAS = json.load(open('scripts/fechas-paginas.json'))
+except Exception: FECHAS = {}
+VISTAS = set()
+def fecha_de(ruta, *partes):
+    VISTAS.add(ruta)
+    h = hashlib.sha1('\x00'.join(partes).encode()).hexdigest()[:16]
+    v = FECHAS.get(ruta)
+    if v and v.get('h') == h: return v['f']
+    FECHAS[ruta] = {'h': h, 'f': HOY}; return HOY
 def pon(s, pat, valor):
     n = re.subn(pat, lambda m: m.group(1) + html.escape(valor, quote=True) + m.group(2), s, count=1)
     return n[0]
@@ -102,13 +114,21 @@ for p in json.load(open('.cache-paginas.json')):
     for k in ('og:description', 'twitter:description'): s = pon(s, r'(<meta (?:property|name)="' + k + r'" content=")[^"]*(")', p['d'])
     s = pon(s, r'(<meta property="og:url" content=")[^"]*(")', u)
     s = pon(s, r'(<link rel="canonical" href=")[^"]*(")', u)
-    ld = ''.join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace('</', '<\\/') + '</script>' for x in p['ld'])
+    ldtxt = json.dumps(p['ld'], ensure_ascii=False, sort_keys=True)
+    f = fecha_de(p['ruta'], p['t'], p['d'], p['html'], ldtxt)
+    ld = ''.join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace('</', '<\\/').replace('"__FECHA__"', json.dumps(f)) + '</script>' for x in p['ld'])
     s = s.replace('</head>', ld + '</head>', 1) if '</head>' in s else s.replace('<body>', ld + '<body>', 1)
     s = s.replace('<div id=root></div>', '<div id=root>' + p['html'] + '</div>', 1)
     destino = 'publico/' + p['ruta'] + '.html'
     os.makedirs(os.path.dirname(destino), exist_ok=True)
     open(destino, 'w').write(s)
-print('páginas escritas', len(json.load(open('.cache-paginas.json'))))
+# Las páginas sin HTML propio (portada, subir, legales…): su fecha sale del HTML servido, sin los nombres de los ficheros de la app
+for r, fich in [('', 'index'), ('subir', 'subir'), ('mapa', 'mapa'), ('lo-que-viene', 'lo-que-viene'), ('indice', 'indice'), ('seguros', 'seguros'), ('seguro-dental', 'seguro-dental'), ('aviso-legal', 'aviso-legal'), ('privacidad', 'privacidad'), ('cookies', 'cookies')]:
+    if r in VISTAS: continue
+    fecha_de(r, re.sub(r'app-[0-9a-f]+\.(js|css)', 'app', open(f'publico/{fich}.html').read() if os.path.exists(f'publico/{fich}.html') else base))
+FECHAS = {k: v for k, v in FECHAS.items() if k in VISTAS}  # fuera las páginas que ya no existen
+open('scripts/fechas-paginas.json', 'w').write(json.dumps(dict(sorted(FECHAS.items())), ensure_ascii=False, indent=0) + '\n')
+print('páginas escritas', len(json.load(open('.cache-paginas.json'))), '· cambiadas hoy', sum(1 for v in FECHAS.values() if v['f'] == HOY))
 # Página 404: la misma web (que pinta «No encontrada»), con estado 404 y sin indexar
 s = base
 s = re.sub(r'<title>[^<]*</title>', '<title>Página no encontrada | Precio Pagado</title>', s, count=1)
@@ -158,8 +178,10 @@ def prioridad(r):
 generadas = [(x['ruta'], prioridad(x['ruta'])) for x in json.load(open('.cache-paginas.json'))]
 rutas = [('', '1.0'), ('subir', '0.9'), ('mapa', '0.3'), ('lo-que-viene', '0.5'), ('indice', '0.8')] + ([('seguros', '0.8'), ('seguro-dental', '0.7')] if seg else []) + generadas + [(x, '0.2') for x in ('aviso-legal', 'privacidad', 'cookies')]
 vistas = set(); rutas = [r for r in rutas if not (r[0] in vistas or vistas.add(r[0]))]
-hoy = datetime.date.today().isoformat()
-xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITIO}/{r}</loc><lastmod>{hoy}</lastmod><priority>{p}</priority></url>\n' for r, p in rutas) + '</urlset>\n'
+import os
+hoy = os.environ.get('PP_HOY') or datetime.date.today().isoformat()
+fechas = json.load(open('scripts/fechas-paginas.json'))
+xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITIO}/{r}</loc><lastmod>{fechas.get(r, {}).get("f", hoy)}</lastmod><priority>{p}</priority></url>\n' for r, p in rutas) + '</urlset>\n'
 open('publico/sitemap.xml', 'w').write(xml)
 open('publico/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nDisallow: /mi-factura/\nDisallow: /mis-facturas\nDisallow: /baja/\nDisallow: /panel\n\nSitemap: {SITIO}/sitemap.xml\n')
 print('sitemap', len(rutas), 'direcciones')
