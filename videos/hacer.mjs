@@ -32,8 +32,8 @@ const minDe = e => e.tipo === 'escalera' ? 0.5 + (e.items?.length || 3) * 0.75 +
 
 async function pedirGuion() {
   if (arg('--guion')) return JSON.parse(readFileSync(arg('--guion'), 'utf8'))
-  const r = await fetch(`${URLF}/guionVideo`, { method: 'POST', headers: { 'x-clave': CLAVE, 'Content-Type': 'application/json' }, body: JSON.stringify({ turno: Number(arg('--turno', 0)) }) })
-  if (r.status === 204) { log('Hoy no toca vídeo en este turno.'); process.exit(0) }
+  const r = await fetch(`${URLF}/guionVideo`, { method: 'POST', headers: { 'x-clave': CLAVE, 'Content-Type': 'application/json' }, body: JSON.stringify({ turno: Number(arg('--turno', 0)), aMano: process.env.PP_A_MANO === '1' }) })
+  if (r.status === 204) { log('Hoy no toca vídeo en este turno (ya está hecho, no toca hoy o llega fuera de su hora).'); process.exit(0) }
   if (!r.ok) throw new Error(`guionVideo ${r.status}: ${await r.text()}`)
   return r.json()
 }

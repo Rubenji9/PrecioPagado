@@ -1262,6 +1262,12 @@ const VIDEOS_POR_DIA = 2
 const IG = 'https://graph.instagram.com/v25.0'
 const claveVideos = req => { const c = String(req.get('x-clave') || ''); return c.length >= 20 && c === VIDEOS.value() }
 const hoyMadrid = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' })
+// Hora de publicar de cada turno (hora de Madrid) y la ventana en la que se acepta fabricarlo. Los horarios de respaldo
+// de GitHub llegan a veces con 4-7 horas de retraso: pasada la medianoche contaban como turnos del día siguiente y
+// publicaban de madrugada (y luego Firebase ya no podía hacerlos a su hora). Fuera de la ventana, ese turno no se hace.
+const HORA_TURNO = [18 * 60 + 7, 21 * 60 + 13, 13 * 60 + 47, 16 * 60 + 9, 9 * 60 + 23, 22 * 60 + 47]
+const minutoMadrid = () => { const [h, m] = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Madrid', hour12: false }).split(':').map(Number); return (h % 24) * 60 + m }
+const enSuHora = (turno, ahora = minutoMadrid()) => HORA_TURNO[turno] == null || (ahora >= HORA_TURNO[turno] - 30 && ahora <= HORA_TURNO[turno] + 120)
 
 // ---------- Tarifas reguladas: luz (PVPC), gas (TUR) y butano ----------
 // Lo pide cada mes el programa de GitHub «Actualizar tarifas» (con la clave de vídeos). El PVPC sale de la API
@@ -1333,6 +1339,8 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   const porDia = Number.isFinite(Number(cfg.porDia)) ? Number(cfg.porDia) : VIDEOS_POR_DIA
   const turno = Math.max(0, Math.floor(Number(req.body?.turno) || 0))
   if (cfg.pausa || turno >= porDia) { res.status(204).end(); return }
+  // Un turno que llega fuera de su hora (respaldo de GitHub con horas de retraso) no se fabrica; lanzado a mano, sí
+  if (!req.body?.aMano && !enSuHora(turno)) { console.warn('Turno fuera de su hora, no se hace', turno, minutoMadrid()); res.status(204).end(); return }
   const id = `${hoyMadrid()}-${turno}`
   const ya = await db.doc(`videos/${id}`).get()
   if (ya.exists && ya.data().estado === 'publicado') { res.status(204).end(); return }

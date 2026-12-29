@@ -1,5 +1,5 @@
 # Reels diarios de Precio Pagado. Los lanza Firebase 10 min antes de su hora (lanzarReel0…5) y el vídeo espera para publicarse a su hora exacta;
-# los horarios de aquí son el respaldo, 35 min después (si el vídeo ya está hecho o en marcha, no se repite). Se ejecuta solo a seis horas del día; cuántas de ellas publican
+# los horarios de aquí son el respaldo, 35 min después (si el vídeo ya está hecho o en marcha, no se repite; si GitHub lo trae más de 2 h tarde, tampoco). Se ejecuta solo a seis horas del día; cuántas de ellas publican
 # lo decide el servidor (config/videos.porDia en Firestore, 1 por defecto). También se puede lanzar a mano.
 name: Reels diarios
 on:
@@ -61,6 +61,8 @@ jobs:
         env:
           PP_CLAVE: ${{ secrets.PP_CLAVE }}
           PP_PUBLICAR_A: ${{ github.event.inputs.publicar_a }}
+          # Lanzado a mano desde GitHub (sin hora de Firebase): se hace aunque no sea la hora del turno
+          PP_A_MANO: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.publicar_a == '' && '1' || '0' }}
           PP_VOZ: ${{ vars.PP_VOZ }}
           PP_RITMO: ${{ vars.PP_RITMO }}
           PP_TONO: ${{ vars.PP_TONO }}
