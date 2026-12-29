@@ -10,6 +10,7 @@ import { eur } from '@/lib/datos'
 import { LED_FUENTE } from './Led'
 import { cn } from '@/lib/utils'
 import { ir } from './comun'
+import { irCon } from '@/lib/ruta'
 
 export type Nivel = 'bien' | 'normal' | 'caro' | 'muy' | 'pocos' | 'ref' | 'sin'
 export type FilaA = { nombre: string; precio: number; op: Opcion | null; nivel: Nivel; med?: number; p25?: number; p75?: number; min?: number; max?: number; n?: number; consejo: string; unidad?: boolean }
@@ -110,6 +111,7 @@ export const AnalisisFactura = forwardRef<HTMLElement, { sector: string; trabajo
             <p className="text-[13.5px] font-medium text-[#8a7f6e]">{nombreSector ? `${nombreSector} · ` : ''}{presupuesto ? 'Presupuesto' : 'Factura'} · {filas.length === 1 ? '1 trabajo' : `${filas.length} trabajos`} comparados</p>
             <h2 className="display mt-2 text-[28px] leading-[1.05] sm:text-[38px]">{t.titulo}</h2>
             <p className="mt-2 text-[15.5px] text-[#5f594d]">{t.texto}</p>
+            {!presupuesto && (() => { const c = filas.find(f => (f.nivel === 'caro' || f.nivel === 'muy') && f.op && f.med != null); return c && <button type="button" onClick={() => irCon('reclamar', { s: c.op!.sector, k: c.op!.k, cobrado: Math.round(c.precio), hab: Math.round(c.med!) })} className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold text-azul underline decoration-azul/25 underline-offset-4 hover:decoration-azul">¿Te han cobrado de más? Mira si puedes reclamar<ArrowRight className="h-4 w-4" /></button> })()}
             {cuenta.length > 1 && <ul className="mt-4 flex flex-wrap gap-2">{cuenta.map(([k, n]) => <li key={k} className={cn('rounded-full px-3 py-1 text-[13px] font-semibold', NIVEL[k].c)}>{n} {NIVEL[k].t.toLowerCase()}</li>)}</ul>}
           </div>
         </div>

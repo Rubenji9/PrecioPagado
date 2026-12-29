@@ -13,7 +13,8 @@ import { eur, redondo } from '@/lib/datos'
 import { url } from '@/lib/ruta'
 import { cn } from '@/lib/utils'
 import { LED_FUENTE } from './Led'
-import { iconoDe, Cabecera, Campo, Compartir, Elegir, Euros, Fuentes, H2, hoyLocal, Otras, Pasos, Preguntas, Ref, Sello, Subir, Tarjeta, Ticket, TODAS, useEnDireccion, entero, ZIGZAG } from './CalcComun'
+import { AvisoFecha } from './AvisoFecha'
+import { iconoDe, Cabecera, Campo, Compartir, Elegir, Euros, Fuentes, H2, hoyLocal, Otras, Pasos, SoloWeb, Preguntas, Ref, Sello, Subir, Tarjeta, Ticket, TODAS, useEnDireccion, entero, ZIGZAG } from './CalcComun'
 import { PaginaCalculadoraMas } from './CalculadorasMas'
 import { calcularCoche, calcularFin, calcularLuz, calcularMasc, calcularTel, cocheInicial, finInicial, luzInicial, mascInicial, telInicial } from '@/lib/calculadoras-mas'
 
@@ -270,6 +271,8 @@ function Garantia() {
             {v.pasos.length > 0 && <ol className="mt-6 space-y-2.5 border-t border-dashed border-suave/20 pt-5">{v.pasos.map((p, i) => (
               <li key={p} className="flex gap-3 text-[14.5px] leading-relaxed text-suave/85"><span aria-hidden className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-suave/10 text-[13px]" style={LED_FUENTE}>{i + 1}</span>{p}</li>))}
             </ol>}
+            {v.fin && (v.quedan ?? -1) > 31 && (v.nivel === 'gratis' || v.nivel === 'probar' || v.nivel === 'ocultos') && <SoloWeb><AvisoFecha key={v.fin} oscuro tipo="garantia" fecha={v.fin} que={que} className="mt-6"
+              titulo="Avísame un mes antes de que acabe" texto="Te mandamos un único email antes de esa fecha, para que reclames a tiempo si falla algo." etiquetaFecha="Acaba la garantía" /></SoloWeb>}
             <div className="mt-6"><Compartir cifra={v.nivel !== 'no' && v.nivel !== 'uso' && v.quedan != null && v.quedan >= 0 ? (v.quedan >= 60 ? `m${Math.round(v.quedan / 30.44)}` : `d${v.quedan}`) : undefined} texto="¿Te lo tienen que arreglar gratis? Compruébalo:" /></div>
           </div>
         </div>

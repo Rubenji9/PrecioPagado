@@ -309,6 +309,14 @@ for (const sc of sectoresConPagina()) {
   paginas.push({ ruta: 'comparar-presupuestos', t: sinMarca(c.t), d: c.d, ld: [migas([['Precio Pagado', ''], ['Comparar presupuestos', 'comparar-presupuestos']]), faq(qs)],
     html: `<main><h1>Compara tus presupuestos</h1><p>${esc(c.d)}</p><h2>Cómo funciona</h2><ol><li>Sube 2 o 3 presupuestos del mismo trabajo.</li><li>Los leemos línea a línea y comparamos cada trabajo con lo que paga la gente.</li><li>Te decimos cuál conviene, qué incluye cada uno y qué preguntar antes de aceptar.</li></ol>${preguntas(qs)}<p>${a('guias', 'Guías de precios')} · ${a('subir', 'Revisar un solo presupuesto')}</p></main>` })
 }
+// Reclamar un cobro de más
+{
+  const RC = await import('../src/lib/reclamar.ts')
+  const c = cabeceraDe('reclamar')
+  const motivos = RC.MOTIVOS.map(([m, t]) => { const r = RC.regla('taller', m); return `<h3>${esc(t)}</h3><p>${esc(r.titulo)}. ${esc(r.normas.join(' '))} Qué pedir: ${esc(r.pide)}</p>` }).join('')
+  paginas.push({ ruta: 'reclamar', t: sinMarca(c.t), d: c.d, ld: [migas([['Precio Pagado', ''], ['Reclamar un cobro de más', 'reclamar']]), faq(RC.PREGUNTAS_RECLAMAR)],
+    html: `<main><h1>¿Te han cobrado de más? Cómo reclamar</h1><p>${esc(c.d)}</p><h2>Qué dice la norma, caso por caso (talleres)</h2>${motivos}<h2>Los pasos</h2><ol>${RC.pasos({ n: 'taller', m: 'sin_presupuesto', empresa: '', fecha: '', que: '', cobrado: 0, presupuesto: 0, hab: 0 }).map(x => `<li>${esc(x)}</li>`).join('')}</ol>${preguntas(RC.PREGUNTAS_RECLAMAR)}<h2>Fuentes</h2><ul>${RC.FUENTES_RECLAMAR.map(f => `<li><a href="${esc(f.u)}" rel="nofollow noopener">${esc(f.t)}</a></li>`).join('')}</ul><p>${a('subir', 'Sube tu factura')} · ${a('es-normal', '¿Es normal lo que me han cobrado?')}</p></main>` })
+}
 // ITV: tarifa oficial de cada comunidad
 {
   const c = cabeceraDe('itv'), rs = REGISTROS.filter(r => r.g === 'itv' && (r.p ?? r.mn) != null)
@@ -325,7 +333,7 @@ writeFileSync(new URL('../.cache-redirecciones.json', import.meta.url), JSON.str
   const { FUENTES } = await import('../src/lib/fuentes.ts')
   const { PROVINCIAS } = await import('../src/lib/geo.ts')
   const re = (xs: string[]) => xs.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
-  const fijas = ['comprobar', 'subir', 'mapa', 'seguros', 'seguro-dental', 'banco', 'mis-facturas', 'lo-que-viene', 'ejemplo-factura', 'indice', 'precios', 'explorar', 'sectores', 'como-funciona', 'que-hacemos', 'preguntas', 'aviso-legal', 'privacidad', 'cookies', 'itv', 'precios-en', 'guias', 'comparar-presupuestos', 'es-normal', 'informe-2026', 'calculadoras']
+  const fijas = ['comprobar', 'subir', 'mapa', 'seguros', 'seguro-dental', 'banco', 'mis-facturas', 'lo-que-viene', 'ejemplo-factura', 'indice', 'precios', 'explorar', 'sectores', 'como-funciona', 'que-hacemos', 'preguntas', 'aviso-legal', 'privacidad', 'cookies', 'itv', 'precios-en', 'guias', 'comparar-presupuestos', 'es-normal', 'informe-2026', 'calculadoras', 'reclamar']
   const subs: Record<string, string[]> = { talleres: TRABAJOS.map(t => t.k) }
   for (const [k, f] of Object.entries(FUENTES)) subs[k] = (f as { items: { k: string }[] }).items.map(i => i.k)
   const rutas = [

@@ -14,7 +14,7 @@ export const CALCULADORAS: Calc[] = [
   { slug: 'factura-luz', t: '¿Cuánto debería pagar de luz?', d: 'Con tu potencia y tu consumo, lo que sale con el precio habitual y los impuestos de hoy.', sector: 'luz', corto: 'Factura de la luz', grupo: 'Casa' },
   { slug: 'fibra-movil', t: '¿Pagas de más en fibra y móvil?', d: 'Lo que pagas frente a lo que paga la gente por lo mismo.', sector: 'telecos', corto: 'Fibra y móvil', grupo: 'Casa' },
   { slug: 'garantia', t: '¿Me lo tienen que arreglar gratis?', d: 'Si tu compra o tu reparación sigue en garantía, a quién reclamar y qué decir.', sector: 'electrodomesticos', corto: 'Garantía', grupo: 'Casa' },
-  { slug: 'reparar-o-comprar', t: '¿Lo reparo o compro uno nuevo?', d: 'Lavadora, frigorífico, lavavajillas o secadora: lo que te sale cada año en cada caso.', sector: 'electrodomesticos', corto: 'Reparar o comprar', grupo: 'Casa' },
+  { slug: 'reparar-o-comprar', t: '¿Lo reparo o compro uno nuevo?', d: 'Lavadora, frigorífico, lavavajillas, secadora u horno: lo que te sale cada año en cada caso.', sector: 'electrodomesticos', corto: 'Reparar o comprar', grupo: 'Casa' },
   { slug: 'financiar', t: '¿Cuánto pagas de verdad si lo financias?', d: 'La TAE real y lo que pagas de más por pagarlo a plazos.', sector: 'tramites', corto: 'Pagar a plazos', grupo: 'Dinero' },
   { slug: 'seguro-decesos', t: '¿Te compensa el seguro de decesos?', d: 'Lo que suman las cuotas frente a lo que cuesta un funeral.', sector: 'funerarias', corto: 'Seguro de decesos', grupo: 'Dinero' },
   { slug: 'carnet-de-conducir', t: '¿Cuánto me va a costar el carnet?', d: 'Matrícula, clases, exámenes y tasas de Tráfico, también si suspendes.', sector: 'autoescuelas', corto: 'Carnet de conducir', grupo: 'Coche' },

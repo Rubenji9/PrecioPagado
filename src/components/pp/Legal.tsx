@@ -135,6 +135,7 @@ export function Privacidad() {
         <li><b>Tu email para el aviso:</b> hasta que te lo enviemos o nos pidas la baja, y como mucho 24 meses.</li>
         <li><b>Tu email para seguir tu factura:</b> hasta que te avisemos de que está publicada (o la descartemos), o nos pidas la baja. La huella cifrada, como mucho 24 meses.</li>
         <li><b>Tu email para el recordatorio de subir la factura:</b> hasta que te lo enviemos (7, 14 o 30 días, según elijas) o nos pidas la baja, y como mucho 90 días.</li>
+        <li><b>Tu email para el aviso del fin de la garantía o de la ITV:</b> junto con la fecha y, si lo escribes, qué compraste, hasta que te enviemos el aviso (un mes antes de esa fecha) o nos pidas la baja. Si la fecha ya ha pasado, se borra sin enviarlo.</li>
         <li><b>Tu email para el aviso de renovación del seguro:</b> junto con el tipo de seguro y el mes en que renueva, hasta que te enviemos el aviso (unas semanas antes de ese mes) o nos pidas la baja. Si el mes ya ha pasado, se borra sin enviarlo.</li>
       </ul>
 

@@ -6,7 +6,7 @@ import { url } from '@/lib/ruta'
 // trabajos más buscados (con el precio habitual); en el móvil, un menú a pantalla completa.
 // Pie: llamada a la acción, cifras en vivo, enlaces y la marca en grande.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, ArrowUp, ChevronDown, FileUp, Mail, Search, Download, List, Receipt, Sparkles, ArrowUpRight, Scale, CircleHelp, BookOpen, MapPin, TrendingUp, FileText, Workflow, MessageCircleQuestion, Vote, type LucideIcon } from 'lucide-react'
+import { ArrowRight, ArrowUp, ChevronDown, FileUp, Gavel, Mail, Search, Download, List, Receipt, Sparkles, ArrowUpRight, Scale, CircleHelp, BookOpen, MapPin, TrendingUp, FileText, Workflow, MessageCircleQuestion, Vote, type LucideIcon } from 'lucide-react'
 import { BANCO_ACTIVO } from '@/lib/banco'
 import { Logo, ir, ICONOS_SECTOR } from './comun'
 import { esApp } from '@/lib/app'
@@ -53,6 +53,7 @@ const MAS_GRUPOS: { t: string; xs: { k: string; t: string; d: string; I: LucideI
   { t: 'Antes de pagar', xs: [
     { k: 'comparar-presupuestos', t: 'Comparar presupuestos', d: 'Sube 2 o 3 y te decimos cuál conviene', I: Scale },
     { k: 'es-normal', t: '¿Es normal lo que me han cobrado?', d: 'Respuestas con precios reales', I: CircleHelp },
+    { k: 'reclamar', t: 'Reclamar un cobro de más', d: 'Qué dice la norma y el escrito listo', I: Gavel },
     { k: 'guias', t: 'Guías de precios', d: 'Cuánto cuesta cada trabajo y qué preguntar', I: BookOpen },
     { k: 'precios-en', t: 'Precios por provincia', d: 'Tu provincia frente al resto de España', I: MapPin },
   ] },

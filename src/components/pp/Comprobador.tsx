@@ -162,12 +162,13 @@ export function Resultado({ a, precio, setPrecio, cerrar }: { a: Analisis; preci
           </div>}
 
           {a.op.sector === 'dentistas' && SEGUROS_ACTIVO && <button onClick={() => { cerrar(); ir('seguro-dental') }} className="flex w-full items-center justify-between gap-3 rounded-[18px] bg-white p-4 text-left text-[14.5px] ring-1 ring-[#eadfce] hover:bg-[#fffdf8]"><span><b className="block">¿Te compensa un seguro dental?</b><span className="text-[#6b6455]">Calcúlalo con los tratamientos que necesitas</span></span><ArrowRight className="h-5 w-5 shrink-0" /></button>}
+          {s && !s.pocos && precio && precio > s.p75 && !cifraRara(a, precio) && <button onClick={() => { cerrar(); irCon('reclamar', { s: a.op.sector, k: a.op.k, cobrado: Math.round(precio), hab: Math.round(s.med) }) }} className="flex w-full items-center justify-between gap-3 rounded-[18px] bg-white p-4 text-left text-[14.5px] ring-1 ring-[#eadfce] hover:bg-[#fffdf8]"><span><b className="block">¿Ya lo has pagado? Mira si puedes reclamar</b><span className="text-[#6b6455]">Sin presupuesto, más de lo presupuestado o trabajos que no pediste: qué dice la norma y el escrito listo.</span></span><ArrowRight className="h-5 w-5 shrink-0" /></button>}
           {(() => {
             // La calculadora que va con este trabajo, abierta ya con tu precio cuando tiene sentido
             const c = calculadoraDeSector(a.op.sector), k = a.op.k, p = Math.round(precio || 0)
             if (!c || (c.slug === 'financiar' && p < 600)) return null
             const q: Record<string, string | number> = c.slug === 'financiar' ? { precio: p }
-              : c.slug === 'reparar-o-comprar' && /^reparar_(lavadora|frigorifico|lavavajillas|secadora)$/.test(k) ? { ap: k.slice(8), ...(p ? { rep: p } : {}) }
+              : c.slug === 'reparar-o-comprar' && /^reparar_(lavadora|frigorifico|lavavajillas|secadora|horno)$/.test(k) ? { ap: k.slice(8), ...(p ? { rep: p } : {}) }
               : c.slug === 'carnet-de-conducir' && p ? ({ practica: { c: p }, matricula: { m: p }, presentacion: { p } } as Record<string, Record<string, number>>)[k] ?? {} : {}
             return <button onClick={() => { cerrar(); irCon(`calculadoras/${c.slug}`, q) }} className="flex w-full items-center justify-between gap-3 rounded-[18px] bg-white p-4 text-left text-[14.5px] ring-1 ring-[#eadfce] hover:bg-[#fffdf8]"><span><b className="block">{c.t}</b><span className="text-[#6b6455]">{c.d}</span></span><ArrowRight className="h-5 w-5 shrink-0" /></button>
           })()}

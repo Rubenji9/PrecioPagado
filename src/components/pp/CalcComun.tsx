@@ -14,6 +14,8 @@ import { InsertarCalculadora } from './Insertar'
 // Dentro de otra web (/insertar/calculadora/…): solo la calculadora, sin preguntas, ni otras calculadoras, ni compartir
 export const EnInsertada = createContext(false)
 export const useInsertada = () => useContext(EnInsertada)
+// Lo que solo sale en preciopagado.es, no dentro de otra web (los avisos por email, por ejemplo)
+export const SoloWeb = ({ children }: { children: React.ReactNode }) => useInsertada() ? null : <>{children}</>
 
 export const ZIGZAG = 'conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%'
 export const hoyLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }

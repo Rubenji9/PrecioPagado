@@ -26,6 +26,7 @@ const FIJAS: Record<string, [string, string]> = {
   seguros: [`Tus seguros, según tu vida: cuáles necesitas y cuánto pagar | ${MARCA}`, 'Cuéntanos cómo vives y lo que pagas: qué seguros te exige la ley, cuáles te protegen, cuáles te sobran y dónde pagas de más. Con fuentes y sin vender seguros.'],
   'seguro-dental': [`¿Te compensa un seguro dental? Calculadora | ${MARCA}`, 'Marca los tratamientos que vas a necesitar y compara lo que pagarías sin seguro con Línea Directa, DKV y Sanitas: cuota del año más el precio de cada tratamiento.'],
   'comparar-presupuestos': [`Comparar presupuestos: sube 2 o 3 y te decimos cuál conviene | ${MARCA}`, 'Sube varios presupuestos del mismo trabajo y los comparamos partida a partida con lo que paga la gente: cuál es más barato, qué incluye cada uno y qué preguntar. Gratis y sin publicar nada.'],
+  reclamar: [`¿Te han cobrado de más? Cómo reclamar | ${MARCA}`, 'Taller sin presupuesto, factura más alta que el presupuesto, trabajos que no pediste o una reparación que vuelve a fallar: qué dice la norma, qué pedir y el escrito listo para mandar.'],
   'informe-2026': [`${TITULO_INFORME} | ${MARCA}`, DESCRIPCION_INFORME],
   'es-normal': [`¿Es normal lo que me han cobrado? Respuestas con precios reales | ${MARCA}`, 'Cerrajeros, fontaneros, talleres, dentistas, veterinarios… Lo que paga la gente, a partir de cuánto es caro, cuándo está justificado y qué hacer si te han cobrado de más.'],
   ...Object.fromEntries(Object.entries({ ...CALC, ...CALC2 }).map(([k, [t, d]]) => [k, [`${t} | ${MARCA}`, d]])),
