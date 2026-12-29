@@ -312,10 +312,16 @@ for (const sc of sectoresConPagina()) {
 // Reclamar un cobro de más
 {
   const RC = await import('../src/lib/reclamar.ts')
+  const CH = await import('../src/lib/reclamarChat.ts')
+  // Ejemplos (no son casos de nadie): lo que contaría alguien y lo que le responde el asistente
+  const ejemplo = (t: string, n?: string, m?: string) => {
+    const x = CH.leer(t, n && m ? { n: n as never, m: m as never } : {}), r = RC.regla(x.n ?? 'otro', x.m ?? 'caro'), h = x.cobrado ? CH.habitualDe(x) : null
+    return `<p><b>Ejemplo:</b> «${esc(t)}».</p><p>${esc(r.titulo)}. ${esc(r.normas[0])} Qué pedir: ${esc(r.pide)}${h && !h.porHora ? ` Por este trabajo (${esc(h.nombre.toLowerCase())}), la gente paga normalmente ${esc(P.eur(Math.round(h.med)))} (${h.n} precios).` : ''}</p>`
+  }
   const c = cabeceraDe('reclamar')
   const motivos = RC.MOTIVOS.map(([m, t]) => { const r = RC.regla('taller', m); return `<h3>${esc(t)}</h3><p>${esc(r.titulo)}. ${esc(r.normas.join(' '))} Qué pedir: ${esc(r.pide)}</p>` }).join('')
   paginas.push({ ruta: 'reclamar', t: sinMarca(c.t), d: c.d, ld: [migas([['Precio Pagado', ''], ['Reclamar un cobro de más', 'reclamar']]), faq(RC.PREGUNTAS_RECLAMAR)],
-    html: `<main><h1>¿Te han cobrado de más? Cómo reclamar</h1><p>${esc(c.d)}</p><h2>Qué dice la norma, caso por caso (talleres)</h2>${motivos}<h2>Los pasos</h2><ol>${RC.pasos({ n: 'taller', m: 'sin_presupuesto', empresa: '', fecha: '', que: '', cobrado: 0, presupuesto: 0, hab: 0 }).map(x => `<li>${esc(x)}</li>`).join('')}</ol><h2>Casos frecuentes</h2><ul>${RC.CASOS.map(x => `<li>${a(`reclamar/${x.slug}`, x.h1)}</li>`).join('')}</ul>${preguntas(RC.PREGUNTAS_RECLAMAR)}<h2>Fuentes</h2><ul>${RC.FUENTES_RECLAMAR.map(f => `<li><a href="${esc(f.u)}" rel="nofollow noopener">${esc(f.t)}</a></li>`).join('')}</ul><p>${a('subir', 'Sube tu factura')} · ${a('es-normal', '¿Es normal lo que me han cobrado?')}</p></main>` })
+    html: `<main><h1>¿Te han cobrado de más? Cómo reclamar</h1><p>${esc(c.d)}</p><h2>Qué dice la norma, caso por caso (talleres)</h2>${motivos}<h2>Los pasos</h2><ol>${RC.pasos({ n: 'taller', m: 'sin_presupuesto', empresa: '', fecha: '', que: '', cobrado: 0, presupuesto: 0, hab: 0 }).map(x => `<li>${esc(x)}</li>`).join('')}</ol><h2>Cuéntanos qué ha pasado</h2><p>Un asistente te pregunta lo que falta, te dice qué dice la norma en tu caso, lo compara con lo que paga la gente por lo mismo y te deja el escrito listo. No guardamos lo que escribes.</p>${CH.EJEMPLOS.map(t => ejemplo(t)).join('')}<h2>Casos frecuentes</h2><ul>${RC.CASOS.map(x => `<li>${a(`reclamar/${x.slug}`, x.h1)}</li>`).join('')}</ul>${preguntas(RC.PREGUNTAS_RECLAMAR)}<h2>Fuentes</h2><ul>${RC.FUENTES_RECLAMAR.map(f => `<li><a href="${esc(f.u)}" rel="nofollow noopener">${esc(f.t)}</a></li>`).join('')}</ul><p>${a('subir', 'Sube tu factura')} · ${a('es-normal', '¿Es normal lo que me han cobrado?')}</p></main>` })
   // Vídeos de la serie «¿Puedes reclamar?»: cada caso con lo que dice la norma. Las funciones los leen de la web
   // (reclamar-videos.json) o de la copia que va con ellas (functions/reclamar.json)
   const vids = RC.CASOS.map(x => {
@@ -324,12 +330,18 @@ for (const sc of sectoresConPagina()) {
       hechos: [`Serie «¿Puedes reclamar?»: este vídeo no va de precios, va de derechos. El caso: ${x.h1}.`, `Respuesta: ${r.titulo}.`, `Lo que dice ${nt || 'la norma'}: ${r.normas.join(' ')}`, `Qué pedir: ${r.pide}`, `${RC.PLAZO_RESPUESTA} Si no contestan o no convence, se reclama gratis en la oficina de consumo del ayuntamiento o de la comunidad.`,
         'Adapta el arco: gancho con el caso, intriga (¿se puede reclamar?), revelación (lo que dice la norma), qué pedir y que sea por escrito, y en el remate pregunta si les ha pasado y di que el escrito listo para mandar está en precio pagado punto es. Habla en general («la norma dice»), sin prometer que se recupera el dinero y sin dar consejo legal. En la voz, no leas el número del decreto: di «el decreto que regula los talleres» o «el de reparaciones de aparatos de casa».'] }
   })
+  // Lo que necesita la IA del chat de /reclamar: tipos de negocio, motivos, sectores y lo que dice la norma en cada caso
+  writeFileSync(new URL('../functions/reclamar-reglas.json', import.meta.url), JSON.stringify({
+    negocios: RC.NEGOCIOS, motivos: RC.MOTIVOS, sectores: SECTORES.filter(x => x.k !== 'seguros').map(x => [x.k, x.nombre]),
+    reglas: RC.NEGOCIOS.flatMap(([n]) => RC.MOTIVOS.map(([m]) => { const r = RC.regla(n, m); return { n, m, puedes: r.puedes, titulo: r.titulo, normas: r.normas, pide: r.pide } })),
+    plazo: RC.PLAZO_RESPUESTA,
+  }))
   for (const destino of ['../publico/reclamar-videos.json', '../functions/reclamar.json']) writeFileSync(new URL(destino, import.meta.url), JSON.stringify(vids))
   for (const x of RC.CASOS) {
     const ruta = `reclamar/${x.slug}`, ch = cabeceraDe(ruta), r = RC.regla(x.n, x.m)
     const e = { n: x.n, m: x.m, empresa: '', fecha: '', que: '', cobrado: 0, presupuesto: 0, hab: 0 }
     paginas.push({ ruta, t: sinMarca(ch.t), d: ch.d, ld: [migas([['Precio Pagado', ''], ['Reclamar un cobro de más', 'reclamar'], [x.h1, ruta]]), faq(RC.PREGUNTAS_RECLAMAR)],
-      html: `<main><nav>${a('reclamar', 'Reclamar un cobro de más')}</nav><h1>${esc(x.h1)}</h1><p>${esc(x.intro)}</p><h2>${esc(r.titulo)}</h2><ul>${r.normas.map(n => `<li>${esc(n)}</li>`).join('')}</ul><p>Qué pedir: ${esc(r.pide)}</p><h2>Lo que conviene saber</h2><ul>${x.consejos.map(c => `<li>${esc(c)}</li>`).join('')}</ul><h2>Los pasos</h2><ol>${RC.pasos(e).map(p => `<li>${esc(p)}</li>`).join('')}</ol><h2>El escrito</h2><pre>${esc(RC.carta(e))}</pre>${x.sector && x.k ? `<p>${a(`${x.sector}/${x.k}`, 'Lo que paga la gente por este trabajo')}</p>` : ''}<h2>Otros casos</h2><ul>${RC.CASOS.filter(o => o !== x).map(o => `<li>${a(`reclamar/${o.slug}`, o.h1)}</li>`).join('')}</ul><h2>Fuentes</h2><ul>${RC.FUENTES_RECLAMAR.map(f => `<li><a href="${esc(f.u)}" rel="nofollow noopener">${esc(f.t)}</a></li>`).join('')}</ul></main>` })
+      html: `<main><nav>${a('reclamar', 'Reclamar un cobro de más')}</nav><h1>${esc(x.h1)}</h1><p>${esc(x.intro)}</p><h2>${esc(r.titulo)}</h2><ul>${r.normas.map(n => `<li>${esc(n)}</li>`).join('')}</ul><p>Qué pedir: ${esc(r.pide)}</p><h2>Un ejemplo</h2>${ejemplo(x.ejemplo, x.n, x.m)}<h2>Lo que conviene saber</h2><ul>${x.consejos.map(c => `<li>${esc(c)}</li>`).join('')}</ul><h2>Los pasos</h2><ol>${RC.pasos(e).map(p => `<li>${esc(p)}</li>`).join('')}</ol><h2>El escrito</h2><pre>${esc(RC.carta(e))}</pre>${x.sector && x.k ? `<p>${a(`${x.sector}/${x.k}`, 'Lo que paga la gente por este trabajo')}</p>` : ''}<h2>Otros casos</h2><ul>${RC.CASOS.filter(o => o !== x).map(o => `<li>${a(`reclamar/${o.slug}`, o.h1)}</li>`).join('')}</ul><h2>Fuentes</h2><ul>${RC.FUENTES_RECLAMAR.map(f => `<li><a href="${esc(f.u)}" rel="nofollow noopener">${esc(f.t)}</a></li>`).join('')}</ul></main>` })
   }
 }
 // ITV: tarifa oficial de cada comunidad

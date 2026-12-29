@@ -1148,6 +1148,74 @@ export const consejoSeguros = onCall({ region: REGION, secrets: [CLAVE, CORREO],
   return out
 })
 
+// ---------- Reclamar: el chat ----------
+// Entiende lo que cuenta la persona (qué negocio, qué pasó, cuánto le cobraron), le pregunta lo que falta y le explica
+// su caso con lo que dice la norma (reclamar-reglas.json, lo mismo que enseña la web). La web hace las cuentas y el
+// escrito; aquí solo se entiende el texto. No se guarda nada de lo que se escribe.
+const RRC = JSON.parse(readFileSync(new URL('./reclamar-reglas.json', import.meta.url)))
+const NEG_RC = RRC.negocios.map(x => x[0]), MOT_RC = RRC.motivos.map(x => x[0]), SEC_RC = RRC.sectores.map(x => x[0])
+const RECLAMO = {
+  name: 'reclamacion', description: 'Lo que se entiende del caso, la siguiente pregunta si falta algo y la explicación del caso',
+  input_schema: { type: 'object', required: ['listo'], properties: {
+    negocio: { type: 'string', enum: [...NEG_RC, ''], description: RRC.negocios.map(([k, t]) => `${k}: ${t}`).join('; ') },
+    motivo: { type: 'string', enum: [...MOT_RC, ''], description: RRC.motivos.map(([k, t]) => `${k}: ${t}`).join('; ') },
+    sector: { type: 'string', enum: [...SEC_RC, ''], description: 'Sector del trabajo, si se sabe' },
+    trabajo: { type: 'string', description: 'El trabajo en pocas palabras, como lo buscaría alguien: «embrague», «reparar lavadora», «abrir puerta». Vacío si no se sabe.' },
+    que: { type: 'string', description: 'Qué le hicieron, para el escrito, con artículo: «el cambio de embrague», «la reparación de la lavadora». Vacío si no se sabe.' },
+    cobrado: { type: ['number', 'null'], description: 'Lo que le cobraron en total, en euros' },
+    presupuesto: { type: ['number', 'null'], description: 'Lo que ponía el presupuesto aceptado, en euros' },
+    fecha: { type: ['string', 'null'], description: 'AAAA-MM-DD, solo si dice una fecha exacta' },
+    pregunta: { type: 'string', description: 'Si falta algo imprescindible (negocio, motivo, lo cobrado; y el presupuesto si el motivo es supera) y no se ha preguntado ya, UNA pregunta corta y cercana. Vacío si ya está o si la persona no lo quiere decir.' },
+    opciones: { type: 'array', items: { type: 'string' }, maxItems: 4, description: 'Respuestas rápidas a la pregunta, de 2 a 5 palabras' },
+    explica: { type: 'string', description: 'Solo cuando ya sabes negocio y motivo: 2 o 3 frases en tú que expliquen su caso con lo que dice la NORMA de ese negocio y motivo, y qué pedir. Empieza por la respuesta (sí, depende, o que es difícil). Vacío si aún no lo sabes.' },
+    listo: { type: 'boolean', description: 'true si ya no hace falta preguntar nada más' },
+  } },
+}
+const SISTEMA_RECLAMO = `Eres el asistente de reclamaciones de Precio Pagado, una web española que enseña lo que de verdad paga la gente por servicios. Hablas con alguien a quien le han cobrado algo y quiere saber si puede reclamar. Entiende su caso y rellena la herramienta.
+
+Reglas:
+- Español de España, en tú, cercano y claro. Frases cortas.
+- Usa SOLO lo que dicen estas normas para explicar. No inventes plazos, artículos, cifras ni porcentajes. No prometas que recuperará el dinero: di lo que puede pedir.
+- No nombres negocios ni marcas, aunque la persona los diga. Nunca digas «estafa», «timo» ni «robo»: di «cobrar de más».
+- No pidas nombres, teléfonos, direcciones ni datos personales.
+- Si la persona ya ha dicho algo, no lo vuelvas a preguntar. Si no sabe o no quiere decir algo, sigue sin ello.
+- Pregunta como mucho una cosa cada vez.
+
+Lo que dice la norma en cada caso (negocio / motivo → respuesta. Normas. Qué pedir):
+${RRC.reglas.map(r => `- ${r.n} / ${r.m} → ${r.titulo}. ${r.normas.join(' ')} Pedir: ${r.pide}`).join('\n')}
+Plazo para contestar: ${RRC.plazo}`
+const cacheReclamo = new Map()
+const NUM_REGLAS = (JSON.stringify(RRC).match(/\d+(?:[.,]\d+)?/g) ?? []).map(x => Number(x.replace(/\.(?=\d{3})/g, '').replace(',', '.')))
+export const entenderReclamacion = onCall({ region: REGION, secrets: [CLAVE, CORREO], maxInstances: 5, timeoutSeconds: 30 }, async req => {
+  const msgs = (Array.isArray(req.data?.mensajes) ? req.data.mensajes : []).slice(-10)
+    .map(x => ({ de: x?.de === 'pp' ? 'pp' : 'tu', t: String(x?.t || '').replace(/\s+/g, ' ').trim().slice(0, 500) })).filter(x => x.t)
+  if (!msgs.some(x => x.de === 'tu')) throw new HttpsError('invalid-argument', 'Conversación vacía')
+  const caso = { n: NEG_RC.includes(req.data?.caso?.n) ? req.data.caso.n : '', m: MOT_RC.includes(req.data?.caso?.m) ? req.data.caso.m : '' }
+  const texto = msgs.map(x => `${x.de === 'tu' ? 'Persona' : 'Precio Pagado'}: ${x.t}`).join('\n')
+  const clave = hash(JSON.stringify({ texto, caso }))
+  if (cacheReclamo.has(clave)) return cacheReclamo.get(clave)
+  await limiteIA(getFirestore(), req, 'reclamar', 40)
+  const r = await new Anthropic({ apiKey: CLAVE.value() }).messages.create({
+    model: MODELO, max_tokens: 700, tools: [RECLAMO], tool_choice: { type: 'tool', name: 'reclamacion' }, system: SISTEMA_RECLAMO,
+    messages: [{ role: 'user', content: `${caso.n || caso.m ? `La persona ha llegado desde la página del caso: negocio ${caso.n || '?'}, motivo ${caso.m || '?'}.\n` : ''}Conversación:\n${texto}` }],
+  })
+  const x = r.content.find(b => b.type === 'tool_use')?.input ?? {}
+  // Solo cifras que haya dicho la persona o que estén en las normas; nada de datos personales ni palabras prohibidas
+  const suyas = (texto.match(/\d+(?:[.,]\d+)*/g) ?? []).map(v => Number(v.replace(/\.(?=\d{3})/g, '').replace(',', '.')))
+  const limpio = (t, n) => { const s = depurar(String(t || ''), [...NUM_REGLAS, ...suyas]).slice(0, n); return tieneDatosPersonales(s) || /\b(estaf|tim[oa]|timar|rob[oa])\w*/i.test(s) ? '' : s }
+  const eur = v => typeof v === 'number' && v > 0 && v < 1e6 ? Math.round(v * 100) / 100 : null
+  const out = {
+    n: NEG_RC.includes(x.negocio) ? x.negocio : '', m: MOT_RC.includes(x.motivo) ? x.motivo : '', sector: SEC_RC.includes(x.sector) ? x.sector : '',
+    trabajo: tieneDatosPersonales(x.trabajo) ? '' : String(x.trabajo || '').slice(0, 60), que: tieneDatosPersonales(x.que) ? '' : String(x.que || '').slice(0, 80),
+    cobrado: eur(x.cobrado), presupuesto: eur(x.presupuesto), fecha: /^20\d{2}-\d{2}-\d{2}$/.test(x.fecha || '') ? x.fecha : null,
+    pregunta: limpio(x.pregunta, 200), opciones: (Array.isArray(x.opciones) ? x.opciones : []).slice(0, 4).map(o => limpio(o, 40)).filter(Boolean),
+    explica: limpio(x.explica, 600), listo: !!x.listo,
+  }
+  if (cacheReclamo.size > 300) cacheReclamo.clear()
+  cacheReclamo.set(clave, out)
+  return out
+})
+
 // ---------- ¿Cuánto te cobra tu banco? ----------
 // Lee el Estado de comisiones (o el resumen anual) que el banco manda cada enero. El archivo llega en la
 // llamada, se lee y se olvida: no se guarda ni el documento ni lo que pone. Nunca se devuelven IBAN ni nombres.
