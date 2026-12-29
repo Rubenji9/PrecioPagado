@@ -23,10 +23,15 @@ const fun = ficha('funerarias', 'incineracion')
 const funTar = fun.puntos.filter(p => p.tipo === 'Tarifa').map(p => p.p).sort((a, b) => a - b)
 const ocu2021 = fun.puntos.find(p => /OCU, estudio/.test(p.fu))
 
+// Lo que se repite en las reclamaciones públicas: un precio anunciado bajo y un cargo final mucho mayor (dos ejemplos leídos en OCU)
+const patron = [
+  { anunciado: 6.9, cobrado: 38.48, u: 'https://www.ocu.org/reclamar/lista-reclamaciones-publicas/devoluci-C3-B3n-cobro/54353f34e993ada673' },
+  { anunciado: 9.9, cobrado: 42.11, u: 'https://www.ocu.org/reclamar/lista-reclamaciones-publicas/reembolso-de-42-11-E2-82-AC/10cde6f083db5c739b' },
+]
 const datos = {
   fecha: FECHA,
   totales: { precios: T.length, pagados: T.filter(p => p.pagado).length, sectores: SECTORES.length, trabajos: SECTORES.reduce((a, s) => a + fichas(s.k).length, 0), desde2025: T.filter(p => +p.fe.slice(0, 4) >= 2025).length },
-  notaSimple: { oficial: { p: oficial.p, d: oficial.d, u: oficial.u, fuente: oficial.fu, n: oficial.n }, casos: intermediarias, min: intermediarias[0].p, max: intermediarias.at(-1)!.p, veces: Math.round(intermediarias.at(-1)!.p / oficial.p * 10) / 10, vecesMin: Math.round(intermediarias[0].p / oficial.p * 10) / 10 },
+  notaSimple: { oficial: { p: oficial.p, d: oficial.d, u: oficial.u, fuente: oficial.fu, n: oficial.n }, casos: intermediarias, min: intermediarias[0].p, max: intermediarias.at(-1)!.p, veces: Math.round(intermediarias.at(-1)!.p / oficial.p * 10) / 10, vecesMin: Math.round(intermediarias[0].p / oficial.p * 10) / 10, patron },
   cerrajero: { habitual: habitual('cerrajeros', 'apertura'), casos: cerRecl, min: cerRecl[0].p, max: cerRecl.at(-1)!.p },
   incineracion: { habitual: habitual('funerarias', 'incineracion'), tarifas: funTar.length, valores: funTar, min: funTar[0], max: funTar.at(-1)!, veces: Math.round(funTar.at(-1)! / funTar[0] * 10) / 10, ocu2021: ocu2021 ? { p: ocu2021.p, u: ocu2021.u, fuente: ocu2021.fu } : null },
 }

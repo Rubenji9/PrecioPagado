@@ -62,7 +62,19 @@
   "min": 30,
   "max": 53.99,
   "veces": 4.9,
-  "vecesMin": 2.7
+  "vecesMin": 2.7,
+  "patron": [
+   {
+    "anunciado": 6.9,
+    "cobrado": 38.48,
+    "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/devoluci-C3-B3n-cobro/54353f34e993ada673"
+   },
+   {
+    "anunciado": 9.9,
+    "cobrado": 42.11,
+    "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/reembolso-de-42-11-E2-82-AC/10cde6f083db5c739b"
+   }
+  ]
  },
  "cerrajero": {
   "habitual": {
