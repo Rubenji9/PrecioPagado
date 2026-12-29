@@ -9,6 +9,7 @@ import { anoDatos, fichaDe, preguntaDe, veredicto } from './esnormal'
 import { TITULO_INFORME, DESCRIPCION_INFORME } from './informe'
 import { CABECERAS as CALC } from './calculadoras'
 import { CABECERAS_MAS as CALC2 } from './calculadoras-mas'
+import { casoDe } from './reclamar'
 
 const MARCA = 'Precio Pagado'
 const BASE = '¿Te han dado un presupuesto? Compáralo con lo que otras personas han pagado por lo mismo. Precios reales con su fuente.'
@@ -83,6 +84,7 @@ export function cabeceraDe(h: string, existe = true): { t: string; d: string; ro
   }
   const pv = h.startsWith('precios-en') ? cabeceraProvincia(h) : null
   if (pv) { [t, d] = [`${pv.t} | ${MARCA}`, pv.d]; if (!pv.indexar) robots = 'noindex, follow' }
+  if (h.startsWith('reclamar/')) { const c = casoDe(h.slice(9)); if (c) [t, d] = [`${c.t} | ${MARCA}`, c.d] }
   if (h.startsWith('c=')) { const e = leerEnlace(h); if (e) [t, d] = [`${e.op.nombre}: ¿es buen precio? | ${MARCA}`, `Comprueba si lo que te piden por ${e.op.nombre.toLowerCase()} es buen precio, lo habitual o caro.`] }
   // Los resultados compartidos y las secciones de la portada apuntan a la portada para Google
   const canon = h.startsWith('c=') || ['comprobar', 'como-funciona', 'que-hacemos', 'preguntas', 'precios', 'sectores', 'explorar'].includes(h) ? '' : antigua || h

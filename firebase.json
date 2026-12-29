@@ -229,6 +229,10 @@
         "destination": "/index.html"
       },
       {
+        "regex": "^/reclamar/(taller-sin-presupuesto|taller-factura-mas-cara-que-presupuesto|taller-trabajos-no-autorizados|taller-reparacion-vuelve-a-fallar|taller-no-da-factura|servicio-tecnico-sin-presupuesto|reparacion-electrodomestico-vuelve-a-fallar|cerrajero-urgencia-sin-precio|fontanero-cobro-sin-presupuesto|reforma-mas-cara-que-presupuesto|dentista-cobra-mas-que-presupuesto)/?$",
+        "destination": "/index.html"
+      },
+      {
         "regex": "^/(baja|mi-factura)/[\\w-]+$",
         "destination": "/index.html"
       },
