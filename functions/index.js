@@ -1577,9 +1577,10 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
     else console.warn('Guion de la IA descartado (formato o cifras); se usa el de respaldo', tema.clave)
   } catch (err) { console.warn('Sin IA para el guion:', err.message) }
   if (!g || g.escenas.some(z => (['lista', 'puntos'].includes(z.tipo) && !(z.items ?? []).length) || (TEXTO_IA.has(z.tipo) && z.tipo !== 'opciones' && !String(z.texto || '').trim()))) { g = guionBase(tema); porIA = false }
-  const gancho = String(g.escenas.find(z => z.tipo === 'pregunta')?.texto || '').replace(/\*/g, '')
+  const gancho = String(g.escenas.find(z => z.tipo === 'pregunta' || z.tipo === 'escena')?.texto || '').replace(/\*/g, '')
   // En «¿Es normal?», la dirección de su página (en YouTube es un enlace; en Instagram y TikTok, para escribirla)
   if (tema.tipo === 'calculadora' && tema.q?.url) g.caption = `${g.caption}\n\nHazla con tus números: preciopagado.es/${tema.q.url}`
+  if (tema.tipo === 'historia' && tema.s && tema.k) g.caption = `${g.caption}\n\nLo que paga la gente: preciopagado.es/${tema.s === 'talleres' ? `talleres/${tema.k}` : `${tema.s}/${tema.k}`}`
   if (tema.tipo === 'reclamar' && tema.q?.url) g.caption = `${g.caption}\n\nEl escrito listo para mandar: preciopagado.es/${tema.q.url}`
   if (tema.tipo === 'esnormal' && tema.q?.slug) g.caption = `${g.caption}\n\nLa respuesta completa: preciopagado.es/es-normal/${tema.q.slug}`
   const caption = `${g.caption}\n\n${['preciopagado', ...g.hashtags.filter(h => h !== 'preciopagado')].map(h => `#${h}`).join(' ')}`

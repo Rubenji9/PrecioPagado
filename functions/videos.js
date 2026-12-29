@@ -2,6 +2,7 @@
 // Las cifras las calcula siempre el código; la IA solo escribe el texto (y se comprueba que no invente números).
 import { readFileSync } from 'node:fs'
 const DATOS = JSON.parse(readFileSync(new URL('./videos.json', import.meta.url)))
+import { SITUACIONES, momentosDe, NORMA_GIRO } from './historias.js'
 
 export const eurV = v => `${String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')} €`
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
@@ -56,9 +57,9 @@ const FUNCIONES = [
 // Elige el tema del día. historial: [{tipo, clave, creado(ms)}] de los últimos vídeos (más reciente primero)
 export function elegirTema(o) { return elegirTemas(o)[0] ?? null }
 // Series: cada tipo de vídeo pertenece a una serie con su propio número de episodio
-export const serieDe = tipo => ({ adivina: '¿Caro o barato?', quiz: '¿Qué es más caro?', ranking: 'Top precios', provincia: '¿Dónde se paga más?', consejos: 'Antes de pagar', factura: 'Factura real', trio: 'La barata, la normal y la cara', esnormal: '¿Es normal?', calculadora: 'Calculadora', reclamar: '¿Puedes reclamar?', anuncio: 'Lo que anuncian y lo que se paga', antes: 'Antes y ahora' })[tipo] || '¿Cuánto cuesta?'
+export const serieDe = tipo => ({ adivina: '¿Caro o barato?', quiz: '¿Qué es más caro?', ranking: 'Top precios', provincia: '¿Dónde se paga más?', consejos: 'Antes de pagar', factura: 'Factura real', trio: 'La barata, la normal y la cara', esnormal: '¿Es normal?', calculadora: 'Calculadora', reclamar: '¿Puedes reclamar?', historia: 'Historias', anuncio: 'Lo que anuncian y lo que se paga', antes: 'Antes y ahora' })[tipo] || '¿Cuánto cuesta?'
 // Series nuevas (dic. 2026): se prueban siempre en dos de los seis turnos, y en el resto entran con su peso normal
-export const SERIES_NUEVAS = ['factura', 'trio', 'anuncio', 'antes', 'esnormal', 'calculadora', 'reclamar']
+export const SERIES_NUEVAS = ['factura', 'trio', 'anuncio', 'antes', 'esnormal', 'calculadora', 'reclamar', 'historia']
 const provinciaDe = l => { const x = String(l || '').split(',').pop().trim(); return /^(no consta|españa|)$/i.test(x) ? '' : x }
 // Generador pseudoaleatorio con semilla (cada día y turno sale una muestra distinta, pero repetible)
 const azar = semilla => () => { semilla = (semilla * 1103515245 + 12345) % 2147483648; return semilla / 2147483648 }
@@ -198,6 +199,25 @@ export function elegirTemas({ publicados, recientes, historial, nombres, sectore
     if (!q?.clave || !q.gancho || !Array.isArray(q.dice) || !Array.isArray(q.pide) || !Array.isArray(q.hechos) || usado(q.clave) >= 0) continue
     opciones.push({ tipo: 'reclamar', clave: q.clave, peso: 2 * nuevas, nombre: q.titulo, sector: q.sector, q })
   }
+  // Historias: una situación contada en segunda persona con los precios reales del trabajo. Como mucho una cada 5
+  // vídeos (una al día); cada combinación de situación, momento y trabajo, una sola vez. Las del momento del año pesan más.
+  if (!historial.slice(0, 5).some(h => h.tipo === 'historia')) {
+    const mes = ahora.getMonth() + 1
+    for (const sit of SITUACIONES) for (const c of sit.trabajos) {
+      const st = estad(trab.get(c)?.vs ?? [])
+      if (!st || st.n < 5 || !(st.p75 > st.p25)) continue
+      const [s, k] = c.split('/')
+      // Lo alto es real: una fila de verdad por encima de lo que paga 3 de cada 4 (con su sitio y año)
+      const altos = filas(c).filter(({ d }) => d.gr === 'gente' && d.p >= st.p75 && d.p > st.med * 1.15)
+      if (!altos.length) continue
+      for (const m of momentosDe(sit, mes)) {
+        const clave = `historia:${sit.k}:${m.k}:${c}`
+        if (usado(clave) >= 0) continue
+        const { d } = altos[hash(clave) % altos.length]
+        opciones.push({ tipo: 'historia', clave, peso: 3 * nuevas * (m.meses.length ? 1.6 : 1), s, k, nombre: nombre(s, k), sit, mom: m, alto: { p: d.p, lugar: sitio(d.l), anio: d.a, pagado: !!d.pg }, st })
+      }
+    }
+  }
   // Último recurso (no debería pasar): un precio real cualquiera aunque ya haya salido
   if (!opciones.length && DATOS.length) { const d = DATOS[Math.floor(rnd() * DATOS.length)], st = estad(trab.get(`${d.s}/${d.k}`)?.vs ?? []); if (st) opciones.push({ tipo: 'adivina', clave: `adivina:${d.s}/${d.k}/r${Date.now()}`, peso: 1, s: d.s, k: d.k, nombre: nombre(d.s, d.k), precio: d.p, pagado: d.pg, lugar: lugar(d.l), anio: d.a, st }) }
   if (!opciones.length) return []
@@ -284,6 +304,14 @@ export function esqueleto(t) {
     { tipo: 'cifra', arriba: q.cifra.arriba, valor: q.cifra.valor, abajo: q.cifra.abajo, fondo: 'verde' },
     { tipo: 'puntos', texto: 'Antes de pagar', items: q.puntos.slice(0, 3) },
     { tipo: 'cta', escribe: 'Hazla con tus números' },
+  ] }
+  if (t.tipo === 'historia') { const { sit, mom, alto } = t, noche = ['noche', 'nieve'].includes(mom.ambiente); return [
+    { tipo: 'escena', dibujo: sit.dibujo, ambiente: mom.ambiente, hora: mom.hora, cuando: mom.t, texto: ganchoHistoria(t), fondo: noche ? 'noche' : 'crema' },
+    { tipo: 'escena', dibujo: 'llamada', ambiente: mom.ambiente, hora: mom.hora, texto: sit.llamas, fondo: noche ? 'noche' : 'crema' },
+    { tipo: 'presupuesto', cabecera: alto.pagado ? 'LO QUE PAGÓ ALGUIEN' : 'LO QUE LE PIDIERON A ALGUIEN', lugar: [alto.lugar, alto.anio].filter(Boolean).join(' · ') || 'precio real', lineas: [{ t: t.nombre, v: Math.round(alto.p) }], total: Math.round(alto.p), pega: '¿Es normal?' },
+    nube(t, 'Lo que cuesta normalmente'),
+    { tipo: 'puntos', texto: 'Para que no te pase', items: sit.consejos.slice(0, 3) },
+    cta('A mí me cobraron…'),
   ] }
   if (t.tipo === 'reclamar') { const q = t.q, si = q.puedes === 'si'; return [
     { tipo: 'pregunta', chip: '¿Puedes reclamar?' },
@@ -412,6 +440,15 @@ export function hechos(t) {
     if (v === 'barato') f.push(`Se ahorró ${eurV(st.med - t.precio)} frente a lo normal.`)
     f.push(`Consejo del sello: si te piden más de ${eurV(st.p75)}, pregunta por qué. En la escena «puntos» escribe 3 preguntas cortas, sin cifras, que hacer antes de aceptar un presupuesto de "${t.nombre}".`)
   }
+  if (t.tipo === 'historia') {
+    const { sit, mom, alto } = t, norma = NORMA_GIRO[sit.giro]?.[sit.negocio]
+    f.push(`Serie «Historias»: una historia contada en SEGUNDA PERSONA, como si le pasara al que mira («te quedas…», «llamas…»). No es el caso de nadie: no digas que le pasó a una persona concreta ni inventes nombres, edades ni ciudades.`)
+    f.push(`La historia: es ${mom.t}, a las ${mom.hora}, y ${sit.pasa}. ${sit.llamas}.`)
+    f.push(`Lo real (cuéntalo como el giro de la historia): ${alto.pagado ? 'hay quien ha pagado' : 'a alguien le pidieron'} ${eurV(alto.p)} por "${t.nombre}"${alto.lugar ? ` en ${alto.lugar}` : ''}${alto.anio ? ` (${alto.anio})` : ''}. Pero lo normal son ${eurV(t.st.med)}: la mitad de los ${t.st.n} precios que tenemos (facturas, presupuestos y tarifas publicadas) está entre ${eurV(t.st.p25)} y ${eurV(t.st.p75)}.`)
+    if (norma) f.push(`Lo que dice la norma: ${norma}.`)
+    f.push(`Para que no te pase: ${sit.consejos.join('; ')}.`)
+    f.push(`Arco: escena 1 el momento y lo que pasa (con tensión, frases muy cortas); escena 2 a quién llamas; escena 3 el precio alto real como sorpresa; escena 4 lo normal con los precios reales; escena 5 cómo evitarlo${norma ? ' y lo que dice la norma' : ''}; escena 6 pregunta si les ha pasado y di precio pagado punto es.`)
+  }
   if (t.tipo === 'reclamar') f.push(...t.q.hechos, `En pantalla salen estos puntos de la norma: ${t.q.dice.join('; ')}. Y de qué pedir: ${t.q.pide.join('; ')}.`)
   if (t.tipo === 'calculadora') {
     const q = t.q
@@ -452,8 +489,23 @@ export function inventaNumeros(textos, t) {
 }
 
 // Guion de respaldo (sin IA o si la IA falla)
+// Rótulo de la primera escena de una historia: corto, con la palabra clave marcada
+const GANCHOS = { puerta: 'Las llaves, *dentro*', coche: 'Y el coche dice *basta*', lavadora: 'Agua por *todas partes*', nevera: 'La nevera, *caliente*', horno: 'El horno, *frío*', caldera: 'La casa, *helada*', aire: 'No se puede *dormir*', muela: 'Ese *dolor* de muelas', perro: 'Tu perro, *malo*', movil: 'Pantalla en *mil trozos*', pintura: 'Toca *pintar*', camion: 'Día de *mudanza*' }
+export const ganchoHistoria = t => `${t.mom.t[0].toUpperCase()}${t.mom.t.slice(1)}. ${GANCHOS[t.sit.dibujo] || 'Y entonces *pasa*'}`
 export function guionBase(t) {
   const st = t.st, e = esqueleto(t), n = (t.nombre || '').toLowerCase()
+  if (t.tipo === 'historia') {
+    const { sit, mom, alto } = t, norma = NORMA_GIRO[sit.giro]?.[sit.negocio], may = x => x[0].toUpperCase() + x.slice(1)
+    const voces = [
+      { voz: `${may(mom.t)}. Y de repente, ${sit.pasa}.`, tono: 'intriga' },
+      { voz: `${sit.llamas}. [pausa] ¿Sabes cuánto te pueden cobrar?`, tono: 'intriga' },
+      { voz: `${alto.pagado ? 'Hay quien ha pagado' : 'A alguien le pidieron'} ${eurV(alto.p)}.`, tono: 'sorpresa' },
+      { voz: `Pero lo normal son ${eurV(t.st.med)}. La mitad de los precios que tenemos está entre ${eurV(t.st.p25)} y ${eurV(t.st.p75)}.`, tono: 'explica' },
+      { voz: `${norma ? `Y ojo: ${norma}. ` : ''}${sit.consejos[0]}.`, tono: 'complice' },
+      { voz: '¿Te ha pasado? Cuéntame cuánto te cobraron, o compáralo en precio pagado punto es.', texto: '¿Te ha *pasado*?', tono: 'cierre' },
+    ]
+    return { escenas: e.map((x, i) => ({ ...x, ...voces[i], texto: voces[i].texto ?? x.texto })), caption: `${may(mom.t)}: ${sit.pasa}. ¿Sabes cuánto te pueden cobrar por ${n}?\n\nLos precios son reales, de lo que ha pagado la gente. ¿Te ha pasado? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).`, hashtags: ['preciopagado', 'historias', 'consumo', 'ahorro'] }
+  }
   if (t.tipo === 'reclamar') {
     const q = t.q, si = q.puedes === 'si', punto = xs => xs.map(x => x.replace(/[.,]$/, '')).join('. ') + '.'
     // En la voz, el decreto por su nombre corto: «mil cuatrocientos cincuenta y siete barra…» no se entiende
@@ -513,6 +565,7 @@ const QUE_SE_VE = {
   cifra: x => `una cifra gigante que gira: «${x.arriba} ${x.pre || ''}${x.suf === ' €' || x.suf == null ? eurV(x.valor) : String(x.valor).replace('.', ',') + (x.suf || '')}»${x.abajo ? `, debajo «${x.abajo}»` : ''}`,
   nube: x => `los ${x.n} precios reales cayendo uno a uno sobre una regla, la franja de la mitad (${eurV(x.p25)}–${eurV(x.p75)}) y lo normal (${eurV(x.med)})`,
   presupuesto: x => `la factura en papel con ${x.lineas.map(l => `${l.t} ${eurV(l.v)}`).join(', ')}; se rodea el total y se pega «${x.pega}»`,
+  escena: x => x.dibujo === 'llamada' ? `dibujo animado: un móvil que suena, con el rótulo «${x.texto}»` : `dibujo animado de la situación (${x.dibujo}, ${x.cuando}, reloj a las ${x.hora}) con el rótulo «${x.texto.replace(/\*/g, '')}»`,
   sello: x => `sello estampado «${x.texto}»${x.abajo ? `, debajo «${x.abajo}»` : ''}`,
   duelo: x => `pantalla partida ${x.items.map(y => `${y.t} ${eurV(y.v)}`).join(' contra ')}, cuenta atrás de 2 segundos, giran las cifras y sale «${x.chip}»`,
   escalera: x => `barras de menos a más: ${x.items.map(y => `${y.t} ${eurV(y.v)}`).join(', ')}`,
@@ -608,6 +661,7 @@ export function temasDeClave(clave = '') {
   const trabajos = []
   if (['rango', 'extremos', 'comparar', 'provincia', 'consejos', 'trio', 'anuncio', 'antes', 'esnormal'].includes(tipo)) trabajos.push(r)
   else if (tipo === 'temporada') trabajos.push(r.split(':')[0])
+  else if (tipo === 'historia') trabajos.push(r.split(':').pop())
   else if (tipo === 'adivina' || tipo === 'factura') { const [s, k] = r.split('/'); trabajos.push(`${s}/${k}`) }
   else if (tipo === 'par') { const [s, k1, k2] = r.split('/'); trabajos.push(`${s}/${k1}`, `${s}/${k2}`) }
   else if (tipo === 'quiz') trabajos.push(...r.split('|'))
@@ -617,6 +671,7 @@ export function temasDeClave(clave = '') {
 export function temasDe(t) {
   const base = temasDeClave(t.clave)
   if (t.tipo === 'calculadora' || t.tipo === 'reclamar') return { trabajos: [], sectores: t.sector ? [t.sector] : [] }
+  if (t.tipo === 'historia') return { trabajos: [`${t.s}/${t.k}`], sectores: [t.s] }
   if (t.tipo === 'hoy' && t.s && t.k) return { trabajos: [`${t.s}/${t.k}`], sectores: [t.s] }
   if (t.tipo === 'ranking') return { trabajos: (t.items ?? []).map(x => x.c).filter(Boolean), sectores: base.sectores }
   return base
@@ -624,7 +679,7 @@ export function temasDe(t) {
 
 // ---------- Repaso semanal: la IA mira cómo ha ido cada vídeo y decide qué hacer más ----------
 // Una sola llamada barata a la semana con una tabla corta (un vídeo por línea); lo que decide se guarda en config/estrategiaVideos
-export const TIPOS_VIDEO = ['adivina', 'quiz', 'ranking', 'provincia', 'consejos', 'temporada', 'rango', 'extremos', 'comparar', 'par', 'hoy', 'factura', 'trio', 'anuncio', 'antes', 'esnormal', 'calculadora', 'reclamar']
+export const TIPOS_VIDEO = ['adivina', 'quiz', 'ranking', 'provincia', 'consejos', 'temporada', 'rango', 'extremos', 'comparar', 'par', 'hoy', 'factura', 'trio', 'anuncio', 'antes', 'esnormal', 'calculadora', 'reclamar', 'historia']
 const horaMadrid = d => d ? d.toLocaleString('es-ES', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : '?'
 export function filasEstratega(videos, ahora = Date.now()) {
   return videos.filter(v => v.stats && v.tipo && v.estado !== 'error').map(v => {
