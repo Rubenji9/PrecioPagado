@@ -1,6 +1,8 @@
 // Informe Precio Pagado 2026: tres hallazgos con cifras congeladas a una fecha (src/data/informe2026.json, lo genera
 // scripts/informe2026.mts), cómo se ha hecho y sus límites, los datos en CSV y los gráficos para insertar.
 // Pensado para que un periodista pueda comprobar cada cifra en un clic.
+import { CALCULADORAS } from '@/lib/calculadoras'
+import { InsertarCalculadora } from './Insertar'
 import { Download, ExternalLink, Mail } from 'lucide-react'
 import D from '@/data/informe2026.json'
 import { eur, redondo } from '@/lib/datos'
@@ -137,6 +139,14 @@ export function Informe() {
               <code className="mt-2 block break-all rounded-[10px] bg-black/25 p-3 text-[12px] leading-relaxed text-suave/85">{iframe(r, t)}</code>
             </div>))}
           </div>
+          <h3 className="mt-8 text-[16px] font-semibold">Calculadoras para insertar</h3>
+          <p className="mt-1 max-w-[640px] text-[14px] text-suave/70">Para que tus lectores hagan la cuenta dentro del artículo: la calculadora entera, con los precios al día y sus fuentes. Elige una y copia el código.</p>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">{CALCULADORAS.map(c => (
+            <li key={c.slug} className="flex items-center justify-between gap-3 rounded-[16px] bg-suave/10 py-2.5 pl-4 pr-2.5 ring-1 ring-suave/15">
+              <span className="min-w-0 text-[14.5px] font-medium leading-snug">{c.t}</span>
+              <InsertarCalculadora slug={c.slug} titulo={c.t} texto="Código" className="pildora h-9 shrink-0 gap-1.5 bg-melocoton px-3.5 text-[13.5px] font-semibold text-azul hover:bg-[#f4b98f]" />
+            </li>))}
+          </ul>
         </div>
         <p className="mt-6 text-[14px] text-[#8a7f6e]">Más: <a href={url('es-normal')} className="underline underline-offset-2">¿Es normal lo que me han cobrado?</a> · <a href={url('indice')} className="underline underline-offset-2">Índice mensual de precios</a></p>
       </section>

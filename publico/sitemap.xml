@@ -44,10 +44,10 @@
   <url><loc>https://preciopagado.es/talleres/embrague</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://preciopagado.es/talleres/aceite</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://preciopagado.es/talleres/distribucion</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>
+  <url><loc>https://preciopagado.es/talleres/neumaticos</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://preciopagado.es/talleres/amortiguadores</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://preciopagado.es/talleres/frenos</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://preciopagado.es/talleres/diagnosis</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>
-  <url><loc>https://preciopagado.es/talleres/neumaticos</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://preciopagado.es/talleres/hora</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://preciopagado.es/talleres/chapa</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://preciopagado.es/talleres/electricidad</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>
@@ -178,8 +178,8 @@
   <url><loc>https://preciopagado.es/electrodomesticos/reparar_frigorifico</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://preciopagado.es/electrodomesticos/reparar_lavavajillas</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://preciopagado.es/electrodomesticos/reparar_secadora</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>
-  <url><loc>https://preciopagado.es/electrodomesticos/desplazamiento</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://preciopagado.es/electrodomesticos/reparar_horno</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>
+  <url><loc>https://preciopagado.es/electrodomesticos/desplazamiento</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://preciopagado.es/electrodomesticos/mano_obra_minima</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://preciopagado.es/tramites</loc><lastmod>2026-12-29</lastmod><priority>0.8</priority></url>
   <url><loc>https://preciopagado.es/tramites/nota_simple</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>

@@ -1,14 +1,19 @@
 // Piezas comunes de las calculadoras: campos, tique, sello, fuentes, preguntas, compartir, el selector para pasar
 // de una a otra y lo que se guarda en la dirección.
-import { useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { ArrowRight, Calculator, Car, Dog, Check, ChevronDown, CreditCard, ExternalLink, FileUp, Hammer, Minus, Plus, Share2, ShieldCheck, type LucideIcon } from 'lucide-react'
-import { CALCULADORAS, textoReferencia, type Fuente, type Pregunta, type Referencia } from '@/lib/calculadoras'
+import { CALCULADORAS, calculadoraDe, textoReferencia, type Fuente, type Pregunta, type Referencia } from '@/lib/calculadoras'
 import { SEGUROS_ACTIVO } from '@/lib/datos'
 import { conRutas, ir, rutaActual, url } from '@/lib/ruta'
 import { medir } from '@/lib/medir'
 import { cn } from '@/lib/utils'
 import { ICONOS_SECTOR } from './comun'
 import { LED_FUENTE } from './Led'
+import { InsertarCalculadora } from './Insertar'
+
+// Dentro de otra web (/insertar/calculadora/…): solo la calculadora, sin preguntas, ni otras calculadoras, ni compartir
+export const EnInsertada = createContext(false)
+export const useInsertada = () => useContext(EnInsertada)
 
 export const ZIGZAG = 'conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%'
 export const hoyLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
@@ -34,7 +39,7 @@ export function useEnDireccion<T extends Record<string, unknown>>(inicial: T, le
   return [v, setV] as const
 }
 // Uso de cada calculadora (anónimo, como el resto de la medición): para el panel
-export const contar = (accion: 'uso' | 'compartir') => { const h = rutaActual(); if (h.startsWith('calculadoras/')) medir('calculadora', { sector: h.slice(13), k: accion }) }
+export const contar = (accion: 'uso' | 'compartir') => { const m = /^(?:calculadoras|insertar\/calculadora)\/([a-z-]+)/.exec(rutaActual()); if (m) medir('calculadora', { sector: m[1], k: accion }) }
 export const entero = (q: URLSearchParams, k: string, def: number, min = 0, max = 1e6) => { const x = q.get(k); const n = x == null ? NaN : Number(x); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def }
 
 // Todas las calculadoras, también la del seguro dental (que vive en /seguro-dental)
@@ -66,6 +71,12 @@ export function CambiarCalculadora({ actual }: { actual: string }) {
 
 // ───────── Piezas comunes ─────────
 export function Cabecera({ titulo, intro, actual }: { titulo: string; intro: string; actual: string }) {
+  if (useInsertada()) return (
+    <section className="mx-auto max-w-[1200px] px-4 pt-4 sm:px-8">
+      <h1 className="display max-w-[900px] text-[28px] leading-[1.06] sm:text-[34px]">{titulo}</h1>
+      <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#5f594d]">{intro}</p>
+    </section>
+  )
   return (
     <section className="mx-auto max-w-[1200px] px-4 pt-6 sm:px-8 sm:pt-10">
       <CambiarCalculadora actual={actual} />
@@ -120,6 +131,11 @@ export function Sello({ texto, tono }: { texto: string; tono: 'verde' | 'naranja
   return <span className={cn('pp-cmp-sello inline-block whitespace-nowrap rounded-[10px] border-[3px] px-2.5 py-1 text-[15px] font-black uppercase tracking-[.06em]', c)} style={{ animationDelay: '150ms' }}>{texto}</span>
 }
 export function Fuentes({ xs }: { xs: Fuente[] }) {
+  if (useInsertada()) return (
+    <details className="group mt-2"><summary className="flex cursor-pointer list-none items-center gap-1.5 text-[14px] font-semibold">Fuentes ({xs.length})<ChevronDown aria-hidden className="h-4 w-4 transition-transform group-open:rotate-180" /></summary>
+      <ul className="mt-2 space-y-1.5">{xs.map(f => <li key={f.u}><a href={f.u} target="_blank" rel="noopener noreferrer" className="text-[13.5px] leading-snug underline decoration-azul/25 underline-offset-2">{f.t}</a></li>)}</ul>
+    </details>
+  )
   return (
     <div className="mt-10"><H2>Fuentes</H2>
       <ul className="mt-3 space-y-2">{xs.map(f => <li key={f.u}><a href={f.u} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-1.5 text-[14.5px] leading-snug underline decoration-azul/25 underline-offset-2 hover:decoration-azul">{f.t}<ExternalLink aria-hidden className="mt-1 h-3.5 w-3.5 shrink-0" /></a></li>)}</ul>
@@ -127,6 +143,7 @@ export function Fuentes({ xs }: { xs: Fuente[] }) {
   )
 }
 export function Preguntas({ qs }: { qs: Pregunta[] }) {
+  if (useInsertada()) return null
   return (
     <div className="mt-10"><H2>Preguntas frecuentes</H2>
       <div className="mt-4 divide-y divide-[#eadfce] overflow-hidden rounded-[22px] bg-white ring-1 ring-[#eadfce]">{qs.map(q => (
@@ -142,6 +159,7 @@ export function Preguntas({ qs }: { qs: Pregunta[] }) {
 // el resultado. Al abrirlo, la web pasa a /calculadoras/calculadora con lo mismo elegido.
 export function Compartir({ texto, cifra }: { texto: string; cifra?: string }) {
   const [hecho, setHecho] = useState(false)
+  if (useInsertada()) return null
   const f = async () => {
     contar('compartir')
     const h = rutaActual(), q = new URLSearchParams(location.search); q.set('ref', 'compartido')
@@ -152,6 +170,7 @@ export function Compartir({ texto, cifra }: { texto: string; cifra?: string }) {
   return <button type="button" onClick={f} className="pildora h-11 gap-2 bg-melocoton px-5 text-[14.5px] font-semibold text-azul hover:bg-[#f4b98f]">{hecho ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}{hecho ? 'Enlace copiado' : 'Compartir el resultado'}</button>
 }
 export function Subir({ titulo, texto }: { titulo: string; texto: string }) {
+  if (useInsertada()) return null
   return (
     <button onClick={() => ir('subir')} className="mt-10 flex w-full items-center gap-4 rounded-[22px] bg-azul px-5 py-5 text-left text-suave hover:bg-noche sm:px-6">
       <FileUp aria-hidden className="h-7 w-7 shrink-0 text-melocoton" />
@@ -161,12 +180,20 @@ export function Subir({ titulo, texto }: { titulo: string; texto: string }) {
   )
 }
 export function Otras({ actual }: { actual: string }) {
+  const c = calculadoraDe(actual.replace(/^calculadoras\//, ''))
+  if (useInsertada()) return null
   return (
+    <>
+    {c && <div className="mt-10 flex flex-col gap-3 rounded-[22px] bg-white p-5 ring-1 ring-[#eadfce] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <span className="min-w-0"><b className="block text-[16px]">¿Tienes una web o escribes en un medio?</b><span className="text-[14px] leading-snug text-[#6b6455]">Pon esta calculadora en tu artículo, gratis. Se actualiza sola con los precios nuevos.</span></span>
+      <InsertarCalculadora slug={c.slug} titulo={c.t} className="pildora h-11 shrink-0 gap-2 bg-azul px-5 text-[14.5px] font-semibold text-white hover:bg-noche" />
+    </div>}
     <div className="mt-10"><H2>Otras calculadoras</H2>
       <ul className="mt-4 grid gap-3 sm:grid-cols-3">{TODAS().filter(c => c.h !== actual).map(c => { const I = iconoDe(c); return (
         <li key={c.h}><a href={url(c.h)} className="flex h-full flex-col gap-2 rounded-[18px] bg-white p-4 ring-1 ring-[#eadfce] hover:bg-[#fffdf8]"><I aria-hidden className="h-5 w-5 text-[#8a7f6e]" /><b className="text-[15px] leading-snug">{c.t}</b></a></li>) })}
       </ul>
     </div>
+    </>
   )
 }
 export const Ref = ({ r }: { r: Referencia | null }) => r ? <>{textoReferencia(r)} · <a href={url(r.ruta)} className="underline decoration-azul/25 underline-offset-2 hover:text-azul">{r.n} precios</a></> : null

@@ -35,6 +35,7 @@ import { NoEncontrada } from '@/components/pp/NoEncontrada'
 import { Buscador } from '@/components/pp/Buscador'
 import { RecordatorioFactura } from '@/components/pp/YaPagado'
 import { AvisoCookies } from '@/components/pp/AvisoCookies'
+import { CalculadoraInsertada } from '@/components/pp/Insertada'
 import { iniciarAnalitica, paginaVista } from '@/lib/analitica'
 import { ListadoProvincias, PaginaProvincia } from '@/components/pp/Provincia'
 import { TusSeguros } from '@/components/pp/TusSeguros'
@@ -83,8 +84,10 @@ export default function App() {
   const [h, setH] = useState(rutaActual)
   // Precios publicados desde facturas de usuarios: al llegar, se vuelve a pintar todo con ellos
   const [datos, setDatos] = useState(0)
-  useEffect(() => { cargarPublicados().then(n => { if (n) setDatos(n) }).catch(() => {}); medir('visita') }, [])
-  useEffect(() => { medir('vista') }, [h])
+  // Calculadora dentro de otra web: sin menú, sin pie, sin aviso de cookies y sin contar visitas de la web
+  const insertada = /^insertar\/calculadora\/[a-z-]+$/.test(h)
+  useEffect(() => { cargarPublicados().then(n => { if (n) setDatos(n) }).catch(() => {}); if (!insertada) medir('visita') }, [])
+  useEffect(() => { if (!insertada) medir('vista') }, [h])
   // Enlace a un resultado (#c=…) con la portada ya abierta: se abre sin recargar
   useEffect(() => { if (h.startsWith('c=')) setTimeout(() => dispatchEvent(new Event('pp-abrir')), 0) }, [h])
   // Onda al pulsar botones (como una gota): se crea en el punto donde se toca
@@ -105,7 +108,7 @@ export default function App() {
     if (!conRutas) return
     const f = (e: MouseEvent) => {
       const a = (e.target as HTMLElement).closest?.('a') as HTMLAnchorElement | null
-      if (!a || a.target || a.hasAttribute('download') || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+      if (!a || a.target || location.pathname.startsWith('/insertar/') || a.hasAttribute('download') || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
       const u = new URL(a.href, location.href)
       if (u.origin !== location.origin) return
       e.preventDefault()
@@ -117,8 +120,8 @@ export default function App() {
   // Título, descripción y dirección canónica de cada página (lo que ve Google y lo que sale en la pestaña)
   // ¿Existe esta dirección? Si no, página 404 (y que Google no la indexe)
   const existeH = h === '' || h === 'comprobar' || h.startsWith('c=') || !!ANCLAS[h] || TRABAJOS.some(t => t.k === h) || subValido(h) || !!LEGALES[h] || ['mapa', 'seguro-dental', 'subir', 'banco', 'mis-facturas', 'lo-que-viene', 'guias', 'comparar-presupuestos', 'es-normal', 'informe-2026', 'calculadoras'].includes(h) || (h.startsWith('calculadoras/') && !!calculadoraDe(h.slice(13))) || (h.startsWith('es-normal/') && !!preguntaDe(h.slice(10))) || (h === 'ejemplo-factura' && previa) || /^(baja|mi-factura)\/[\w-]+$/.test(h) || h === 'indice' || /^indice\/\d{4}-\d{2}$/.test(h) || /^mapa\/[a-z_]+\/[a-z0-9_]+$/.test(h) || /^boletin\/(confirmar|baja)\/[\w.]+$/.test(h) || provinciaValida(h)
-  useEffect(() => { ponerCabecera(h, existeH); paginaVista() }, [h, existeH])
-  useEffect(() => { iniciarAnalitica() }, [])
+  useEffect(() => { if (!insertada) { ponerCabecera(h, existeH); paginaVista() } }, [h, existeH])
+  useEffect(() => { if (!insertada) iniciarAnalitica() }, [])
   useEffect(() => {
     if (ANCLAS[h]) irASeccion(ANCLAS[h])
     // «Comprobar» lleva al buscador principal del inicio y lo deja listo para escribir
@@ -134,6 +137,7 @@ export default function App() {
   // Páginas de sector: /dentistas y /dentistas/empaste (talleres incluido)
   const [sec, sub] = h.split('/')
   const esSector = !h.startsWith('c=') && subValido(h)
+  if (insertada) return <div key={datos} className="contents"><CalculadoraInsertada slug={h.split('/')[2]} /></div>
   return (
     <div className="min-h-screen bg-suave">
       <Nav ruta={h} />
