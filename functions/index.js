@@ -1337,6 +1337,17 @@ export const tarifasReguladas = onRequest({ region: REGION, secrets: [CLAVE, VID
   res.json(out)
 })
 
+// Las preguntas «¿Es normal?» con sus cifras: se leen de la web (así las preguntas nuevas entran sin volver a subir
+// las funciones) y, si la web no responde, de la copia que va con las funciones
+let cacheEsNormal = { t: 0, v: null }
+async function preguntasEsNormal() {
+  if (cacheEsNormal.v && Date.now() - cacheEsNormal.t < 30 * 60e3) return cacheEsNormal.v
+  try {
+    const r = await fetch(`${SITIO}/esnormal-videos.json`, { signal: AbortSignal.timeout(5000) })
+    if (r.ok) { const v = await r.json(); if (Array.isArray(v)) { cacheEsNormal = { t: Date.now(), v }; return v } }
+  } catch (e) { console.warn('Sin esnormal-videos.json de la web:', e.message) }
+  try { return JSON.parse(readFileSync(new URL('./esnormal.json', import.meta.url))) } catch { return [] }
+}
 export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, CORREO], timeoutSeconds: 120, maxInstances: 2 }, async (req, res) => {
   if (req.method !== 'POST' || !claveVideos(req)) { res.status(403).send('No autorizado'); return }
   const db = getFirestore()
@@ -1360,7 +1371,8 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   const rendimiento = fresca && Object.keys(est.pesos ?? {}).length ? est.pesos : rendimientoPorTipo(hist)
   const pubs = (await db.collection('precios').limit(5000).get()).docs.map(d => ({ id: d.id, ...d.data() }))
   const recientes = pubs.filter(p => (p.creado?.toDate?.().getTime?.() ?? 0) > Date.now() - 2 * DIA)
-  const temas = elegirTemas({ publicados: pubs, recientes, historial: hist, nombres: REF.nombres, sectores: REF.sectores, provincias: REF.provincias, ahora: new Date(), slot: turno, rendimiento, pesoSectores: fresca ? est.sectores ?? {} : {} })
+  const esnormal = await preguntasEsNormal()
+  const temas = elegirTemas({ publicados: pubs, recientes, historial: hist, nombres: REF.nombres, sectores: REF.sectores, provincias: REF.provincias, ahora: new Date(), slot: turno, rendimiento, pesoSectores: fresca ? est.sectores ?? {} : {}, esnormal })
   if (!temas.length) { res.status(204).end(); return }
   // El primer turno es la serie diaria «¿Caro o barato?». En el resto, la IA elige entre los mejores candidatos
   // el que crea que más va a enganchar hoy (sabiendo la fecha, lo último publicado y lo que mejor funciona)
@@ -1394,6 +1406,8 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   } catch (err) { console.warn('Sin IA para el guion:', err.message) }
   if (!g || g.escenas.some(z => (['lista', 'puntos'].includes(z.tipo) && !(z.items ?? []).length) || (TEXTO_IA.has(z.tipo) && z.tipo !== 'opciones' && !String(z.texto || '').trim()))) { g = guionBase(tema); porIA = false }
   const gancho = String(g.escenas.find(z => z.tipo === 'pregunta')?.texto || '').replace(/\*/g, '')
+  // En «¿Es normal?», la dirección de su página (en YouTube es un enlace; en Instagram y TikTok, para escribirla)
+  if (tema.tipo === 'esnormal' && tema.q?.slug) g.caption = `${g.caption}\n\nLa respuesta completa: preciopagado.es/es-normal/${tema.q.slug}`
   const caption = `${g.caption}\n\n${['preciopagado', ...g.hashtags.filter(h => h !== 'preciopagado')].map(h => `#${h}`).join(' ')}`
   const sobre = temasDe(tema)
   if (tema.tipo === 'factura' && g.escenas?.[0]?.tipo === 'pregunta') g.escenas[0].chip = `Factura real nº ${numero}`
