@@ -1,7 +1,7 @@
 // ¿Te compensa un seguro dental? Marcas los tratamientos que crees que vas a necesitar en un año y
 // comparamos: pagarlos sin seguro (lo habitual) frente a cada seguro (cuota del año + su precio por tratamiento).
 import { useMemo, useState } from 'react'
-import { ArrowLeft, Minus, Plus, ExternalLink, Info, Check } from 'lucide-react'
+import { Minus, Plus, ExternalLink, Info, Check } from 'lucide-react'
 import SEGUROS from '@/data/seguros_dentales.json'
 import { FUENTES } from '@/lib/fuentes'
 import { fichas } from '@/lib/catalogo'
@@ -9,6 +9,7 @@ import { eur, redondo } from '@/lib/datos'
 import { ir } from '@/lib/ruta'
 import { LED_FUENTE } from './Led'
 import { cn } from '@/lib/utils'
+import { CambiarCalculadora } from './Calculadoras'
 
 type Seguro = { k: string; nombre: string; cuota: number; red: string[]; incluidos: string[]; fuente: string; fuenteNombre: string; nota: string }
 const LISTA = SEGUROS as Seguro[]
@@ -52,8 +53,8 @@ export function SeguroDental() {
   return (
     <main className="bg-suave text-azul">
       <div className="mx-auto max-w-[1100px] px-4 pb-20 pt-8 sm:px-8">
-        <button onClick={() => ir('dentistas')} className="inline-flex items-center gap-1.5 text-[14px] text-azul/60 hover:text-azul"><ArrowLeft className="h-4 w-4" />Dentistas</button>
-        <h1 className="display mt-4 text-[38px] leading-[1] sm:text-[58px]">¿Te compensa un seguro dental?</h1>
+        <CambiarCalculadora actual="seguro-dental" />
+        <h1 className="display mt-6 text-[38px] leading-[1] sm:text-[58px]">¿Te compensa un seguro dental?</h1>
         <p className="mt-3 max-w-2xl text-[16.5px] leading-relaxed text-[#5f594d]">Marca lo que crees que vas a necesitar este año. Comparamos lo que pagarías sin seguro con lo que pagarías con cada seguro: la cuota de todo el año más su precio por cada tratamiento.</p>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">

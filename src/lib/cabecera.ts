@@ -7,6 +7,7 @@ import { fichas, resumenSector } from './catalogo'
 import { guiaDe, tituloGuia } from './guias'
 import { anoDatos, fichaDe, preguntaDe, veredicto } from './esnormal'
 import { TITULO_INFORME, DESCRIPCION_INFORME } from './informe'
+import { CABECERAS as CALC } from './calculadoras'
 
 const MARCA = 'Precio Pagado'
 const BASE = '¿Te han dado un presupuesto? Compáralo con lo que otras personas han pagado por lo mismo. Precios reales con su fuente.'
@@ -26,6 +27,7 @@ const FIJAS: Record<string, [string, string]> = {
   'comparar-presupuestos': [`Comparar presupuestos: sube 2 o 3 y te decimos cuál conviene | ${MARCA}`, 'Sube varios presupuestos del mismo trabajo y los comparamos partida a partida con lo que paga la gente: cuál es más barato, qué incluye cada uno y qué preguntar. Gratis y sin publicar nada.'],
   'informe-2026': [`${TITULO_INFORME} | ${MARCA}`, DESCRIPCION_INFORME],
   'es-normal': [`¿Es normal lo que me han cobrado? Respuestas con precios reales | ${MARCA}`, 'Cerrajeros, fontaneros, talleres, dentistas, veterinarios… Lo que paga la gente, a partir de cuánto es caro, cuándo está justificado y qué hacer si te han cobrado de más.'],
+  ...Object.fromEntries(Object.entries(CALC).map(([k, [t, d]]) => [k, [`${t} | ${MARCA}`, d]])),
   guias: [`Guías de precios: cuánto cuesta cada trabajo | ${MARCA}`, 'Cuánto cuesta cambiar el embrague, una endodoncia o esterilizar a tu perra según lo que paga la gente, qué entra en el precio y qué preguntar antes de aceptar.'],
   preguntas: [`Preguntas y quién está detrás | ${MARCA}`, 'Quién hace Precio Pagado, de dónde salen los precios y qué pasa con tu factura.'],
   'aviso-legal': [`Aviso legal | ${MARCA}`, BASE], privacidad: [`Privacidad | ${MARCA}`, BASE], cookies: [`Cookies | ${MARCA}`, BASE],
