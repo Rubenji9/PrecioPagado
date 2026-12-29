@@ -399,7 +399,11 @@ export function AvanceComparar() {
       <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-melocoton/35 px-2.5 py-1 text-[12.5px] font-semibold text-[#8f4517] dark:text-azul">Nuevo</span>
       <h2 className="display mt-3 text-[30px] leading-[1.02] sm:text-[38px]">¿Te han dado varios presupuestos?</h2>
       <p className="mt-3 text-[15.5px] leading-relaxed text-[#5f594d]">Sube dos o tres. Los ponemos lado a lado frente a lo que paga la gente, te decimos cuál conviene y qué no incluye cada uno.</p>
-      <div aria-hidden className="mt-6 grid grid-cols-3 items-end gap-2.5 sm:gap-3">
+      {/* Los tickets salen de una ranura, como de una impresora: quedan recortados por ella y nunca tapan el texto */}
+      <div aria-hidden className="relative mt-6">
+        <span className="absolute inset-x-0 top-0 z-10 h-2 rounded-full bg-[#e8dccb] shadow-[inset_0_1px_2px_rgba(31,42,72,.18)] dark:bg-white/15" />
+        <div className="overflow-hidden px-1 pb-4 pt-5">
+      <div className="grid grid-cols-3 items-end gap-2.5 sm:gap-3">
         {MINI.map(([n, v], i) => (
           <div key={n} className={cn('relative', visto && 'pp-cmp-imprime')} style={{ animationDelay: `${i * 180}ms`, filter: 'drop-shadow(0 10px 16px rgba(31,42,72,.12))', opacity: visto ? undefined : 0 }}>
             <div className={cn('bg-[#FBF7F0] px-3 pb-6 pt-3', i === barato && 'bg-white ring-2 ring-inset ring-[#2F7D58]/30')} style={{ mask: ZIGZAG_MINI, WebkitMask: ZIGZAG_MINI, borderRadius: '14px 14px 0 0' }}>
@@ -410,7 +414,9 @@ export function AvanceComparar() {
             {i === barato && visto && <span className="pp-cmp-sello absolute -top-3 left-1/2 -ml-[46px] whitespace-nowrap rounded-[8px] border-2 border-[#2F7D58] bg-white/90 px-1.5 py-0.5 text-[10.5px] font-black uppercase tracking-[.05em] text-[#2F7D58] dark:border-[#7FB596] dark:bg-[#141824]/90 dark:text-[#7FB596]" style={{ animationDelay: '1200ms' }}>Más barato</span>}
           </div>))}
       </div>
-      <p className="mt-5 flex items-center justify-between gap-3 rounded-[16px] bg-suave px-4 py-3">
+        </div>
+      </div>
+      <p className="mt-1 flex items-center justify-between gap-3 rounded-[16px] bg-suave px-4 py-3">
         <span className="text-[14px] text-[#5f594d]">Te ahorras frente al más caro</span>
         <span className="shrink-0 whitespace-nowrap text-[26px] leading-none text-[#C9662F] dark:text-melocoton" style={LED_FUENTE}>{visto ? <Cuenta v={ahorro} /> : '0'} €</span>
       </p>
