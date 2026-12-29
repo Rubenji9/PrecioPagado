@@ -2,8 +2,8 @@
 // propio), te dice qué dice la norma, lo compara con lo que paga la gente por lo mismo y te deja el escrito listo.
 // Se puede abrir ya rellena desde el comprobador o el análisis de una factura (?s=sector&k=trabajo&cobrado=…&hab=…).
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, Car, Check, Copy, ExternalLink, KeyRound, Mail, PaintRoller, Pencil, WashingMachine } from 'lucide-react'
-import { EJEMPLOS, habitualDe, leer, siguiente, type Estado, type Mensaje, type Pregunta } from '@/lib/reclamarChat'
+import { AlertTriangle, ArrowDown, ArrowUp, Car, Check, Copy, ExternalLink, KeyRound, Mail, PaintRoller, Pencil, WashingMachine } from 'lucide-react'
+import { EJEMPLOS, habitualDe, incoherencias, leer, siguiente, type Arreglo, type Estado, type Fallo, type Mensaje, type Pregunta } from '@/lib/reclamarChat'
 import { LedMatriz, ZONAS } from './Led'
 import { ZIGZAG } from './CalcComun'
 import { entenderReclamacion } from '@/lib/firebase'
@@ -62,8 +62,8 @@ const ListaCasos = ({ menos, titulo }: { menos?: string; titulo: string }) => (
   </div>
 )
 
-const SELLO = { si: 'Puedes reclamar', depende: 'Depende', poco: 'Difícil' } as const
-const TINTA = { si: '#2F8F5B', depende: '#D9822B', poco: '#C4462F' } as const
+const SELLO = { si: 'Puedes reclamar', depende: 'Depende', poco: 'Difícil', revisa: 'Revisa' } as const
+const TINTA = { si: '#2F8F5B', depende: '#D9822B', poco: '#C4462F', revisa: '#D9822B' } as const
 const PERSONAL = [/[^\s@]+@[^\s@]+\.[a-z]{2,}/i, /(?:\+34[\s-]?)?\b[6789](?:[\s.-]?\d){8}\b/, /\b\d{8}[\s-]?[A-HJ-NP-TV-Z]\b/i, /\bES\d{2}(?:[\s-]?\d{4}){5}\b/i]
 const quieto = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 const NEG_CORTO: Record<Negocio, string> = { taller: 'Un taller', aparatos: 'Un servicio técnico', otro: 'Otro servicio' }
@@ -111,7 +111,34 @@ function Precios({ cobrado, h, puntos }: { cobrado: number; h: NonNullable<Retur
 }
 
 // El caso, impreso: sale de la ranura, se estampa el sello y va apareciendo cada parte
-function Expediente({ e, explica, h, puntos }: { e: EntradaReclamar; explica: string; h: ReturnType<typeof habitualDe>; puntos: { v: number; fuerte?: boolean }[] }) {
+const BotonesArreglo = ({ xs, arreglar }: { xs: Arreglo[]; arreglar: (a: Arreglo) => void }) => xs.length ? <div className="mt-3 flex flex-wrap gap-2">{xs.map(a => <button key={a.t} type="button" onClick={() => arreglar(a)} className="rounded-full bg-azul px-3.5 py-2 text-[14px] font-semibold text-white hover:bg-noche">{a.t}</button>)}</div> : null
+
+// Algo no cuadra: en vez del caso, la hoja pide revisarlo (con el arreglo a un toque)
+function HojaRevisa({ fallos, arreglar }: { fallos: Fallo[]; arreglar: (a: Arreglo) => void }) {
+  return (
+    <section id="rc-caso" aria-live="polite" className="scroll-mt-24">
+      <div className="pp-ranura relative z-10 mx-3 h-4 rounded-full bg-azul shadow-[inset_0_-3px_0_rgba(0,0,0,.35)] sm:mx-6" aria-hidden />
+      <div className="pp-hoja-marco -mt-2 overflow-hidden px-5 sm:px-10">
+        <div className="pp-hoja relative bg-white px-5 pb-14 pt-9 text-azul shadow-[0_24px_48px_-30px_rgba(31,42,72,.6)] ring-1 ring-[#eadfce] sm:px-9" style={{ mask: ZIGZAG, WebkitMask: ZIGZAG }}>
+          <div className="pr-36 text-[13px] text-[#8a7f6e] sm:pr-52">Tu caso · {fechaLarga(hoyLocal())}</div>
+          <div className="pp-sello-golpe pointer-events-none absolute right-4 top-14 sm:right-9 sm:top-12" aria-hidden>
+            <span className="block rounded-[12px] border-[3px] px-3 py-1.5 text-[17px] font-black tracking-wide sm:text-[21px]" style={{ color: TINTA.revisa, borderColor: TINTA.revisa, fontStretch: '112%', fontFamily: 'Archivo, sans-serif' }}>REVISA</span>
+          </div>
+          <h2 className="pp-pieza display mt-10 max-w-[560px] pr-24 text-[27px] leading-[1.08] sm:mt-8 sm:pr-40 sm:text-[34px]" style={{ ['--i' as string]: 0 }}>Hay algo que no cuadra</h2>
+          <ul className="mt-6 space-y-4">{fallos.filter(f => f.grave).map((f, i) => (
+            <li key={f.texto} className="pp-pieza rounded-[18px] bg-[#FBF1E6] p-4 sm:p-5" style={{ ['--i' as string]: 1 + i }}>
+              <p className="flex gap-3 text-[15.5px] leading-relaxed"><AlertTriangle className="mt-1 h-[18px] w-[18px] shrink-0 text-[#D9822B]" />{f.texto}</p>
+              <div className="pl-[30px]"><BotonesArreglo xs={f.arreglos} arreglar={arreglar} /></div>
+            </li>))}
+          </ul>
+          <p className="pp-pieza mt-6 text-[14.5px] text-[#6b6455]" style={{ ['--i' as string]: 3 }}>En cuanto lo corrijas, te preparo el caso y el escrito. También puedes tocar las piezas de arriba del chat.</p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Expediente({ e, explica, h, puntos, avisos, arreglar }: { e: EntradaReclamar; explica: string; h: ReturnType<typeof habitualDe>; puntos: { v: number; fuerte?: boolean }[]; avisos: Fallo[]; arreglar: (a: Arreglo) => void }) {
   const r = regla(e.n, e.m), ps = pasos(e)
   return (
     <section id="rc-caso" aria-live="polite" className="scroll-mt-24">
@@ -124,6 +151,11 @@ function Expediente({ e, explica, h, puntos }: { e: EntradaReclamar; explica: st
           </div>
           <h2 className="pp-pieza display mt-10 max-w-[560px] pr-24 text-[27px] leading-[1.08] sm:mt-8 sm:pr-40 sm:text-[34px]" style={{ ['--i' as string]: 0 }}>{r.titulo}</h2>
           {explica && <p className="pp-pieza mt-4 max-w-[620px] text-[16px] leading-relaxed text-[#4c473d]" style={{ ['--i' as string]: 1 }}>{explica}</p>}
+          {avisos.length > 0 && <ul className="mt-5 space-y-3">{avisos.map(f => (
+            <li key={f.texto} className="pp-pieza rounded-[16px] bg-[#FBF1E6] p-4" style={{ ['--i' as string]: 1.5 }}>
+              <p className="flex gap-3 text-[14.5px] leading-relaxed"><AlertTriangle className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#D9822B]" />{f.texto}</p>
+              <div className="pl-[29px]"><BotonesArreglo xs={f.arreglos} arreglar={arreglar} /></div>
+            </li>))}</ul>}
           <ol className="mt-7 divide-y divide-dashed divide-[#e3d6c0] border-y border-dashed border-[#e3d6c0]">
             {r.normas.map((x, i) => <li key={x} className="pp-pieza flex gap-4 py-3.5 text-[15px] leading-relaxed" style={{ ['--i' as string]: 2 + i * 0.5 }}><span className="w-6 shrink-0 pt-0.5 text-[15px] text-[#b3a48c]" style={LED_FUENTE}>{String(i + 1).padStart(2, '0')}</span>{x}</li>)}
           </ol>
@@ -160,7 +192,7 @@ export function Reclamar({ caso: slug }: { caso?: string }) {
   const [est, setEst] = useState<Estado>(inicio), [hechas, setHechas] = useState(hechas0)
   const [msgs, setMsgs] = useState<Mensaje[]>(primera ? [{ de: 'pp', t: primera }] : [])
   const [preg, setPreg] = useState<Pregunta | null>(primera ? siguiente(inicio, hechas0) : null)
-  const [rapidas, setRapidas] = useState<{ t: string; set: Estado | null }[]>(!caso && inicio.cobrado ? siguiente(inicio, hechas0).opciones.map(o => ({ t: o.t, set: o.set })) : [])
+  const [rapidas, setRapidas] = useState<{ t: string; set: Estado | null; editar?: Pieza }[]>(!caso && inicio.cobrado ? siguiente(inicio, hechas0).opciones.map(o => ({ t: o.t, set: o.set })) : [])
   const [t, setT] = useState(''), [pensando, setPensando] = useState(false), [aviso, setAviso] = useState(''), [explica, setExplica] = useState('')
   const [listo, setListo] = useState(false), [editando, setEditando] = useState<Pieza | null>(null)
   const [empresa, setEmpresa] = useState(''), [fecha, setFecha] = useState(''), [copiado, setCopiado] = useState(false)
@@ -169,14 +201,16 @@ export function Reclamar({ caso: slug }: { caso?: string }) {
   const h = habitualDe(est), habitual = h && !h.porHora ? h : null
   const puntos = useMemo(() => est.sector && est.k ? (fichas(est.sector).find(f => f.k === est.k)?.puntos ?? []).filter(p => p.p > 0).map(p => ({ v: p.p, fuerte: p.pagado })) : [], [est.sector, est.k])
   // Lo habitual solo entra en el escrito si de verdad te cobraron bastante más
+  const fallos = incoherencias(est, fecha || est.fecha || ''), grave = fallos.some(f => f.grave)
   const texto = carta({ ...e, hab: habitual && e.cobrado > habitual.hi * 1.1 ? habitual.med : 0 })
   useEffect(() => { const el = lista.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: quieto() ? 'auto' : 'smooth' }) }, [msgs, pensando])
 
   // Cuando ya está todo: el caso se imprime debajo y bajamos a verlo
   const terminar = (x: Estado, explicaIA: string, primeraVez: boolean) => {
-    const r = regla(x.n ?? 'otro', x.m ?? 'caro')
-    if (explicaIA) setExplica(explicaIA)
-    setMsgs(m => [...m, { de: 'pp', t: explicaIA || `${r.titulo}.` }, ...(primeraVez ? [{ de: 'pp' as const, t: 'Te he preparado tu caso aquí debajo: lo que dice la norma, lo que se paga normalmente y el escrito listo para mandar.' }] : [])])
+    const r = regla(x.n ?? 'otro', x.m ?? 'caro'), g = incoherencias(x, fecha || x.fecha || '').find(f => f.grave)
+    // Si algo no cuadra, se dice antes que nada y se ofrece cómo arreglarlo (sin explicación de la IA, que daría por bueno el caso)
+    if (g) { setExplica(''); setMsgs(m => [...m, { de: 'pp', t: `Un momento: ${g.texto}` }]); setRapidas(g.arreglos.map(a => ({ t: a.t, set: a.set ?? null, editar: a.editar }))) }
+    else { if (explicaIA) setExplica(explicaIA); setMsgs(m => [...m, { de: 'pp', t: explicaIA || `${r.titulo}.` }, ...(primeraVez ? [{ de: 'pp' as const, t: 'Te he preparado tu caso aquí debajo: lo que dice la norma, lo que se paga normalmente y el escrito listo para mandar.' }] : [])]) }
     if (primeraVez) { setListo(true); medir('reclamar', { sector: x.n ?? 'otro', k: `${x.m ?? 'caro'}_chat` }); setTimeout(() => document.getElementById('rc-caso')?.scrollIntoView({ behavior: quieto() ? 'auto' : 'smooth', block: 'start' }), Math.min(3600, 1300 + (explicaIA || r.titulo).split(/\s+/).length * 35)) }
   }
 
@@ -193,7 +227,7 @@ export function Reclamar({ caso: slug }: { caso?: string }) {
     setPensando(true)
     const ia = await entenderReclamacion(conv, caso ? { n: caso.n, m: caso.m } : undefined)
     if (ia) {
-      x = { ...x, ...(ia.n && !set?.n ? { n: ia.n as Negocio } : {}), ...(ia.m && !set?.m ? { m: ia.m as Motivo } : {}), ...(ia.cobrado && !(set && 'cobrado' in set) ? { cobrado: ia.cobrado } : {}), ...(ia.presupuesto ? { presupuesto: ia.presupuesto } : {}), ...(ia.fecha ? { fecha: ia.fecha } : {}), ...(ia.que ? { que: ia.que } : {}) }
+      x = { ...x, ...(ia.n && !set?.n ? { n: ia.n as Negocio } : {}), ...(ia.m && !set?.m ? { m: ia.m as Motivo } : {}), ...(ia.cobrado && !(set && 'cobrado' in set) ? { cobrado: ia.cobrado } : {}), ...(ia.presupuesto && !(set && 'presupuesto' in set) ? { presupuesto: ia.presupuesto } : {}), ...(ia.fecha ? { fecha: ia.fecha } : {}), ...(ia.que ? { que: ia.que } : {}) }
       if (!x.k && (ia.trabajo || ia.sector)) { const y = leer(`${ia.trabajo} ${ia.sector}`, x); if (y.k) x = { ...x, sector: y.sector, k: y.k, que: x.que || y.que } }
     }
     await new Promise(r => setTimeout(r, ia ? 150 : 650))
@@ -207,13 +241,23 @@ export function Reclamar({ caso: slug }: { caso?: string }) {
   }
 
   // Corregir a mano una pieza del caso (o rellenarlo todo sin chat)
-  const fijar = (campo: Pieza, v: Estado) => {
+  const fijar = (campo: string, v: Estado) => {
     const x = { ...est, ...v }, nuevas = new Set(hechas); nuevas.add(campo)
     if (campo === 'que' && v.que) { const y = leer(v.que, { ...x, sector: undefined, k: undefined }); if (y.k) Object.assign(x, { sector: y.sector, k: y.k }) }
     setEst(x); setHechas(nuevas); setEditando(null)
     const sig = siguiente(x, nuevas)
     if (sig.campo === 'listo' && !listo) { setPreg(sig); setRapidas([]); terminar(x, '', true) }
     else if (sig.campo !== 'listo' && msgs.length) { setPreg(sig); setRapidas(sig.opciones.map(o => ({ t: o.t, set: o.set }))) }
+    else if (listo) {
+      // Ya estaba el caso: si ahora algo no cuadra (o ya cuadra), se dice en el chat
+      const g = incoherencias(x, fecha || x.fecha || '').find(f => f.grave)
+      if (g) { setMsgs(m => [...m, { de: 'pp', t: `Un momento: ${g.texto}` }]); setRapidas(g.arreglos.map(a => ({ t: a.t, set: a.set ?? null, editar: a.editar }))) }
+      else if (grave) { setMsgs(m => [...m, { de: 'pp', t: 'Ahora sí cuadra. Te he preparado el caso aquí debajo.' }]); setRapidas([]); setTimeout(() => document.getElementById('rc-caso')?.scrollIntoView({ behavior: quieto() ? 'auto' : 'smooth', block: 'start' }), 700) }
+    }
+  }
+  const arreglar = (a: Arreglo) => {
+    if (a.editar) { setEditando(a.editar); document.getElementById('rc-tarjeta')?.scrollIntoView({ behavior: quieto() ? 'auto' : 'smooth', block: 'start' }) }
+    else if (a.set) fijar(Object.keys(a.set)[0] ?? 'arreglo', a.set)
   }
   const piezas: { c: Pieza; et: string; v: string }[] = [
     { c: 'n', et: 'Quién', v: est.n ? NEG_CORTO[est.n] : '' },
@@ -236,7 +280,7 @@ export function Reclamar({ caso: slug }: { caso?: string }) {
       </section>
 
       <section className="mx-auto max-w-[860px] px-4 pb-4 pt-8 sm:px-8">
-        <div className="rounded-[32px] bg-white p-2 shadow-[0_30px_60px_-40px_rgba(31,42,72,.45)] ring-1 ring-[#e8dcc8]">
+        <div id="rc-tarjeta" className="scroll-mt-24 rounded-[32px] bg-white p-2 shadow-[0_30px_60px_-40px_rgba(31,42,72,.45)] ring-1 ring-[#e8dcc8]">
           {/* Lo que he entendido: cada pieza se enciende al detectarla y se puede tocar para cambiarla */}
           <div className="flex flex-wrap items-center gap-2 rounded-[26px] bg-suave/70 px-3 py-3 sm:px-4">
             <span className="mr-1 text-[13px] text-[#8a7f6e]">{empezado || listo ? 'Lo que he entendido' : 'Tu caso'}</span>
@@ -266,7 +310,7 @@ export function Reclamar({ caso: slug }: { caso?: string }) {
               : <div key={i} className="flex gap-3"><img src="/favicon.svg" alt="" className="pp-burbuja mt-0.5 h-8 w-8 shrink-0 rounded-[10px]" /><p className="max-w-[88%] pt-1 text-[16px] leading-relaxed"><Palabras t={m.t} /></p></div>)}
             {pensando && <div className="flex gap-3"><img src="/favicon.svg" alt="" className="h-8 w-8 shrink-0 rounded-[10px]" /><span className="pp-escribe flex items-center gap-1.5 pt-3" aria-label="Pensando"><span className="h-2 w-2 rounded-full bg-azul" /><span className="h-2 w-2 rounded-full bg-azul" /><span className="h-2 w-2 rounded-full bg-azul" /></span></div>}
             {!pensando && rapidas.length > 0 && <div className="flex flex-wrap gap-2 pl-11">{rapidas.map((c, i) => (
-              <button key={c.t} type="button" onClick={() => responder(c.t, c.set)} className="pp-burbuja rounded-full bg-white px-3.5 py-2 text-[14px] ring-1 ring-[#d9ccb6] hover:bg-suave hover:ring-azul" style={{ animationDelay: `${i * 60 + 200}ms` }}>{c.t}</button>))}
+              <button key={c.t} type="button" onClick={() => c.editar ? arreglar({ t: c.t, editar: c.editar }) : c.set && listo ? (setMsgs(m => [...m, { de: 'tu', t: c.t }]), setRapidas([]), fijar(Object.keys(c.set)[0] ?? 'arreglo', c.set)) : responder(c.t, c.set)} className="pp-burbuja rounded-full bg-white px-3.5 py-2 text-[14px] ring-1 ring-[#d9ccb6] hover:bg-suave hover:ring-azul" style={{ animationDelay: `${i * 60 + 200}ms` }}>{c.t}</button>))}
             </div>}
             {listo && !pensando && <div className="pl-11"><a href="#rc-caso" onClick={x => { x.preventDefault(); document.getElementById('rc-caso')?.scrollIntoView({ behavior: quieto() ? 'auto' : 'smooth', block: 'start' }) }} className="pp-burbuja inline-flex items-center gap-1.5 rounded-full bg-melocoton px-4 py-2 text-[14px] font-semibold text-azul">Ver tu caso<ArrowDown className="h-4 w-4" /></a></div>}
           </div> : null}
@@ -295,18 +339,19 @@ export function Reclamar({ caso: slug }: { caso?: string }) {
       </section>
 
       {listo && <section className="mx-auto max-w-[860px] px-1 pt-6 sm:px-6">
-        <Expediente e={e} explica={explica} h={habitual} puntos={puntos} />
+        {grave ? <HojaRevisa key="revisa" fallos={fallos} arreglar={arreglar} /> : <Expediente key="caso" e={e} explica={explica} h={habitual} puntos={puntos} avisos={fallos.filter(f => !f.fecha)} arreglar={arreglar} />}
       </section>}
 
       <section className="mx-auto max-w-[860px] px-4 pb-12 sm:px-8">
         <article>
-          {listo && <div className="mt-12">
+          {listo && !grave && <div className="mt-12">
             <H2>El escrito, listo para mandar</H2>
             <p className="mt-2 text-[15px] leading-relaxed text-[#5f594d]">Pon el nombre de la empresa y la fecha, y mándalo por correo o por su formulario. Guarda una copia. Si reclamas en el local, copia lo mismo en la hoja de reclamaciones.</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_220px]">
               <label className="block text-[13.5px] font-semibold">Empresa<input value={empresa} maxLength={80} onChange={x => setEmpresa(x.target.value)} placeholder="Viene en la factura" className={cn(campoTxt, 'mt-1 bg-white font-normal')} /></label>
               <label className="block text-[13.5px] font-semibold">Fecha del cobro<input type="date" max={hoyLocal()} value={fecha || est.fecha || ''} onChange={x => setFecha(x.target.value)} className={cn(campoTxt, 'mt-1 bg-white font-normal')} /></label>
             </div>
+            {fallos.filter(f => f.fecha).map(f => <p key={f.texto} role="alert" className="mt-3 flex gap-2.5 rounded-[14px] bg-[#FBF1E6] px-4 py-3 text-[14px] leading-relaxed"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D9822B]" />{f.texto}</p>)}
             <div className="pp-escrito relative mt-4 bg-white px-6 pb-12 pt-7 text-[15px] leading-relaxed shadow-[0_18px_40px_-30px_rgba(31,42,72,.55)] ring-1 ring-[#eadfce] sm:px-9" style={{ mask: ZIGZAG, WebkitMask: ZIGZAG, borderRadius: '20px 20px 0 0' }}>
               {texto.split('\n\n').map((x, i) => <p key={i} className="pp-linea-escrito whitespace-pre-line [&+p]:mt-3.5" style={{ ['--i' as string]: i }}>{x}</p>)}
             </div>
