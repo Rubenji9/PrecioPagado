@@ -26,6 +26,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Tipos de TypeScript
         run: pnpm exec tsc --noEmit -p tsconfig.app.json
+      - name: Comprobar las preguntas «¿Es normal…?»
+        run: npx --yes tsx scripts/validar_esnormal.mts
       - name: Web construida, enlaces y datos estructurados
         run: python3 scripts/comprobar_web.py
   publicar:
