@@ -835,6 +835,9 @@ export const panelRetirar = onCall({ region: REGION, maxInstances: 3 }, async re
 })
 
 // Seguros y banco: se cuentan juntos en el gráfico diario
+// Dominios (o utm_source) de los asistentes de IA que enlazan a la web
+const DE_IA = /(chatgpt|openai|perplexity|gemini|bard\.google|copilot|claude\.ai|deepseek|grok|meta\.ai|mistral|you\.com|phind)/i
+const nombreIA = o => [[/chatgpt|openai/i, 'ChatGPT'], [/perplexity/i, 'Perplexity'], [/gemini|bard/i, 'Gemini'], [/copilot/i, 'Copilot'], [/claude/i, 'Claude'], [/deepseek/i, 'DeepSeek'], [/grok/i, 'Grok'], [/meta\.ai/i, 'Meta AI'], [/mistral/i, 'Mistral']].find(([re]) => re.test(o))?.[1] || o
 const PRODUCTOS = ['asesor_seguros', 'subida_seguro', 'renovacion_seguro', 'banco_comisiones']
 // Cifras de los últimos días a partir de la medición anónima (se guardan 5 minutos para no gastar lecturas)
 let cachePanel = { t: 0, dias: 0, datos: null }
@@ -844,8 +847,8 @@ export const panelCifras = onCall({ region: REGION, maxInstances: 3, memory: '51
   if (cachePanel.datos && cachePanel.dias === dias && Date.now() - cachePanel.t < 5 * 60e3) return cachePanel.datos
   const db = getFirestore()
   const desde = new Date(Date.now() - dias * 864e5)
-  const ev = await db.collection('eventos').where('t', '>=', desde).orderBy('t', 'desc').limit(20000).select('tipo', 'origen', 'sector', 'k', 'movil', 't', 'veredicto', 'n').get()
-  const porDia = {}, origen = {}, buscados = {}, tipos = {}, veredictos = {}, respuestas = {}, subidasOrigen = {}
+  const ev = await db.collection('eventos').where('t', '>=', desde).orderBy('t', 'desc').limit(20000).select('tipo', 'origen', 'pagina', 'sector', 'k', 'movil', 't', 'veredicto', 'n').get()
+  const porDia = {}, origen = {}, iaFuente = {}, iaPagina = {}, buscados = {}, tipos = {}, veredictos = {}, respuestas = {}, subidasOrigen = {}
   let lotes = 0, enLote = 0
   let movil = 0, visitas = 0
   for (const d of ev.docs) {
@@ -857,6 +860,8 @@ export const panelCifras = onCall({ region: REGION, maxInstances: 3, memory: '51
     if (x.tipo === 'subir_enviado') subidasOrigen[x.origen || 'directo'] = (subidasOrigen[x.origen || 'directo'] || 0) + 1
     if (dia) { porDia[dia] ??= { visitas: 0, comprobar: 0, subidas: 0, productos: 0 }; if (x.tipo === 'visita') porDia[dia].visitas++; if (x.tipo === 'comprobar') porDia[dia].comprobar++; if (x.tipo === 'subir_enviado') porDia[dia].subidas++; if (PRODUCTOS.includes(x.tipo)) porDia[dia].productos++ }
     if (x.tipo === 'visita') { visitas++; if (x.movil) movil++; origen[x.origen || 'directo'] = (origen[x.origen || 'directo'] || 0) + 1 }
+    // Visitas que llegan desde una IA (ChatGPT, Perplexity, Gemini, Copilot, Claude…): la señal de que nos citan
+    if (x.tipo === 'visita' && DE_IA.test(x.origen || '')) { const f = nombreIA(x.origen); iaFuente[f] = (iaFuente[f] || 0) + 1; const pg = x.pagina || 'inicio'; iaPagina[pg] = (iaPagina[pg] || 0) + 1 }
     if (x.tipo === 'comprobar' && x.k) { const c = `${x.sector}/${x.k}`; buscados[c] = (buscados[c] || 0) + 1; if (x.veredicto) veredictos[x.veredicto] = (veredictos[x.veredicto] || 0) + 1 }
   }
   const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => ({ k, v }))
@@ -868,7 +873,7 @@ export const panelCifras = onCall({ region: REGION, maxInstances: 3, memory: '51
   const datos = {
     dias, eventos: ev.size, recortado: ev.size >= 20000, visitas, movil, tipos, veredictos, respuestas, lotes: { n: lotes, facturas: enLote }, subidasOrigen: top(subidasOrigen, 10),
     porDia: Object.entries(porDia).sort((a, b) => a[0].localeCompare(b[0])).map(([dia, v]) => ({ dia, ...v })),
-    origen: top(origen, 12), buscados: top(buscados, 15).map(x => ({ ...x, nombre: REF.nombres?.[x.k.split('/')[0]]?.[x.k.split('/')[1]] || x.k })),
+    origen: top(origen, 12), ia: { total: Object.values(iaFuente).reduce((a, b) => a + b, 0), fuentes: top(iaFuente, 8), paginas: top(iaPagina, 10) }, buscados: top(buscados, 15).map(x => ({ ...x, nombre: REF.nombres?.[x.k.split('/')[0]]?.[x.k.split('/')[1]] || x.k })),
     totales: { enRevision, publicados, alertas, avisos, precios },
     ideas: Object.fromEntries((await db.collection('ideas').get()).docs.map(d => [d.id, d.data().n || 0])),
     // Lo que la gente ha sumado en Tus seguros: cuántos importes por tipo (de estadisticas/seguros, ya calculado)
