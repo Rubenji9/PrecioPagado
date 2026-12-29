@@ -53,7 +53,7 @@ export function veredicto(f: Ficha): Veredicto {
     } else {
       umbrales.push(`Hasta ${eur(redondo(h.hi))}${hora} es normal: 3 de cada 4 precios que tenemos están en esa cifra o por debajo.`)
       umbrales.push(`Por encima de ${eur(redondo(h.hi))}${hora} has pagado más que la mayoría. Puede estar justificado (mira abajo cuándo), pero pide que te lo expliquen.`)
-      umbrales.push(`Si pasa de ${eur(redondo(h.med * 2))}${hora}, el doble de lo habitual, pide la factura desglosada: o el trabajo no es el mismo o algo se ha cobrado de más.`)
+      umbrales.push(`Si pasa de ${eur(redondo(h.med * 2))}${hora}, el doble de lo habitual, pide la factura desglosada: o no es lo mismo que lo que comparamos o hay algo cobrado de más.`)
     }
   } else if (h || f.orientativo) {
     const r = h ?? f.orientativo!

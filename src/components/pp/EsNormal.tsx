@@ -29,7 +29,7 @@ function Cifra({ v, etiqueta }: { v: string; etiqueta: string }) {
   )
 }
 
-function Comprobar({ e }: { e: Pregunta }) {
+function Comprobar({ e, ejemplo }: { e: Pregunta; ejemplo: string }) {
   const [v, setV] = useState('')
   const n = parseFloat(v.replace(/\./g, '').replace(',', '.'))
   const ok = Number.isFinite(n) && n > 0
@@ -38,7 +38,7 @@ function Comprobar({ e }: { e: Pregunta }) {
       <label htmlFor="en-precio" className="text-[14.5px] font-medium text-suave/85">¿Cuánto te han cobrado a ti?</label>
       <div className="mt-2 flex gap-2">
         <div className="relative min-w-0 flex-1">
-          <input id="en-precio" inputMode="decimal" autoComplete="off" value={v} onChange={x => setV(x.target.value.replace(/[^\d.,]/g, ''))} placeholder="180"
+          <input id="en-precio" inputMode="decimal" autoComplete="off" value={v} onChange={x => setV(x.target.value.replace(/[^\d.,]/g, ''))} placeholder={ejemplo}
             className="h-12 w-full rounded-full bg-suave/10 pl-5 pr-10 text-[17px] text-suave outline-none ring-1 ring-suave/20 placeholder:text-suave/40 focus:ring-2 focus:ring-melocoton" />
           <span aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[16px] text-suave/50">€</span>
         </div>
@@ -77,7 +77,7 @@ export function PaginaEsNormal({ slug }: { slug: string }) {
           </div>
           <div className="lg:border-l lg:border-dashed lg:border-suave/20 lg:pl-10">
             {cifra && <Cifra {...cifra} />}
-            <Comprobar e={e} />
+            <Comprobar e={e} ejemplo={String(redondo((h?.hi ?? r?.hi ?? v.oficial ?? 100) * 1.2))} />
             <p className="mt-3 text-[13px] leading-relaxed text-suave/55">Te decimos si es buen precio, lo habitual o caro, frente a {f.total} precios con su fuente.</p>
           </div>
         </div>
