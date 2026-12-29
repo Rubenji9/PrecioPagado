@@ -5,6 +5,7 @@ import { conRutas, url } from './ruta'
 import { cabeceraProvincia } from './provincias'
 import { fichas, resumenSector } from './catalogo'
 import { guiaDe, tituloGuia } from './guias'
+import { anoDatos, fichaDe, preguntaDe, veredicto } from './esnormal'
 
 const MARCA = 'Precio Pagado'
 const BASE = '¿Te han dado un presupuesto? Compáralo con lo que otras personas han pagado por lo mismo. Precios reales con su fuente.'
@@ -22,6 +23,7 @@ const FIJAS: Record<string, [string, string]> = {
   seguros: [`Tus seguros, según tu vida: cuáles necesitas y cuánto pagar | ${MARCA}`, 'Cuéntanos cómo vives y lo que pagas: qué seguros te exige la ley, cuáles te protegen, cuáles te sobran y dónde pagas de más. Con fuentes y sin vender seguros.'],
   'seguro-dental': [`¿Te compensa un seguro dental? Calculadora | ${MARCA}`, 'Marca los tratamientos que vas a necesitar y compara lo que pagarías sin seguro con Línea Directa, DKV y Sanitas: cuota del año más el precio de cada tratamiento.'],
   'comparar-presupuestos': [`Comparar presupuestos: sube 2 o 3 y te decimos cuál conviene | ${MARCA}`, 'Sube varios presupuestos del mismo trabajo y los comparamos partida a partida con lo que paga la gente: cuál es más barato, qué incluye cada uno y qué preguntar. Gratis y sin publicar nada.'],
+  'es-normal': [`¿Es normal lo que me han cobrado? Respuestas con precios reales | ${MARCA}`, 'Cerrajeros, fontaneros, talleres, dentistas, veterinarios… Lo que paga la gente, a partir de cuánto es caro, cuándo está justificado y qué hacer si te han cobrado de más.'],
   guias: [`Guías de precios: cuánto cuesta cada trabajo | ${MARCA}`, 'Cuánto cuesta cambiar el embrague, una endodoncia o esterilizar a tu perra según lo que paga la gente, qué entra en el precio y qué preguntar antes de aceptar.'],
   preguntas: [`Preguntas y quién está detrás | ${MARCA}`, 'Quién hace Precio Pagado, de dónde salen los precios y qué pasa con tu factura.'],
   'aviso-legal': [`Aviso legal | ${MARCA}`, BASE], privacidad: [`Privacidad | ${MARCA}`, BASE], cookies: [`Cookies | ${MARCA}`, BASE],
@@ -51,7 +53,11 @@ export function cabeceraDe(h: string, existe = true): { t: string; d: string; ro
   // Las páginas antiguas de taller (/embrague) apuntan a la nueva (/talleres/embrague)
   const antigua = h !== 'itv' && TITULO_TALLER[h] ? `talleres/${h}` : ''
   if (/^indice\/(\d{4})-(\d{2})$/.test(h)) { const [, a, m] = /^indice\/(\d{4})-(\d{2})$/.exec(h)!; const mes = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][+m - 1]; [t, d] = [`Índice Precio Pagado de ${mes} de ${a} | ${MARCA}`, `Lo que se pagó en ${mes} de ${a}: la cesta de precios, lo más buscado y el precio del mes, con facturas reales.`] }
-  const ficha = antigua || (h.includes('/') && !h.startsWith('c=') && !h.startsWith('indice/') && !h.startsWith('precios-en') && !h.startsWith('mapa/') ? h : '')
+  if (h.startsWith('es-normal/')) {
+    const e = preguntaDe(h.slice(10)), f = e && fichaDe(e)
+    if (e && f) { const ano = anoDatos(f); [t, d] = [`${e.pregunta}${ano ? ` Precios de ${ano}` : ''} | ${MARCA}`, `${veredicto(f).respuesta} A partir de cuánto es caro, cuándo está justificado y qué hacer si te han cobrado de más.`] }
+  }
+  const ficha = antigua || (h.includes('/') && !h.startsWith('c=') && !h.startsWith('es-normal/') && !h.startsWith('indice/') && !h.startsWith('precios-en') && !h.startsWith('mapa/') ? h : '')
   if (ficha) {
     const [a, b] = ficha.split('/'), sc = SECTORES.find(x => x.k === a), op = OPCIONES.find(o => o.sector === a && o.k === b)
     if (sc && op) {

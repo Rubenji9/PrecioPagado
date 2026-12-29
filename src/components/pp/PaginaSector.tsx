@@ -81,7 +81,7 @@ export function PaginaSector({ k, t }: { k: string; t?: string }) {
 
       <Pestanas activo={k} />
 
-      {guia && fichaGuia && <GuiaTrabajo key={fichaGuia.k} g={guia} sector={k} nombre={fichaGuia.nombre} otras={otrasGuias} />}
+      {guia && fichaGuia && <GuiaTrabajo key={fichaGuia.k} g={guia} sector={k} k={fichaGuia.k} nombre={fichaGuia.nombre} otras={otrasGuias} />}
 
       <div id="todos-los-precios" className="mx-auto grid max-w-[1200px] scroll-mt-28 gap-6 px-4 pb-16 pt-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start">
         <section aria-label="Trabajos">

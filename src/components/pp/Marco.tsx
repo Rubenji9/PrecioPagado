@@ -52,6 +52,7 @@ const MAS = [
   { k: 'como-funciona', t: 'Cómo funciona', d: 'De dónde sale cada precio y cómo lo comprobamos' },
   { k: 'comparar-presupuestos', t: 'Comparar presupuestos', d: 'Sube 2 o 3 y te decimos cuál conviene' },
   { k: 'guias', t: 'Guías de precios', d: 'Cuánto cuesta cada trabajo y qué preguntar' },
+  { k: 'es-normal', t: '¿Es normal lo que me han cobrado?', d: 'Respuestas con precios reales' },
   { k: 'indice', t: 'Índice mensual', d: 'Lo que sube y baja cada mes' },
   { k: 'preguntas', t: 'Preguntas', d: 'Privacidad, fuentes y quién está detrás' },
   { k: 'lo-que-viene', t: 'Lo que viene', d: 'Vota lo próximo que construimos' },
@@ -308,6 +309,7 @@ export function Pie() {
             <li><a className={enl} href={url('mapa')}>Mapa de precios por zonas</a></li>
             <li><a className={enl} href={url('precios-en')}>Precios por provincia</a></li>
             <li><a className={enl} href={url('guias')}>Guías de precios</a></li>
+            <li><a className={enl} href={url('es-normal')}>¿Es normal lo que me han cobrado?</a></li>
             <li><a className={enl} href={url('como-funciona')}>Cómo funciona</a></li>
             <li><a className={enl} href={url('indice')}>Índice mensual de precios</a></li>
             {SEGUROS_ACTIVO && <li><a className={enl} href={url('seguros')}>Tus seguros, según tu vida</a></li>}

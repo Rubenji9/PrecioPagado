@@ -1,0 +1,909 @@
+[
+ {
+  "slug": "cerrajero-abrir-puerta",
+  "sector": "cerrajeros",
+  "k": "apertura",
+  "pregunta": "¿Es normal lo que me ha cobrado el cerrajero por abrir la puerta?",
+  "corta": "Abrir una puerta cerrada sin llave y sin romper nada, en horario normal.",
+  "normal": [
+   [
+    "Puerta blindada o con cerradura de seguridad",
+    "Abrirla sin dañarla lleva más tiempo y herramienta específica que una puerta normal."
+   ],
+   [
+    "Hubo que romper el bombín o la cerradura",
+    "Si no se pudo abrir sin forzar, se añade la pieza nueva y su colocación."
+   ],
+   [
+    "Desplazamiento largo",
+    "Fuera de la ciudad o en zonas sin cerrajeros cerca, el desplazamiento sube."
+   ]
+  ],
+  "alarma": [
+   "Por teléfono te dijeron «desde» una cifra baja y la factura multiplica ese precio.",
+   "Cobran un «desplazamiento» alto y, aparte, la urgencia y la mano de obra por un trabajo de pocos minutos.",
+   "Abrieron en segundos con una lámina o una radiografía y te cobran como si hubieran tenido que forzar.",
+   "Insisten en cambiar la cerradura cuando se abrió sin romperla.",
+   "Te piden pagar en efectivo o sin factura."
+  ],
+  "faq": [
+   {
+    "p": "¿Tienen que decirme el precio antes de abrir?",
+    "r": "Tienes derecho a saberlo: pide el precio cerrado antes de que empiecen, mejor por escrito (un mensaje vale). Si no te lo dan o no te convence, puedes no aceptar el trabajo. La urgencia no te quita ese derecho."
+   },
+   {
+    "p": "¿Me lo paga el seguro de hogar?",
+    "r": "Muchos seguros de hogar incluyen la apertura de puertas urgente. Llama antes al teléfono de asistencia de tu seguro: suelen mandar a un cerrajero sin coste o con un precio pactado."
+   }
+  ],
+  "claves": [
+   "cerrajero",
+   "abrir puerta",
+   "me han cobrado cerrajero",
+   "cerrajero caro",
+   "es normal cerrajero"
+  ]
+ },
+ {
+  "slug": "cerrajero-urgencia-noche-festivo",
+  "sector": "cerrajeros",
+  "k": "apertura_urgencia",
+  "pregunta": "¿Es normal lo que cobra un cerrajero de noche o en festivo?",
+  "corta": "Abrir la puerta fuera de horario: de noche, en fin de semana o en festivo.",
+  "normal": [
+   [
+    "Recargo por horario",
+    "De noche, en fin de semana y en festivos casi todos los cerrajeros cobran más que en horario laboral. Es normal, pero tienen que decírtelo antes."
+   ],
+   [
+    "Puerta blindada o cerradura de seguridad",
+    "Sube el tiempo y la herramienta, a cualquier hora."
+   ],
+   [
+    "Cambio de bombín",
+    "Si hubo que romperlo para abrir, la pieza y su colocación van aparte."
+   ]
+  ],
+  "alarma": [
+   "El recargo de urgencia es mayor que el propio trabajo, o aparece sin que nadie te lo dijera.",
+   "La factura suma desplazamiento, urgencia y mano de obra por separado y cada uno es alto.",
+   "Por teléfono te dieron un precio y al llegar el cerrajero «no sabe» quién te lo dio.",
+   "No te dan factura o no viene desglosada."
+  ],
+  "faq": [
+   {
+    "p": "¿Pueden cobrarme lo que quieran por ser urgencia?",
+    "r": "El precio es libre, pero tienen que informarte antes de empezar, también de los recargos. Si te cobran algo que no te dijeron, pide la factura desglosada y la hoja de reclamaciones."
+   },
+   {
+    "p": "¿Qué hago si ya lo he pagado y me parece abusivo?",
+    "r": "Guarda la factura y el justificante de pago, pide la hoja de reclamaciones y reclama en la oficina de consumo de tu ayuntamiento o comunidad. Si pagaste con tarjeta, guarda también el cargo."
+   }
+  ],
+  "claves": [
+   "cerrajero urgencia",
+   "cerrajero noche",
+   "cerrajero festivo",
+   "cerrajero domingo",
+   "cerrajero 24 horas"
+  ]
+ },
+ {
+  "slug": "cerrajero-abrir-y-cambiar-cerradura",
+  "sector": "cerrajeros",
+  "k": "apertura_cambio",
+  "pregunta": "¿Es normal lo que me han cobrado por abrir la puerta y cambiar la cerradura?",
+  "corta": "Abrir la puerta y poner un bombín o una cerradura nueva en la misma visita.",
+  "normal": [
+   [
+    "Bombín de seguridad",
+    "Un bombín antibumping o antiextracción cuesta bastante más que uno básico."
+   ],
+   [
+    "Cerradura entera, no solo el bombín",
+    "Cambiar la cerradura completa lleva más pieza y más trabajo."
+   ],
+   [
+    "Fuera de horario",
+    "De noche o en festivo se suma el recargo de urgencia."
+   ]
+  ],
+  "alarma": [
+   "Te dicen que hay que cambiar la cerradura sin haber intentado abrir sin romperla.",
+   "No te enseñan la pieza ni te dicen marca y modelo, así que no puedes comparar su precio.",
+   "La pieza cuesta varias veces lo que vale en una ferretería.",
+   "Se cobra dos veces la mano de obra: una por abrir y otra por «montar» en el mismo rato."
+  ],
+  "faq": [
+   {
+    "p": "¿Puedo pedir que me den la pieza vieja y la marca de la nueva?",
+    "r": "Sí: pide que la factura diga marca y modelo del bombín o la cerradura. Así puedes comprobar su precio de venta y la garantía."
+   },
+   {
+    "p": "¿Siempre hay que cambiar la cerradura para abrir?",
+    "r": "No. Muchas puertas se abren sin romper nada. Si te dicen que hay que taladrar, pregunta por qué y cuánto costará todo antes de que empiecen."
+   }
+  ],
+  "claves": [
+   "cambiar cerradura",
+   "cambiar bombin",
+   "abrir y cambiar cerradura",
+   "cerrajero bombin"
+  ]
+ },
+ {
+  "slug": "fontanero-desplazamiento",
+  "sector": "hogar",
+  "k": "desplazamiento",
+  "pregunta": "¿Es normal que el fontanero o el electricista cobre el desplazamiento?",
+  "corta": "Lo que se cobra solo por venir a casa, antes de la mano de obra y el material.",
+  "normal": [
+   [
+    "Cobrarlo, en general",
+    "Casi todos los profesionales cobran el desplazamiento o una primera fracción de mano de obra. Es normal si te lo dicen antes."
+   ],
+   [
+    "Fuera de la ciudad",
+    "Si vienen de lejos, el desplazamiento sube."
+   ],
+   [
+    "Fuera de horario",
+    "De noche o en festivo, el desplazamiento suele llevar recargo."
+   ]
+  ],
+  "alarma": [
+   "El desplazamiento cuesta más que el trabajo que se hizo.",
+   "Te cobran desplazamiento y además una «salida de urgencia» por la misma visita.",
+   "No te avisaron por teléfono de que lo cobraban.",
+   "Te cobran desplazamiento aunque no estabas en casa porque llegaron fuera de la hora acordada."
+  ],
+  "faq": [
+   {
+    "p": "¿Pueden cobrarme el desplazamiento si no acepto el presupuesto?",
+    "r": "Pueden cobrarte lo que te avisaron antes de venir. Por eso conviene preguntar por teléfono cuánto cuesta la visita si al final no se hace el trabajo."
+   },
+   {
+    "p": "¿El seguro de hogar lo cubre?",
+    "r": "Muchos seguros de hogar cubren el desplazamiento y las primeras horas de mano de obra en averías de agua o electricidad. Mira tu póliza o llama a asistencia antes."
+   }
+  ],
+  "claves": [
+   "desplazamiento fontanero",
+   "desplazamiento electricista",
+   "cobrar desplazamiento",
+   "salida fontanero"
+  ]
+ },
+ {
+  "slug": "desatasco",
+  "sector": "hogar",
+  "k": "desatasco",
+  "pregunta": "¿Es normal lo que me han cobrado por un desatasco?",
+  "corta": "Desatascar un fregadero, un inodoro, una bañera o la bajante.",
+  "normal": [
+   [
+    "Con máquina o camión",
+    "Si no basta con herramienta de mano y hace falta máquina de presión o camión cuba, el precio sube mucho."
+   ],
+   [
+    "Bajante o arqueta",
+    "No es lo mismo un fregadero que la bajante del edificio o una arqueta exterior."
+   ],
+   [
+    "Inspección con cámara",
+    "Si hay que meter cámara para ver dónde está el atasco, se cobra aparte."
+   ]
+  ],
+  "alarma": [
+   "Te cobran por horas un trabajo de pocos minutos.",
+   "Añaden cámara, máquina o camión que no te dijeron que fueran a usar.",
+   "No te dejan ver la factura hasta después de pagar, o no viene desglosada.",
+   "Te dicen que hay que hacer obra para «arreglar la tubería» sin enseñarte el problema."
+  ],
+  "faq": [
+   {
+    "p": "¿Lo paga la comunidad o yo?",
+    "r": "Si el atasco está en tu desagüe, lo pagas tú. Si está en la bajante común o en la red general del edificio, normalmente lo paga la comunidad. Habla con el administrador antes de llamar si sospechas que es común."
+   },
+   {
+    "p": "¿Lo cubre el seguro de hogar?",
+    "r": "Muchos seguros de hogar incluyen desatascos. Llama a asistencia antes de buscar por internet."
+   }
+  ],
+  "claves": [
+   "desatasco",
+   "desatascar",
+   "atasco fregadero",
+   "atasco inodoro",
+   "desatascos precio"
+  ]
+ },
+ {
+  "slug": "fontanero-electricista-urgencia",
+  "sector": "hogar",
+  "k": "urgencia",
+  "pregunta": "¿Es normal el recargo de urgencia del fontanero o el electricista?",
+  "corta": "Lo que se cobra de más por venir de noche, en fin de semana o en festivo.",
+  "normal": [
+   [
+    "Recargo fuera de horario",
+    "Que una urgencia nocturna o en festivo cueste más es normal, siempre que te lo digan antes."
+   ],
+   [
+    "Avería que no puede esperar",
+    "Una fuga activa o un cuadro eléctrico que salta obligan a venir en el momento."
+   ],
+   [
+    "Material de urgencia",
+    "Si hay que poner una pieza que no lleva en la furgoneta, puede tener que ir a buscarla."
+   ]
+  ],
+  "alarma": [
+   "La urgencia se cobra como un concepto aparte, además de un desplazamiento alto y la mano de obra.",
+   "Era una avería que podía esperar al día siguiente y nadie te lo dijo.",
+   "Te cobran varias horas por un trabajo que duró una.",
+   "No hay factura o te la mandan días después."
+  ],
+  "faq": [
+   {
+    "p": "¿Puedo pedir el precio antes aunque sea urgente?",
+    "r": "Sí. La urgencia no te quita derechos: pide el precio de la visita y de la hora antes de que vengan. Si al llegar te dan otro, puedes rechazarlo."
+   },
+   {
+    "p": "¿Merece la pena esperar al día siguiente?",
+    "r": "Si puedes cerrar la llave de paso o dejar desconectado lo que falla sin riesgo, esperar a horario normal suele salir bastante más barato."
+   }
+  ],
+  "claves": [
+   "urgencia fontanero",
+   "fontanero urgente",
+   "electricista urgente",
+   "recargo urgencia",
+   "fontanero noche"
+  ]
+ },
+ {
+  "slug": "instalacion-aire-acondicionado-extras",
+  "sector": "climatizacion",
+  "k": "instalacion_split",
+  "pregunta": "¿Es normal lo que me han cobrado de más al instalar el aire acondicionado?",
+  "corta": "La instalación de un split y los «extras» que aparecen el día de montarlo.",
+  "normal": [
+   [
+    "Más metros de tubo",
+    "Las instalaciones básicas incluyen unos pocos metros de tubería entre las dos máquinas. Si están más lejos, se paga el exceso."
+   ],
+   [
+    "Bomba de condensados",
+    "Si no hay desagüe cerca de la máquina de dentro, hace falta una bomba para sacar el agua."
+   ],
+   [
+    "Soporte especial o altura",
+    "Colgar la máquina de fuera en fachada alta o en tejado puede necesitar soporte especial o medios de altura."
+   ]
+  ],
+  "alarma": [
+   "Los extras salen el mismo día, con el técnico en casa, y no te los dijeron antes.",
+   "La factura dice «extras» o «material» sin decir qué ni cuánto de cada cosa.",
+   "Los extras cuestan casi tanto como la instalación.",
+   "Te cobran como «instalación especial» lo que la tienda anunciaba como instalación básica."
+  ],
+  "faq": [
+   {
+    "p": "¿Qué incluye una instalación básica?",
+    "r": "Depende de la tienda: pide por escrito cuántos metros de tubo, qué soporte y si va incluida la canaleta y el desagüe. Lo que no esté en esa lista es lo que te pueden cobrar aparte."
+   },
+   {
+    "p": "¿Puedo negarme a pagar extras que no me avisaron?",
+    "r": "Puedes pedir que te detallen cada extra y reclamar si no te los informaron antes. Mejor aún: que te los presupuesten en una visita previa antes de comprar."
+   }
+  ],
+  "claves": [
+   "instalacion aire acondicionado",
+   "extras aire acondicionado",
+   "instalar split",
+   "aire acondicionado instalacion precio"
+  ]
+ },
+ {
+  "slug": "revision-caldera",
+  "sector": "climatizacion",
+  "k": "revision_caldera",
+  "pregunta": "¿Es normal lo que me cobran por la revisión de la caldera?",
+  "corta": "La revisión obligatoria de la caldera de gas, sin reparar nada.",
+  "normal": [
+   [
+    "Con análisis de combustión y certificado",
+    "La revisión oficial incluye medir la combustión y dejarte el certificado. Una «limpieza» sin certificado no es lo mismo."
+   ],
+   [
+    "Contrato de mantenimiento",
+    "Si lo que pagas es un mantenimiento anual con averías incluidas, cuesta más que una revisión suelta."
+   ],
+   [
+    "Calderas de condensación",
+    "Algunas necesitan más tiempo de limpieza."
+   ]
+  ],
+  "alarma": [
+   "Te llaman diciendo que vienen «de la compañía del gas» a revisarla y te cobran en mano: la inspección de la instalación la cobra la distribuidora en la factura.",
+   "Te dicen que la revisión es anual y obligatoria: en casi toda España es cada 2 años (cada año en el País Vasco).",
+   "Te cambian piezas durante la revisión sin preguntarte antes.",
+   "Te hacen firmar un contrato de mantenimiento para poder hacer la revisión."
+  ],
+  "faq": [
+   {
+    "p": "¿Tiene que hacerla mi compañía de gas?",
+    "r": "No. La revisión la eliges tú: basta con una empresa habilitada, no tiene que ser tu compañía ni el fabricante."
+   },
+   {
+    "p": "¿Cada cuánto es obligatoria?",
+    "r": "La caldera de gas de una casa se revisa cada 2 años (cada año en el País Vasco). Aparte, la instalación de gas pasa una inspección cada 5 años que organiza la distribuidora y se cobra en la factura del gas."
+   }
+  ],
+  "claves": [
+   "revision caldera",
+   "revision caldera obligatoria",
+   "precio revision caldera",
+   "mantenimiento caldera"
+  ]
+ },
+ {
+  "slug": "taller-diagnosis",
+  "sector": "talleres",
+  "k": "diagnosis",
+  "pregunta": "¿Es normal que el taller cobre por la diagnosis?",
+  "corta": "Lo que cobra el taller por buscar la avería, conectando la máquina o desmontando.",
+  "normal": [
+   [
+    "Cobrarla, en general",
+    "Buscar una avería lleva tiempo y equipo: es normal que se cobre, sobre todo si no haces la reparación allí."
+   ],
+   [
+    "Averías difíciles",
+    "Si hay que desmontar para encontrarla, la diagnosis puede llevar horas."
+   ],
+   [
+    "Concesionario",
+    "La hora de un taller oficial es más cara, y la diagnosis también."
+   ]
+  ],
+  "alarma": [
+   "No te dijeron que la diagnosis se cobraba, ni cuánto.",
+   "Te cobran horas de diagnosis que no estaban en el presupuesto que firmaste.",
+   "Te cobran la diagnosis y además la descuentan «solo si reparas aquí» sin habértelo dicho.",
+   "La factura no dice cuántas horas ni a qué precio."
+  ],
+  "faq": [
+   {
+    "p": "¿Tienen que darme presupuesto antes de diagnosticar?",
+    "r": "Puedes pedir presupuesto por escrito y no pueden empezar sin tu firma. Si la diagnosis se cobra, debería ir en ese presupuesto."
+   },
+   {
+    "p": "¿Me la descuentan si reparo allí?",
+    "r": "Muchos talleres la descuentan si haces la reparación con ellos, pero no están obligados. Pregúntalo antes."
+   }
+  ],
+  "claves": [
+   "diagnosis taller",
+   "cobrar diagnosis",
+   "diagnosis coche precio",
+   "maquina diagnosis"
+  ]
+ },
+ {
+  "slug": "taller-cambio-aceite",
+  "sector": "talleres",
+  "k": "aceite",
+  "pregunta": "¿Es normal lo que me han cobrado por el cambio de aceite?",
+  "corta": "Cambio de aceite y filtro, o revisión con filtros.",
+  "normal": [
+   [
+    "Aceite de especificación del fabricante",
+    "Algunos motores piden aceites concretos que cuestan más por litro."
+   ],
+   [
+    "Motor grande",
+    "Más litros de aceite, más caro."
+   ],
+   [
+    "Revisión completa",
+    "Si además cambian filtros de aire, habitáculo o combustible, sube."
+   ]
+  ],
+  "alarma": [
+   "Te cobran el aceite a un precio por litro muy por encima del que tiene en tienda.",
+   "Añaden filtros o líquidos que no pediste ni te preguntaron.",
+   "El presupuesto era cerrado y la factura sale bastante más alta.",
+   "La factura no dice qué aceite pusieron ni cuántos litros."
+  ],
+  "faq": [
+   {
+    "p": "¿Pierdo la garantía si no lo hago en el concesionario?",
+    "r": "No, si el taller sigue el plan de mantenimiento del fabricante y usa piezas y aceite de calidad equivalente. Guarda las facturas."
+   },
+   {
+    "p": "¿Puedo llevar mi propio aceite?",
+    "r": "Algunos talleres lo aceptan y solo cobran la mano de obra; otros no. Pregúntalo antes."
+   }
+  ],
+  "claves": [
+   "cambio aceite",
+   "cambio de aceite precio",
+   "revision coche",
+   "aceite y filtro"
+  ]
+ },
+ {
+  "slug": "taller-embrague",
+  "sector": "talleres",
+  "k": "embrague",
+  "pregunta": "¿Es normal lo que me piden por cambiar el embrague?",
+  "corta": "Cambiar el kit de embrague, con o sin volante bimasa.",
+  "normal": [
+   [
+    "Volante bimasa",
+    "Si el coche lo lleva y está gastado, cambiarlo encarece mucho el trabajo."
+   ],
+   [
+    "Muchas horas de mano de obra",
+    "En algunos coches hay que bajar la caja de cambios o el subchasis."
+   ],
+   [
+    "Concesionario",
+    "Hora más cara y piezas originales."
+   ]
+  ],
+  "alarma": [
+   "Te dicen que el bimasa está mal sin haberlo comprobado.",
+   "El presupuesto no separa piezas, horas y precio de la hora.",
+   "Te cobran el embrague como «kit completo» y luego añaden piezas que ya iban en el kit.",
+   "No te devuelven las piezas cambiadas aunque las pediste."
+  ],
+  "faq": [
+   {
+    "p": "¿Tienen que devolverme las piezas viejas?",
+    "r": "Sí, salvo que digas expresamente que no las quieres. Pídelas: es la forma de comprobar que se cambiaron."
+   },
+   {
+    "p": "¿El embrague tiene garantía?",
+    "r": "Las reparaciones del taller tienen garantía de al menos 3 meses o 2.000 km."
+   }
+  ],
+  "claves": [
+   "embrague",
+   "cambiar embrague",
+   "embrague precio",
+   "bimasa"
+  ]
+ },
+ {
+  "slug": "taller-correa-distribucion",
+  "sector": "talleres",
+  "k": "distribucion",
+  "pregunta": "¿Es normal lo que me piden por la correa de distribución?",
+  "corta": "Cambiar el kit de distribución, normalmente con la bomba de agua.",
+  "normal": [
+   [
+    "Con bomba de agua",
+    "Casi siempre se cambia a la vez porque la mano de obra es la misma."
+   ],
+   [
+    "Motor de difícil acceso",
+    "En algunos coches hay que desmontar mucho más."
+   ],
+   [
+    "Concesionario",
+    "Hora más cara y piezas originales."
+   ]
+  ],
+  "alarma": [
+   "Te dicen que hay que cambiarla «ya» mucho antes de los kilómetros o años que marca el fabricante.",
+   "El presupuesto no separa kit, bomba y horas.",
+   "Te cobran la bomba de agua aparte cuando venía en el kit.",
+   "No te dicen la marca del kit que ponen."
+  ],
+  "faq": [
+   {
+    "p": "¿Cada cuánto se cambia?",
+    "r": "Lo marca el fabricante en kilómetros y en años, lo que llegue antes. Míralo en el libro de mantenimiento de tu coche."
+   },
+   {
+    "p": "¿Puedo hacerla fuera del concesionario?",
+    "r": "Sí, sin perder la garantía del fabricante, si se sigue su plan de mantenimiento y se usan piezas de calidad equivalente."
+   }
+  ],
+  "claves": [
+   "correa distribucion",
+   "kit distribucion",
+   "distribucion precio",
+   "cambiar correa"
+  ]
+ },
+ {
+  "slug": "dentista-implante",
+  "sector": "dentistas",
+  "k": "implante_corona",
+  "pregunta": "¿Es normal lo que me piden por un implante dental?",
+  "corta": "Un implante completo: el tornillo y la corona que va encima.",
+  "normal": [
+   [
+    "Injerto de hueso o elevación de seno",
+    "Si no hay hueso suficiente, hace falta un injerto que se paga aparte."
+   ],
+   [
+    "Corona de mayor calidad",
+    "Las coronas de circonio o cerámica cuestan más que las de metal-cerámica."
+   ],
+   [
+    "Marca del implante",
+    "Hay marcas premium y marcas más económicas."
+   ]
+  ],
+  "alarma": [
+   "El precio anunciado era solo el tornillo y la corona se cobra aparte sin que quedara claro.",
+   "El presupuesto no separa implante, pilar, corona y pruebas.",
+   "Te empujan a firmar una financiación en la misma visita.",
+   "Te cobran el tratamiento entero por adelantado."
+  ],
+  "faq": [
+   {
+    "p": "¿Me tienen que dar presupuesto por escrito?",
+    "r": "Sí: puedes pedir diagnóstico, pronóstico y presupuesto por escrito, desglosado. Si el tratamiento cambia, tienen que hacerte un presupuesto nuevo."
+   },
+   {
+    "p": "¿Qué pasa si financio y la clínica cierra?",
+    "r": "Si el préstamo se tramitó en la clínica solo para ese tratamiento, puede ser un crédito vinculado y puedes reclamar también a la financiera. Evita pagar todo por adelantado."
+   }
+  ],
+  "claves": [
+   "implante dental",
+   "implante precio",
+   "implante y corona",
+   "dentista caro"
+  ]
+ },
+ {
+  "slug": "dentista-endodoncia",
+  "sector": "dentistas",
+  "k": "endodoncia",
+  "pregunta": "¿Es normal lo que me cobran por una endodoncia?",
+  "corta": "Matar el nervio y limpiar los conductos de un diente.",
+  "normal": [
+   [
+    "Muela con varios conductos",
+    "Una muela tiene más conductos que un diente de delante, y cuesta más."
+   ],
+   [
+    "Reendodoncia",
+    "Repetir una endodoncia antigua es más difícil y más cara."
+   ],
+   [
+    "La reconstrucción va aparte",
+    "Después suele hacer falta reconstruir el diente o poner una corona."
+   ]
+  ],
+  "alarma": [
+   "El presupuesto no dice si incluye la reconstrucción o la corona.",
+   "Te cobran radiografías de control que no te dijeron.",
+   "Te proponen corona sin explicarte por qué no basta una reconstrucción.",
+   "Te cobran por adelantado un tratamiento largo."
+  ],
+  "faq": [
+   {
+    "p": "¿La endodoncia incluye el empaste?",
+    "r": "Depende de la clínica: pregunta si la reconstrucción va incluida. Muchas veces se cobra aparte."
+   },
+   {
+    "p": "¿Puedo pedir mi historial y las radiografías?",
+    "r": "Sí, puedes pedir copia de tu historial clínico para pedir otra opinión."
+   }
+  ],
+  "claves": [
+   "endodoncia",
+   "endodoncia precio",
+   "matar nervio",
+   "endodoncia muela"
+  ]
+ },
+ {
+  "slug": "veterinario-urgencias",
+  "sector": "veterinarios",
+  "k": "urgencia",
+  "pregunta": "¿Es normal lo que me han cobrado en el veterinario de urgencias?",
+  "corta": "La consulta de urgencias de un perro o un gato, sin contar pruebas ni ingreso.",
+  "normal": [
+   [
+    "De noche o en festivo",
+    "Las urgencias fuera de horario cuestan más que en horario normal."
+   ],
+   [
+    "Pruebas",
+    "Análisis, radiografías o ecografía se suman a la consulta."
+   ],
+   [
+    "Ingreso u observación",
+    "Cada noche de hospitalización se paga aparte."
+   ]
+  ],
+  "alarma": [
+   "Hacen pruebas o tratamientos sin decirte antes lo que cuestan.",
+   "La factura no separa consulta, pruebas, medicación e ingreso.",
+   "Te piden pagar todo por adelantado sin presupuesto.",
+   "No te dan factura."
+  ],
+  "faq": [
+   {
+    "p": "¿Puedo pedir presupuesto en una urgencia?",
+    "r": "Sí: pide presupuesto antes de cualquier operación o prueba, y factura desglosada al terminar."
+   },
+   {
+    "p": "¿El seguro de la mascota lo cubre?",
+    "r": "Depende de la póliza: muchas cubren urgencias y operaciones con un copago. Mira los límites antes."
+   }
+  ],
+  "claves": [
+   "veterinario urgencias",
+   "urgencias veterinarias",
+   "veterinario caro",
+   "veterinario 24 horas"
+  ]
+ },
+ {
+  "slug": "veterinario-consulta",
+  "sector": "veterinarios",
+  "k": "consulta",
+  "pregunta": "¿Es normal lo que me cobra el veterinario por la consulta?",
+  "corta": "Una consulta normal en horario de clínica.",
+  "normal": [
+   [
+    "Especialista",
+    "Dermatología, cardiología o traumatología cuestan más que una consulta general."
+   ],
+   [
+    "Animal exótico",
+    "Conejos, aves o reptiles suelen tener consulta más cara."
+   ],
+   [
+    "Primera visita",
+    "Algunas clínicas cobran más la primera."
+   ]
+  ],
+  "alarma": [
+   "Te cobran la consulta y, aparte, una «revisión» en la misma visita.",
+   "La factura sale más cara que el precio que te dijeron por teléfono.",
+   "No te dicen el precio de las pruebas antes de hacerlas."
+  ],
+  "faq": [
+   {
+    "p": "¿La revisión de seguimiento se cobra?",
+    "r": "Depende de la clínica: algunas no cobran la revisión de seguimiento en los días siguientes. Pregúntalo al pagar."
+   },
+   {
+    "p": "¿Tienen que darme factura?",
+    "r": "Sí, pídela siempre desglosada."
+   }
+  ],
+  "claves": [
+   "consulta veterinario",
+   "precio veterinario",
+   "veterinario consulta precio"
+  ]
+ },
+ {
+  "slug": "tecnico-electrodomesticos-desplazamiento",
+  "sector": "electrodomesticos",
+  "k": "desplazamiento",
+  "pregunta": "¿Es normal que el técnico de la lavadora cobre solo por venir?",
+  "corta": "El desplazamiento del técnico de electrodomésticos, aunque no repare nada.",
+  "normal": [
+   [
+    "Cobrarlo, en general",
+    "Casi todos los servicios técnicos cobran la visita. Es normal si te lo dicen al pedir la cita."
+   ],
+   [
+    "Fuera de la ciudad",
+    "Sube si vienen de lejos."
+   ],
+   [
+    "Si no repara",
+    "Si al final no aceptas el presupuesto, se paga la visita y poco más."
+   ]
+  ],
+  "alarma": [
+   "Te cobran la visita aunque el aparato está en garantía.",
+   "Te cobran la visita y además el presupuesto sin habértelo dicho.",
+   "Te cobran el desplazamiento aunque no estabas en casa.",
+   "No te dan presupuesto por escrito antes de reparar."
+  ],
+  "faq": [
+   {
+    "p": "¿Me lo arreglan gratis si está en garantía?",
+    "r": "Si lo compraste a partir de 2022 y tiene menos de 3 años, un fallo de fábrica lo tiene que reparar gratis el vendedor por la garantía legal. Reclámalo a la tienda antes de llamar a un técnico."
+   },
+   {
+    "p": "¿Pueden cobrarme si no estaba en casa?",
+    "r": "Si el técnico va a casa y no estás, no pueden cobrarte ese desplazamiento."
+   }
+  ],
+  "claves": [
+   "tecnico lavadora",
+   "desplazamiento tecnico",
+   "servicio tecnico lavadora",
+   "tecnico electrodomesticos"
+  ]
+ },
+ {
+  "slug": "nota-simple-registro",
+  "sector": "tramites",
+  "k": "nota_simple",
+  "pregunta": "¿Es normal lo que me han cobrado por una nota simple del Registro?",
+  "corta": "Pedir la nota simple de una finca por internet.",
+  "normal": [
+   [
+    "Varias fincas",
+    "La nota simple se paga por finca: si pides la de la casa, el garaje y el trastero, son tres."
+   ],
+   [
+    "Por correo o en papel",
+    "Pedirla en persona o por correo puede tener otro coste."
+   ],
+   [
+    "Con informe de un profesional",
+    "Si pagas a una gestoría para que te la interprete, pagas su trabajo además de la nota."
+   ]
+  ],
+  "alarma": [
+   "La web se parece a la oficial pero no es la de los Registradores (registradores.org).",
+   "Te cobran varias veces el arancel oficial por la misma nota.",
+   "Te venden una «urgencia» o «prioridad» por un documento que la sede oficial ya da en poco tiempo.",
+   "Después del pago aparecen cargos o suscripciones que no esperabas."
+  ],
+  "faq": [
+   {
+    "p": "¿Cuánto cuesta la nota simple oficial?",
+    "r": "En la sede oficial de los Registradores cuesta 9,02 € + IVA por finca, por arancel publicado en el BOE."
+   },
+   {
+    "p": "¿Puedo reclamar si pagué de más en una web intermediaria?",
+    "r": "Puedes pedir la devolución a la web y reclamar en consumo si no te informaron claramente de que no era el servicio oficial ni de su precio. Si pagaste con tarjeta, guarda el cargo."
+   }
+  ],
+  "claves": [
+   "nota simple",
+   "nota simple precio",
+   "nota simple registro",
+   "pedir nota simple",
+   "nota simple cara"
+  ]
+ },
+ {
+  "slug": "funeral-incineracion",
+  "sector": "funerarias",
+  "k": "incineracion",
+  "pregunta": "¿Es normal lo que me piden por un funeral con incineración?",
+  "corta": "El servicio funerario completo con incineración: ataúd, traslado, tanatorio y cremación.",
+  "normal": [
+   [
+    "Velatorio más largo o sala grande",
+    "Más horas o una sala mayor en el tanatorio suben el precio."
+   ],
+   [
+    "Ataúd y urna",
+    "Hay mucha diferencia de precio entre modelos."
+   ],
+   [
+    "Traslado largo",
+    "Si hay que llevar a la persona a otra provincia, se suma el traslado."
+   ]
+  ],
+  "alarma": [
+   "Te dan un precio total sin desglose de ataúd, tanatorio, cremación y tasas.",
+   "Te dicen que tienes que contratar con la funeraria del hospital o la residencia.",
+   "Te añaden flores, recordatorios o esquelas sin preguntarte.",
+   "No comprueban si la persona tenía seguro de decesos."
+  ],
+  "faq": [
+   {
+    "p": "¿Puedo elegir funeraria?",
+    "r": "Sí. No tienes que contratar con la del hospital o la residencia. Puedes pedir presupuesto sin compromiso, también por teléfono."
+   },
+   {
+    "p": "¿Y si tenía seguro de decesos?",
+    "r": "Compruébalo antes de contratar, también dentro de otros seguros (por ejemplo, uno de vida). Si lo tenía, cubre los servicios incluidos en la póliza."
+   }
+  ],
+  "claves": [
+   "funeral precio",
+   "incineracion precio",
+   "funeraria cara",
+   "cuanto cuesta un funeral"
+  ]
+ },
+ {
+  "slug": "mudanza-misma-ciudad",
+  "sector": "mudanzas",
+  "k": "local",
+  "pregunta": "¿Es normal lo que me piden por una mudanza en la misma ciudad?",
+  "corta": "Una mudanza de piso dentro de la misma ciudad.",
+  "normal": [
+   [
+    "Sin ascensor o con piso alto",
+    "Subir y bajar a mano lleva más gente y más horas."
+   ],
+   [
+    "Montaje y embalaje",
+    "Desmontar muebles y embalar se cobra aparte si no lo haces tú."
+   ],
+   [
+    "Elevador por fachada",
+    "Si los muebles no caben por la escalera, hace falta elevador."
+   ]
+  ],
+  "alarma": [
+   "El presupuesto fue «de palabra» y el día de la mudanza el precio sube.",
+   "Te cobran cajas, embalaje o montaje que no estaban en el presupuesto.",
+   "No te dan contrato por escrito.",
+   "Te piden pagarlo todo antes de descargar."
+  ],
+  "faq": [
+   {
+    "p": "¿Me tienen que dar presupuesto por escrito?",
+    "r": "Sí, tienes derecho a un presupuesto previo por escrito. Pueden cobrarte por hacerlo, pero solo si te lo avisan antes."
+   },
+   {
+    "p": "¿Y si me rompen algo?",
+    "r": "Anota por escrito los daños que veas al recibir las cosas. Los que no se vean, reclámalos por escrito en los 7 días siguientes (sin contar domingos ni festivos)."
+   }
+  ],
+  "claves": [
+   "mudanza precio",
+   "mudanza misma ciudad",
+   "mudanza cara",
+   "cuanto cuesta una mudanza"
+  ]
+ },
+ {
+  "slug": "pantalla-iphone",
+  "sector": "electronica",
+  "k": "pantalla_iphone",
+  "pregunta": "¿Es normal lo que me piden por cambiar la pantalla del iPhone?",
+  "corta": "Cambiar la pantalla rota de un iPhone.",
+  "normal": [
+   [
+    "Modelo reciente",
+    "Las pantallas de los iPhone más nuevos cuestan bastante más."
+   ],
+   [
+    "Pantalla original",
+    "Una pantalla original cuesta más que una compatible, pero da menos problemas."
+   ],
+   [
+    "Daños en otras piezas",
+    "Si el golpe también afectó a la carcasa o la cámara, se suma."
+   ]
+  ],
+  "alarma": [
+   "No te dicen si la pantalla es original o compatible.",
+   "El presupuesto no separa la pieza de la mano de obra.",
+   "Te cobran un «diagnóstico» que no te avisaron.",
+   "No te dan garantía de la reparación."
+  ],
+  "faq": [
+   {
+    "p": "¿La reparación tiene garantía?",
+    "r": "Sí, las reparaciones de aparatos tienen garantía mínima de 3 meses. Pide que la factura lo diga."
+   },
+   {
+    "p": "¿Una pantalla compatible es peor?",
+    "r": "Suele ser más barata, pero puede tener peor brillo, color o consumo. Pregunta qué pantalla ponen antes de aceptar."
+   }
+  ],
+  "claves": [
+   "pantalla iphone",
+   "cambiar pantalla iphone",
+   "pantalla iphone precio",
+   "iphone pantalla rota"
+  ]
+ }
+]
