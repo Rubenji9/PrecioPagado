@@ -218,7 +218,7 @@
         "destination": "/index.html"
       },
       {
-        "regex": "^/calculadoras/(carnet-de-conducir|garantia|seguro-mascota)/?$",
+        "regex": "^/calculadoras/(factura-luz|fibra-movil|garantia|reparar-o-comprar|financiar|seguro-decesos|carnet-de-conducir|coste-coche|coste-mascota|seguro-mascota)/?$",
         "destination": "/index.html"
       },
       {

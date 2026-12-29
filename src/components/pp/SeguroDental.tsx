@@ -9,7 +9,7 @@ import { eur, redondo } from '@/lib/datos'
 import { ir } from '@/lib/ruta'
 import { LED_FUENTE } from './Led'
 import { cn } from '@/lib/utils'
-import { CambiarCalculadora } from './Calculadoras'
+import { CambiarCalculadora } from './CalcComun'
 
 type Seguro = { k: string; nombre: string; cuota: number; red: string[]; incluidos: string[]; fuente: string; fuenteNombre: string; nota: string }
 const LISTA = SEGUROS as Seguro[]

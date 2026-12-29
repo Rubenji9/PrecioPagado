@@ -1,89 +1,50 @@
 // Calculadoras: índice, coste del carnet de conducir, «¿me lo tienen que arreglar gratis?» y «¿te compensa el seguro
 // de mascota?». Las cuentas y las normas están en src/lib/calculadoras.ts. Lo que eliges se guarda en la dirección,
 // para que el enlace que compartes enseñe el mismo resultado.
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, Calculator, Check, ChevronDown, Copy, ExternalLink, FileUp, Info, Minus, Plus, Share2, ShieldCheck } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { ArrowRight, Check, Copy, ExternalLink, Info, ShieldCheck } from 'lucide-react'
 import {
   avisosCarnet, calcularCarnet, calcularMascota, CALCULADORAS, carnetInicial, cartaGarantia, datosCarnet, duracion, ESTUDIOS_CARNET, eurC, fechaLarga,
   FUENTES_CARNET, FUENTES_GARANTIA, FUENTES_MASCOTA, garantia, garantiaInicial, GASTOS_MASCOTA, MERCADO_MASCOTA, mascotaInicial, precioArreglo, preciosMascota,
-  PREGUNTAS_CARNET, PREGUNTAS_GARANTIA, PREGUNTAS_MASCOTA, PRODUCTOS_GARANTIA, RC_MASCOTA, TASA_DGT, textoReferencia, tiempo,
-  type EntradaCarnet, type EntradaGarantia, type EntradaMascota, type Fuente, type Pregunta, type Referencia,
+  PREGUNTAS_CARNET, PREGUNTAS_GARANTIA, PREGUNTAS_MASCOTA, PRODUCTOS_GARANTIA, RC_MASCOTA, TASA_DGT, tiempo,
+  type EntradaCarnet, type EntradaGarantia, type EntradaMascota,
 } from '@/lib/calculadoras'
 import { eur, redondo } from '@/lib/datos'
-import { ir, url } from '@/lib/ruta'
+import { url } from '@/lib/ruta'
 import { cn } from '@/lib/utils'
-import { ICONOS_SECTOR } from './comun'
 import { LED_FUENTE } from './Led'
-import { NoEncontrada } from './NoEncontrada'
-import DENTALES from '@/data/seguros_dentales.json'
-import { SEGUROS_ACTIVO } from '@/lib/datos'
-
-const ZIGZAG = 'conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%'
-const hoyLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
-const num = (s: string) => { const n = parseFloat(s.replace(/\./g, '').replace(',', '.')); return Number.isFinite(n) ? n : 0 }
-
-// Lo que eliges vive en la dirección (?m=60&c=33…): se lee al entrar y se reescribe al cambiar, sin recargar
-function useEnDireccion<T extends Record<string, unknown>>(inicial: T, leer: (q: URLSearchParams, base: T) => T, escribir: (v: T) => Record<string, string | number>) {
-  const [v, setV] = useState<T>(() => { try { return leer(new URLSearchParams(location.search), inicial) } catch { return inicial } })
-  const primera = useRef(true)
-  useEffect(() => {
-    if (primera.current) { primera.current = false; return }
-    const q = new URLSearchParams(Object.entries(escribir(v)).map(([k, x]) => [k, String(x)]))
-    try { history.replaceState(history.state, '', `${location.pathname}?${q}${location.hash}`) } catch { /* sin historial */ }
-  }, [v])
-  return [v, setV] as const
-}
-const entero = (q: URLSearchParams, k: string, def: number, min = 0, max = 1e6) => { const x = q.get(k); const n = x == null ? NaN : Number(x); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def }
-
-// Todas las calculadoras, también la del seguro dental (que vive en /seguro-dental)
-const TODAS = () => [...CALCULADORAS.map(c => ({ h: `calculadoras/${c.slug}`, t: c.t, d: c.d, sector: c.sector as string, corto: c.slug === 'carnet-de-conducir' ? 'Carnet de conducir' : c.slug === 'garantia' ? 'Garantía' : 'Seguro de mascota' })),
-  ...(SEGUROS_ACTIVO ? [{ h: 'seguro-dental', t: '¿Te compensa un seguro dental?', d: 'Marca los tratamientos y compara la cuota con lo que pagarías sin seguro.', sector: 'dentistas', corto: 'Seguro dental' }] : [])]
-
-// Para pasar de una calculadora a otra sin volver atrás
-export function CambiarCalculadora({ actual }: { actual: string }) {
-  const caja = useRef<HTMLElement>(null)
-  // En el móvil la lista se desliza: deja a la vista la calculadora en la que estás
-  useEffect(() => {
-    const c = caja.current, a = c?.querySelector<HTMLElement>('[aria-current="page"]')
-    if (c && a && c.scrollWidth > c.clientWidth) c.scrollLeft = a.offsetLeft - (c.clientWidth - a.offsetWidth) / 2
-  }, [actual])
-  return (
-    <nav ref={caja} aria-label="Calculadoras" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
-      <ul className="flex w-max gap-1.5 rounded-full bg-white p-1 ring-1 ring-[#e3d6c0]">
-        <li><a href={url('calculadoras')} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-medium text-[#6b6455] hover:bg-suave hover:text-azul"><Calculator aria-hidden className="h-4 w-4" />Todas</a></li>
-        {TODAS().map(c => { const I = ICONOS_SECTOR[c.sector] ?? Calculator, si = c.h === actual; return (
-          <li key={c.h}><a href={url(c.h)} aria-current={si ? 'page' : undefined} className={cn('inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-medium', si ? 'bg-azul text-white' : 'hover:bg-suave')}><I aria-hidden className={cn('h-4 w-4', si && 'text-melocoton')} />{c.corto}</a></li>) })}
-      </ul>
-    </nav>
-  )
-}
+import { iconoDe, Cabecera, Campo, Compartir, Elegir, Euros, Fuentes, H2, hoyLocal, Otras, Pasos, Preguntas, Ref, Sello, Subir, Tarjeta, Ticket, TODAS, useEnDireccion, entero, ZIGZAG } from './CalcComun'
+import { PaginaCalculadoraMas } from './CalculadorasMas'
+import { calcularFin, calcularLuz, calcularMasc, finInicial, luzInicial, mascInicial } from '@/lib/calculadoras-mas'
 
 // Bloque de la portada: cada calculadora como un tique con una cifra de verdad
 export function SeccionCalculadoras() {
-  const cifras = useMemo(() => {
-    const carnet = calcularCarnet(carnetInicial()).total, mascota = calcularMascota(mascotaInicial()).necesario
-    return {
-      'calculadoras/carnet-de-conducir': [eur(Math.round(carnet)), 'con 20 clases y aprobando a la primera'],
-      'calculadoras/garantia': ['3 años', 'de garantía en lo que compras nuevo. ¿Cuánto te queda?'],
-      'calculadoras/seguro-mascota': [eur(Math.round(mascota)), 'al año en el veterinario para que compense un seguro de 25 € al mes'],
-      'seguro-dental': [`${(DENTALES as unknown[]).length} seguros`, 'frente a lo que pagarías sin seguro, tratamiento a tratamiento'],
-    } as Record<string, [string, string]>
+  // Cuatro destacadas, cada una con una cifra calculada con lo habitual; el resto, debajo
+  const destacadas = useMemo(() => {
+    const luz = calcularLuz(luzInicial()).total, fin = calcularFin(finInicial()), carnet = calcularCarnet(carnetInicial()).total, perro = calcularMasc(mascInicial()).total
+    return [
+      ['calculadoras/factura-luz', eur(Math.round(luz)), 'al mes con 4,6 kW, 250 kWh y los impuestos de hoy'],
+      ['calculadoras/financiar', eur(Math.round(fin.extra)), `de más por pagar 3.000 € en ${fin.n} cuotas de ${eur(Math.round(fin.cuota))}`],
+      ['calculadoras/carnet-de-conducir', eur(Math.round(carnet)), 'con 20 clases y aprobando a la primera'],
+      ['calculadoras/coste-mascota', eur(Math.round(perro)), 'al año con un perro mediano, sin imprevistos'],
+    ] as [string, string, string][]
   }, [])
+  const todas = TODAS(), resto = todas.filter(c => !destacadas.some(([h]) => h === c.h))
   return (
     <section className="bg-azul px-4 py-20 text-suave sm:px-8 sm:py-28">
       <div className="mx-auto max-w-[1120px]">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <p className="text-[14px] font-medium text-melocoton">Calculadoras</p>
+            <p className="text-[14px] font-medium text-melocoton">{todas.length} calculadoras</p>
             <h2 className="titular mt-3 text-[36px] sm:text-[54px]">Haz la cuenta antes de pagar</h2>
             <p className="mt-4 text-[16.5px] leading-relaxed text-suave/75">Con los precios que paga la gente y las normas oficiales enlazadas. Cambia lo que quieras y comparte el resultado.</p>
           </div>
           <a href={url('calculadoras')} className="pildora h-12 gap-2 bg-suave/10 px-6 text-[15px] text-suave ring-1 ring-suave/20 hover:bg-suave/15">Ver todas<ArrowRight className="h-4 w-4" /></a>
         </div>
         <ul className="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden">
-          {TODAS().map(c => { const I = ICONOS_SECTOR[c.sector] ?? Calculator, [v, d] = cifras[c.h] ?? ['', '']; return (
-            <li key={c.h} className="w-[78%] shrink-0 snap-start sm:w-auto">
-              <a href={url(c.h)} className="group flex h-full flex-col bg-white px-5 pb-10 pt-5 text-azul transition-transform hover:-translate-y-1" style={{ mask: ZIGZAG, WebkitMask: ZIGZAG, borderRadius: '20px 20px 0 0' }}>
+          {destacadas.map(([h, v, d]) => { const c = todas.find(x => x.h === h); if (!c) return null; const I = iconoDe(c); return (
+            <li key={h} className="w-[78%] shrink-0 snap-start sm:w-auto">
+              <a href={url(h)} className="group flex h-full flex-col bg-white px-5 pb-10 pt-5 text-azul transition-transform hover:-translate-y-1" style={{ mask: ZIGZAG, WebkitMask: ZIGZAG, borderRadius: '20px 20px 0 0' }}>
                 <span className="flex items-center gap-2 text-[13px] font-semibold text-[#8a7f6e]"><I aria-hidden className="h-4 w-4" />{c.corto}</span>
                 <b className="mt-3 block text-[19px] leading-snug">{c.t}</b>
                 <span className="mt-5 border-t border-dashed border-[#d9ccb6] pt-4">
@@ -94,139 +55,34 @@ export function SeccionCalculadoras() {
               </a>
             </li>) })}
         </ul>
+        <ul className="mt-8 flex flex-wrap gap-2">{resto.map(c => { const I = iconoDe(c); return (
+          <li key={c.h}><a href={url(c.h)} className="inline-flex h-11 items-center gap-2 rounded-full bg-suave/10 px-4 text-[14.5px] text-suave ring-1 ring-suave/15 hover:bg-suave/15"><I aria-hidden className="h-4 w-4 text-melocoton" />{c.t}</a></li>) })}
+        </ul>
       </div>
     </section>
-  )
-}
-
-// ───────── Piezas comunes ─────────
-function Cabecera({ titulo, intro, actual }: { titulo: string; intro: string; actual: string }) {
-  return (
-    <section className="mx-auto max-w-[1200px] px-4 pt-6 sm:px-8 sm:pt-10">
-      <CambiarCalculadora actual={actual} />
-      <h1 className="display mt-6 max-w-[900px] text-[34px] leading-[1.04] sm:text-[52px]">{titulo}</h1>
-      <p className="mt-3 max-w-2xl text-[16.5px] leading-relaxed text-[#5f594d]">{intro}</p>
-    </section>
-  )
-}
-const H2 = ({ children, id }: { children: React.ReactNode; id?: string }) => <h2 id={id} className="text-[22px] font-semibold leading-tight sm:text-[24px]">{children}</h2>
-const Tarjeta = ({ children, className }: { children: React.ReactNode; className?: string }) => <div className={cn('rounded-[24px] bg-white p-5 ring-1 ring-[#e8dcc8] sm:p-6', className)}>{children}</div>
-
-function Campo({ id, etiqueta, ayuda, children }: { id: string; etiqueta: string; ayuda?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <div className="border-t border-dashed border-[#e8dcc8] py-4 first:border-t-0 first:pt-0 last:pb-0">
-      <label htmlFor={id} className="block text-[15px] font-semibold">{etiqueta}</label>
-      <div className="mt-2">{children}</div>
-      {ayuda && <p className="mt-1.5 text-[13px] leading-snug text-[#8a7f6e]">{ayuda}</p>}
-    </div>
-  )
-}
-function Euros({ id, v, cambia, max = 100000, unidad = '€' }: { id: string; v: number; cambia: (n: number) => void; max?: number; unidad?: string }) {
-  const [t, setT] = useState(String(v).replace('.', ','))
-  useEffect(() => { if (num(t) !== v) setT(String(v).replace('.', ',')) }, [v])
-  return (
-    <div className="relative w-full max-w-[220px]">
-      <input id={id} inputMode="decimal" autoComplete="off" value={t} onChange={e => { const s = e.target.value.replace(/[^\d.,]/g, ''); setT(s); cambia(Math.min(max, num(s))) }}
-        className="h-12 w-full rounded-full bg-suave pl-5 pr-10 text-[18px] tabular-nums outline-none ring-1 ring-[#e3d6c0] focus:ring-2 focus:ring-azul" style={LED_FUENTE} />
-      <span aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[16px] text-[#8a7f6e]">{unidad}</span>
-    </div>
-  )
-}
-function Pasos({ v, cambia, etiqueta, min = 0, max = 60, sufijo }: { v: number; cambia: (n: number) => void; etiqueta: string; min?: number; max?: number; sufijo?: string }) {
-  return (
-    <span className="inline-flex shrink-0 items-center gap-1.5">
-      <button type="button" onClick={() => cambia(Math.max(min, v - 1))} disabled={v <= min} aria-label={`Quitar: ${etiqueta}`} className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-azul/15 hover:bg-suave disabled:opacity-30"><Minus className="h-4 w-4" /></button>
-      <span className={cn('min-w-[2.4rem] text-center text-[19px] tabular-nums', v > 0 ? 'text-azul' : 'text-[#b9ad99]')} style={LED_FUENTE} aria-live="polite">{v}</span>
-      <button type="button" onClick={() => cambia(Math.min(max, v + 1))} disabled={v >= max} aria-label={`Añadir: ${etiqueta}`} className="grid h-9 w-9 place-items-center rounded-full bg-azul text-white hover:bg-noche disabled:opacity-30"><Plus className="h-4 w-4" /></button>
-      {sufijo && <span className="ml-1 text-[13.5px] text-[#6b6455]">{sufijo}</span>}
-    </span>
-  )
-}
-function Elegir<T extends string | number>({ v, cambia, opciones, etiqueta }: { v: T; cambia: (x: T) => void; opciones: [T, string][]; etiqueta: string }) {
-  return (
-    <div role="radiogroup" aria-label={etiqueta} className="flex flex-wrap gap-1.5">
-      {opciones.map(([k, t]) => <button key={String(k)} type="button" role="radio" aria-checked={v === k} onClick={() => cambia(k)}
-        className={cn('min-h-10 rounded-full px-4 py-2 text-left text-[14.5px] font-medium ring-1', v === k ? 'bg-azul text-white ring-azul' : 'bg-white ring-[#e3d6c0] hover:bg-suave')}>{t}</button>)}
-    </div>
-  )
-}
-function Sello({ texto, tono }: { texto: string; tono: 'verde' | 'naranja' | 'rojo' }) {
-  const c = tono === 'verde' ? 'border-[#7FB596] text-[#7FB596]' : tono === 'naranja' ? 'border-melocoton text-melocoton' : 'border-[#F2875A] text-[#F2875A]'
-  return <span className={cn('pp-cmp-sello inline-block whitespace-nowrap rounded-[10px] border-[3px] px-2.5 py-1 text-[15px] font-black uppercase tracking-[.06em]', c)} style={{ animationDelay: '150ms' }}>{texto}</span>
-}
-function Fuentes({ xs }: { xs: Fuente[] }) {
-  return (
-    <div className="mt-10"><H2>Fuentes</H2>
-      <ul className="mt-3 space-y-2">{xs.map(f => <li key={f.u}><a href={f.u} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-1.5 text-[14.5px] leading-snug underline decoration-azul/25 underline-offset-2 hover:decoration-azul">{f.t}<ExternalLink aria-hidden className="mt-1 h-3.5 w-3.5 shrink-0" /></a></li>)}</ul>
-    </div>
-  )
-}
-function Preguntas({ qs }: { qs: Pregunta[] }) {
-  return (
-    <div className="mt-10"><H2>Preguntas frecuentes</H2>
-      <div className="mt-4 divide-y divide-[#eadfce] overflow-hidden rounded-[22px] bg-white ring-1 ring-[#eadfce]">{qs.map(q => (
-        <details key={q.p} className="group px-5 py-4">
-          <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-[16px] font-semibold"><span>{q.p}</span><ChevronDown aria-hidden className="mt-0.5 h-5 w-5 shrink-0 transition-transform group-open:rotate-180" /></summary>
-          <p className="mt-2 text-[15px] leading-relaxed text-[#5f594d]">{q.r}</p>
-        </details>))}
-      </div>
-    </div>
-  )
-}
-function Compartir({ texto }: { texto: string }) {
-  const [hecho, setHecho] = useState(false)
-  const f = async () => {
-    const u = location.href
-    try { if (navigator.share) { await navigator.share({ title: 'Precio Pagado', text: texto, url: u }); return } } catch (e) { if ((e as Error)?.name === 'AbortError') return }
-    try { await navigator.clipboard.writeText(u); setHecho(true); setTimeout(() => setHecho(false), 2200) } catch { /* sin portapapeles */ }
-  }
-  return <button type="button" onClick={f} className="pildora h-11 gap-2 bg-melocoton px-5 text-[14.5px] font-semibold text-azul hover:bg-[#f4b98f]">{hecho ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}{hecho ? 'Enlace copiado' : 'Compartir el resultado'}</button>
-}
-function Subir({ titulo, texto }: { titulo: string; texto: string }) {
-  return (
-    <button onClick={() => ir('subir')} className="mt-10 flex w-full items-center gap-4 rounded-[22px] bg-azul px-5 py-5 text-left text-suave hover:bg-noche sm:px-6">
-      <FileUp aria-hidden className="h-7 w-7 shrink-0 text-melocoton" />
-      <span className="min-w-0 flex-1"><b className="block text-[16.5px]">{titulo}</b><span className="text-[14px] text-suave/70">{texto}</span></span>
-      <ArrowRight className="h-5 w-5 shrink-0 text-melocoton" />
-    </button>
-  )
-}
-function Otras({ actual }: { actual: string }) {
-  return (
-    <div className="mt-10"><H2>Otras calculadoras</H2>
-      <ul className="mt-4 grid gap-3 sm:grid-cols-3">{TODAS().filter(c => c.h !== actual).map(c => { const I = ICONOS_SECTOR[c.sector] ?? Calculator; return (
-        <li key={c.h}><a href={url(c.h)} className="flex h-full flex-col gap-2 rounded-[18px] bg-white p-4 ring-1 ring-[#eadfce] hover:bg-[#fffdf8]"><I aria-hidden className="h-5 w-5 text-[#8a7f6e]" /><b className="text-[15px] leading-snug">{c.t}</b></a></li>) })}
-      </ul>
-    </div>
-  )
-}
-const Ref = ({ r }: { r: Referencia | null }) => r ? <>{textoReferencia(r)} · <a href={url(r.ruta)} className="underline decoration-azul/25 underline-offset-2 hover:text-azul">{r.n} precios</a></> : null
-// Ticket de papel con el borde de abajo en zigzag
-function Ticket({ titulo, children, className }: { titulo: string; children: React.ReactNode; className?: string }) {
-  return (
-    <div className={cn('relative bg-white px-5 pb-10 pt-5 text-azul shadow-[0_18px_40px_-28px_rgba(31,42,72,.55)] dark:bg-[#1F2535] sm:px-6', className)} style={{ mask: ZIGZAG, WebkitMask: ZIGZAG, borderRadius: '20px 20px 0 0' }}>
-      <p className="text-center text-[12.5px] font-semibold tracking-[.18em] text-[#8a7f6e]">{titulo}</p>
-      <div className="mt-3 border-t border-dashed border-[#d9ccb6]" />
-      {children}
-    </div>
   )
 }
 
 // ───────── Índice ─────────
 export function IndiceCalculadoras() {
-  const todas = TODAS()
+  const todas = TODAS(), grupos = ['Casa', 'Dinero', 'Coche', 'Mascotas'].map(g => ({ g, xs: todas.filter(c => c.grupo === g) })).filter(x => x.xs.length)
+  const titulo: Record<string, string> = { Casa: 'En casa', Dinero: 'Dinero y seguros', Coche: 'El coche', Mascotas: 'Mascotas' }
   return (
     <main className="bg-suave text-azul">
       <section className="mx-auto max-w-[1200px] px-4 pb-20 pt-8 sm:px-8 sm:pt-12">
         <h1 className="display text-[38px] leading-[1] sm:text-[58px]">Calculadoras</h1>
-        <p className="mt-3 max-w-2xl text-[16.5px] leading-relaxed text-[#5f594d]">Cuentas que se hacen antes de pagar, con los precios que paga la gente y las normas oficiales enlazadas.</p>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2">{todas.map(c => { const I = ICONOS_SECTOR[c.sector] ?? Calculator; return (
-          <li key={c.h}><a href={url(c.h)} className="flex h-full items-start gap-4 rounded-[24px] bg-white p-5 ring-1 ring-[#e8dcc8] hover:bg-[#fffdf8] sm:p-6">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-azul text-melocoton"><I aria-hidden className="h-6 w-6" /></span>
-            <span className="min-w-0 flex-1"><b className="block text-[18px] leading-snug">{c.t}</b><span className="mt-1 block text-[14.5px] leading-relaxed text-[#6b6455]">{c.d}</span></span>
-            <ArrowRight aria-hidden className="mt-1 h-5 w-5 shrink-0" />
-          </a></li>) })}
-        </ul>
+        <p className="mt-3 max-w-2xl text-[16.5px] leading-relaxed text-[#5f594d]">{todas.length} cuentas que se hacen antes de pagar, con los precios que paga la gente y las normas oficiales enlazadas.</p>
+        {grupos.map(({ g, xs }) => (
+          <div key={g} className="mt-10">
+            <h2 className="text-[22px] font-semibold">{titulo[g]}</h2>
+            <ul className="mt-4 grid gap-4 sm:grid-cols-2">{xs.map(c => { const I = iconoDe(c); return (
+              <li key={c.h}><a href={url(c.h)} className="flex h-full items-start gap-4 rounded-[24px] bg-white p-5 ring-1 ring-[#e8dcc8] hover:bg-[#fffdf8] sm:p-6">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-azul text-melocoton"><I aria-hidden className="h-6 w-6" /></span>
+                <span className="min-w-0 flex-1"><b className="block text-[18px] leading-snug">{c.t}</b><span className="mt-1 block text-[14.5px] leading-relaxed text-[#6b6455]">{c.d}</span></span>
+                <ArrowRight aria-hidden className="mt-1 h-5 w-5 shrink-0" />
+              </a></li>) })}
+            </ul>
+          </div>))}
       </section>
     </main>
   )
@@ -236,7 +92,7 @@ export function PaginaCalculadora({ slug }: { slug: string }) {
   if (slug === 'carnet-de-conducir') return <Carnet />
   if (slug === 'garantia') return <Garantia />
   if (slug === 'seguro-mascota' && CALCULADORAS.some(c => c.slug === slug)) return <Mascota />
-  return <NoEncontrada />
+  return <PaginaCalculadoraMas slug={slug} />
 }
 
 // ───────── Carnet ─────────
