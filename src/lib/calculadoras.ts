@@ -22,6 +22,9 @@ export const CALCULADORAS: Calc[] = [
   ...(SEGUROS_ACTIVO ? [{ slug: 'seguro-mascota', t: '¿Te compensa el seguro de tu mascota?', d: 'Lo que pagarías al veterinario en un año, con seguro y sin él.', sector: 'veterinarios', corto: 'Seguro de mascota', grupo: 'Mascotas' as const }] : []),
 ]
 export const calculadoraDe = (slug: string) => CALCULADORAS.find(c => c.slug === slug)
+// La calculadora que va con cada sector (en su página y al comprobar un precio)
+const POR_SECTOR: Record<string, string> = { autoescuelas: 'carnet-de-conducir', veterinarios: 'seguro-mascota', electrodomesticos: 'reparar-o-comprar', electronica: 'garantia', luz: 'factura-luz', telecos: 'fibra-movil', talleres: 'coste-coche', funerarias: 'seguro-decesos', peluqueria_canina: 'coste-mascota', reformas: 'financiar', climatizacion: 'financiar', dentistas: 'financiar' }
+export const calculadoraDeSector = (sector: string) => calculadoraDe(POR_SECTOR[sector] ?? '')
 
 // Lo habitual de un trabajo: la mediana si hay bastantes precios, si no el centro de lo que hay
 export function referencia(f?: Ficha) {

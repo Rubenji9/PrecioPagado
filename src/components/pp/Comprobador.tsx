@@ -1,5 +1,6 @@
 import { colorGrupo, useTema } from '@/lib/tema'
-import { rutaActual } from '@/lib/ruta'
+import { irCon, rutaActual } from '@/lib/ruta'
+import { calculadoraDeSector } from '@/lib/calculadoras'
 import { pendienteSeguros, ASESOR_ACTIVO } from '@/lib/asesorSeguros'
 import { SEGUROS_ACTIVO, redondo } from '@/lib/datos'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
@@ -161,6 +162,15 @@ export function Resultado({ a, precio, setPrecio, cerrar }: { a: Analisis; preci
           </div>}
 
           {a.op.sector === 'dentistas' && SEGUROS_ACTIVO && <button onClick={() => { cerrar(); ir('seguro-dental') }} className="flex w-full items-center justify-between gap-3 rounded-[18px] bg-white p-4 text-left text-[14.5px] ring-1 ring-[#eadfce] hover:bg-[#fffdf8]"><span><b className="block">¿Te compensa un seguro dental?</b><span className="text-[#6b6455]">Calcúlalo con los tratamientos que necesitas</span></span><ArrowRight className="h-5 w-5 shrink-0" /></button>}
+          {(() => {
+            // La calculadora que va con este trabajo, abierta ya con tu precio cuando tiene sentido
+            const c = calculadoraDeSector(a.op.sector), k = a.op.k, p = Math.round(precio || 0)
+            if (!c || (c.slug === 'financiar' && p < 600)) return null
+            const q: Record<string, string | number> = c.slug === 'financiar' ? { precio: p }
+              : c.slug === 'reparar-o-comprar' && /^reparar_(lavadora|frigorifico|lavavajillas|secadora)$/.test(k) ? { ap: k.slice(8), ...(p ? { rep: p } : {}) }
+              : c.slug === 'carnet-de-conducir' && p ? ({ practica: { c: p }, matricula: { m: p }, presentacion: { p } } as Record<string, Record<string, number>>)[k] ?? {} : {}
+            return <button onClick={() => { cerrar(); irCon(`calculadoras/${c.slug}`, q) }} className="flex w-full items-center justify-between gap-3 rounded-[18px] bg-white p-4 text-left text-[14.5px] ring-1 ring-[#eadfce] hover:bg-[#fffdf8]"><span><b className="block">{c.t}</b><span className="text-[#6b6455]">{c.d}</span></span><ArrowRight className="h-5 w-5 shrink-0" /></button>
+          })()}
           {s && <ComoCalculamos sector={a.op.sector} n={s.n} pagados={s.pagados} />}
           <Avisos key={`${a.op.sector}.${a.op.k}`} a={a} precio={precio} />
           {(copiado || enlaceVisible) && <div role="status" className="rounded-[14px] bg-white px-4 py-3 text-[14px] ring-1 ring-[#eadfce]">{copiado || <>Copia este texto para compartirlo:<textarea readOnly value={enlaceVisible} onFocus={e => e.target.select()} className="mt-2 h-20 w-full resize-none rounded-[10px] bg-suave p-2 text-[13px] outline-none" /></>}</div>}
