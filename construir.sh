@@ -114,6 +114,17 @@ s = base
 s = re.sub(r'<title>[^<]*</title>', '<title>Página no encontrada | Precio Pagado</title>', s, count=1)
 s = s.replace('</title>', '</title><meta name="robots" content="noindex">', 1)
 open('publico/404.html', 'w').write(s)
+# Calculadoras para insertar en otras webs (/insertar/calculadora/…): la misma web, sin indexar, y la dirección
+# buena (canonical) es la de la calculadora. Van como archivos para que no las coja la función de los gráficos.
+import shutil
+shutil.rmtree('publico/insertar', ignore_errors=True); os.makedirs('publico/insertar/calculadora')
+for p in json.load(open('.cache-paginas.json')):
+    if not p['ruta'].startswith('calculadoras/'): continue
+    slug = p['ruta'].split('/')[1]; t = p['t'] + ' | Precio Pagado'
+    s = re.sub(r'<title>[^<]*</title>', f'<title>{html.escape(t)}</title><meta name="robots" content="noindex">', base, count=1)
+    s = pon(s, r'(<link rel="canonical" href=")[^"]*(")', f"{SITIO}/{p['ruta']}")
+    open(f'publico/insertar/calculadora/{slug}.html', 'w').write(s)
+print('calculadoras para insertar', len(os.listdir('publico/insertar/calculadora')))
 # Huella del código con el que se ha construido (GitHub comprueba que coincide antes de publicar)
 import subprocess, datetime
 open('publico/version.json', 'w').write(json.dumps({'huella': subprocess.run(['python3', 'scripts/huella.py'], capture_output=True, text=True).stdout.strip(), 'fecha': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')}) + '\n')

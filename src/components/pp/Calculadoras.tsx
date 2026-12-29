@@ -99,6 +99,7 @@ export function IndiceCalculadoras() {
               </a></li>) })}
             </ul>
           </div>))}
+        <p className="mt-10 max-w-[720px] text-[14.5px] leading-relaxed text-[#6b6455]">¿Tienes una web o escribes en un medio? Cualquiera de estas calculadoras se puede poner en tu artículo, gratis: ábrela y pulsa «Insertar en tu web», o mira la sección «Para medios» del <a href={url('informe-2026')} className="underline underline-offset-2">Informe 2026</a>, con todas a mano.</p>
       </section>
     </main>
   )
