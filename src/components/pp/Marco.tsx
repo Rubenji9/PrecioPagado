@@ -6,7 +6,7 @@ import { url } from '@/lib/ruta'
 // trabajos más buscados (con el precio habitual); en el móvil, un menú a pantalla completa.
 // Pie: llamada a la acción, cifras en vivo, enlaces y la marca en grande.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, ArrowUp, ChevronDown, FileUp, Mail, Search, Download, List, Receipt, Sparkles, ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUp, ChevronDown, FileUp, Mail, Search, Download, List, Receipt, Sparkles, ArrowUpRight, Scale, CircleHelp, BookOpen, MapPin, TrendingUp, FileText, Workflow, MessageCircleQuestion, Vote, type LucideIcon } from 'lucide-react'
 import { BANCO_ACTIVO } from '@/lib/banco'
 import { Logo, ir, ICONOS_SECTOR } from './comun'
 import { esApp } from '@/lib/app'
@@ -44,20 +44,27 @@ function Contador({ v, className, style }: { v: number; className?: string; styl
 // Barra: lo principal a la vista y el resto en «Más», para que quepa sin apretarse en cualquier pantalla
 const enlaces = [
   { k: 'comprobar', t: 'Comprobar', largo: 'Comprobar presupuesto' },
+  { k: 'calculadoras', t: 'Calculadoras', largo: 'Calculadoras' },
   { k: 'mapa', t: 'Mapa', largo: 'Mapa de precios' },
   { k: 'seguros', t: 'Seguros', largo: 'Tus seguros' },
 ]
-const MAS = [
-  { k: 'precios-en', t: 'Precios por provincia', d: 'Lo que se paga en tu provincia frente a España' },
-  { k: 'como-funciona', t: 'Cómo funciona', d: 'De dónde sale cada precio y cómo lo comprobamos' },
-  { k: 'comparar-presupuestos', t: 'Comparar presupuestos', d: 'Sube 2 o 3 y te decimos cuál conviene' },
-  { k: 'guias', t: 'Guías de precios', d: 'Cuánto cuesta cada trabajo y qué preguntar' },
-  { k: 'es-normal', t: '¿Es normal lo que me han cobrado?', d: 'Respuestas con precios reales' },
-  { k: 'calculadoras', t: 'Calculadoras', d: 'Carnet, garantía, seguro de mascota y dental' },
-  { k: 'indice', t: 'Índice mensual', d: 'Lo que sube y baja cada mes' },
-  { k: 'preguntas', t: 'Preguntas', d: 'Privacidad, fuentes y quién está detrás' },
-  { k: 'lo-que-viene', t: 'Lo que viene', d: 'Vota lo próximo que construimos' },
+// «Más», en dos columnas: lo que ayuda a decidir un pago y lo que cuenta los datos y quién está detrás
+const MAS_GRUPOS: { t: string; xs: { k: string; t: string; d: string; I: LucideIcon }[] }[] = [
+  { t: 'Antes de pagar', xs: [
+    { k: 'comparar-presupuestos', t: 'Comparar presupuestos', d: 'Sube 2 o 3 y te decimos cuál conviene', I: Scale },
+    { k: 'es-normal', t: '¿Es normal lo que me han cobrado?', d: 'Respuestas con precios reales', I: CircleHelp },
+    { k: 'guias', t: 'Guías de precios', d: 'Cuánto cuesta cada trabajo y qué preguntar', I: BookOpen },
+    { k: 'precios-en', t: 'Precios por provincia', d: 'Tu provincia frente al resto de España', I: MapPin },
+  ] },
+  { t: 'Los datos', xs: [
+    { k: 'indice', t: 'Índice mensual', d: 'Lo que sube y baja cada mes', I: TrendingUp },
+    { k: 'informe-2026', t: 'Informe 2026', d: 'Lo que se cobra, y lo que se cobra de más', I: FileText },
+    { k: 'como-funciona', t: 'Cómo funciona', d: 'De dónde sale cada precio', I: Workflow },
+    { k: 'preguntas', t: 'Preguntas', d: 'Privacidad, fuentes y quién está detrás', I: MessageCircleQuestion },
+    { k: 'lo-que-viene', t: 'Lo que viene', d: 'Vota lo próximo que construimos', I: Vote },
+  ] },
 ]
+const MAS = MAS_GRUPOS.flatMap(g => g.xs)
 
 export function Nav({ ruta = '' }: { ruta?: string }) {
   const [movil, setMovil] = useState(false), [menu, setMenu] = useState<'' | 'precios' | 'mas'>('')
@@ -107,7 +114,7 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
               {menu === 'precios' && <MenuPrecios />}
             </div>
             {enlaces.map(x => (
-              <a key={x.k} href={url(x.k)} onPointerEnter={sobre} onFocus={sobre} className={cn('relative inline-flex h-9 items-center whitespace-nowrap rounded-full px-3 text-[14.5px] font-medium xl:px-3.5', h === x.k && 'text-azul after:absolute after:inset-x-3.5 after:-bottom-0.5 after:h-[2px] after:rounded-full after:bg-melocoton')}>
+              <a key={x.k} href={url(x.k)} onPointerEnter={sobre} onFocus={sobre} className={cn('relative inline-flex h-9 items-center whitespace-nowrap rounded-full px-3 text-[14.5px] font-medium xl:px-3.5', (h === x.k || h.startsWith(x.k + '/')) && 'text-azul after:absolute after:inset-x-3.5 after:-bottom-0.5 after:h-[2px] after:rounded-full after:bg-melocoton')}>
                 {x.t}
               </a>
             ))}
@@ -117,8 +124,16 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
                 Más<ChevronDown className={cn('h-4 w-4 transition-transform duration-200', menu === 'mas' && 'rotate-180')} />
               </button>
               {menu === 'mas' && <div id="menu-mas" className="absolute right-0 top-full z-50 pt-2">
-                <div className="w-[340px] animate-[entra_.25s_cubic-bezier(.16,1,.3,1)_both] rounded-[20px] bg-white p-2 shadow-[0_24px_50px_-20px_rgba(31,42,72,.35)] ring-1 ring-[#e8dcc8]">
-                  {MAS.map(x => <a key={x.k} href={url(x.k)} className={cn('block rounded-[14px] px-3.5 py-2.5 hover:bg-[#FBF7F0]', h === x.k && 'bg-[#FBF7F0]')}><span className="block text-[14.5px] font-semibold">{x.t}</span><span className="block text-[13px] text-[#8a7f6e]">{x.d}</span></a>)}
+                <div className="w-[640px] animate-[entra_.25s_cubic-bezier(.16,1,.3,1)_both] rounded-[22px] bg-white p-2 shadow-[0_24px_50px_-20px_rgba(31,42,72,.35)] ring-1 ring-[#e8dcc8]">
+                  <div className="grid grid-cols-2 gap-1">{MAS_GRUPOS.map(g => (
+                    <div key={g.t} className="p-1">
+                      <p className="px-3 pb-1.5 pt-2 text-[12.5px] font-semibold text-[#8a7f6e]">{g.t}</p>
+                      {g.xs.map(x => <a key={x.k} href={url(x.k)} className={cn('flex items-start gap-3 rounded-[14px] px-3 py-2.5 hover:bg-[#FBF7F0]', h === x.k && 'bg-[#FBF7F0]')}>
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-[#FBF1E4] text-[#9A4F1C]"><x.I aria-hidden className="h-4 w-4" /></span>
+                        <span className="min-w-0"><span className="block text-[14.5px] font-semibold leading-snug">{x.t}</span><span className="block text-[13px] leading-snug text-[#8a7f6e]">{x.d}</span></span>
+                      </a>)}
+                    </div>))}
+                  </div>
                   <a href={url('precios')} className="mt-1 flex items-center gap-2 rounded-[14px] border-t border-[#efe6d8] px-3.5 py-3 text-[13.5px] font-medium hover:bg-[#FBF7F0]">
                     <span className="h-2 w-2 animate-[latido_2.2s_ease-out_infinite] rounded-full bg-[#7FB596]" /><b className="tabular-nums">{t.precios.toLocaleString('es-ES')}</b> precios con su fuente<ArrowRight className="ml-auto h-4 w-4 opacity-50" />
                   </a>
@@ -145,7 +160,7 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
                 {nMias > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-melocoton px-1 text-[10.5px] font-bold leading-none text-azul ring-2 ring-white">{nMias}</span>}
               </a>
             </div>
-            <button onClick={() => ir('subir')} className="pildora h-10 gap-2 whitespace-nowrap bg-azul px-4 text-[14px] text-white hover:bg-noche sm:px-5"><FileUp className="h-4 w-4" /><span className="hidden sm:inline">Subir factura</span><span className="sm:hidden">Subir</span></button>
+            <button onClick={() => ir('subir')} className="pildora h-10 gap-2 whitespace-nowrap bg-azul px-4 text-[14px] text-white hover:bg-noche sm:px-5"><FileUp className="h-4 w-4" /><span className="hidden sm:inline lg:hidden xl:inline">Subir factura</span><span className="sm:hidden lg:inline xl:hidden">Subir</span></button>
             <button type="button" onClick={() => setMovil(m => !m)} aria-expanded={movil} aria-controls="menu-movil" aria-label={movil ? 'Cerrar menú' : 'Abrir menú'} className="relative grid h-10 w-10 place-items-center rounded-full ring-1 ring-azul/20 lg:hidden">
               <span aria-hidden className="relative block h-3.5 w-[18px]">
                 <span className={cn('absolute left-0 top-0 h-[2px] w-full rounded-full bg-current transition-transform duration-300', movil && 'translate-y-[6px] rotate-45')} />
@@ -163,7 +178,7 @@ export function Nav({ ruta = '' }: { ruta?: string }) {
         className={cn('fixed inset-x-0 bottom-0 top-16 z-30 overflow-y-auto bg-[#F6F0E6] px-5 pb-10 pt-4 text-azul transition-[opacity,transform,visibility] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:hidden', movil ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-3 opacity-0')}>
         {movil && <>
           <ul className="divide-y divide-azul/10 border-b border-azul/10">
-            {[{ k: 'comprobar', t: 'Comprobar presupuesto' }, { k: 'comparar-presupuestos', t: 'Comparar presupuestos' }, { k: 'subir', t: 'Subir factura' }, { k: 'mapa', t: 'Mapa de precios' }, { k: 'seguros', t: 'Tus seguros' }, { k: 'mis-facturas', t: 'Mis facturas' }, ...MAS.slice(0, 4), { k: 'precios', t: 'Todos los precios' }, { k: 'lo-que-viene', t: 'Lo que viene: vota' }].map((x, i) => (
+            {[{ k: 'comprobar', t: 'Comprobar presupuesto' }, { k: 'calculadoras', t: 'Calculadoras' }, { k: 'comparar-presupuestos', t: 'Comparar presupuestos' }, { k: 'subir', t: 'Subir factura' }, { k: 'mapa', t: 'Mapa de precios' }, { k: 'seguros', t: 'Tus seguros' }, { k: 'mis-facturas', t: 'Mis facturas' }, { k: 'es-normal', t: '¿Es normal lo que me han cobrado?' }, { k: 'guias', t: 'Guías de precios' }, { k: 'precios-en', t: 'Precios por provincia' }, { k: 'indice', t: 'Índice mensual' }, { k: 'como-funciona', t: 'Cómo funciona' }, { k: 'precios', t: 'Todos los precios' }, { k: 'lo-que-viene', t: 'Lo que viene: vota' }].map((x, i) => (
               <li key={x.k} className="animate-[entra_.45s_cubic-bezier(.16,1,.3,1)_both]" style={{ animationDelay: `${40 + i * 40}ms` }}>
                 <a href={url(x.k)} className="flex items-center justify-between py-4 font-ancha text-[24px] font-semibold" style={{ fontStretch: '112%', letterSpacing: '-0.02em' }}>{x.t}<ArrowRight className="h-5 w-5 opacity-40" /></a>
               </li>))}

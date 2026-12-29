@@ -1,5 +1,6 @@
 // Portada: lo primero es subir la factura o el presupuesto. Lo leemos, comparamos cada línea con lo que
 // paga la gente y, si quiere, sus precios alimentan la base. Buscar un precio sin papel queda en segundo plano.
+import { SeccionCalculadoras } from './Calculadoras'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { medir } from '@/lib/medir'
 import { ArrowRight, FileUp, ShieldCheck, Mail, Camera, EyeOff, Sparkles, Check, Grid2X2, Box, Scale } from 'lucide-react'
@@ -286,6 +287,9 @@ export function Inicio() {
           </div>
         </div>
       </section>
+
+      {/* Calculadoras: banda oscura, cada una como un tique con una cifra de verdad */}
+      <SeccionCalculadoras />
 
       {/* Atajo por sector */}
       <section id="sectores" className="bloque blanco scroll-mt-20 px-4 py-16 sm:px-8 sm:py-20">

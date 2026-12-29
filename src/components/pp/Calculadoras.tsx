@@ -15,6 +15,8 @@ import { cn } from '@/lib/utils'
 import { ICONOS_SECTOR } from './comun'
 import { LED_FUENTE } from './Led'
 import { NoEncontrada } from './NoEncontrada'
+import DENTALES from '@/data/seguros_dentales.json'
+import { SEGUROS_ACTIVO } from '@/lib/datos'
 
 const ZIGZAG = 'conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%'
 const hoyLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
@@ -33,14 +35,76 @@ function useEnDireccion<T extends Record<string, unknown>>(inicial: T, leer: (q:
 }
 const entero = (q: URLSearchParams, k: string, def: number, min = 0, max = 1e6) => { const x = q.get(k); const n = x == null ? NaN : Number(x); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def }
 
-// ───────── Piezas comunes ─────────
-function Cabecera({ titulo, intro }: { titulo: string; intro: string; sector?: string }) {
+// Todas las calculadoras, también la del seguro dental (que vive en /seguro-dental)
+const TODAS = () => [...CALCULADORAS.map(c => ({ h: `calculadoras/${c.slug}`, t: c.t, d: c.d, sector: c.sector as string, corto: c.slug === 'carnet-de-conducir' ? 'Carnet de conducir' : c.slug === 'garantia' ? 'Garantía' : 'Seguro de mascota' })),
+  ...(SEGUROS_ACTIVO ? [{ h: 'seguro-dental', t: '¿Te compensa un seguro dental?', d: 'Marca los tratamientos y compara la cuota con lo que pagarías sin seguro.', sector: 'dentistas', corto: 'Seguro dental' }] : [])]
+
+// Para pasar de una calculadora a otra sin volver atrás
+export function CambiarCalculadora({ actual }: { actual: string }) {
+  const caja = useRef<HTMLElement>(null)
+  // En el móvil la lista se desliza: deja a la vista la calculadora en la que estás
+  useEffect(() => {
+    const c = caja.current, a = c?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (c && a && c.scrollWidth > c.clientWidth) c.scrollLeft = a.offsetLeft - (c.clientWidth - a.offsetWidth) / 2
+  }, [actual])
   return (
-    <section className="mx-auto max-w-[1200px] px-4 pt-8 sm:px-8 sm:pt-12">
-      <nav aria-label="Estás en" className="flex flex-wrap items-center gap-x-1.5 text-[14px] text-[#6b6455]">
-        <a href={url('calculadoras')} className="inline-flex items-center gap-1.5 hover:text-azul"><Calculator aria-hidden className="h-4 w-4" />Calculadoras</a>
-      </nav>
-      <h1 className="display mt-4 max-w-[900px] text-[34px] leading-[1.04] sm:text-[52px]">{titulo}</h1>
+    <nav ref={caja} aria-label="Calculadoras" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+      <ul className="flex w-max gap-1.5 rounded-full bg-white p-1 ring-1 ring-[#e3d6c0]">
+        <li><a href={url('calculadoras')} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-medium text-[#6b6455] hover:bg-suave hover:text-azul"><Calculator aria-hidden className="h-4 w-4" />Todas</a></li>
+        {TODAS().map(c => { const I = ICONOS_SECTOR[c.sector] ?? Calculator, si = c.h === actual; return (
+          <li key={c.h}><a href={url(c.h)} aria-current={si ? 'page' : undefined} className={cn('inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-medium', si ? 'bg-azul text-white' : 'hover:bg-suave')}><I aria-hidden className={cn('h-4 w-4', si && 'text-melocoton')} />{c.corto}</a></li>) })}
+      </ul>
+    </nav>
+  )
+}
+
+// Bloque de la portada: cada calculadora como un tique con una cifra de verdad
+export function SeccionCalculadoras() {
+  const cifras = useMemo(() => {
+    const carnet = calcularCarnet(carnetInicial()).total, mascota = calcularMascota(mascotaInicial()).necesario
+    return {
+      'calculadoras/carnet-de-conducir': [eur(Math.round(carnet)), 'con 20 clases y aprobando a la primera'],
+      'calculadoras/garantia': ['3 años', 'de garantía en lo que compras nuevo. ¿Cuánto te queda?'],
+      'calculadoras/seguro-mascota': [eur(Math.round(mascota)), 'al año en el veterinario para que compense un seguro de 25 € al mes'],
+      'seguro-dental': [`${(DENTALES as unknown[]).length} seguros`, 'frente a lo que pagarías sin seguro, tratamiento a tratamiento'],
+    } as Record<string, [string, string]>
+  }, [])
+  return (
+    <section className="bg-azul px-4 py-20 text-suave sm:px-8 sm:py-28">
+      <div className="mx-auto max-w-[1120px]">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-2xl">
+            <p className="text-[14px] font-medium text-melocoton">Calculadoras</p>
+            <h2 className="titular mt-3 text-[36px] sm:text-[54px]">Haz la cuenta antes de pagar</h2>
+            <p className="mt-4 text-[16.5px] leading-relaxed text-suave/75">Con los precios que paga la gente y las normas oficiales enlazadas. Cambia lo que quieras y comparte el resultado.</p>
+          </div>
+          <a href={url('calculadoras')} className="pildora h-12 gap-2 bg-suave/10 px-6 text-[15px] text-suave ring-1 ring-suave/20 hover:bg-suave/15">Ver todas<ArrowRight className="h-4 w-4" /></a>
+        </div>
+        <ul className="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden">
+          {TODAS().map(c => { const I = ICONOS_SECTOR[c.sector] ?? Calculator, [v, d] = cifras[c.h] ?? ['', '']; return (
+            <li key={c.h} className="w-[78%] shrink-0 snap-start sm:w-auto">
+              <a href={url(c.h)} className="group flex h-full flex-col bg-white px-5 pb-10 pt-5 text-azul transition-transform hover:-translate-y-1" style={{ mask: ZIGZAG, WebkitMask: ZIGZAG, borderRadius: '20px 20px 0 0' }}>
+                <span className="flex items-center gap-2 text-[13px] font-semibold text-[#8a7f6e]"><I aria-hidden className="h-4 w-4" />{c.corto}</span>
+                <b className="mt-3 block text-[19px] leading-snug">{c.t}</b>
+                <span className="mt-5 border-t border-dashed border-[#d9ccb6] pt-4">
+                  <span className="block whitespace-nowrap text-[34px] leading-none" style={LED_FUENTE}>{v}</span>
+                  <span className="mt-2 block text-[13.5px] leading-snug text-[#6b6455]">{d}</span>
+                </span>
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-[14.5px] font-semibold">Calcular<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
+              </a>
+            </li>) })}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+// ───────── Piezas comunes ─────────
+function Cabecera({ titulo, intro, actual }: { titulo: string; intro: string; actual: string }) {
+  return (
+    <section className="mx-auto max-w-[1200px] px-4 pt-6 sm:px-8 sm:pt-10">
+      <CambiarCalculadora actual={actual} />
+      <h1 className="display mt-6 max-w-[900px] text-[34px] leading-[1.04] sm:text-[52px]">{titulo}</h1>
       <p className="mt-3 max-w-2xl text-[16.5px] leading-relaxed text-[#5f594d]">{intro}</p>
     </section>
   )
@@ -127,6 +191,15 @@ function Subir({ titulo, texto }: { titulo: string; texto: string }) {
     </button>
   )
 }
+function Otras({ actual }: { actual: string }) {
+  return (
+    <div className="mt-10"><H2>Otras calculadoras</H2>
+      <ul className="mt-4 grid gap-3 sm:grid-cols-3">{TODAS().filter(c => c.h !== actual).map(c => { const I = ICONOS_SECTOR[c.sector] ?? Calculator; return (
+        <li key={c.h}><a href={url(c.h)} className="flex h-full flex-col gap-2 rounded-[18px] bg-white p-4 ring-1 ring-[#eadfce] hover:bg-[#fffdf8]"><I aria-hidden className="h-5 w-5 text-[#8a7f6e]" /><b className="text-[15px] leading-snug">{c.t}</b></a></li>) })}
+      </ul>
+    </div>
+  )
+}
 const Ref = ({ r }: { r: Referencia | null }) => r ? <>{textoReferencia(r)} · <a href={url(r.ruta)} className="underline decoration-azul/25 underline-offset-2 hover:text-azul">{r.n} precios</a></> : null
 // Ticket de papel con el borde de abajo en zigzag
 function Ticket({ titulo, children, className }: { titulo: string; children: React.ReactNode; className?: string }) {
@@ -141,7 +214,7 @@ function Ticket({ titulo, children, className }: { titulo: string; children: Rea
 
 // ───────── Índice ─────────
 export function IndiceCalculadoras() {
-  const todas = [...CALCULADORAS.map(c => ({ h: `calculadoras/${c.slug}`, t: c.t, d: c.d, sector: c.sector as string })), { h: 'seguro-dental', t: '¿Te compensa un seguro dental?', d: 'Marca los tratamientos y compara la cuota con lo que pagarías sin seguro.', sector: 'dentistas' }]
+  const todas = TODAS()
   return (
     <main className="bg-suave text-azul">
       <section className="mx-auto max-w-[1200px] px-4 pb-20 pt-8 sm:px-8 sm:pt-12">
@@ -180,7 +253,7 @@ function Carnet() {
   const conTasa = examenes.map(([t, ok]) => { const tasa = 1 + Math.floor(fallos / 2); if (!ok) fallos++; return { t, ok, tasa } })
   return (
     <main className="bg-suave text-azul">
-      <Cabecera titulo="¿Cuánto me va a costar el carnet?" sector="autoescuelas" intro={`Pon lo que te cobra tu autoescuela, o deja lo habitual, y cuántas clases crees que vas a necesitar. Sumamos la matrícula, las clases, la presentación al examen y la tasa de Tráfico (${eurC(TASA_DGT)}). Y lo que te cuesta cada suspenso.`} />
+      <Cabecera titulo="¿Cuánto me va a costar el carnet?" actual="calculadoras/carnet-de-conducir" intro={`Pon lo que te cobra tu autoescuela, o deja lo habitual, y cuántas clases crees que vas a necesitar. Sumamos la matrícula, las clases, la presentación al examen y la tasa de Tráfico (${eurC(TASA_DGT)}). Y lo que te cuesta cada suspenso.`} />
       <section className="mx-auto max-w-[1200px] px-4 pb-16 pt-8 sm:px-8">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
           <div className="space-y-5">
@@ -252,6 +325,7 @@ function Carnet() {
           </div>
           <Preguntas qs={PREGUNTAS_CARNET} />
           <Subir titulo="¿Tienes el presupuesto o la factura de tu autoescuela?" texto="Súbelo y te decimos si cada cosa está en lo normal. Ayudas a que el próximo sepa cuánto cuesta." />
+          <Otras actual="calculadoras/carnet-de-conducir" />
           <Fuentes xs={FUENTES_CARNET} />
         </article>
       </section>
@@ -281,7 +355,7 @@ function Garantia() {
   const copiar = async () => { try { await navigator.clipboard.writeText(carta); setCopiado(true); setTimeout(() => setCopiado(false), 2200) } catch { /* sin portapapeles */ } }
   return (
     <main className="bg-suave text-azul">
-      <Cabecera titulo="¿Me lo tienen que arreglar gratis?" sector="electrodomesticos" intro="Contesta cuatro preguntas y te decimos si sigue en garantía, cuánto te queda, a quién reclamar y qué escribirle. Vale para electrodomésticos, móviles, ordenadores, muebles, coches y cualquier cosa que compres." />
+      <Cabecera titulo="¿Me lo tienen que arreglar gratis?" actual="calculadoras/garantia" intro="Contesta cuatro preguntas y te decimos si sigue en garantía, cuánto te queda, a quién reclamar y qué escribirle. Vale para electrodomésticos, móviles, ordenadores, muebles, coches y cualquier cosa que compres." />
       <section className="mx-auto max-w-[1200px] px-4 pb-16 pt-8 sm:px-8">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_440px] lg:items-start">
           <Tarjeta>
@@ -348,6 +422,7 @@ function Garantia() {
           </div>
           <Preguntas qs={PREGUNTAS_GARANTIA} />
           <Subir titulo="¿Te han dado un presupuesto de reparación?" texto="Súbelo y te decimos si es lo normal, línea a línea." />
+          <Otras actual="calculadoras/garantia" />
           <Fuentes xs={FUENTES_GARANTIA} />
           <p className="mt-6 text-[13px] leading-relaxed text-[#8a7f6e]">Es información general sobre la ley española para consumidores, no asesoramiento legal. Para contenidos y servicios digitales (aplicaciones, suscripciones) los plazos son otros.</p>
         </article>
@@ -375,7 +450,7 @@ function Mascota() {
     </li>)
   return (
     <main className="bg-suave text-azul">
-      <Cabecera titulo="¿Te compensa el seguro de tu mascota?" sector="veterinarios" intro="Pon la cuota del seguro que miras y lo que crees que gastarás en el veterinario en un año. Comparamos lo que pagarías con seguro y sin él, con los precios que paga la gente en las clínicas." />
+      <Cabecera titulo="¿Te compensa el seguro de tu mascota?" actual="calculadoras/seguro-mascota" intro="Pon la cuota del seguro que miras y lo que crees que gastarás en el veterinario en un año. Comparamos lo que pagarías con seguro y sin él, con los precios que paga la gente en las clínicas." />
       <section className="mx-auto max-w-[1200px] px-4 pb-16 pt-8 sm:px-8">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
           <div className="space-y-5">
@@ -458,6 +533,7 @@ function Mascota() {
           </div>
           <Preguntas qs={PREGUNTAS_MASCOTA} />
           <Subir titulo="¿Tienes una factura del veterinario?" texto="Súbela y te decimos si pagaste lo normal. Con cada factura, los precios de esta calculadora son más exactos." />
+          <Otras actual="calculadoras/seguro-mascota" />
           <Fuentes xs={[...FUENTES_MASCOTA, ...MERCADO_MASCOTA.filter((m, i, xs) => xs.findIndex(y => y.u === m.u) === i).map(m => ({ t: `${m.fu}: ${m.t}`, u: m.u }))]} />
         </article>
       </section>
