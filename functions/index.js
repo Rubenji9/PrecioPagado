@@ -5,7 +5,7 @@
 import { onCall, onRequest, HttpsError } from 'firebase-functions/v2/https'
 import { pintar, pintarCalculadora } from './imagen.js'
 import { calcularIndice, hechosIndice, inventaNumerosIndice, herramientaIndice, promptIndice, textosBase, bloqueIndice } from './indice.js'
-import { elegirTemas, esqueleto, guionBase, herramientaGuion, promptGuion, inventaNumeros, rendimientoPorTipo, serieDe, resumenTema, temasDe, TEXTO_IA, mejoresGanchos, filasEstratega, herramientaEstrategia, promptEstrategia, sanearEstrategia } from './videos.js'
+import { elegirTemas, esqueleto, guionBase, herramientaGuion, promptGuion, inventaNumeros, rendimientoPorTipo, serieDe, resumenTema, temasDe, TEXTO_IA, mejoresGanchos, filasEstratega, herramientaEstrategia, promptEstrategia, sanearEstrategia, herramientaHistoria, promptHistoria, sanearHistoria, gustoHistorias } from './videos.js'
 import { correo, bloquePrecio, bloquePasos, bloqueTicket, bloqueFacturas, bloqueTres, bloqueNota, bloqueAnalisis, eur } from './correos.js'
 import { analizarTrabajos, titularAnalisis } from './analisis.js'
 import { particion, municipioDe, provinciaDe, huellaNegocio } from './zonas.js'
@@ -1544,14 +1544,17 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   const pubs = (await db.collection('precios').limit(5000).get()).docs.map(d => ({ id: d.id, ...d.data() }))
   const recientes = pubs.filter(p => (p.creado?.toDate?.().getTime?.() ?? 0) > Date.now() - 2 * DIA)
   const esnormal = await preguntasEsNormal(), calculadoras = await casosCalculadoras(), reclamar = await casosReclamar()
-  const temas = elegirTemas({ publicados: pubs, recientes, historial: hist, nombres: REF.nombres, sectores: REF.sectores, provincias: REF.provincias, ahora: new Date(), slot: turno, rendimiento, pesoSectores: fresca ? est.sectores ?? {} : {}, esnormal, calculadoras, reclamar })
+  const temas = elegirTemas({ publicados: pubs, recientes, historial: hist, nombres: REF.nombres, sectores: REF.sectores, provincias: REF.provincias, ahora: new Date(), slot: turno, rendimiento, pesoSectores: fresca ? est.sectores ?? {} : {}, esnormal, calculadoras, reclamar, gustoH: gustoHistorias(hist) })
   if (!temas.length) { res.status(204).end(); return }
   // El primer turno es la serie diaria «¿Caro o barato?». En el resto, la IA elige entre los mejores candidatos
   // el que crea que más va a enganchar hoy (sabiendo la fecha, lo último publicado y lo que mejor funciona)
   let tema = temas[0], porque = ''
-  if (turno > 0 && temas.length > 1) {
+  // La historia del día va en el tercer turno; en los demás no se elige
+  const historiaHoy = turno === 2 ? temas.find(t => t.tipo === 'historia') : null
+  if (historiaHoy) { tema = historiaHoy; porque = 'La historia del día' }
+  else if (turno > 0 && temas.length > 1) {
     const cand = []
-    for (const t of temas) { if (cand.length >= 8) break; if (cand.filter(c => c.tipo === t.tipo).length < 2) cand.push(t) }
+    for (const t of temas.filter(x => x.tipo !== 'historia')) { if (cand.length >= 8) break; if (cand.filter(c => c.tipo === t.tipo).length < 2) cand.push(t) }
     try {
       await gastoIA(db)
       const hoy = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' })
@@ -1567,7 +1570,20 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   const numero = (await db.collection('videos').where('serie', '==', serie).where('estado', '==', 'publicado').count().get()).data().count + 1
   const e = esqueleto(tema)
   let g = null, porIA = false
-  try {
+  if (tema.tipo === 'historia') try {
+    // La IA escribe la historia entera, plano a plano, sabiendo cuáles se han contado ya y cuáles han gustado más
+    await gastoIA(db)
+    const hs = hist.filter(h => h.tipo === 'historia')
+    const recientes = hs.slice(0, 15).map(h => ({ resumen: h.resumen || '', gancho: h.gancho || '' }))
+    const conVistas = hs.filter(h => h.stats && h.resumen).map(h => ({ resumen: h.resumen, vistas: vistasDe(h) })).sort((a, b) => b.vistas - a.vistas)
+    const gustan = [...conVistas.slice(0, 4), ...conVistas.slice(-2)].filter((x, i, xs) => xs.indexOf(x) === i)
+    const r = await new Anthropic({ apiKey: CLAVE.value() }).messages.create({ model: MODELO, max_tokens: 2500, tools: [herramientaHistoria()], tool_choice: { type: 'tool', name: 'historia' }, messages: [{ role: 'user', content: promptHistoria(tema, recientes, gustan) }] })
+    const x = r.content.find(c => c.type === 'tool_use')?.input
+    const h = x && sanearHistoria(x, tema)
+    if (h && !tieneDatosPersonales([...h.escenas.map(z => `${z.voz} ${z.texto}`), h.caption].join(' '))) { g = h; porIA = true }
+    else console.warn('Historia de la IA descartada (formato o cifras); se usa la de respaldo', tema.clave)
+  } catch (err) { console.warn('Sin IA para la historia:', err.message) }
+  else try {
     await gastoIA(db)
     const r = await new Anthropic({ apiKey: CLAVE.value() }).messages.create({ model: MODELO, max_tokens: 1500, tools: [herramientaGuion(e.length)], tool_choice: { type: 'tool', name: 'guion' }, messages: [{ role: 'user', content: promptGuion(tema, e, mejoresGanchos(hist), fresca ? est.consejos ?? [] : []) }] })
     const x = r.content.find(c => c.type === 'tool_use')?.input
@@ -1576,8 +1592,8 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
       g = { escenas: e.map((z, i) => ({ ...z, voz: x.escenas[i].voz, tono: ['intriga', 'sorpresa', 'explica', 'complice', 'energia', 'cierre'].includes(x.escenas[i].tono) ? x.escenas[i].tono : '', ...(TEXTO_IA.has(z.tipo) ? { texto: (x.escenas[i].texto || '').slice(0, 70) } : {}), ...(['lista', 'puntos'].includes(z.tipo) && !z.items ? { items: (x.escenas[i].items ?? []).slice(0, 3).map(t => String(t).slice(0, 40)) } : {}) })), caption: String(x.caption || '').slice(0, 1800), hashtags: (x.hashtags ?? []).map(h => String(h).replace(/[^a-záéíóúñü0-9]/gi, '').toLowerCase()).filter(Boolean).slice(0, 6) }, porIA = true
     else console.warn('Guion de la IA descartado (formato o cifras); se usa el de respaldo', tema.clave)
   } catch (err) { console.warn('Sin IA para el guion:', err.message) }
-  if (!g || g.escenas.some(z => (['lista', 'puntos'].includes(z.tipo) && !(z.items ?? []).length) || (TEXTO_IA.has(z.tipo) && z.tipo !== 'opciones' && !String(z.texto || '').trim()))) { g = guionBase(tema); porIA = false }
-  const gancho = String(g.escenas.find(z => z.tipo === 'pregunta' || z.tipo === 'escena')?.texto || '').replace(/\*/g, '')
+  if (!g || g.escenas.some(z => z.tipo !== 'plano' && ((['lista', 'puntos'].includes(z.tipo) && !(z.items ?? []).length) || (TEXTO_IA.has(z.tipo) && z.tipo !== 'opciones' && !String(z.texto || '').trim())))) { g = guionBase(tema); porIA = false }
+  const gancho = String(g.escenas.find(z => z.tipo === 'pregunta' || z.tipo === 'escena' || z.tipo === 'plano')?.texto || '').replace(/\*/g, '')
   // En «¿Es normal?», la dirección de su página (en YouTube es un enlace; en Instagram y TikTok, para escribirla)
   if (tema.tipo === 'calculadora' && tema.q?.url) g.caption = `${g.caption}\n\nHazla con tus números: preciopagado.es/${tema.q.url}`
   if (tema.tipo === 'historia' && tema.s && tema.k) g.caption = `${g.caption}\n\nLo que paga la gente: preciopagado.es/${tema.s === 'talleres' ? `talleres/${tema.k}` : `${tema.s}/${tema.k}`}`
@@ -1586,7 +1602,7 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   const caption = `${g.caption}\n\n${['preciopagado', ...g.hashtags.filter(h => h !== 'preciopagado')].map(h => `#${h}`).join(' ')}`
   const sobre = temasDe(tema)
   if (tema.tipo === 'factura' && g.escenas?.[0]?.tipo === 'pregunta') g.escenas[0].chip = `Factura real nº ${numero}`
-  await db.doc(`videos/${id}`).set({ tipo: tema.tipo, clave: tema.clave, temas: sobre.trabajos, sectores: sobre.sectores, caption, gancho, estilo: 2, estado: 'guion', ia: porIA, serie, numero, porque, creado: FieldValue.serverTimestamp() }, { merge: true })
+  await db.doc(`videos/${id}`).set({ tipo: tema.tipo, clave: tema.clave, temas: sobre.trabajos, sectores: sobre.sectores, caption, gancho, ...(g.resumen ? { resumen: g.resumen } : {}), estilo: 2, estado: 'guion', ia: porIA, serie, numero, porque, creado: FieldValue.serverTimestamp() }, { merge: true })
   res.json({ id, tipo: tema.tipo, estilo: 2, escenas: g.escenas, caption, serie, numero })
 })
 
