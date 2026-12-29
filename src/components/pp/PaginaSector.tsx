@@ -1,6 +1,7 @@
 // Página de un sector (la misma para todos, talleres incluido): pestañas para cambiar de sector,
 // lista compacta de trabajos con lo habitual y, al elegir uno, su detalle (fijo al lado en ordenador,
 // hoja que sube desde abajo en el móvil). Cada trabajo tiene su dirección: /dentistas/empaste.
+import { calculadoraDe } from '@/lib/calculadoras'
 import { BarraBuscar } from './Buscador'
 import { colorGrupo, useColor, useTema } from '@/lib/tema'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -97,6 +98,10 @@ export function PaginaSector({ k, t }: { k: string; t?: string }) {
           {k === 'dentistas' && SEGUROS_ACTIVO && <button onClick={() => ir('seguro-dental')} className="mt-3 flex w-full items-center gap-3 rounded-[18px] bg-azul px-4 py-3.5 text-left text-suave hover:bg-noche sm:px-5">
             <span className="min-w-0 flex-1"><b className="block text-[15.5px]">¿Te compensa un seguro dental?</b><span className="text-[13.5px] text-suave/70">Marca lo que vas a necesitar y compara con Línea Directa, DKV y Sanitas</span></span><ArrowRight className="h-5 w-5 shrink-0 text-melocoton" />
           </button>}
+          {(() => { const c = k === 'autoescuelas' ? calculadoraDe('carnet-de-conducir') : k === 'veterinarios' ? calculadoraDe('seguro-mascota') : k === 'electrodomesticos' || k === 'electronica' ? calculadoraDe('garantia') : undefined
+            return c && <button onClick={() => ir(`calculadoras/${c.slug}`)} className="mt-3 flex w-full items-center gap-3 rounded-[18px] bg-azul px-4 py-3.5 text-left text-suave hover:bg-noche sm:px-5">
+              <span className="min-w-0 flex-1"><b className="block text-[15.5px]">{c.t}</b><span className="text-[13.5px] text-suave/70">{c.d}</span></span><ArrowRight className="h-5 w-5 shrink-0 text-melocoton" />
+            </button> })()}
           <ul className="mt-3 overflow-hidden rounded-[22px] bg-white ring-1 ring-[#e8dcc8]">
             {ordenada.map(f => <Fila key={f.k} f={f} activa={activa?.k === f.k} elegir={() => elegir(f)} />)}
             {k === 'talleres' && <li className="border-t border-[#f0e7d9]">

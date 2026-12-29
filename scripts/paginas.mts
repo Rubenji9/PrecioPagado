@@ -9,6 +9,7 @@ const { fichas, resumenSector, sectoresConPagina } = await import('../src/lib/ca
 const { cabeceraDe } = await import('../src/lib/cabecera.ts')
 const G = await import('../src/lib/guias.ts')
 const EN = await import('../src/lib/esnormal.ts')
+const CA = await import('../src/lib/calculadoras.ts')
 const INF = JSON.parse((await import('node:fs')).readFileSync(new URL('../src/data/informe2026.json', import.meta.url), 'utf8'))
 const { writeFileSync } = await import('node:fs')
 
@@ -194,6 +195,34 @@ for (const sc of sectoresConPagina()) {
       + `<h2>Cómo se ha hecho y sus límites</h2><p>Precios de reclamaciones públicas, foros, facturas subidas a la web, tarifas publicadas por los negocios, aranceles oficiales y estudios publicados, cada uno con su enlace. Lo habitual es la mediana de los precios comparables; las reclamaciones se enseñan aparte. No es una encuesta ni una muestra representativa. No se nombra a ningún negocio. Las cifras de esta página están congeladas a ${esc(INF.fecha)}.</p>`
       + `<h2>Para medios</h2><p>Puedes usar las cifras citando «Precio Pagado» con un enlace a esta página. <a href="/informe-2026-datos.csv">Descargar los datos (CSV)</a>. Contacto: hola@preciopagado.es.</p></main>` })
 }
+// Calculadoras: índice y una página por calculadora, con lo que calcula, las normas, los precios y sus fuentes
+{
+  const fuentes = (xs: { t: string; u: string }[]) => `<h2>Fuentes</h2><ul>${xs.map(x => `<li><a href="${esc(x.u)}" rel="noopener">${esc(x.t)}</a></li>`).join('')}</ul>`
+  const ci = cabeceraDe('calculadoras')
+  const lista = [...CA.CALCULADORAS.map(c => ({ h: `calculadoras/${c.slug}`, t: c.t, d: c.d })), ...(SEGUROS_ACTIVO ? [{ h: 'seguro-dental', t: '¿Te compensa un seguro dental?', d: 'Marca los tratamientos y compara la cuota con lo que pagarías sin seguro.' }] : [])]
+  paginas.push({ ruta: 'calculadoras', t: sinMarca(ci.t), d: ci.d, ld: [migas([['Precio Pagado', ''], ['Calculadoras', 'calculadoras']])],
+    html: `<main><h1>Calculadoras</h1><p>${esc(ci.d)}</p><ul>${lista.map(c => `<li>${a(c.h, c.t)}: ${esc(c.d)}</li>`).join('')}</ul></main>` })
+  const app = (ruta: string, nombre: string) => ({ '@context': 'https://schema.org', '@type': 'WebApplication', name: nombre, url: `${SITIO}/${ruta}`, applicationCategory: 'FinanceApplication', operatingSystem: 'Web', inLanguage: 'es-ES', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } })
+  const ref = (r: ReturnType<typeof CA.datosCarnet>['practica']) => r ? `${esc(CA.textoReferencia(r))} (${a(r.ruta, `${r.n} precios`)})` : ''
+  const pagina = (slug: string, cuerpo: string, qs: { p: string; r: string }[], fs: { t: string; u: string }[]) => {
+    const ruta = `calculadoras/${slug}`, c = cabeceraDe(ruta), cal = CA.calculadoraDe(slug)!
+    paginas.push({ ruta, t: sinMarca(c.t), d: c.d, ld: [migas([['Precio Pagado', ''], ['Calculadoras', 'calculadoras'], [cal.t, ruta]]), faq(qs), app(ruta, cal.t)],
+      html: `<main><nav>${a('calculadoras', 'Calculadoras')}</nav><h1>${esc(cal.t)}</h1><p>${esc(c.d)}</p>${cuerpo}${preguntas(qs)}${fuentes(fs)}</main>` })
+  }
+  {
+    const d = CA.datosCarnet(), x = CA.calcularCarnet(CA.carnetInicial())
+    pagina('carnet-de-conducir', `<h2>Lo que entra en el precio</h2><ul><li>Matrícula y teórico. ${ref(d.matricula)}</li><li>Cada clase práctica. ${ref(d.practica)}</li><li>Presentación al examen práctico. ${ref(d.presentacion)}</li><li>Tasa de Tráfico: ${esc(CA.eurC(CA.TASA_DGT))}, igual en toda España, con dos convocatorias.</li></ul>`
+      + `<p>Con lo habitual y 20 clases prácticas, aprobando a la primera: ${esc(P.eur(Math.round(x.total)))}.</p>`
+      + `<h2>Lo que dicen los estudios</h2><ul>${CA.ESTUDIOS_CARNET.map(e => `<li>${esc(P.eur(e.p))}: ${esc(e.t)} (<a href="${esc(e.u)}" rel="noopener">${esc(e.fu)}</a>)</li>`).join('')}</ul>`, CA.PREGUNTAS_CARNET, CA.FUENTES_CARNET)
+  }
+  pagina('garantia', `<h2>Los plazos</h2><ul><li>Producto nuevo comprado desde el 1 de enero de 2022: 3 años desde la entrega. Si en los 2 primeros la tienda dice que lo has roto tú, le toca demostrarlo a ella.</li><li>Segunda mano o reacondicionado comprado a una tienda: 3 años salvo pacto, nunca menos de 1. El primer año, si hay dudas, lo demuestra la tienda.</li><li>Comprado a otra persona: no hay garantía; 6 meses para reclamar por vicios ocultos (Código Civil).</li><li>Reparación de un aparato de casa: 3 meses. Reparación en un taller de coches: 3 meses o 2.000 km.</li></ul>`
+    + `<h2>Si ya no está en garantía: lo que cuesta arreglarlo</h2><ul>${CA.PRODUCTOS_GARANTIA.map(p => { const r = CA.precioArreglo(p.ficha); return r ? `<li>${a(r.ruta, r.nombre)}: ${esc(CA.textoReferencia(r))}</li>` : '' }).join('')}</ul>`, CA.PREGUNTAS_GARANTIA, CA.FUENTES_GARANTIA)
+  if (CA.calculadoraDe('seguro-mascota')) {
+    const pr = CA.preciosMascota()
+    pagina('seguro-mascota', `<h2>Lo que cuesta el veterinario</h2><ul>${CA.GASTOS_MASCOTA.filter((g, i, xs) => pr[g.k] && xs.findIndex(y => y.ficha === g.ficha) === i).map(g => `<li>${a(pr[g.k]!.ruta, pr[g.k]!.nombre)}: ${esc(CA.textoReferencia(pr[g.k]!))}</li>`).join('')}</ul>`
+      + `<h2>Lo que cuestan algunos seguros (al mes)</h2><ul>${CA.MERCADO_MASCOTA.map(m => `<li>${esc(m.t)}: ${esc(CA.eurC(m.p))}. ${esc(m.d)} (<a href="${esc(m.u)}" rel="nofollow noopener">${esc(m.fu)}</a>)</li>`).join('')}</ul><p>No vendemos seguros ni cobramos de ninguna aseguradora.</p>`, CA.PREGUNTAS_MASCOTA, CA.FUENTES_MASCOTA)
+  }
+}
 // Comparar presupuestos
 {
   const c = cabeceraDe('comparar-presupuestos')
@@ -222,7 +251,7 @@ writeFileSync(new URL('../.cache-redirecciones.json', import.meta.url), JSON.str
   const { FUENTES } = await import('../src/lib/fuentes.ts')
   const { PROVINCIAS } = await import('../src/lib/geo.ts')
   const re = (xs: string[]) => xs.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
-  const fijas = ['comprobar', 'subir', 'mapa', 'seguros', 'seguro-dental', 'banco', 'mis-facturas', 'lo-que-viene', 'ejemplo-factura', 'indice', 'precios', 'explorar', 'sectores', 'como-funciona', 'que-hacemos', 'preguntas', 'aviso-legal', 'privacidad', 'cookies', 'itv', 'precios-en', 'guias', 'comparar-presupuestos', 'es-normal', 'informe-2026']
+  const fijas = ['comprobar', 'subir', 'mapa', 'seguros', 'seguro-dental', 'banco', 'mis-facturas', 'lo-que-viene', 'ejemplo-factura', 'indice', 'precios', 'explorar', 'sectores', 'como-funciona', 'que-hacemos', 'preguntas', 'aviso-legal', 'privacidad', 'cookies', 'itv', 'precios-en', 'guias', 'comparar-presupuestos', 'es-normal', 'informe-2026', 'calculadoras']
   const subs: Record<string, string[]> = { talleres: TRABAJOS.map(t => t.k) }
   for (const [k, f] of Object.entries(FUENTES)) subs[k] = (f as { items: { k: string }[] }).items.map(i => i.k)
   const rutas = [
@@ -230,6 +259,7 @@ writeFileSync(new URL('../.cache-redirecciones.json', import.meta.url), JSON.str
     ...Object.entries(subs).map(([k, xs]) => `^/${k}(/(${re(xs)}))?/?$`),
     `^/precios-en/(${re(PROVINCIAS.map(p => P.slugProvincia(p.c)))})(/(${re(SECTORES.map(x => x.k))}))?/?$`,
     `^/es-normal/(${re(EN.preguntas().map(e => e.slug))})/?$`,
+    `^/calculadoras/(${re(CA.CALCULADORAS.map(c => c.slug))})/?$`,
     '^/(baja|mi-factura)/[\\w-]+$', '^/indice/\\d{4}-\\d{2}$', '^/mapa/[a-z_]+/[a-z0-9_]+$', '^/boletin/(confirmar|baja)/[\\w.]+$',
   ]
   writeFileSync(new URL('../.cache-rutas.json', import.meta.url), JSON.stringify(rutas))

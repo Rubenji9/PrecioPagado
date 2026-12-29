@@ -52,7 +52,7 @@
     "Pide presupuesto antes de cualquier operación o prueba y factura desglosada al terminar.",
     "Perros, gatos y hurones tienen que llevar microchip y estar inscritos en el registro de tu comunidad.",
     "La Ley 7/2023 obliga a esterilizar a los gatos antes de los seis meses, salvo los inscritos como reproductores.",
-    "Los dueños de perros tienen que tener un seguro de responsabilidad civil."
+    "La Ley 7/2023 pide un seguro de responsabilidad civil para todos los perros, pero no se aplica hasta que se apruebe su reglamento. Sí es obligatorio para los perros potencialmente peligrosos y, en algunas comunidades, para todos."
    ],
    "fuentes": [
     {
@@ -62,6 +62,10 @@
     {
      "t": "Preguntas frecuentes sobre la ley (Ministerio de Derechos Sociales)",
      "u": "https://www.dsca.gob.es/sites/default/files/derechos-sociales/preguntas-respuestas-frecuentes-ley-proteccion-derechos-y-bienestar-animales.pdf"
+    },
+    {
+     "t": "OCU: la obligación del seguro de perros está en suspenso hasta el reglamento",
+     "u": "https://www.ocu.org/dinero/seguros/noticias/seguro-perros-obligatorio"
     }
    ]
   },
@@ -4805,7 +4809,7 @@
   },
   "seguros/perro_rc": {
    "titulo": "Cuánto cuesta el seguro de responsabilidad civil para el perro",
-   "intro": "La Ley 7/2023 obliga a los dueños de perros a tener un seguro de responsabilidad civil. Antes de contratar uno aparte, mira tu seguro de hogar: muchos ya incluyen a las mascotas en su responsabilidad civil.",
+   "intro": "La Ley 7/2023 pide un seguro de responsabilidad civil para todos los perros, aunque no se aplica hasta que se apruebe su reglamento; para los perros potencialmente peligrosos sí es obligatorio. Antes de contratar uno aparte, mira tu seguro de hogar: muchos ya incluyen a las mascotas en su responsabilidad civil.",
    "incluye": [
     "Responsabilidad civil por daños a terceros que cause el perro.",
     "A veces, gastos veterinarios por accidente o asistencia."
@@ -4836,14 +4840,23 @@
    "faq": [
     {
      "p": "¿Es obligatorio?",
-     "r": "La ley lo establece para los dueños de perros. Revisa también la normativa de tu comunidad."
+     "r": "Para los perros potencialmente peligrosos, sí. Para el resto, la Ley 7/2023 lo exige pero no se aplica mientras no se apruebe el reglamento que fija sus condiciones; algunas comunidades ya lo exigen para todos los perros. Revisa la normativa de tu comunidad."
     },
     {
      "p": "¿Y para gatos?",
      "r": "No es obligatorio, pero muchos seguros de hogar los incluyen."
     }
    ],
-   "fuentes": [],
+   "fuentes": [
+    {
+     "t": "OCU: la obligación del seguro de perros está en suspenso hasta el reglamento",
+     "u": "https://www.ocu.org/dinero/seguros/noticias/seguro-perros-obligatorio"
+    },
+    {
+     "t": "Ley 7/2023 de bienestar animal (BOE)",
+     "u": "https://www.boe.es/buscar/act.php?id=BOE-A-2023-7936"
+    }
+   ],
    "revisado": "2026-12"
   },
   "seguros/impago_alquiler": {
