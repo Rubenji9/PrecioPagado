@@ -1,0 +1,161 @@
+{
+ "fecha": "2026-12-29",
+ "totales": {
+  "precios": 1211,
+  "pagados": 181,
+  "sectores": 21,
+  "trabajos": 161,
+  "desde2025": 848
+ },
+ "notaSimple": {
+  "oficial": {
+   "p": 10.91,
+   "d": "Nota simple telemática pedida en la sede oficial de los Registradores (arancel por finca)",
+   "u": "https://boe.es/boe/dias/2026/12/12/pdfs/BOE-A-2026-26109.pdf",
+   "fuente": "BOE (arancel de los registradores, diciembre de 2026)",
+   "n": "9,02 € + IVA"
+  },
+  "casos": [
+   {
+    "p": 30,
+    "fecha": "2025-07",
+    "d": "Nota simple anunciada a 4,05 € en web intermediaria",
+    "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/cobro-indebido/054adad89ab8d4bea6",
+    "fuente": "Reclamación pública en OCU"
+   },
+   {
+    "p": 32.98,
+    "fecha": "2026-06",
+    "d": "Nota simple con «prioridad» en web intermediaria",
+    "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/solicitu-la-suspension-del-con/4da2017d212ca6b993",
+    "fuente": "Reclamación pública en OCU"
+   },
+   {
+    "p": 38.48,
+    "fecha": "2026-07",
+    "d": "Nota simple del Registro pedida a través de una web intermediaria",
+    "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/cobro-no-autorizado-e-importe-/15366eb5958c86078b",
+    "fuente": "Reclamación pública en OCU"
+   },
+   {
+    "p": 41.44,
+    "fecha": "2026-09",
+    "d": "Nota simple del Registro en web intermediaria",
+    "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/reclamaci-C3-B3n-por-propaganda-eng/db88237c85cd775370",
+    "fuente": "Reclamación pública en OCU"
+   },
+   {
+    "p": 42.11,
+    "fecha": "2026-12",
+    "d": "Nota simple del Registro en web intermediaria",
+    "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/valor-del-cobro-indebido/91b94a56c3a1c9faf7",
+    "fuente": "Reclamación pública en OCU"
+   },
+   {
+    "p": 53.99,
+    "fecha": "2026-09",
+    "d": "Nota simple urgente en web intermediaria (no llegó)",
+    "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/nota-simple-pagada-con-recargo/d1af04139ecef2a345",
+    "fuente": "Reclamación pública en OCU"
+   }
+  ],
+  "min": 30,
+  "max": 53.99,
+  "veces": 4.9,
+  "vecesMin": 2.7,
+  "patron": [
+   {
+    "anunciado": 6.9,
+    "cobrado": 38.48,
+    "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/devoluci-C3-B3n-cobro/54353f34e993ada673"
+   },
+   {
+    "anunciado": 9.9,
+    "cobrado": 42.11,
+    "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/reembolso-de-42-11-E2-82-AC/10cde6f083db5c739b"
+   }
+  ]
+ },
+ "cerrajero": {
+  "habitual": {
+   "med": 82.5,
+   "lo": 60,
+   "hi": 96.25,
+   "n": 8,
+   "desde": 2024,
+   "hasta": 2026,
+   "ruta": "cerrajeros/apertura"
+  },
+  "casos": [
+   {
+    "p": 330,
+    "fecha": "2024-07",
+    "d": "Abrir puerta blindada con una lámina en segundos",
+    "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/problema-con-el-precio/f4cf96be4640c09852",
+    "fuente": "Reclamación pública en OCU"
+   },
+   {
+    "p": 400,
+    "fecha": "2026-05",
+    "d": "Abrir la puerta con la llave puesta por dentro",
+    "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/precio-servicio-abusivo/87da0af40b70e5cdc6",
+    "fuente": "Reclamación pública en OCU"
+   },
+   {
+    "p": 459.8,
+    "fecha": "2025-12",
+    "d": "Abrir la puerta cerrada por dentro, con ganzúa (presupuesto por teléfono 80 € + IVA)",
+    "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/disputa-con-ilsi-cerrajeros/e4713229fe946d5c07",
+    "fuente": "Reclamación pública en OCU"
+   },
+   {
+    "p": 781,
+    "fecha": "2025-07",
+    "d": "Abrir la puerta sin forzar ni cambiar bombín, viernes 20:00 (380 € de desplazamiento)",
+    "u": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/factura-abusiva-repara-home-e/7f13493912f36f68be",
+    "fuente": "Reclamación pública en OCU"
+   }
+  ],
+  "min": 330,
+  "max": 781
+ },
+ "incineracion": {
+  "habitual": {
+   "med": 2595,
+   "lo": 2000,
+   "hi": 3493.75,
+   "n": 18,
+   "desde": 2025,
+   "hasta": 2026,
+   "ruta": "funerarias/incineracion"
+  },
+  "tarifas": 17,
+  "valores": [
+   950,
+   1041,
+   1675,
+   1950,
+   2150,
+   2195,
+   2195,
+   2495,
+   2695,
+   2695,
+   2895,
+   3490,
+   3495,
+   3495,
+   3595,
+   4095,
+   4350
+  ],
+  "min": 950,
+  "max": 4350,
+  "veces": 4.6,
+  "ocu2021": {
+   "p": 3617,
+   "u": "https://www.ocu.org/organizacion/prensa/notas-de-prensa/2021/funerarias261021",
+   "fuente": "OCU, estudio de funerarias (113 funerarias, 29 ciudades)"
+  }
+ }
+}
