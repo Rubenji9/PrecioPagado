@@ -57,7 +57,7 @@ const FUNCIONES = [
 // Elige el tema del día. historial: [{tipo, clave, creado(ms)}] de los últimos vídeos (más reciente primero)
 export function elegirTema(o) { return elegirTemas(o)[0] ?? null }
 // Series: cada tipo de vídeo pertenece a una serie con su propio número de episodio
-export const serieDe = tipo => ({ adivina: '¿Caro o barato?', quiz: '¿Qué es más caro?', ranking: 'Top precios', provincia: '¿Dónde se paga más?', consejos: 'Antes de pagar', factura: 'Factura real', trio: 'La barata, la normal y la cara', esnormal: '¿Es normal?', calculadora: 'Calculadora', reclamar: '¿Puedes reclamar?', historia: 'Historias', anuncio: 'Lo que anuncian y lo que se paga', antes: 'Antes y ahora' })[tipo] || '¿Cuánto cuesta?'
+export const serieDe = tipo => ({ rango: 'El concurso', temporada: 'El concurso', reclamar: 'El juicio de Paco', provincia: 'Paco de viaje', factura: 'Rayos X', anuncio: 'Lo que anuncian y lo que pagas', ranking: 'El ascensor de precios', antes: 'La máquina del tiempo', calculadora: 'Paco hace cuentas', historia: 'Historias' }[tipo] || ({ adivina: '¿Caro o barato?', quiz: '¿Qué es más caro?', ranking: 'Top precios', provincia: '¿Dónde se paga más?', consejos: 'Antes de pagar', factura: 'Factura real', trio: 'La barata, la normal y la cara', esnormal: '¿Es normal?', calculadora: 'Calculadora', reclamar: '¿Puedes reclamar?', historia: 'Historias', anuncio: 'Lo que anuncian y lo que se paga', antes: 'Antes y ahora' })[tipo] || '¿Cuánto cuesta?')
 // Series nuevas (dic. 2026): se prueban siempre en dos de los seis turnos, y en el resto entran con su peso normal
 export const SERIES_NUEVAS = ['factura', 'trio', 'anuncio', 'antes', 'esnormal', 'calculadora', 'reclamar', 'historia']
 const provinciaDe = l => { const x = String(l || '').split(',').pop().trim(); return /^(no consta|españa|)$/i.test(x) ? '' : x }
@@ -190,18 +190,18 @@ export function elegirTemas({ publicados, recientes, historial, nombres, sectore
   }
   // Calculadora: un caso de ejemplo hecho con una calculadora de la web. De vez en cuando: si ha salido uno en los
   // últimos 15 vídeos (unos dos o tres días), no entra; y cada caso, una sola vez
-  if (!historial.slice(0, 15).some(h => h.tipo === 'calculadora')) for (const q of calculadoras) {
-    if (!q?.clave || !Array.isArray(q.lineas) || !(q.total > 0) || usado(q.clave) >= 0) continue
+  for (const q of calculadoras) {
+    const u = usado(q?.clave); if (!q?.clave || !Array.isArray(q.lineas) || !(q.total > 0) || (u >= 0 && u < 120)) continue
     opciones.push({ tipo: 'calculadora', clave: q.clave, peso: 2 * nuevas, nombre: q.titulo, sector: q.sector, q })
   }
   // ¿Puedes reclamar?: un caso con lo que dice la norma. Como mucho uno cada 12 vídeos, y cada caso una sola vez
-  if (!historial.slice(0, 12).some(h => h.tipo === 'reclamar')) for (const q of reclamar) {
-    if (!q?.clave || !q.gancho || !Array.isArray(q.dice) || !Array.isArray(q.pide) || !Array.isArray(q.hechos) || usado(q.clave) >= 0) continue
+  for (const q of reclamar) {
+    const u = usado(q?.clave); if (!q?.clave || !q.gancho || !Array.isArray(q.dice) || !Array.isArray(q.pide) || !Array.isArray(q.hechos) || (u >= 0 && u < 120)) continue
     opciones.push({ tipo: 'reclamar', clave: q.clave, peso: 2 * nuevas, nombre: q.titulo, sector: q.sector, q })
   }
   // Historias: una situación contada en segunda persona con los precios reales del trabajo. Como mucho una cada 5
   // vídeos (una al día); cada combinación de situación, momento y trabajo, una sola vez. Las del momento del año pesan más.
-  if (!historial.slice(0, 5).some(h => h.tipo === 'historia')) {
+  {
     const mes = ahora.getMonth() + 1
     for (const sit of SITUACIONES) for (const c of sit.trabajos) {
       const st = estad(trab.get(c)?.vs ?? [])
@@ -272,6 +272,7 @@ const cta = (escribe = 'Yo pagué…') => ({ tipo: 'cta', escribe })
 // Esqueleto de escenas con las cifras ya puestas. La IA escribe la voz de cada escena y los textos de
 // «pregunta» (el gancho), «opciones» (el título) y «cta» (la invitación a comentar).
 export function esqueleto(t) {
+  if (PLANOS[t.tipo]) { const x = PLANOS[t.tipo](t); if (x) return x.escenas }
   const st = t.st
   if (t.tipo === 'hoy') {
     const tono = tonoDe(t.precio, st), dif = Math.round(t.precio - st.med)
@@ -414,7 +415,7 @@ export const TEXTO_IA = new Set(['pregunta', 'opciones', 'cta'])
 
 // Hechos que la IA puede usar (y los únicos números permitidos)
 export function hechos(t) {
-  const f = []
+  const f = FORMATO_TXT[t.tipo] ? [FORMATO_TXT[t.tipo]] : []
   const st = t.st
   if (t.tipo === 'hoy') f.push(`Alguien acaba de publicar su factura: pagó ${eurV(t.precio)} por "${t.nombre}"${t.lugar ? ` en ${t.lugar}` : ''}${t.cuando ? ` (${t.cuando})` : ''}.`)
   if (t.tipo === 'temporada') f.push(`Tema de temporada: ${t.gancho}.`)
@@ -598,10 +599,183 @@ export function gustoHistorias(videos) {
   return Object.fromEntries(Object.entries(por).map(([k, xs]) => [k, Math.max(0.5, Math.min(2, (xs.reduce((a, x) => a + x, 0) + media * 2) / (xs.length + 2) / media))]))
 }
 
+// ---------- Las series de Paco (concurso, juicio, viaje, rayos X, anuncio, ascensor, máquina del tiempo, cuentas) ----------
+// Cada una devuelve sus planos (dibujos de videos/series.js) con voz y rótulo de respaldo; la IA reescribe voz y rótulos.
+const P = (set, x) => ({ tipo: 'plano', set, ...x })
+const minus = x => String(x || '').toLowerCase()
+const tableroDe = t => ({ titulo: `Lo normal por ${minus(t.nombre)}`, valor: Math.round(t.st.med), lo: t.st.p25, hi: t.st.p75, min: Math.max(0, Math.round(Math.min(t.st.min, t.st.p25 * 0.5))), max: Math.round(Math.max(t.st.p75 * 1.6, t.st.max * 0.8)), pie: `${t.st.n} precios reales` })
+const cierre = (set, x, texto, voz) => P(set, { ...x, quien: { accion: 'saluda', expresion: 'contento', ...(x.quien || {}) }, texto, voz })
+const fin = (escenas, caption, hashtags) => ({ escenas, caption, hashtags: ['preciopagado', ...hashtags] })
+// Ciudades y provincias con su latitud y longitud (para el mapa de «Paco de viaje»)
+const LUGARES = { 'a coruna': [43.37, -8.4], 'la coruna': [43.37, -8.4], lugo: [43.01, -7.56], ourense: [42.34, -7.86], pontevedra: [42.43, -8.64], vigo: [42.24, -8.72], asturias: [43.36, -5.85], oviedo: [43.36, -5.85], gijon: [43.54, -5.66], cantabria: [43.46, -3.8], santander: [43.46, -3.8], bizkaia: [43.26, -2.93], vizcaya: [43.26, -2.93], bilbao: [43.26, -2.93], gipuzkoa: [43.32, -1.98], guipuzcoa: [43.32, -1.98], 'san sebastian': [43.32, -1.98], alava: [42.85, -2.67], 'araba/alava': [42.85, -2.67], araba: [42.85, -2.67], vitoria: [42.85, -2.67], navarra: [42.81, -1.64], pamplona: [42.81, -1.64], 'la rioja': [42.47, -2.45], logrono: [42.47, -2.45], huesca: [42.14, -0.41], zaragoza: [41.65, -0.89], teruel: [40.34, -1.11], barcelona: [41.39, 2.17], girona: [41.98, 2.82], gerona: [41.98, 2.82], lleida: [41.62, 0.62], lerida: [41.62, 0.62], tarragona: [41.12, 1.25], castellon: [39.99, -0.05], 'castello': [39.99, -0.05], valencia: [39.47, -0.38], alicante: [38.35, -0.49], alacant: [38.35, -0.49], murcia: [37.99, -1.13], albacete: [38.99, -1.86], 'ciudad real': [38.99, -3.93], cuenca: [40.07, -2.13], guadalajara: [40.63, -3.17], toledo: [39.86, -4.03], madrid: [40.42, -3.7], avila: [40.66, -4.7], segovia: [40.95, -4.12], soria: [41.76, -2.47], burgos: [42.34, -3.7], palencia: [42.01, -4.53], valladolid: [41.65, -4.72], leon: [42.6, -5.57], zamora: [41.5, -5.75], salamanca: [40.97, -5.66], caceres: [39.47, -6.37], badajoz: [38.88, -6.97], huelva: [37.26, -6.95], sevilla: [37.39, -5.98], cadiz: [36.53, -6.29], malaga: [36.72, -4.42], cordoba: [37.89, -4.78], jaen: [37.77, -3.79], granada: [37.18, -3.6], almeria: [36.84, -2.46], 'illes balears': [39.57, 2.65], baleares: [39.57, 2.65], 'islas baleares': [39.57, 2.65], mallorca: [39.57, 2.65], palma: [39.57, 2.65] }
+const sinAcento = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
+const proyMapa = (lat, lon) => [Math.round(70 + (lon + 9.6) * 93 * 0.766), Math.round(360 + (44.2 - lat) * 93)]
+export const PLANOS = {
+  rango: t => concurso(t), temporada: t => concurso(t),
+  reclamar(t) {
+    const q = t.q, n = t.numero || 1, v = q.puedes === 'si' ? 'si' : q.puedes === 'depende' ? 'depende' : 'poco'
+    const base = q.base === 'lo que aceptaste' ? 'LO QUE ACEPTASTE' : `LO QUE DICE ${q.base.startsWith('Ley') ? 'LA LEY' : 'EL DECRETO'}`
+    return fin([
+      P('juicio', { caso: n, quien: { accion: 'explica', expresion: 'normal' }, texto: 'Se abre el *juicio*', voz: `Caso número ${n}. Se abre el juicio.` }),
+      P('juicio', { papel: { titulo: 'EL CASO', lineas: [q.titulo] }, quien: { accion: 'pensando', expresion: 'pensando' }, texto: '¿Se puede *reclamar*?', voz: `${q.titulo}. ¿Se puede reclamar?` }),
+      P('juicio', { papel: { titulo: base, lineas: q.dice.slice(0, 3) }, quien: { accion: 'explica', expresion: 'normal' }, texto: '', voz: `La norma dice esto: ${q.dice.map(minus).join(', ')}.` }),
+      P('juicio', { veredicto: v, quien: { accion: 'explica', expresion: v === 'si' ? 'enfadado' : 'pensando' }, portada: true, texto: 'El *veredicto*', voz: v === 'si' ? 'Veredicto: [pausa] puedes reclamar.' : v === 'depende' ? 'Veredicto: [pausa] depende, pero en muchos casos sí.' : 'Veredicto: [pausa] difícil.' }),
+      P('juicio', { papel: { titulo: 'QUÉ PEDIR', lineas: q.pide.slice(0, 3) }, quien: { accion: 'explica', expresion: 'contento' }, texto: '', voz: `Pide esto: ${q.pide.map(minus).join(', ')}. Y siempre por escrito.` }),
+      cierre('juicio', {}, '¿Te ha *pasado*?', '¿Te ha pasado? El escrito para reclamar, listo, en precio pagado punto es.'),
+    ], `Caso nº ${n}: ${q.titulo}. ¿Puedes reclamar?\n\nQué dice la norma, qué pedir y el escrito listo, gratis, en preciopagado.es (enlace en el perfil).`, ['reclamar', 'consumo', 'derechos'])
+  },
+  provincia(t) {
+    const zs = t.items.map(z => ({ ...z, ll: LUGARES[sinAcento(z.t)] })).filter(z => z.ll).sort((a, b) => a.v - b.v)
+    if (zs.length < 2) return null
+    const zonas = zs.map((z, i) => { const [x, y] = proyMapa(...z.ll); return { t: z.t, v: Math.round(z.v), x, y, barato: i === 0, caro: i === zs.length - 1 } })
+    const caro = zonas[zonas.length - 1], barato = zonas[0], pct = Math.round((caro.v / barato.v - 1) * 100), n = minus(t.nombre)
+    return fin([
+      P('mapa', { sinQuien: true, zonas, desde: 0, hasta: 0, texto: '¿Dónde cuesta *más*?', voz: `¿Dónde se paga más por ${n}? Paco coge el coche para averiguarlo.` }),
+      P('mapa', { sinQuien: true, zonas, desde: 0, hasta: zonas.length, portada: true, texto: '', voz: zonas.map(z => `${z.t}: ${eurV(z.v)}.`).join(' ') }),
+      P('mapa', { sinQuien: true, zonas, desde: zonas.length, hasta: zonas.length, compara: { caro: caro.t, barato: barato.t, pct }, texto: `Un *${pct} %* más`, voz: `En ${caro.t} se paga un ${pct} % más que en ${barato.t} por lo mismo.` }),
+      P('tablero', { tablero: tableroDe(t), quien: { accion: 'señala', expresion: 'pensando' }, texto: 'Lo *normal*', voz: `En toda España, lo normal son ${eurV(t.st.med)}.` }),
+      cierre('mapa', { zonas, desde: zonas.length, hasta: zonas.length, sinQuien: true }, '¿Y en tu *zona*?', '¿Cuánto se paga en tu zona? Cuéntalo en comentarios, y compáralo en precio pagado punto es.'),
+    ], `¿Dónde se paga más por ${n}? En ${caro.t}, un ${pct} % más que en ${barato.t}.\n\n¿Y en tu zona? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).`, ['viaje', 'precios', 'españa'])
+  },
+  factura(t) {
+    const ls = []
+    if (t.mo > 0) ls.push({ t: 'Mano de obra', v: Math.round(t.mo), ...(t.h ? { nota: `${String(t.h).replace('.', ',')} horas` } : {}) })
+    if (t.pz > 0) ls.push({ t: 'Piezas', v: Math.round(t.pz) })
+    const resto = Math.round(t.precio - (t.mo || 0) - (t.pz || 0)); if (ls.length && resto > 1) ls.push({ t: 'IVA y otros', v: resto })
+    if (!ls.length) ls.push({ t: t.nombre, v: Math.round(t.precio) })
+    const base = { cabecera: 'FACTURA REAL', lugar: [t.lugar, t.anio].filter(Boolean).join(' · '), lineas: ls, total: Math.round(t.precio), normal: Math.round(t.st.med) }
+    const escaneos = ls.length > 1 ? ls.slice(0, 2).map((x, i) => P('rayos', { ...base, fase: 'escaneo', foco: i, quien: { accion: 'señala', expresion: 'pensando' }, texto: '', voz: `${x.t}: ${eurV(x.v)}${x.nota ? `, ${x.nota}` : ''}.` })) : []
+    return fin([
+      P('rayos', { ...base, fase: 'intro', normal: 0, quien: { accion: 'explica', expresion: 'normal' }, texto: 'Rayos X a una *factura*', voz: `Esta factura es real: ${minus(t.nombre)}${t.lugar ? ` en ${t.lugar}` : ''}. Vamos a hacerle rayos X.` }),
+      ...escaneos,
+      P('rayos', { ...base, fase: 'total', portada: true, quien: { accion: 'señala', expresion: t.precio > t.st.p75 ? 'sorpresa' : 'contento' }, texto: '', voz: `En total, ${eurV(t.precio)}. Lo normal son ${eurV(t.st.med)}.` }),
+      P('rayos', { ...base, fase: 'total', quien: { accion: t.precio > t.st.p75 ? 'encoge' : 'explica', expresion: t.precio > t.st.p75 ? 'enfadado' : 'contento' }, texto: t.precio > t.st.p75 ? 'Por *encima*' : t.precio < t.st.p25 ? 'Salió *barata*' : 'Dentro de lo *normal*', voz: `La mitad de los precios que tenemos está entre ${eurV(t.st.p25)} y ${eurV(t.st.p75)}. [pausa] ${t.precio > t.st.p75 ? 'Esta se pasa.' : t.precio < t.st.p25 ? 'Esta salió barata.' : 'Esta está dentro de lo normal.'}` }),
+      P('tablero', { notas: ls.length > 1 ? ['Mira cada línea', 'Pregunta las horas', 'Compara el total'] : ['Pide el desglose', 'Cada cosa, su precio', 'Compara el total'], quien: { accion: 'explica', expresion: 'contento' }, texto: '', voz: ls.length > 1 ? 'El truco: mira cada línea, y pregunta cuántas horas te cobran.' : 'El truco: pide siempre el desglose, con cada cosa y su precio.' }),
+      cierre('rayos', { ...base, fase: 'total' }, '¿Y la *tuya*?', '¿Quieres que le hagamos rayos X a la tuya? Súbela en precio pagado punto es.'),
+    ], `Rayos X a una factura real: ${eurV(t.precio)} por ${minus(t.nombre)}. ¿Es normal?\n\nSube la tuya (sin tus datos) en preciopagado.es y la comparamos línea a línea (enlace en el perfil).`, ['factura', 'rayosx', 'consumo'])
+  },
+  anuncio(t) {
+    const a = Math.round(t.tar.med), r = Math.round(t.gen.med), pct = Math.round(Math.abs(r / a - 1) * 100), sube = r > a, n = minus(t.nombre)
+    const base = { anunciado: a, real: r, nombre: t.nombre }
+    return fin([
+      P('anuncio', { ...base, fase: 'cartel', quien: { accion: 'señala', expresion: 'contento' }, texto: 'Lo que *anuncian*', voz: `${t.nombre}: las tarifas que publican los negocios dicen ${eurV(a)}.` }),
+      P('anuncio', { ...base, fase: 'factura', quien: { accion: 'sostiene', expresion: sube ? 'sorpresa' : 'contento' }, texto: 'Lo que se *paga*', voz: `Pero lo que cuenta la gente que lo pagó: ${eurV(r)}.` }),
+      P('anuncio', { ...base, fase: 'diferencia', pct: sube ? pct : 0, portada: true, quien: { accion: 'encoge', expresion: sube ? 'enfadado' : 'contento' }, texto: sube ? `Un *${pct} %* más` : 'Y sale *menos*', voz: sube ? `Un ${pct} % más de lo anunciado.` : `Un ${pct} % menos de lo anunciado.` }),
+      P('tablero', { notas: sube ? ['Pregunta qué no incluye', 'Ojo con la urgencia', 'Pide el total por escrito'] : ['Pide varios presupuestos', 'Pregunta por ofertas', 'Compara antes de aceptar'], quien: { accion: 'explica', expresion: 'contento' }, texto: '', voz: sube ? 'Antes de aceptar, pregunta qué no incluye y pide el total por escrito.' : 'Pide varios presupuestos y compara antes de aceptar.' }),
+      cierre('anuncio', { ...base, fase: 'diferencia', pct: sube ? pct : 0 }, '¿Te ha *pasado*?', '¿Te ha pasado? Cuéntalo, y compara en precio pagado punto es.'),
+    ], `${t.nombre}: anuncian ${eurV(a)} y se paga ${eurV(r)}.\n\n¿Te ha pasado? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).`, ['anuncio', 'precios', 'consumo'])
+  },
+  ranking(t) {
+    const ps = [...t.items].sort((a, b) => a.v - b.v).slice(0, 5).map(x => ({ t: x.t, v: Math.round(x.v) })), k = Math.min(3, ps.length)
+    if (ps.length < 3) return null
+    const base = { pisos: ps }
+    return fin([
+      P('ascensor', { ...base, desde: 0, hasta: 0, quien: { accion: 'quieto', expresion: 'normal' }, texto: `${t.sector}: de *barato* a caro`, voz: `${t.sector}, del más barato al más caro. Paco sube en el ascensor de precios.` }),
+      P('ascensor', { ...base, desde: 0, hasta: k, quien: { accion: 'quieto', expresion: 'contento' }, texto: '', voz: ps.slice(0, k).map(x => `${x.t}, ${eurV(x.v)}.`).join(' ') }),
+      P('ascensor', { ...base, desde: k, hasta: ps.length, portada: true, quien: { accion: 'cabeza', expresion: 'sorpresa' }, texto: '', voz: `Y arriba del todo: ${ps.slice(k).map(x => `${x.t}, ${eurV(x.v)}`).join('. ')}.` }),
+      cierre('ascensor', { ...base, desde: ps.length - 1, hasta: ps.length }, '¿Te ha *sorprendido*?', '¿Cuál te ha sorprendido más? Compara tu presupuesto en precio pagado punto es.'),
+    ], `${t.sector}, del más barato al más caro, con precios reales.\n\n¿Cuál te ha sorprendido? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).`, ['ranking', 'precios', 'ahorro'])
+  },
+  antes(t) {
+    const v = Math.round(t.viejo.med), nu = Math.round(t.nuevo.med), pct = Math.round((nu / v - 1) * 100), hoy = new Date().getFullYear()
+    const base = { desde: t.desde, hasta: hoy, viejo: v, nuevo: nu }
+    return fin([
+      P('tiempo', { ...base, fase: 'antes', quien: { accion: 'quieto', expresion: 'normal' }, texto: `${t.nombre} en *${t.desde}*`, voz: `Paco viaja a ${t.desde}. ${t.nombre} costaba entonces unos ${eurV(v)}.` }),
+      P('tiempo', { ...base, fase: 'viaje', quien: { accion: 'cabeza', expresion: 'sorpresa' }, texto: '', voz: 'Y ahora, vuelve al presente. [pausa]' }),
+      P('tiempo', { ...base, fase: 'ahora', pct, portada: true, quien: { accion: 'encoge', expresion: 'enfadado' }, texto: `Un *${pct} %* más`, voz: `Hoy son ${eurV(nu)}: un ${pct} % más, según los precios que ha contado la gente.` }),
+      cierre('tiempo', { ...base, fase: 'ahora', pct }, '¿Te ha *subido*?', '¿A ti también te ha subido? Compara lo que pagas en precio pagado punto es.'),
+    ], `${t.nombre}: de ${eurV(v)} a ${eurV(nu)}. ¿Cuánto ha subido?\n\nPrecios que ha contado la gente. Compara el tuyo gratis en preciopagado.es (enlace en el perfil).`, ['antesyahora', 'precios', 'inflacion'])
+  },
+  calculadora(t) {
+    const q = t.q, bl = q.lineas.slice(0, 4)
+    return fin([
+      P('pizarra', { titulo: q.caso, bloques: [], quien: { accion: 'explica', expresion: 'normal' }, texto: q.titulo.split(/\s+/).length <= 6 ? q.titulo.replace(/(\S+)\?$/, '*$1*?') : 'Paco hace *cuentas*', voz: `${q.titulo} Paco hace las cuentas. Ejemplo: ${q.caso}.` }),
+      P('pizarra', { titulo: q.caso, bloques: bl, total: q.total, totalTxt: q.totalTxt, portada: true, quien: { accion: 'explica', expresion: 'sorpresa' }, texto: '', voz: `${bl.map(x => `${x.t}, ${eurV(x.v)}`).join('. ')}. ${q.totalTxt}: ${eurV(q.total)}.` }),
+      P('tablero', { notas: q.puntos.slice(0, 3), quien: { accion: 'explica', expresion: 'contento' }, texto: '', voz: `${q.cifra.arriba} ${eurV(q.cifra.valor)} ${q.cifra.abajo}.` }),
+      cierre('pizarra', { titulo: q.caso, bloques: bl, total: q.total, totalTxt: q.totalTxt }, 'Hazla con *tus números*', 'Es un ejemplo. Hazla con tus números en precio pagado punto es.'),
+    ], `${q.titulo}\n\nUn ejemplo hecho con la calculadora de Precio Pagado, con precios reales. Hazla con tus números, gratis, en preciopagado.es (enlace en el perfil).`, ['calculadora', 'ahorro', 'cuentas'])
+  },
+}
+function concurso(t) {
+  const o = opcionesPrecio(t), med = Math.round(t.st.med), n = minus(t.nombre), L = 'ABC'[o.correcta]
+  const base = { opciones: o.items.map(Math.round), correcta: o.correcta }
+  return fin([
+    P('concurso', { pregunta: `¿Cuánto cuesta ${n}?`, quien: { accion: 'explica', expresion: 'contento' }, texto: '¿Cuánto *cuesta*?', voz: `Pregunta para Paco: ¿cuánto cuesta ${n}?` }),
+    P('concurso', { ...base, fase: 'pregunta', portada: true, quien: { accion: 'pensando', expresion: 'pensando' }, texto: '', voz: `¿${o.items.map(eurV).join(', ')}? Tienes tres segundos.` }),
+    P('concurso', { ...base, fase: 'revela', quien: { accion: 'saluda', expresion: 'sorpresa' }, texto: `¡La *${L}*!`, voz: `¡La ${L}! Lo normal son ${eurV(med)}.` }),
+    P('tablero', { tablero: tableroDe(t), quien: { accion: 'señala', expresion: 'contento' }, texto: '', voz: `La mitad de los ${t.st.n} precios que tenemos está entre ${eurV(t.st.p25)} y ${eurV(t.st.p75)}.` }),
+    cierre('concurso', { pregunta: '¿Has acertado?' }, '¿Has *acertado*?', '¿Has acertado? Dímelo en comentarios, y compara tu presupuesto en precio pagado punto es.'),
+  ], `¿Cuánto cuesta ${n}? Lo normal son ${eurV(med)}.\n\n¿Has acertado? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).`, ['concurso', 'precios', 'cuantocuesta'])
+}
+// Lo que ve la IA de cada plano (para escribir la voz)
+export function describePlano(x) {
+  const q = x.quien ? `; Paco: ${x.quien.accion}, cara ${x.quien.expresion}` : ''
+  const qu = {
+    concurso: () => x.fase === 'pregunta' ? `plató de concurso: tres opciones (${x.opciones.map(eurV).join(', ')}) y cuenta atrás de 3 segundos` : x.fase === 'revela' ? `se ilumina la buena (${eurV(x.opciones[x.correcta])}) y cae confeti` : `plató de concurso con la pregunta «${x.pregunta}»`,
+    juicio: () => x.veredicto ? `el mazo golpea y se estampa el veredicto «${{ si: 'PUEDES RECLAMAR', depende: 'DEPENDE', poco: 'DIFÍCIL' }[x.veredicto]}»` : x.papel ? `sala de juicio; un papel «${x.papel.titulo}»: ${x.papel.lineas.join(' / ')}` : `sala de juicio, Paco de juez, cartel «Caso nº ${x.caso}»`,
+    mapa: () => x.compara ? `mapa de España: ${x.compara.caro} paga un ${x.compara.pct} % más que ${x.compara.barato}` : x.hasta > x.desde ? `el coche de Paco recorre el mapa y salen los precios: ${x.zonas.map(z => `${z.t} ${eurV(z.v)}`).join(', ')}` : 'mapa de España con el coche de Paco preparado',
+    rayos: () => x.fase === 'escaneo' ? `rayos X a la factura: se ilumina «${x.lineas[x.foco].t}» (${eurV(x.lineas[x.foco].v)})` : x.fase === 'total' ? `sale el total (${eurV(x.total)}) y «Lo normal: ${eurV(x.normal)}»` : 'una factura real gigante con una barra de rayos X',
+    anuncio: () => x.fase === 'cartel' ? `pantalla partida: cartel de oferta «Desde ${eurV(x.anunciado)}»` : x.fase === 'factura' ? `al otro lado, la factura: ${eurV(x.real)}` : `un sello con la diferencia${x.pct ? ` (+${x.pct} %)` : ''}`,
+    ascensor: () => x.hasta > x.desde ? `el ascensor sube y en cada piso sale un precio: ${x.pisos.slice(x.desde, x.hasta).map(p => `${p.t} ${eurV(p.v)}`).join(', ')}` : 'Paco entra en el ascensor de precios',
+    tiempo: () => x.fase === 'viaje' ? `la máquina del tiempo: el año gira de ${x.desde} a ${x.hasta} y el precio sube` : x.fase === 'ahora' ? `llega a ${x.hasta}: ${eurV(x.nuevo)} (+${x.pct} %)` : `año ${x.desde}: ${eurV(x.viejo)}`,
+    pizarra: () => x.bloques?.length ? `la pizarra suma los gastos: ${x.bloques.map(b => `${b.t} ${eurV(b.v)}`).join(', ')}; total ${eurV(x.total)}` : `pizarra con el título «${x.titulo}»`,
+    tablero: () => x.tablero ? `tablero con lo normal (${eurV(x.tablero.valor)}) y la franja de la mitad` : x.notas ? `tres notas: ${x.notas.join(' / ')}` : 'tablero',
+  }[x.set]
+  return `${qu ? qu() : `dibujo animado (${x.set})`}${q}. Puedes escribir un rótulo nuevo (máx. 6 palabras con 1 entre *asteriscos*) o dejarlo vacío para que se quede «${String(x.texto || '').replace(/\*/g, '')}».`
+}
+// Formato de cada serie (para que la IA sepa cómo contarlo)
+const FORMATO_TXT = {
+  rango: 'Formato «El concurso»: Paco concursa en un plató de la tele y el que mira tiene 3 segundos para acertar el precio. Ritmo alto, como un concurso de verdad.',
+  temporada: 'Formato «El concurso»: Paco concursa en un plató de la tele y el que mira tiene 3 segundos para acertar el precio.',
+  reclamar: 'Formato «El juicio de Paco»: Paco es el juez de un caso de consumo; se presenta el caso, lo que dice la norma y el veredicto con el mazo. Tono de juicio, con humor.',
+  provincia: 'Formato «Paco de viaje»: Paco recorre España en coche y en cada sitio salen los precios reales del mismo trabajo.',
+  factura: 'Formato «Rayos X»: a una factura real se le pasan rayos X línea a línea. Tono de investigación.',
+  anuncio: 'Formato «Lo que anuncian y lo que pagas»: pantalla partida entre el cartel de la oferta y la factura de verdad.',
+  ranking: 'Formato «El ascensor de precios»: Paco sube en un ascensor y cada piso es un trabajo más caro.',
+  antes: 'Formato «La máquina del tiempo»: Paco viaja del pasado al presente y ve cuánto ha subido el precio.',
+  calculadora: 'Formato «Paco hace cuentas»: Paco suma en una pizarra lo que cuesta algo de verdad (es un ejemplo, no el caso de nadie).',
+}
+
+// ---------- La parrilla: qué serie va en cada hueco del día ----------
+// Los huecos son los turnos de publicación (por índice) con su hora de Madrid. El director (IA) la cambia según las vistas.
+export const HORAS_TURNO = ['18:07', '21:13', '13:47', '16:09', '09:23', '22:47']
+export const FORMATOS = {
+  concurso: { nombre: 'El concurso', tipos: ['rango', 'temporada'] },
+  historia: { nombre: 'Historias', tipos: ['historia'] },
+  juicio: { nombre: 'El juicio de Paco', tipos: ['reclamar'] },
+  viaje: { nombre: 'Paco de viaje', tipos: ['provincia'] },
+  rayosx: { nombre: 'Rayos X', tipos: ['factura'] },
+  anuncio: { nombre: 'Lo que anuncian y lo que pagas', tipos: ['anuncio'] },
+  ascensor: { nombre: 'El ascensor de precios', tipos: ['ranking'] },
+  tiempo: { nombre: 'La máquina del tiempo', tipos: ['antes'] },
+  cuentas: { nombre: 'Paco hace cuentas', tipos: ['calculadora'] },
+}
+// Por turno (índice): 18:07 viaje, 21:13 rayos X, 13:47 historia, 16:09 juicio, 09:23 concurso, 22:47 ascensor
+export const PARRILLA_BASE = {
+  huecos: ['viaje', 'rayosx', 'historia', 'juicio', 'concurso', 'ascensor'],
+  reservas: { concurso: ['ascensor', 'tiempo'], historia: ['concurso', 'juicio'], juicio: ['cuentas', 'concurso'], viaje: ['anuncio', 'tiempo', 'concurso'], rayosx: ['anuncio', 'tiempo', 'cuentas'], ascensor: ['tiempo', 'cuentas', 'anuncio'], anuncio: ['tiempo', 'cuentas'], tiempo: ['cuentas', 'anuncio'], cuentas: ['tiempo', 'anuncio'] },
+  ajustes: {},
+}
+export const formatoDe = tipo => Object.entries(FORMATOS).find(([, f]) => f.tipos.includes(tipo))?.[0] ?? ''
+// Los temas posibles para un turno: los de su serie, o los de sus reservas si no hay; nunca un sector ya usado hoy
+export function temasDelHueco(temas, parrilla, turno, sectoresHoy = new Set()) {
+  const pa = parrilla?.huecos?.length === 6 ? parrilla : PARRILLA_BASE
+  const f = pa.huecos[turno] ?? PARRILLA_BASE.huecos[turno] ?? 'concurso'
+  const orden = [...new Set([f, ...(pa.reservas?.[f] ?? PARRILLA_BASE.reservas[f] ?? []), ...Object.keys(FORMATOS)])]
+  for (const k of orden) {
+    const xs = temas.filter(t => FORMATOS[k]?.tipos.includes(t.tipo) && (!PLANOS[t.tipo] || PLANOS[t.tipo](t)))
+    if (!xs.length) continue
+    const sin = xs.filter(t => !temasDe(t).sectores.some(s => sectoresHoy.has(s)))
+    return { formato: k, pedido: f, temas: sin.length ? sin : xs }
+  }
+  return { formato: '', pedido: f, temas }
+}
+
 // Rótulo de la primera escena de una historia: corto, con la palabra clave marcada
 const GANCHOS = { puerta: 'Las llaves, *dentro*', coche: 'Y el coche dice *basta*', lavadora: 'Agua por *todas partes*', nevera: 'La nevera, *caliente*', horno: 'El horno, *frío*', caldera: 'La casa, *helada*', aire: 'No se puede *dormir*', muela: 'Ese *dolor* de muelas', perro: 'Tu perro, *malo*', movil: 'Pantalla en *mil trozos*', pintura: 'Toca *pintar*', camion: 'Día de *mudanza*' }
 export const ganchoHistoria = t => `${t.mom.t[0].toUpperCase()}${t.mom.t.slice(1)}. ${GANCHOS[t.sit.dibujo] || 'Y entonces *pasa*'}`
 export function guionBase(t) {
+  if (PLANOS[t.tipo]) { const x = PLANOS[t.tipo](t); if (x) return x }
   const st = t.st, e = esqueleto(t), n = (t.nombre || '').toLowerCase()
   if (t.tipo === 'historia') return historiaBase(t)
   if (t.tipo === 'reclamar') {
@@ -663,7 +837,7 @@ const QUE_SE_VE = {
   cifra: x => `una cifra gigante que gira: «${x.arriba} ${x.pre || ''}${x.suf === ' €' || x.suf == null ? eurV(x.valor) : String(x.valor).replace('.', ',') + (x.suf || '')}»${x.abajo ? `, debajo «${x.abajo}»` : ''}`,
   nube: x => `los ${x.n} precios reales cayendo uno a uno sobre una regla, la franja de la mitad (${eurV(x.p25)}–${eurV(x.p75)}) y lo normal (${eurV(x.med)})`,
   presupuesto: x => `la factura en papel con ${x.lineas.map(l => `${l.t} ${eurV(l.v)}`).join(', ')}; se rodea el total y se pega «${x.pega}»`,
-  plano: x => `dibujo animado (${x.set}, cámara ${x.camara})`,
+  plano: x => describePlano(x),
   escena: x => x.dibujo === 'llamada' ? `dibujo animado: un móvil que suena, con el rótulo «${x.texto}»` : `dibujo animado de la situación (${x.dibujo}, ${x.cuando}, reloj a las ${x.hora}) con el rótulo «${x.texto.replace(/\*/g, '')}»`,
   sello: x => `sello estampado «${x.texto}»${x.abajo ? `, debajo «${x.abajo}»` : ''}`,
   duelo: x => `pantalla partida ${x.items.map(y => `${y.t} ${eurV(y.v)}`).join(' contra ')}, cuenta atrás de 2 segundos, giran las cifras y sale «${x.chip}»`,
@@ -682,7 +856,7 @@ export function herramientaGuion(n) {
       escenas: { type: 'array', minItems: n, maxItems: n, items: { type: 'object', required: ['voz', 'texto'], properties: {
         voz: { type: 'string', description: 'Lo que cuenta la voz en esta escena: frases cortas y habladas, de 6 a 22 palabras (en la nube o la escalera, hasta 28). Puedes poner [pausa] justo antes de una revelación (como mucho una por escena).' },
         tono: { type: 'string', enum: ['intriga', 'sorpresa', 'explica', 'complice', 'energia', 'cierre'], description: 'Cómo se dice: intriga (gancho, misterio), sorpresa (revelación), explica (el porqué), complice (consejo de amigo), energia (ritmo alto), cierre.' },
-        texto: { type: 'string', description: 'Solo en «pregunta» (el gancho en pantalla, máximo 9 palabras, con 1 o 2 palabras clave entre *asteriscos*), «opciones» (título de máximo 5 palabras) y «cta» (pregunta para que comenten, máximo 6 palabras, con 1 palabra entre *asteriscos*). En el resto, vacío.' },
+        texto: { type: 'string', description: 'Solo en «pregunta» (el gancho en pantalla, máximo 9 palabras, con 1 o 2 palabras clave entre *asteriscos*), «opciones» (título de máximo 5 palabras), «cta» (pregunta para que comenten, máximo 6 palabras, con 1 palabra entre *asteriscos*) y «plano» (rótulo de máximo 6 palabras con 1 palabra entre *asteriscos*, o vacío para dejar el que trae). En el resto, vacío.' },
         items: { type: 'array', items: { type: 'string' }, maxItems: 3, description: 'Solo en escenas «puntos» sin puntos ya puestos: 3 consejos de máximo 6 palabras.' },
       } } },
       caption: { type: 'string', description: 'Texto de la publicación: 2-4 frases, primera frase gancho, una pregunta para que comenten y termina invitando a comprobar su presupuesto en preciopagado.es (enlace en el perfil). Sin hashtags.' },
@@ -788,23 +962,37 @@ export function filasEstratega(videos, ahora = Date.now()) {
     return `- ${horaMadrid(c)} | ${v.tipo} (${v.serie || serieDe(v.tipo)}) | ${(v.sectores ?? []).join('+') || '-'} | «${String(v.gancho || String(v.caption || '').split('\n')[0]).replace(/\*/g, '').slice(0, 80)}» | YouTube ${x.yt ?? 0}, Instagram ${x.ig ?? 0} vistas ${cuando}${extra ? ` (${extra})` : ''}`
   })
 }
+// Una línea por serie: cuántos vídeos, vistas medias y la mejor y peor
+export function filasSeries(videos) {
+  const por = {}
+  for (const v of videos.filter(v => v.stats && v.estado !== 'error')) { const f = v.formato || formatoDe(v.tipo); if (f) (por[f] ??= []).push(vistasDe(v)) }
+  return Object.entries(por).map(([f, xs]) => `- ${f} (${FORMATOS[f]?.nombre}): ${xs.length} vídeos, ${Math.round(xs.reduce((a, x) => a + x, 0) / xs.length)} vistas de media, mejor ${Math.max(...xs)}, peor ${Math.min(...xs)}`)
+}
 export const herramientaEstrategia = {
   name: 'estrategia', description: 'Lo que hay que hacer más y menos en los próximos vídeos',
-  input_schema: { type: 'object', required: ['pesos', 'sectores', 'consejos', 'resumen'], properties: {
+  input_schema: { type: 'object', required: ['pesos', 'sectores', 'consejos', 'resumen', 'parrilla'], properties: {
     pesos: { type: 'object', description: 'Peso de cada tipo de vídeo al elegir tema: 1 = normal, entre 0.5 y 2. Pon solo los tipos de los que haya datos.', additionalProperties: { type: 'number' } },
     sectores: { type: 'object', description: 'Peso por sector (clave del sector, p. ej. talleres), entre 0.6 y 1.6. Solo si se ve claro; si no, vacío.', additionalProperties: { type: 'number' } },
     consejos: { type: 'array', maxItems: 5, items: { type: 'string' }, description: 'Hasta 5 instrucciones concretas para el guionista (tipo de gancho, ritmo, qué contar primero…), de menos de 140 caracteres' },
     horas: { type: 'string', description: 'Qué horas o días funcionan mejor, en una frase, o «aún pocos datos»' },
+    parrilla: { type: 'array', minItems: 6, maxItems: 6, items: { type: 'string', enum: Object.keys(FORMATOS) }, description: `La serie de cada hueco del día, en este orden de horas: ${HORAS_TURNO.join(', ')}. Una serie puede ir en 2 huecos como mucho. Cambia una serie que va mal por otra, o prueba una que aún no ha salido.` },
+    reservas: { type: 'object', description: 'Para cada serie, las series de reserva (en orden) si un día no hay temas de ella', additionalProperties: { type: 'array', items: { type: 'string', enum: Object.keys(FORMATOS) } } },
+    ajustes: { type: 'object', description: 'Ajustes de cada serie (clave: la serie). notas: hasta 3 instrucciones al guionista de esa serie (gancho, ritmo, qué contar primero), de menos de 140 caracteres; ritmo: tranquila, normal o movida (cámara); paleta: 0, 1 o 2 (colores del decorado, para probar otro aspecto)', additionalProperties: { type: 'object', properties: { notas: { type: 'array', items: { type: 'string' }, maxItems: 3 }, ritmo: { type: 'string', enum: ['tranquila', 'normal', 'movida'] }, paleta: { type: 'integer', minimum: 0, maximum: 2 } } } },
+    experimento: { type: 'string', description: 'Qué estás probando con estos cambios y cómo sabrás si ha funcionado, en una frase (para revisarlo la próxima vez)' },
     resumen: { type: 'string', description: 'Para el dueño, 3 o 4 frases sencillas sin jerga: qué funciona, qué no y qué se va a hacer distinto esta semana' },
   } },
 }
-export function promptEstrategia(filas, actual) {
+export function promptEstrategia(filas, actual, series = []) {
   return `Eres el responsable de crecimiento de los vídeos cortos de Precio Pagado (precios reales de servicios en España, a partir de facturas) en YouTube Shorts, Instagram Reels y TikTok. Se publica solo, varias veces al día, con estos tipos de vídeo: ${TIPOS_VIDEO.map(t => `${t} (${serieDe(t)})`).join(', ')}.
 
 Mira cómo le ha ido a cada vídeo y decide qué hacer más y qué menos. Las vistas no salen siempre a la misma edad: compáralas teniendo en cuenta los días. Lo más fiable es el tiempo visto y lo que se comparte o guarda; las vistas sueltas de un vídeo pueden ser suerte.
 
 Sé prudente: con pocos vídeos de un tipo, deja su peso cerca de 1 para que se siga probando, y nunca bajes nada de 0,5 (todo tiene que seguir saliendo de vez en cuando). Los consejos tienen que ser cosas que un guionista pueda aplicar (no «haz vídeos mejores») y no pueden pedir inventar cifras, nombrar negocios ni hablar de «estafas».
 ${actual ? `\nLo que se decidió la semana pasada (corrígelo si los datos dicen otra cosa):\n${actual}\n` : ''}
+Además diriges la parrilla: 6 vídeos al día, cada hueco con una serie. Las series que hay (todas son dibujos de Paco, el personaje de Precio Pagado, cada una con otro formato y otros colores):
+${Object.entries(FORMATOS).map(([k, f]) => `- ${k}: ${f.nombre}`).join('\n')}
+Tu objetivo es llegar a 6 series que de verdad funcionen: repite y mejora lo que va bien (con notas al guionista, otro ritmo de cámara u otra paleta), y cambia lo que va mal por otra serie. Cambia pocas cosas cada vez (una o dos) para poder saber qué ha funcionado, y explica en «experimento» qué pruebas. Si una serie lleva menos de 5 vídeos, déjala seguir. Que no salgan dos huecos seguidos de la misma serie.
+${series.length ? `\nResultados por serie (últimos días):\n${series.join('\n')}\n` : ''}
 Vídeos (fecha y hora de Madrid | tipo | sector | gancho | resultados):
 ${filas.join('\n')}`
 }
@@ -813,5 +1001,13 @@ export function sanearEstrategia(x) {
   const pesos = Object.fromEntries(Object.entries(x?.pesos ?? {}).filter(([k]) => TIPOS_VIDEO.includes(k)).map(([k, v]) => [k, num(v, 0.5, 2)]).filter(([, v]) => v != null))
   const sectores = Object.fromEntries(Object.entries(x?.sectores ?? {}).filter(([k]) => /^[a-z_]{2,30}$/.test(k)).map(([k, v]) => [k, num(v, 0.6, 1.6)]).filter(([, v]) => v != null))
   const consejos = (x?.consejos ?? []).map(c => String(c).replace(/\s+/g, ' ').trim().slice(0, 160)).filter(c => c && !/\b(estaf|tim[oa]|rob[oa])/i.test(c)).slice(0, 5)
-  return { pesos, sectores, consejos, horas: String(x?.horas || '').slice(0, 200), resumen: String(x?.resumen || '').slice(0, 700) }
+  // La parrilla: 6 series conocidas, como mucho 2 veces cada una; si no vale, la de siempre
+  const hs = Array.isArray(x?.parrilla) ? x.parrilla.map(String) : []
+  const okParrilla = hs.length === 6 && hs.every(h => FORMATOS[h]) && Object.values(hs.reduce((a, h) => ({ ...a, [h]: (a[h] || 0) + 1 }), {})).every(n => n <= 2)
+  const reservas = Object.fromEntries(Object.entries(x?.reservas ?? {}).filter(([k]) => FORMATOS[k]).map(([k, v]) => [k, (Array.isArray(v) ? v : []).filter(r => FORMATOS[r] && r !== k).slice(0, 3)]))
+  const ajustes = Object.fromEntries(Object.entries(x?.ajustes ?? {}).filter(([k]) => FORMATOS[k]).map(([k, v]) => [k, {
+    notas: (Array.isArray(v?.notas) ? v.notas : []).map(c => String(c).replace(/\s+/g, ' ').trim().slice(0, 160)).filter(c => c && !/\b(estaf|tim[oa]|rob[oa])/i.test(c)).slice(0, 3),
+    ...(['tranquila', 'normal', 'movida'].includes(v?.ritmo) ? { ritmo: v.ritmo } : {}), ...([0, 1, 2].includes(v?.paleta) ? { paleta: v.paleta } : {}),
+  }]))
+  return { pesos, sectores, consejos, horas: String(x?.horas || '').slice(0, 200), resumen: String(x?.resumen || '').slice(0, 700), parrilla: okParrilla ? { huecos: hs, reservas: { ...PARRILLA_BASE.reservas, ...reservas }, ajustes } : null, experimento: String(x?.experimento || '').slice(0, 300) }
 }

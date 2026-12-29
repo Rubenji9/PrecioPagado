@@ -5,7 +5,7 @@
 import { onCall, onRequest, HttpsError } from 'firebase-functions/v2/https'
 import { pintar, pintarCalculadora } from './imagen.js'
 import { calcularIndice, hechosIndice, inventaNumerosIndice, herramientaIndice, promptIndice, textosBase, bloqueIndice } from './indice.js'
-import { elegirTemas, esqueleto, guionBase, herramientaGuion, promptGuion, inventaNumeros, rendimientoPorTipo, serieDe, resumenTema, temasDe, TEXTO_IA, mejoresGanchos, filasEstratega, herramientaEstrategia, promptEstrategia, sanearEstrategia, herramientaHistoria, promptHistoria, sanearHistoria, gustoHistorias } from './videos.js'
+import { elegirTemas, esqueleto, guionBase, herramientaGuion, promptGuion, inventaNumeros, rendimientoPorTipo, serieDe, resumenTema, temasDe, TEXTO_IA, mejoresGanchos, filasEstratega, herramientaEstrategia, promptEstrategia, sanearEstrategia, herramientaHistoria, promptHistoria, sanearHistoria, gustoHistorias, vistasDe, temasDelHueco, formatoDe, PARRILLA_BASE, FORMATOS, filasSeries } from './videos.js'
 import { correo, bloquePrecio, bloquePasos, bloqueTicket, bloqueFacturas, bloqueTres, bloqueNota, bloqueAnalisis, eur } from './correos.js'
 import { analizarTrabajos, titularAnalisis } from './analisis.js'
 import { particion, municipioDe, provinciaDe, huellaNegocio } from './zonas.js'
@@ -1546,28 +1546,32 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   const esnormal = await preguntasEsNormal(), calculadoras = await casosCalculadoras(), reclamar = await casosReclamar()
   const temas = elegirTemas({ publicados: pubs, recientes, historial: hist, nombres: REF.nombres, sectores: REF.sectores, provincias: REF.provincias, ahora: new Date(), slot: turno, rendimiento, pesoSectores: fresca ? est.sectores ?? {} : {}, esnormal, calculadoras, reclamar, gustoH: gustoHistorias(hist) })
   if (!temas.length) { res.status(204).end(); return }
-  // El primer turno es la serie diaria «¿Caro o barato?». En el resto, la IA elige entre los mejores candidatos
-  // el que crea que más va a enganchar hoy (sabiendo la fecha, lo último publicado y lo que mejor funciona)
-  let tema = temas[0], porque = ''
-  // La historia del día va en el tercer turno; en los demás no se elige
-  const historiaHoy = turno === 2 ? temas.find(t => t.tipo === 'historia') : null
-  if (historiaHoy) { tema = historiaHoy; porque = 'La historia del día' }
-  else if (turno > 0 && temas.length > 1) {
+  // La parrilla dice qué serie va en este turno (la decide el director según las vistas); si no hay temas de ella,
+  // sus reservas. Nunca un sector que ya ha salido hoy.
+  const parrilla = (await db.doc('config/parrilla').get()).data() || PARRILLA_BASE
+  const hoyIni = Date.now() - 20 * 3600e3, sectoresHoy = new Set(hist.filter(h => (h.creado?.toMillis?.() ?? 0) > hoyIni).flatMap(h => h.sectores ?? []))
+  const hueco = temasDelHueco(temas, parrilla, turno, sectoresHoy)
+  const delHueco = hueco.temas.length ? hueco.temas : temas
+  // (la IA elige entre los mejores candidatos de la serie el que crea que más va a enganchar hoy)
+  let tema = delHueco[0], porque = hueco.formato && hueco.formato !== hueco.pedido ? `Reserva: no había temas de ${FORMATOS[hueco.pedido]?.nombre}` : ''
+  if (delHueco.length > 1) {
     const cand = []
-    for (const t of temas.filter(x => x.tipo !== 'historia')) { if (cand.length >= 8) break; if (cand.filter(c => c.tipo === t.tipo).length < 2) cand.push(t) }
+    for (const t of delHueco) { if (cand.length >= 8) break; if (cand.filter(c => c.tipo === t.tipo).length < 2) cand.push(t) }
     try {
       await gastoIA(db)
       const hoy = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' })
       const ult = hist.slice(0, 8).map(h => `- ${serieDe(h.tipo)}: ${String(h.caption || '').split('\n')[0].slice(0, 90)}`).join('\n')
       const mejor = Object.entries(rendimiento).sort((a, b) => b[1] - a[1]).map(([t, v]) => `${serieDe(t)} ×${v.toFixed(1)}`).join(', ')
       const r = await new Anthropic({ apiKey: CLAVE.value() }).messages.create({ model: MODELO, max_tokens: 300, tools: [{ name: 'elegir', description: 'Elige el tema del vídeo', input_schema: { type: 'object', required: ['indice', 'motivo'], properties: { indice: { type: 'integer' }, motivo: { type: 'string', description: 'Por qué, en una frase' } } } }], tool_choice: { type: 'tool', name: 'elegir' },
-        messages: [{ role: 'user', content: `Eres el responsable de contenido de Precio Pagado (precios reales de servicios en España) en Shorts y Reels. Hoy es ${hoy}. Elige el tema que más va a enganchar a la gente hoy: que sorprenda, que sea útil o que encaje con la fecha, y que no se parezca a lo último publicado.\n\nÚltimos vídeos:\n${ult || '(ninguno)'}\n${mejor ? `\nRendimiento por serie (más de 1 = funciona mejor que la media): ${mejor}\n` : ''}${fresca && est.resumen ? `\nLo que hemos aprendido de las vistas: ${est.resumen}\n` : ''}\nCandidatos:\n${cand.map((t, i) => `${i}. ${resumenTema(t)}`).join('\n')}` }] })
+        messages: [{ role: 'user', content: `Eres el responsable de contenido de Precio Pagado (precios reales de servicios en España) en Shorts y Reels. Hoy es ${hoy}. Elige el tema que más va a enganchar a la gente hoy: que sorprenda, que sea útil o que encaje con la fecha, y que no se parezca a lo último publicado.${hueco.formato ? ` Es para la serie «${FORMATOS[hueco.formato]?.nombre}»: elige el que mejor encaje con ella.` : ''}\n\nÚltimos vídeos:\n${ult || '(ninguno)'}\n${mejor ? `\nRendimiento por serie (más de 1 = funciona mejor que la media): ${mejor}\n` : ''}${fresca && est.resumen ? `\nLo que hemos aprendido de las vistas: ${est.resumen}\n` : ''}\nCandidatos:\n${cand.map((t, i) => `${i}. ${resumenTema(t)}`).join('\n')}` }] })
       const x = r.content.find(c => c.type === 'tool_use')?.input
       if (x && cand[x.indice]) { tema = cand[x.indice]; porque = String(x.motivo || '').slice(0, 200) }
     } catch (err) { console.warn('Sin IA para elegir tema:', err.message) }
   }
   const serie = serieDe(tema.tipo)
   const numero = (await db.collection('videos').where('serie', '==', serie).where('estado', '==', 'publicado').count().get()).data().count + 1
+  tema.numero = numero
+  const formato = formatoDe(tema.tipo), aj = parrilla.ajustes?.[formato] ?? {}
   const e = esqueleto(tema)
   let g = null, porIA = false
   if (tema.tipo === 'historia') try {
@@ -1577,7 +1581,7 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
     const recientes = hs.slice(0, 15).map(h => ({ resumen: h.resumen || '', gancho: h.gancho || '' }))
     const conVistas = hs.filter(h => h.stats && h.resumen).map(h => ({ resumen: h.resumen, vistas: vistasDe(h) })).sort((a, b) => b.vistas - a.vistas)
     const gustan = [...conVistas.slice(0, 4), ...conVistas.slice(-2)].filter((x, i, xs) => xs.indexOf(x) === i)
-    const r = await new Anthropic({ apiKey: CLAVE.value() }).messages.create({ model: MODELO, max_tokens: 2500, tools: [herramientaHistoria()], tool_choice: { type: 'tool', name: 'historia' }, messages: [{ role: 'user', content: promptHistoria(tema, recientes, gustan) }] })
+    const r = await new Anthropic({ apiKey: CLAVE.value() }).messages.create({ model: MODELO, max_tokens: 2500, tools: [herramientaHistoria()], tool_choice: { type: 'tool', name: 'historia' }, messages: [{ role: 'user', content: promptHistoria(tema, recientes, gustan) + (aj.notas?.length ? `\n\nNotas del director para esta serie:\n${aj.notas.map(n => `- ${n}`).join('\n')}` : '') }] })
     const x = r.content.find(c => c.type === 'tool_use')?.input
     const h = x && sanearHistoria(x, tema)
     if (h && !tieneDatosPersonales([...h.escenas.map(z => `${z.voz} ${z.texto}`), h.caption].join(' '))) { g = h; porIA = true }
@@ -1585,14 +1589,16 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   } catch (err) { console.warn('Sin IA para la historia:', err.message) }
   else try {
     await gastoIA(db)
-    const r = await new Anthropic({ apiKey: CLAVE.value() }).messages.create({ model: MODELO, max_tokens: 1500, tools: [herramientaGuion(e.length)], tool_choice: { type: 'tool', name: 'guion' }, messages: [{ role: 'user', content: promptGuion(tema, e, mejoresGanchos(hist), fresca ? est.consejos ?? [] : []) }] })
+    const r = await new Anthropic({ apiKey: CLAVE.value() }).messages.create({ model: MODELO, max_tokens: 1500, tools: [herramientaGuion(e.length)], tool_choice: { type: 'tool', name: 'guion' }, messages: [{ role: 'user', content: promptGuion(tema, e, mejoresGanchos(hist), [...(aj.notas ?? []), ...(fresca ? est.consejos ?? [] : [])]) }] })
     const x = r.content.find(c => c.type === 'tool_use')?.input
     const textos = x ? [...x.escenas.flatMap(z => [z.voz, z.texto, ...(z.items ?? [])]), x.caption] : []
     if (x && x.escenas?.length === e.length && x.escenas.every(z => z.voz && z.voz.replace(/\[pausa(?: larga)?\]/gi, ' ').split(/\s+/).filter(Boolean).length <= 34) && !inventaNumeros(textos, tema) && !tieneDatosPersonales(textos.join(' ')) && !/\b(estaf|tim[oa]|timar|timaron|rob[oa]r?)\w*/i.test(textos.join(' ')))
-      g = { escenas: e.map((z, i) => ({ ...z, voz: x.escenas[i].voz, tono: ['intriga', 'sorpresa', 'explica', 'complice', 'energia', 'cierre'].includes(x.escenas[i].tono) ? x.escenas[i].tono : '', ...(TEXTO_IA.has(z.tipo) ? { texto: (x.escenas[i].texto || '').slice(0, 70) } : {}), ...(['lista', 'puntos'].includes(z.tipo) && !z.items ? { items: (x.escenas[i].items ?? []).slice(0, 3).map(t => String(t).slice(0, 40)) } : {}) })), caption: String(x.caption || '').slice(0, 1800), hashtags: (x.hashtags ?? []).map(h => String(h).replace(/[^a-záéíóúñü0-9]/gi, '').toLowerCase()).filter(Boolean).slice(0, 6) }, porIA = true
+      g = { escenas: e.map((z, i) => ({ ...z, voz: x.escenas[i].voz, tono: ['intriga', 'sorpresa', 'explica', 'complice', 'energia', 'cierre'].includes(x.escenas[i].tono) ? x.escenas[i].tono : '', ...(TEXTO_IA.has(z.tipo) ? { texto: (x.escenas[i].texto || '').slice(0, 70) } : z.tipo === 'plano' && String(x.escenas[i].texto || '').trim() && String(x.escenas[i].texto).split(/\s+/).length <= 7 ? { texto: String(x.escenas[i].texto).slice(0, 60) } : {}), ...(['lista', 'puntos'].includes(z.tipo) && !z.items ? { items: (x.escenas[i].items ?? []).slice(0, 3).map(t => String(t).slice(0, 40)) } : {}) })), caption: String(x.caption || '').slice(0, 1800), hashtags: (x.hashtags ?? []).map(h => String(h).replace(/[^a-záéíóúñü0-9]/gi, '').toLowerCase()).filter(Boolean).slice(0, 6) }, porIA = true
     else console.warn('Guion de la IA descartado (formato o cifras); se usa el de respaldo', tema.clave)
   } catch (err) { console.warn('Sin IA para el guion:', err.message) }
   if (!g || g.escenas.some(z => z.tipo !== 'plano' && ((['lista', 'puntos'].includes(z.tipo) && !(z.items ?? []).length) || (TEXTO_IA.has(z.tipo) && z.tipo !== 'opciones' && !String(z.texto || '').trim())))) { g = guionBase(tema); porIA = false }
+  // Lo que ha decidido el director para esta serie: ritmo de cámara y colores
+  for (const z of g.escenas) if (z.tipo === 'plano') { if (aj.ritmo) z.ritmo = aj.ritmo; if (aj.paleta != null) z.paleta = aj.paleta }
   const gancho = String(g.escenas.find(z => z.tipo === 'pregunta' || z.tipo === 'escena' || z.tipo === 'plano')?.texto || '').replace(/\*/g, '')
   // En «¿Es normal?», la dirección de su página (en YouTube es un enlace; en Instagram y TikTok, para escribirla)
   if (tema.tipo === 'calculadora' && tema.q?.url) g.caption = `${g.caption}\n\nHazla con tus números: preciopagado.es/${tema.q.url}`
@@ -1602,7 +1608,7 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   const caption = `${g.caption}\n\n${['preciopagado', ...g.hashtags.filter(h => h !== 'preciopagado')].map(h => `#${h}`).join(' ')}`
   const sobre = temasDe(tema)
   if (tema.tipo === 'factura' && g.escenas?.[0]?.tipo === 'pregunta') g.escenas[0].chip = `Factura real nº ${numero}`
-  await db.doc(`videos/${id}`).set({ tipo: tema.tipo, clave: tema.clave, temas: sobre.trabajos, sectores: sobre.sectores, caption, gancho, ...(g.resumen ? { resumen: g.resumen } : {}), estilo: 2, estado: 'guion', ia: porIA, serie, numero, porque, creado: FieldValue.serverTimestamp() }, { merge: true })
+  await db.doc(`videos/${id}`).set({ tipo: tema.tipo, clave: tema.clave, temas: sobre.trabajos, sectores: sobre.sectores, caption, gancho, formato, ...(g.resumen ? { resumen: g.resumen } : {}), estilo: 2, estado: 'guion', ia: porIA, serie, numero, porque, creado: FieldValue.serverTimestamp() }, { merge: true })
   res.json({ id, tipo: tema.tipo, estilo: 2, escenas: g.escenas, caption, serie, numero })
 })
 
@@ -1983,10 +1989,11 @@ export const medirVideos = onSchedule({ schedule: 'every day 07:10', timeZone: '
   }
 })
 
-// ---------- Repaso semanal de los vídeos ----------
-// Cada lunes, una llamada barata a la IA (unos pocos miles de tokens) mira cómo le ha ido a cada vídeo y decide
-// qué tipos y sectores hacer más, y da consejos al guionista. Se guarda en config/estrategiaVideos y se usa al
-// elegir tema y al escribir el guion durante las 3 semanas siguientes. Te llega un correo con el resumen.
+// ---------- El director de los vídeos ----------
+// Cada mañana, una llamada barata a la IA (unos pocos miles de tokens) mira cómo le ha ido a cada vídeo y a cada
+// serie y decide: qué serie va en cada uno de los 6 huecos del día (config/parrilla, con reservas por si faltan
+// temas), notas al guionista, ritmo y colores de cada serie, y qué tipos y sectores hacer más
+// (config/estrategiaVideos). Guarda lo que está probando para juzgarlo después. Correo los lunes o si cambia algo.
 async function repasarVideos(db, { avisar = true } = {}) {
   const desde = new Date(Date.now() - 45 * DIA)
   const vids = (await db.collection('videos').where('creado', '>=', desde).get()).docs.map(d => d.data())
@@ -1994,27 +2001,36 @@ async function repasarVideos(db, { avisar = true } = {}) {
   if (vids.length < 8) return { saltado: `Aún hay pocos vídeos medidos (${vids.length} de 8) para sacar conclusiones` }
   const filas = filasEstratega(vids.sort((a, b) => (a.creado?.toMillis?.() ?? 0) - (b.creado?.toMillis?.() ?? 0)).slice(-60))
   const ref = db.doc('config/estrategiaVideos'), antes = (await ref.get()).data()
-  const actual = antes ? [`Pesos: ${JSON.stringify(antes.pesos ?? {})}`, `Sectores: ${JSON.stringify(antes.sectores ?? {})}`, ...(antes.consejos ?? []).map(c => `Consejo: ${c}`)].join('\n') : ''
+  const refP = db.doc('config/parrilla'), parr = (await refP.get()).data() || PARRILLA_BASE
+  const actual = [...(antes ? [`Pesos: ${JSON.stringify(antes.pesos ?? {})}`, `Sectores: ${JSON.stringify(antes.sectores ?? {})}`, ...(antes.consejos ?? []).map(c => `Consejo: ${c}`)] : []),
+    `Parrilla actual (por horas 18:07, 21:13, 13:47, 16:09, 09:23, 22:47): ${parr.huecos.join(', ')}`, `Ajustes actuales: ${JSON.stringify(parr.ajustes ?? {})}`,
+    ...(parr.experimento ? [`Lo que estabas probando: ${parr.experimento} (desde ${parr.fecha?.toDate?.().toISOString?.().slice(0, 10) ?? '?'})`] : [])].join('\n')
   await gastoIA(db)
-  const r = await new Anthropic({ apiKey: CLAVE.value() }).messages.create({ model: MODELO, max_tokens: 900, tools: [herramientaEstrategia], tool_choice: { type: 'tool', name: 'estrategia' }, messages: [{ role: 'user', content: promptEstrategia(filas, actual) }] })
+  const r = await new Anthropic({ apiKey: CLAVE.value() }).messages.create({ model: MODELO, max_tokens: 1800, tools: [herramientaEstrategia], tool_choice: { type: 'tool', name: 'estrategia' }, messages: [{ role: 'user', content: promptEstrategia(filas, actual, filasSeries(vids)) }] })
   const x = r.content.find(c => c.type === 'tool_use')?.input
   if (!x) return { saltado: 'La IA no ha devuelto nada' }
-  const e = { ...sanearEstrategia(x), n: vids.length, fecha: FieldValue.serverTimestamp(), tokens: (r.usage?.input_tokens ?? 0) + (r.usage?.output_tokens ?? 0) }
+  const { parrilla, experimento, ...e } = { ...sanearEstrategia(x), n: vids.length, fecha: FieldValue.serverTimestamp(), tokens: (r.usage?.input_tokens ?? 0) + (r.usage?.output_tokens ?? 0) }
   await ref.set(e)
+  // La parrilla nueva (si la IA ha dado una válida), con lo que está probando, y el historial de decisiones
+  const cambia = !!parrilla && (parrilla.huecos.join() !== parr.huecos.join() || JSON.stringify(parrilla.ajustes) !== JSON.stringify(parr.ajustes ?? {}))
+  if (parrilla) await refP.set({ ...parrilla, experimento, fecha: FieldValue.serverTimestamp(), decisiones: [{ dia: hoyMadrid(), huecos: parrilla.huecos, experimento, resumen: e.resumen.slice(0, 300) }, ...(parr.decisiones ?? [])].slice(0, 20) })
+  // El correo, los lunes o cuando cambia la parrilla
+  avisar = avisar && (new Date().getDay() === 1 || cambia)
   const a = ADMINS.value().split(',').map(z => z.trim()).filter(Boolean)[0]
   if (avisar && a) {
     const nombre = t => serieDe(t) === '¿Cuánto cuesta?' ? t : serieDe(t)
     const pesos = Object.entries(e.pesos).sort((p, q) => q[1] - p[1]).map(([t, v]) => `${v >= 1.15 ? '⬆️' : v <= 0.85 ? '⬇️' : '➡️'} ${escapar(nombre(t))} ×${v.toFixed(1).replace('.', ',')}`).join('<br>')
-    await enviarEmail(CORREO.value(), a, 'Vídeos: lo que ha aprendido esta semana', plantillaEmail({
-      titulo: 'Lo que han aprendido los vídeos esta semana', previo: e.resumen.slice(0, 110),
+    const huecosTxt = parrilla ? parrilla.huecos.map((h, i) => ({ h, hora: ['18:07', '21:13', '13:47', '16:09', '09:23', '22:47'][i] })).sort((p, q) => p.hora.localeCompare(q.hora)).map(({ h, hora }) => `${hora} · ${escapar(FORMATOS[h]?.nombre ?? h)}`).join('<br>') : ''
+    await enviarEmail(CORREO.value(), a, cambia ? 'Vídeos: el director cambia la parrilla' : 'Vídeos: lo que ha aprendido esta semana', plantillaEmail({
+      titulo: cambia ? 'El director ha cambiado la parrilla de vídeos' : 'Lo que han aprendido los vídeos esta semana', previo: e.resumen.slice(0, 110),
       texto: escapar(e.resumen),
-      bloque: bloqueNota(`${pesos ? `<b>Qué se hará más y qué menos</b><br>${pesos}<br><br>` : ''}${e.consejos.length ? `<b>Consejos para los guiones</b><br>${e.consejos.map(c => `· ${escapar(c)}`).join('<br>')}` : ''}${e.horas ? `<br><br><b>Horas</b><br>${escapar(e.horas)}` : ''}`),
+      bloque: bloqueNota(`${huecosTxt ? `<b>Parrilla</b><br>${huecosTxt}${experimento ? `<br><i>${escapar(experimento)}</i>` : ''}<br><br>` : ''}${pesos ? `<b>Qué se hará más y qué menos</b><br>${pesos}<br><br>` : ''}${e.consejos.length ? `<b>Consejos para los guiones</b><br>${e.consejos.map(c => `· ${escapar(c)}`).join('<br>')}` : ''}${e.horas ? `<br><br><b>Horas</b><br>${escapar(e.horas)}` : ''}`),
       boton: 'Ver los vídeos en el panel', enlace: `${SITIO}/panel`, motivo: `Repaso automático de ${vids.length} vídeos. No tienes que hacer nada: se aplica solo.`,
     })).catch(err => console.warn('No se pudo mandar el repaso', err.message))
   }
-  return { ok: true, ...e, fecha: new Date().toISOString() }
+  return { ok: true, ...e, parrilla, experimento, fecha: new Date().toISOString() }
 }
-export const repasoVideos = onSchedule({ schedule: 'every monday 08:17', timeZone: 'Europe/Madrid', region: REGION, secrets: [CLAVE, CORREO], timeoutSeconds: 120 }, async () => {
+export const repasoVideos = onSchedule({ schedule: 'every day 07:43', timeZone: 'Europe/Madrid', region: REGION, secrets: [CLAVE, CORREO], timeoutSeconds: 120 }, async () => {
   const r = await repasarVideos(getFirestore()); if (r.saltado) console.log('Repaso de vídeos:', r.saltado)
 })
 export const repasoVideosAhora = onCall({ region: REGION, secrets: [CLAVE, CORREO], timeoutSeconds: 120, maxInstances: 1 }, async req => {

@@ -195,16 +195,24 @@ function tablero(tb) {
   const t = String(tb.titulo || 'Lo normal'), pal = t.split(' '), corte = t.length > 22 ? Math.ceil(pal.length / 2) : pal.length
   return `<g data-tablero transform="translate(50 560)">
     <text x="330" y="96" text-anchor="middle" font-family="Geist" font-weight="700" font-size="40" fill="#F6F0E6" opacity=".75">${esc(pal.slice(0, corte).join(' '))}</text>${corte < pal.length ? `<text x="330" y="146" text-anchor="middle" font-family="Geist" font-weight="700" font-size="40" fill="#F6F0E6" opacity=".75">${esc(pal.slice(corte).join(' '))}</text>` : ''}
-    <text data-tbvalor x="330" y="320" text-anchor="middle" font-family="Doto, Archivo" font-weight="900" font-size="${tb.valor >= 1000 ? 124 : 170}" fill="#F0A979">0 €</text>
+    <text data-tbvalor x="330" y="${tb.tuyo ? 282 : 320}" text-anchor="middle" font-family="Doto, Archivo" font-weight="900" font-size="${tb.valor >= 1000 ? (tb.tuyo ? 112 : 124) : (tb.tuyo ? 146 : 170)}" fill="#F0A979">0 €</text>
     <rect x="70" y="400" width="520" height="34" rx="17" fill="#F6F0E6" opacity=".14"/>
     <rect data-tbfranja x="${X(tb.lo)}" y="400" width="${Math.max(20, X(tb.hi) - X(tb.lo))}" height="34" rx="17" fill="#F0A979" opacity=".85"/>
     <text x="330" y="490" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="36" fill="#F6F0E6" opacity=".75">La mitad, entre ${miles(tb.lo)} y ${miles(tb.hi)} €</text>
-    ${tb.tuyo ? `<g transform="translate(${Math.min(560, Math.max(100, X(Math.min(tb.max, tb.tuyo))))} 390)"><g data-tbtuyo opacity="0"><path d="M0 0 l-22 -36 h44z" fill="#D9503C"/><rect x="${tb.tuyo >= 1000 ? -100 : -80}" y="-110" width="${tb.tuyo >= 1000 ? 200 : 160}" height="70" rx="20" fill="#D9503C"/><text y="-62" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="40" fill="#fff">${miles(tb.tuyo)} €</text></g></g>` : ''}
+    ${tb.tuyo ? `<g transform="translate(${Math.min(560, Math.max(100, X(Math.min(tb.max, tb.tuyo))))} 390)"><g data-tbtuyo opacity="0"><path d="M0 0 l-22 -36 h44z" fill="#D9503C"/><rect x="${tb.tuyo >= 1000 ? -96 : -76}" y="-96" width="${tb.tuyo >= 1000 ? 192 : 152}" height="62" rx="18" fill="#D9503C"/><text y="-52" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="38" fill="#fff">${miles(tb.tuyo)} €</text></g></g>` : ''}
     <text x="330" y="575" text-anchor="middle" font-family="Geist" font-weight="600" font-size="32" fill="#F6F0E6" opacity=".6">${esc(tb.pie || '')}</text>
   </g>`
 }
 // Notas adhesivas con los consejos (salen una a una)
 const notas = xs => `<g data-notas>${xs.slice(0, 3).map((t, i) => { const pal = t.split(' '), mitad = Math.ceil(pal.length / 2); return `<g data-nota="${i}" opacity="0" transform="translate(70 ${610 + i * 190}) rotate(${[-3, 2, -2][i]})"><rect width="620" height="160" rx="18" fill="${['#FFE3A8', '#F6F0E6', '#FFD1BA'][i]}" stroke="${LINEA}" stroke-width="7"/><circle cx="70" cy="80" r="40" fill="${LINEA}"/><text x="70" y="96" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="46" fill="#F6F0E6">${i + 1}</text><text x="140" y="${pal.length > 3 ? 70 : 96}" font-family="Geist" font-weight="700" font-size="40" fill="${LINEA}">${esc(pal.slice(0, pal.length > 3 ? mitad : pal.length).join(' '))}</text>${pal.length > 3 ? `<text x="140" y="124" font-family="Geist" font-weight="700" font-size="40" fill="${LINEA}">${esc(pal.slice(mitad).join(' '))}</text>` : ''}</g>` }).join('')}</g>`
+
+// Cada serie puede añadir su decorado (DECORADOS) y lo que va encima: EXTRA[set] = { capa(e): svg en el decorado,
+// delante(e): svg por delante de los personajes, preparar(o), mover(o, l, dur), sonidos(e), sacudida(e, l) }
+const EXTRA = {}
+// Dónde y de qué tamaño sale Paco por defecto en cada decorado de serie
+const QDEF = {}
+// Ritmo de cámara que decide el director: tranquila, normal o movida
+const EMPUJE = { tranquila: 0.025, normal: 0.05, movida: 0.1 }
 
 // ---------- La escena «plano» ----------
 const CAMARA = { general: { s: 1 }, medio: { s: 1.4, y: 520 }, cerca: { s: 1.9, y: 520 }, tablero: { s: 1 } }
@@ -215,18 +223,20 @@ V2.plano = {
   min: 2.6,
   hacer(e) {
     const id = `s${Math.random().toString(36).slice(2, 7)}`
-    const d = (DECORADOS[e.set] || DECORADOS.portal)(e.luz || 'dia', id, e.aparato || e.variante)
-    const q = e.quien || {}, o = e.otro
-    const xq = POS[e.set === 'tablero' ? 'tablero' : q.pos || (o || ['cocina', 'taller'].includes(e.set) ? 'izq' : 'centro')] ?? 540, xo = POS[o?.pos || 'der'], escala = e.set === 'tablero' ? 0.82 : 1
+    const d = (DECORADOS[e.set] || DECORADOS.portal)(e.luz || 'dia', id, e.aparato || e.variante, e)
+    const q = { ...(QDEF[e.set] || {}), ...(e.quien || {}) }, o = e.otro
+    const X = EXTRA[e.set]
+    const xq = typeof q.x === 'number' ? q.x : POS[e.set === 'tablero' ? 'tablero' : q.pos || (o || ['cocina', 'taller'].includes(e.set) ? 'izq' : 'centro')] ?? 540, xo = POS[o?.pos || 'der'], escala = q.escala ?? (e.set === 'tablero' ? 0.82 : 1)
     const esTablero = e.set === 'tablero'
     const el = $(`<div style="position:absolute;left:0;top:0;width:${W}px;height:${H}px;overflow:hidden;will-change:transform,opacity">
       <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="position:absolute;inset:0;overflow:visible">
         <g data-mundo>
           <g data-capa="fondo">${d.fondo}</g>
-          <g data-capa="medio">${d.medio}${esTablero && e.tablero ? tablero(e.tablero) : ''}${esTablero && e.notas ? notas(e.notas) : ''}</g>
+          <g data-capa="medio">${d.medio}${esTablero && e.tablero ? tablero(e.tablero) : ''}${(esTablero || e.notasEn) && e.notas ? notas(e.notas) : ''}${X?.capa ? X.capa(e) : ''}</g>
           <g data-capa="suelo">${d.suelo}</g>
           ${o ? `<g data-otro transform="translate(${xo} ${SUELO + 10}) scale(${-0.95} 0.95)">${personaje('o', ESTILOS[o.rol] || ESTILOS.tecnico)}</g>` : ''}
-          <g data-quien transform="translate(${xq} ${SUELO + 10}) scale(${(q.mira === 'izq' || e.set === 'tablero' ? -1 : 1) * escala} ${escala})">${personaje('q', ESTILOS.nuestro)}</g>
+          ${e.sinQuien ? '' : `<g data-quien transform="translate(${xq} ${SUELO + 10}) scale(${(q.mira === 'izq' || e.set === 'tablero' ? -1 : 1) * escala} ${escala})">${personaje('q', ESTILOS.nuestro)}</g>`}
+          ${X?.delante ? X.delante(e) : ''}
           <g data-cosa>${e.objeto === 'factura' ? factura(e.cifra, e.titulo) : ''}</g>
           ${q.grita ? `<g transform="translate(${xq + 150} ${SUELO - 690})">${burbuja(q.grita)}</g>` : ''}
         </g>
@@ -243,27 +253,30 @@ V2.plano = {
     if (e.objeto === 'llaves') o2.q.mano.i.insertAdjacentHTML('beforeend', llaves())
     o2.factura = sel('[data-factura]'); o2.cifra = sel('[data-cifra]'); o2.burbuja = sel('[data-burbuja]')
     o2.tb = { valor: sel('[data-tbvalor]'), franja: sel('[data-tbfranja]'), tuyo: sel('[data-tbtuyo]') }; o2.notas = all('[data-nota]')
+    X?.preparar?.(o2)
     return o2
   },
   sonidos(e) {
+    EXTRA[e.set]?.sonidos?.(e)
     if (e.efecto === 'golpe') suena(e.ini + 0.35, 'golpe', 1)
     if (e.objeto === 'factura') suena(e.ini + 1.3, 'golpe', .9)
     if (e.notas) e.notas.forEach((_, i) => suena(e.ini + 0.6 + i * 0.7, 'pop', .6))
     if (e.tablero?.tuyo) suena(e.ini + 2.2, 'golpe', .8)
   },
-  sacudida(e, l) { const t0 = e.efecto === 'golpe' ? .35 : e.objeto === 'factura' ? 1.3 : -1; return t0 > 0 && l > t0 && l < t0 + .3 ? Math.sin(l * 95) * 16 * (1 - (l - t0) / .3) : 0 },
+  sacudida(e, l) { const x = EXTRA[e.set]?.sacudida?.(e, l); if (x) return x; const t0 = e.efecto === 'golpe' ? .35 : e.objeto === 'factura' ? 1.3 : -1; return t0 > 0 && l > t0 && l < t0 + .3 ? Math.sin(l * 95) * 16 * (1 - (l - t0) / .3) : 0 },
   mover(o, l, dur) {
-    const e = o.e, q = e.quien || {}
+    const e = o.e, q = { ...(QDEF[e.set] || {}), ...(e.quien || {}) }
     // Cámara: el encuadre del plano con un acercamiento lento, y las capas de fondo un poco más quietas (profundidad)
     // El plano medio y el primer plano encuadran la cabeza del personaje justo debajo del rótulo
-    const c = CAMARA[e.camara] || CAMARA.general, empuje = 1 + clamp(l / (dur || 4)) * 0.05, s = c.s * empuje
+    const c = CAMARA[e.camara] || CAMARA.general, empuje = 1 + clamp(l / (dur || 4)) * (EMPUJE[e.ritmo] ?? 0.05), s = c.s * empuje
     const cabeza = SUELO + 10 - 440 - ESTILOS.nuestro.cabeza * 2.05
     const [fx, fy, X, Y] = c.s > 1.01 ? [o.xq * 0.75 + 540 * 0.25, cabeza, 540, c.y] : [540, 960, 540, 960]
     o.mundo.setAttribute('transform', `translate(${(X - fx * s).toFixed(1)} ${(Y - fy * s).toFixed(1)}) scale(${s.toFixed(4)})`)
     const deriva = Math.sin(l * 0.4) * 14
     o.capas.forEach(k => { const f = k.dataset.capa === 'fondo' ? 0.4 : k.dataset.capa === 'medio' ? 0.75 : 1; k.setAttribute('transform', `translate(${(deriva * (1 - f)).toFixed(1)} 0)`) })
     // Personajes
-    animar(o, o.q, 'q', q, l, o.xq, (q.mira === 'izq' || e.set === 'tablero' ? -1 : 1) * o.escala, e, o.escala)
+    EXTRA[e.set]?.mover?.(o, l, dur)
+    if (o.quien) animar(o, o.q, 'q', q, l, o.xq, (q.mira === 'izq' || e.set === 'tablero' ? -1 : 1) * o.escala, e, o.escala)
     if (o.o) animar(o, o.o, 'o', e.otro, l, o.xo, -0.95, e, 0.95)
     // La factura: sube desde abajo, se desenrolla y la cifra gira hasta el total
     if (o.factura) {
@@ -304,7 +317,7 @@ V2.plano = {
 
 // Un personaje en un instante: entra andando, respira, parpadea, mira, pone cara y mueve los brazos (con un poco de vaivén)
 function animar(o, r, p, q, l, x, sx, e, sy = 1) {
-  if (!r.g) return
+  if (!r.g || !(p === 'q' ? o.quien : o.otro)) return
   const acc = q?.accion || 'quieto', pose = POSES[acc] || POSES.quieto, expr = q?.expresion || 'normal', R = o.R[p]
   const entra = q?.entra ? (1 - ease(clamp(l / 0.9))) * (q.entra === 'izq' ? -700 : 700) : 0
   const paso = q?.entra && l < 0.9 ? Math.abs(Math.sin(l * 14)) * -22 : 0
