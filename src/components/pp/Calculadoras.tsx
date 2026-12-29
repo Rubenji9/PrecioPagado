@@ -317,7 +317,7 @@ function Mascota() {
   const preset = (n: Record<string, number>) => setE(o => ({ ...o, n: { ...Object.fromEntries(GASTOS_MASCOTA.map(g => [g.k, 0])), ...n }, grande: 0, problemas: 1 }))
   const fila = (g: typeof GASTOS_MASCOTA[number]) => (
     <li key={g.k} className="flex flex-wrap items-center gap-3 py-3">
-      <span className="min-w-0 flex-1"><span className="block text-[15px] font-medium">{g.t}</span><span className="text-[12.5px] text-[#8a7f6e]">{pr[g.k] ? <><a href={url(pr[g.k]!.ruta)} className="underline decoration-azul/20 underline-offset-2 hover:text-azul">{pr[g.k]!.pocos ? 'unos' : 'lo habitual,'} {eur(pr[g.k]!.v)}</a>{g.unidad ? ' por día' : ''}</> : 'sin precio aún'}</span></span>
+      <span className="min-w-0 flex-1"><span className="block text-[15px] font-medium">{g.t}</span><span className="text-[12.5px] text-[#8a7f6e]">{pr[g.k] ? <><a href={url(pr[g.k]!.ruta)} className="underline decoration-azul/20 underline-offset-2 hover:text-azul">{pr[g.k]!.amplia ? 'suele costar' : pr[g.k]!.pocos ? 'unos' : 'lo habitual,'} {eur(pr[g.k]!.v)}</a>{g.unidad ? ' por día' : ''}</> : 'sin precio aún'}</span></span>
       <Pasos v={e.n[g.k] ?? 0} cambia={ponN(g.k)} etiqueta={g.t} max={60} />
     </li>)
   return (

@@ -2,7 +2,7 @@
 // gato, cuánto cuesta el coche al año, reparar o comprar y seguro de decesos. Las cuentas, las normas y los textos
 // (los usa la web y el HTML para Google). Precios de nuestros datos; normas y cifras externas, con su fuente.
 import { fichas } from './catalogo'
-import { REGISTROS, eur } from './datos'
+import { REGISTROS, cuantil, eur } from './datos'
 import { eurC, fechaLarga, referencia, type Fuente, type Pregunta, type Referencia } from './calculadoras'
 import COMB from '../data/combustible.json'
 
@@ -173,8 +173,14 @@ export const MANTENIMIENTO = [
   { k: 'amortiguadores', t: 'Amortiguadores', cada: 90000, nota: 'cada 80.000–100.000 km' },
 ] as const
 export type EntradaCoche = { km: number; comb: 'gasolina' | 'diesel'; cons: number; litro: number; seguro: number; edad: number; zona: string; otros: number; p: Record<string, number> }
+// Los neumáticos mezclan ruedas sueltas, parejas y juegos: para el coche al año solo cuentan los juegos de cuatro montados
+// (facturas, presupuestos y estudios con montaje, equilibrado, válvula y reciclaje)
+export function juegoNeumaticos() {
+  const v = REGISTROS.filter(r => r.g === 'neumaticos' && r.t === 'Juego de 4 montados' && r.p != null).map(r => r.p!)
+  return v.length ? { v: Math.round(cuantil(v, 0.5)), lo: Math.min(...v), hi: Math.max(...v), n: v.length } : null
+}
 export function cocheInicial(): EntradaCoche {
-  const p = Object.fromEntries(MANTENIMIENTO.map(m => [m.k, m.k === 'neumaticos' ? 0 : ref('talleres', m.k)?.v ?? 0]))
+  const p = Object.fromEntries(MANTENIMIENTO.map(m => [m.k, m.k === 'neumaticos' ? juegoNeumaticos()?.v ?? 0 : ref('talleres', m.k)?.v ?? 0]))
   return { km: 12000, comb: 'gasolina', cons: 6, litro: COMBUSTIBLE.gasolina, seguro: 456, edad: 8, zona: 'Media de España', otros: 0, p }
 }
 export function calcularCoche(e: EntradaCoche) {

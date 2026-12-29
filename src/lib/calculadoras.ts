@@ -2,7 +2,8 @@
 // «¿te compensa el seguro de mascota?». Aquí están las reglas, las cuentas y los textos (los usa la web y el HTML
 // para Google de scripts/paginas.mts). Cada norma, con su fuente oficial; cada precio, de nuestros datos.
 import { fichas, type Ficha } from './catalogo'
-import { eur, redondo, SEGUROS_ACTIVO } from './datos'
+import { cuantil, eur, redondo, SEGUROS_ACTIVO } from './datos'
+import { FUENTES, esReclamacion } from './fuentes'
 
 export type Fuente = { t: string; u: string }
 export type Pregunta = { p: string; r: string }
@@ -27,17 +28,25 @@ const POR_SECTOR: Record<string, string> = { autoescuelas: 'carnet-de-conducir',
 export const calculadoraDeSector = (sector: string) => calculadoraDe(POR_SECTOR[sector] ?? '')
 
 // Lo habitual de un trabajo: la mediana si hay bastantes precios, si no el centro de lo que hay
-export function referencia(f?: Ficha) {
+// Con «amplia», si aún hay pocos precios comparables, se usa todo lo publicado: tarifas de clínicas, hospitales
+// universitarios, estudios y lo pagado (nunca con seguro, guías ni reclamaciones), y así se dice en el texto.
+export function referencia(f?: Ficha, opciones: { amplia?: boolean } = {}) {
   if (!f) return null
   const h = f.habitual, o = f.orientativo
+  const base = { n: f.total, ruta: `${f.sector}/${f.k}`, nombre: f.nombre, amplia: false }
+  if (opciones.amplia && (!h || h.pocos)) {
+    const v = (FUENTES[f.sector]?.datos ?? []).filter(x => x.t === f.k && x.p > 0 && AMPLIA.includes(x.g) && !esReclamacion(x.fu)).map(x => x.p)
+    if (v.length >= 5) return { ...base, v: redondo(cuantil(v, 0.5)), lo: redondo(cuantil(v, 0.25)), hi: redondo(cuantil(v, 0.75)), pocos: false, amplia: true }
+  }
   const v = h ? h.med : o ? (o.lo + o.hi) / 2 : null
   if (v == null) return null
-  return { v: redondo(v), lo: redondo(h?.lo ?? o!.lo), hi: redondo(h?.hi ?? o!.hi), pocos: !h || h.pocos, n: f.total, ruta: `${f.sector}/${f.k}`, nombre: f.nombre }
+  return { ...base, v: redondo(v), lo: redondo(h?.lo ?? o!.lo), hi: redondo(h?.hi ?? o!.hi), pocos: !h || h.pocos }
 }
+const AMPLIA = ['sin', 'pagado', 'docente', 'estudio']
 export type Referencia = NonNullable<ReturnType<typeof referencia>>
 const n4 = (v: number) => v.toLocaleString('es-ES', { maximumFractionDigits: v < 1 ? 4 : 2 })
 const rango = (r: Referencia) => r.lo === r.hi ? eur(r.lo) : `${n4(r.lo)}–${eur(r.hi)}`
-export const textoReferencia = (r: Referencia) => r.pocos ? `Referencias: ${rango(r)} (aún pocas)` : r.lo === r.hi ? `Lo habitual: ${eur(r.v)}` : `Lo habitual: ${eur(r.v)}. La mitad paga entre ${n4(r.lo)} y ${eur(r.hi)}`
+export const textoReferencia = (r: Referencia) => r.amplia ? `Suele costar ${eur(r.v)}; la mitad de las tarifas publicadas, entre ${n4(r.lo)} y ${eur(r.hi)}` : r.pocos ? `Referencias: ${rango(r)} (aún pocas)` : r.lo === r.hi ? `Lo habitual: ${eur(r.v)}` : `Lo habitual: ${eur(r.v)}. La mitad paga entre ${n4(r.lo)} y ${eur(r.hi)}`
 
 // ─────────────────────────────── Carnet de conducir ───────────────────────────────
 export const TASA_DGT = 94.05
@@ -233,7 +242,7 @@ export const GASTOS_MASCOTA: { k: string; t: string; ficha: string; grupo: 'ruti
 ]
 export function preciosMascota() {
   const fs = fichas('veterinarios')
-  return Object.fromEntries(GASTOS_MASCOTA.map(g => [g.k, referencia(fs.find(f => f.k === g.ficha))])) as Record<string, Referencia | null>
+  return Object.fromEntries(GASTOS_MASCOTA.map(g => [g.k, referencia(fs.find(f => f.k === g.ficha), { amplia: true })])) as Record<string, Referencia | null>
 }
 export type EntradaMascota = { esp: 'perro' | 'gato'; cuota: number; pct: number; copago: number; limite: number; rutina: boolean; problemas: number; grande: number; n: Record<string, number> }
 export const mascotaInicial = (): EntradaMascota => ({ esp: 'perro', cuota: 25, pct: 80, copago: 0, limite: 3000, rutina: false, problemas: 1, grande: 0, n: Object.fromEntries(GASTOS_MASCOTA.map(g => [g.k, g.n])) })

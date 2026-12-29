@@ -3,7 +3,7 @@
 import { useMemo } from 'react'
 import { ArrowRight, Info } from 'lucide-react'
 import {
-  APARATOS, arregloDe, calcularCoche, calcularDec, calcularFin, calcularLuz, calcularMasc, calcularRep, calcularTel, COMBUSTIBLE, cocheInicial, costeServicio, datosLuz, decInicial,
+  APARATOS, arregloDe, calcularCoche, calcularDec, calcularFin, calcularLuz, calcularMasc, calcularRep, calcularTel, COMBUSTIBLE, cocheInicial, costeServicio, juegoNeumaticos, datosLuz, decInicial,
   finInicial, FUENTES_COCHE, FUENTES_DEC, FUENTES_FIN, FUENTES_LUZ, FUENTES_MASC, FUENTES_REP, FUENTES_TEL, itvs, luzInicial, MANTENIMIENTO, mascInicial, PREGUNTAS_COCHE, PREGUNTAS_DEC,
   PREGUNTAS_FIN, PREGUNTAS_LUZ, PREGUNTAS_MASC, PREGUNTAS_REP, PREGUNTAS_TEL, repInicial, telInicial, unidad,
   type EntradaCoche, type EntradaDec, type EntradaFin, type EntradaLuz, type EntradaMasc, type EntradaRep, type EntradaTel,
@@ -245,7 +245,7 @@ function Masc() {
 
 // ───────── El coche al año ─────────
 function Coche() {
-  const base = useMemo(cocheInicial, []), zonas = useMemo(itvs, [])
+  const base = useMemo(cocheInicial, []), zonas = useMemo(itvs, []), juego = useMemo(juegoNeumaticos, [])
   const [e, setE] = useEnDireccion<EntradaCoche>(base, (q, b) => ({ km: entero(q, 'km', b.km, 0, 2e5), comb: q.get('comb') === 'diesel' ? 'diesel' : 'gasolina', cons: entero(q, 'cons', b.cons, 0, 30), litro: entero(q, 'litro', b.litro, 0, 5), seguro: entero(q, 'seguro', b.seguro, 0, 1e4), edad: entero(q, 'edad', b.edad, 0, 60), zona: zonas.some(z => z.zona === q.get('zona')) ? q.get('zona')! : b.zona, otros: entero(q, 'otros', 0, 0, 1e4), p: Object.fromEntries(MANTENIMIENTO.map(m => [m.k, entero(q, m.k, b.p[m.k], 0, 1e4)])) }),
     v => ({ km: v.km, comb: v.comb, cons: v.cons, litro: v.litro, seguro: v.seguro, edad: v.edad, zona: v.zona, otros: v.otros, ...v.p }))
   const pon = <K extends keyof EntradaCoche>(k: K) => (x: EntradaCoche[K]) => setE(o => ({ ...o, [k]: x }))
@@ -276,7 +276,7 @@ function Coche() {
             <h2 className="text-[17px] font-semibold">Mantenimiento</h2>
             <p className="mt-1 text-[13.5px] text-[#8a7f6e]">Con lo habitual en talleres. Los intervalos son orientativos: mira el manual de tu coche.</p>
             <div className="mt-4">{MANTENIMIENTO.map(m => (
-              <Campo key={m.k} id={`co-${m.k}`} etiqueta={`${m.t}, ${m.nota}`} ayuda={m.k === 'neumaticos' ? 'Aún tenemos pocos precios: pon lo que te cuesten.' : undefined}>
+              <Campo key={m.k} id={`co-${m.k}`} etiqueta={`${m.t}, ${m.nota}`} ayuda={m.k === 'neumaticos' ? (juego ? <>Los cuatro montados: entre {eur(juego.lo)} y {eur(juego.hi)} en los {juego.n} precios que tenemos (aún pocos). Depende mucho de la medida: <a href={url('talleres/neumaticos')} className="underline underline-offset-2">ver los precios</a></> : 'Aún tenemos pocos precios: pon lo que te cuesten.') : undefined}>
                 <Euros id={`co-${m.k}`} v={e.p[m.k] ?? 0} cambia={n => setE(o => ({ ...o, p: { ...o.p, [m.k]: n } }))} max={1e4} />
               </Campo>))}
               <Campo id="co-o" etiqueta="Otros al año" ayuda="Impuesto de circulación, aparcamiento, peajes…"><Euros id="co-o" v={e.otros} cambia={pon('otros')} max={1e4} /></Campo>
