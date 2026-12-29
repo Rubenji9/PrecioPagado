@@ -8,15 +8,23 @@ export type Fuente = { t: string; u: string }
 export type Pregunta = { p: string; r: string }
 export const eurC = (v: number) => v.toLocaleString('es-ES', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2, useGrouping: true }) + ' €'
 
-export const CALCULADORAS = [
-  { slug: 'carnet-de-conducir', t: '¿Cuánto me va a costar el carnet?', d: 'Matrícula, clases, exámenes y tasas de Tráfico, también si suspendes.', sector: 'autoescuelas' },
-  { slug: 'garantia', t: '¿Me lo tienen que arreglar gratis?', d: 'Si tu compra o tu reparación sigue en garantía, a quién reclamar y qué decir.', sector: 'electrodomesticos' },
-  ...(SEGUROS_ACTIVO ? [{ slug: 'seguro-mascota', t: '¿Te compensa el seguro de tu mascota?', d: 'Lo que pagarías al veterinario en un año, con seguro y sin él.', sector: 'veterinarios' }] : []),
-] as const
+export type Calc = { slug: string; t: string; d: string; sector: string; corto: string; grupo: 'Casa' | 'Dinero' | 'Coche' | 'Mascotas' }
+export const CALCULADORAS: Calc[] = [
+  { slug: 'factura-luz', t: '¿Cuánto debería pagar de luz?', d: 'Con tu potencia y tu consumo, lo que sale con el precio habitual y los impuestos de hoy.', sector: 'luz', corto: 'Factura de la luz', grupo: 'Casa' },
+  { slug: 'fibra-movil', t: '¿Pagas de más en fibra y móvil?', d: 'Lo que pagas frente a lo que paga la gente por lo mismo.', sector: 'telecos', corto: 'Fibra y móvil', grupo: 'Casa' },
+  { slug: 'garantia', t: '¿Me lo tienen que arreglar gratis?', d: 'Si tu compra o tu reparación sigue en garantía, a quién reclamar y qué decir.', sector: 'electrodomesticos', corto: 'Garantía', grupo: 'Casa' },
+  { slug: 'reparar-o-comprar', t: '¿Lo reparo o compro uno nuevo?', d: 'Lavadora, frigorífico, lavavajillas o secadora: lo que te sale cada año en cada caso.', sector: 'electrodomesticos', corto: 'Reparar o comprar', grupo: 'Casa' },
+  { slug: 'financiar', t: '¿Cuánto pagas de verdad si lo financias?', d: 'La TAE real y lo que pagas de más por pagarlo a plazos.', sector: 'tramites', corto: 'Pagar a plazos', grupo: 'Dinero' },
+  { slug: 'seguro-decesos', t: '¿Te compensa el seguro de decesos?', d: 'Lo que suman las cuotas frente a lo que cuesta un funeral.', sector: 'funerarias', corto: 'Seguro de decesos', grupo: 'Dinero' },
+  { slug: 'carnet-de-conducir', t: '¿Cuánto me va a costar el carnet?', d: 'Matrícula, clases, exámenes y tasas de Tráfico, también si suspendes.', sector: 'autoescuelas', corto: 'Carnet de conducir', grupo: 'Coche' },
+  { slug: 'coste-coche', t: '¿Cuánto te cuesta el coche al año?', d: 'Combustible, seguro, ITV y mantenimiento, con precios reales de taller.', sector: 'talleres', corto: 'El coche al año', grupo: 'Coche' },
+  { slug: 'coste-mascota', t: '¿Cuánto cuesta tener un perro o un gato?', d: 'Comida, veterinario, peluquería y seguro, en un año.', sector: 'peluqueria_canina', corto: 'Perro o gato al año', grupo: 'Mascotas' },
+  ...(SEGUROS_ACTIVO ? [{ slug: 'seguro-mascota', t: '¿Te compensa el seguro de tu mascota?', d: 'Lo que pagarías al veterinario en un año, con seguro y sin él.', sector: 'veterinarios', corto: 'Seguro de mascota', grupo: 'Mascotas' as const }] : []),
+]
 export const calculadoraDe = (slug: string) => CALCULADORAS.find(c => c.slug === slug)
 
 // Lo habitual de un trabajo: la mediana si hay bastantes precios, si no el centro de lo que hay
-function referencia(f?: Ficha) {
+export function referencia(f?: Ficha) {
   if (!f) return null
   const h = f.habitual, o = f.orientativo
   const v = h ? h.med : o ? (o.lo + o.hi) / 2 : null
@@ -24,8 +32,9 @@ function referencia(f?: Ficha) {
   return { v: redondo(v), lo: redondo(h?.lo ?? o!.lo), hi: redondo(h?.hi ?? o!.hi), pocos: !h || h.pocos, n: f.total, ruta: `${f.sector}/${f.k}`, nombre: f.nombre }
 }
 export type Referencia = NonNullable<ReturnType<typeof referencia>>
-const rango = (r: Referencia) => r.lo === r.hi ? eur(r.lo) : `${r.lo}–${eur(r.hi)}`
-export const textoReferencia = (r: Referencia) => r.pocos ? `Referencias: ${rango(r)} (aún pocas)` : r.lo === r.hi ? `Lo habitual: ${eur(r.v)}` : `Lo habitual: ${eur(r.v)}. La mitad paga entre ${r.lo} y ${eur(r.hi)}`
+const n4 = (v: number) => v.toLocaleString('es-ES', { maximumFractionDigits: v < 1 ? 4 : 2 })
+const rango = (r: Referencia) => r.lo === r.hi ? eur(r.lo) : `${n4(r.lo)}–${eur(r.hi)}`
+export const textoReferencia = (r: Referencia) => r.pocos ? `Referencias: ${rango(r)} (aún pocas)` : r.lo === r.hi ? `Lo habitual: ${eur(r.v)}` : `Lo habitual: ${eur(r.v)}. La mitad paga entre ${n4(r.lo)} y ${eur(r.hi)}`
 
 // ─────────────────────────────── Carnet de conducir ───────────────────────────────
 export const TASA_DGT = 94.05
@@ -248,7 +257,7 @@ export const PREGUNTAS_MASCOTA: Pregunta[] = [
 
 // Textos para la cabecera de cada página
 export const CABECERAS: Record<string, [string, string]> = {
-  'calculadoras': ['Calculadoras con precios reales', 'Lo que cuesta el carnet de conducir, si te tienen que arreglar algo gratis por la garantía y si te compensa un seguro, con precios reales y las normas oficiales.'],
+  'calculadoras': ['Calculadoras con precios reales', 'La factura de la luz, la fibra, pagar a plazos, el carnet, el coche, tu perro, la garantía y los seguros: haz la cuenta antes de pagar, con precios reales y las normas oficiales.'],
   'calculadoras/carnet-de-conducir': ['¿Cuánto cuesta sacarse el carnet? Calculadora 2026', `Matrícula, clases prácticas, presentación al examen y tasa de Tráfico (${eurC(TASA_DGT)}), con precios reales de autoescuelas. Y lo que te cuesta cada suspenso.`],
   'calculadoras/garantia': ['¿Me lo tienen que arreglar gratis? Calculadora de garantía', 'Pon la fecha de compra y te decimos si sigue en garantía (3 años desde 2022), cuánto te queda, a quién reclamar y qué escribirle.'],
   'calculadoras/seguro-mascota': ['¿Te compensa el seguro de tu perro o gato? Calculadora', 'Marca lo que gastas en el veterinario en un año y compáralo con la cuota del seguro. Con precios reales de clínicas y de aseguradoras.'],

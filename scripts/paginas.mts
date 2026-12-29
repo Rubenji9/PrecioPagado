@@ -10,6 +10,7 @@ const { cabeceraDe } = await import('../src/lib/cabecera.ts')
 const G = await import('../src/lib/guias.ts')
 const EN = await import('../src/lib/esnormal.ts')
 const CA = await import('../src/lib/calculadoras.ts')
+const CM = await import('../src/lib/calculadoras-mas.ts')
 const INF = JSON.parse((await import('node:fs')).readFileSync(new URL('../src/data/informe2026.json', import.meta.url), 'utf8'))
 const { writeFileSync } = await import('node:fs')
 
@@ -217,6 +218,23 @@ for (const sc of sectoresConPagina()) {
   }
   pagina('garantia', `<h2>Los plazos</h2><ul><li>Producto nuevo comprado desde el 1 de enero de 2022: 3 años desde la entrega. Si en los 2 primeros la tienda dice que lo has roto tú, le toca demostrarlo a ella.</li><li>Segunda mano o reacondicionado comprado a una tienda: 3 años salvo pacto, nunca menos de 1. El primer año, si hay dudas, lo demuestra la tienda.</li><li>Comprado a otra persona: no hay garantía; 6 meses para reclamar por vicios ocultos (Código Civil).</li><li>Reparación de un aparato de casa: 3 meses. Reparación en un taller de coches: 3 meses o 2.000 km.</li></ul>`
     + `<h2>Si ya no está en garantía: lo que cuesta arreglarlo</h2><ul>${CA.PRODUCTOS_GARANTIA.map(p => { const r = CA.precioArreglo(p.ficha); return r ? `<li>${a(r.ruta, r.nombre)}: ${esc(CA.textoReferencia(r))}</li>` : '' }).join('')}</ul>`, CA.PREGUNTAS_GARANTIA, CA.FUENTES_GARANTIA)
+  {
+    const eu = (v: number) => esc(P.eur(Math.round(v)))
+    const lineas = (xs: { t: string; d: string; v: number }[]) => `<ul>${xs.map(l => `<li>${esc(l.t)} (${esc(l.d)}): ${esc(CA.eurC(Math.round(l.v * 100) / 100))}</li>`).join('')}</ul>`
+    const luz = CM.calcularLuz(CM.luzInicial()), dl = CM.datosLuz()
+    pagina('factura-luz', `<h2>Un ejemplo: 4,6 kW y 250 kWh en 30 días</h2>${lineas(luz.lineas)}<p>Total: ${eu(luz.total)}. ${dl.kwh ? `Precio del kWh: ${esc(CA.textoReferencia(dl.kwh))} (${a(dl.kwh.ruta, `${dl.kwh.n} precios`)}).` : ''} ${dl.kw ? `Potencia: ${esc(CA.textoReferencia(dl.kw))} por kW y día.` : ''}</p>`, CM.PREGUNTAS_LUZ, CM.FUENTES_LUZ)
+    const tel = CM.calcularTel(CM.telInicial())
+    pagina('fibra-movil', `<h2>Lo habitual por fibra y una línea</h2><ul>${tel.habitual.partes.map(x => `<li>${a(x.ruta, x.t)}: ${esc(CA.eurC(x.v))} al mes</li>`).join('')}</ul><p>Lo más barato que tenemos por lo mismo: ${esc(CA.eurC(tel.barato.total))} al mes.</p>`, CM.PREGUNTAS_TEL, CM.FUENTES_TEL)
+    const fin = CM.calcularFin(CM.finInicial())
+    pagina('financiar', `<h2>Un ejemplo</h2><p>3.000 € en ${fin.n} cuotas de ${esc(CA.eurC(fin.cuota))}: pagas ${eu(fin.pagado)} en total, ${eu(fin.extra)} de más, con una TAE del ${esc(fin.tae.toLocaleString('es-ES', { maximumFractionDigits: 2 }))} %.</p>`, CM.PREGUNTAS_FIN, CM.FUENTES_FIN)
+    const ma = CM.calcularMasc(CM.mascInicial())
+    pagina('coste-mascota', `<h2>Un perro mediano en un año normal</h2>${lineas(ma.lineas)}<p>Total: ${eu(ma.total)} al año, unos ${eu(ma.mes)} al mes. OCU: 1.131 € de media en un perro y 986 € en un gato.</p>`, CM.PREGUNTAS_MASC, CM.FUENTES_MASC)
+    const co = CM.calcularCoche(CM.cocheInicial())
+    pagina('coste-coche', `<h2>Un coche de gasolina de 8 años, 12.000 km al año</h2>${lineas(co.lineas)}<p>Total: ${eu(co.total)} al año, ${eu(co.mes)} al mes.</p><h2>ITV oficial por comunidad</h2><ul>${CM.itvs().map(z => `<li>${esc(z.zona)}: ${z.gasolina ? `gasolina ${esc(CA.eurC(z.gasolina))}` : ''}${z.diesel ? `, diésel ${esc(CA.eurC(z.diesel))}` : ''}</li>`).join('')}</ul>`, CM.PREGUNTAS_COCHE, CM.FUENTES_COCHE)
+    pagina('reparar-o-comprar', `<h2>Cuánto duran y cuánto cuesta repararlos</h2><ul>${CM.APARATOS.map(x => { const r = CM.arregloDe(x.k); return `<li>${esc(x.t)}: ${esc(String(x.vida).replace('.', ','))} años de vida media${r ? `; reparar, ${esc(CA.textoReferencia(r))} (${a(r.ruta, `${r.n} precios`)})` : ''}</li>` }).join('')}</ul>`, CM.PREGUNTAS_REP, CM.FUENTES_REP)
+    const ent = CM.costeServicio('entierro'), inc = CM.costeServicio('incineracion'), dc = CM.calcularDec(CM.decInicial())
+    pagina('seguro-decesos', `<h2>Lo que cuesta sin seguro</h2><ul>${ent ? `<li>${a(ent.ruta, 'Entierro')}: ${esc(CA.textoReferencia(ent))}</li>` : ''}${inc ? `<li>${a(inc.ruta, 'Incineración')}: ${esc(CA.textoReferencia(inc))}</li>` : ''}</ul><p>Con una cuota de ${eu(CM.decInicial().prima)} al año, lo pagado iguala lo que cuesta un entierro en ${dc.anos ?? 'más de 80'} años.</p>`, CM.PREGUNTAS_DEC, CM.FUENTES_DEC)
+  }
   if (CA.calculadoraDe('seguro-mascota')) {
     const pr = CA.preciosMascota()
     pagina('seguro-mascota', `<h2>Lo que cuesta el veterinario</h2><ul>${CA.GASTOS_MASCOTA.filter((g, i, xs) => pr[g.k] && xs.findIndex(y => y.ficha === g.ficha) === i).map(g => `<li>${a(pr[g.k]!.ruta, pr[g.k]!.nombre)}: ${esc(CA.textoReferencia(pr[g.k]!))}</li>`).join('')}</ul>`

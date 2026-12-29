@@ -98,7 +98,7 @@ export function PaginaSector({ k, t }: { k: string; t?: string }) {
           {k === 'dentistas' && SEGUROS_ACTIVO && <button onClick={() => ir('seguro-dental')} className="mt-3 flex w-full items-center gap-3 rounded-[18px] bg-azul px-4 py-3.5 text-left text-suave hover:bg-noche sm:px-5">
             <span className="min-w-0 flex-1"><b className="block text-[15.5px]">¿Te compensa un seguro dental?</b><span className="text-[13.5px] text-suave/70">Marca lo que vas a necesitar y compara con Línea Directa, DKV y Sanitas</span></span><ArrowRight className="h-5 w-5 shrink-0 text-melocoton" />
           </button>}
-          {(() => { const c = k === 'autoescuelas' ? calculadoraDe('carnet-de-conducir') : k === 'veterinarios' ? calculadoraDe('seguro-mascota') : k === 'electrodomesticos' || k === 'electronica' ? calculadoraDe('garantia') : undefined
+          {(() => { const c = calculadoraDe(({ autoescuelas: 'carnet-de-conducir', veterinarios: 'seguro-mascota', electrodomesticos: 'reparar-o-comprar', electronica: 'garantia', luz: 'factura-luz', telecos: 'fibra-movil', talleres: 'coste-coche', funerarias: 'seguro-decesos', peluqueria_canina: 'coste-mascota' } as Record<string, string>)[k] ?? '')
             return c && <button onClick={() => ir(`calculadoras/${c.slug}`)} className="mt-3 flex w-full items-center gap-3 rounded-[18px] bg-azul px-4 py-3.5 text-left text-suave hover:bg-noche sm:px-5">
               <span className="min-w-0 flex-1"><b className="block text-[15.5px]">{c.t}</b><span className="text-[13.5px] text-suave/70">{c.d}</span></span><ArrowRight className="h-5 w-5 shrink-0 text-melocoton" />
             </button> })()}
