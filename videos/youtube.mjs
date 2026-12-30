@@ -2,12 +2,16 @@
 // Necesita YT_CLIENT_ID, YT_CLIENT_SECRET y YT_REFRESH_TOKEN (se consiguen una vez con youtube-token.mjs).
 import { readFileSync, statSync } from 'node:fs'
 
+// Los secretos pegados a mano a veces llevan espacios, saltos de línea o comillas
+const limpio = v => String(v || '').trim().replace(/^["']|["']$/g, '')
 export const youtubeListo = () => !!(process.env.YT_CLIENT_ID && process.env.YT_CLIENT_SECRET && process.env.YT_REFRESH_TOKEN)
 
 async function acceso() {
-  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: process.env.YT_CLIENT_ID, client_secret: process.env.YT_CLIENT_SECRET, refresh_token: process.env.YT_REFRESH_TOKEN, grant_type: 'refresh_token' }) })
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: limpio(process.env.YT_CLIENT_ID), client_secret: limpio(process.env.YT_CLIENT_SECRET), refresh_token: limpio(process.env.YT_REFRESH_TOKEN), grant_type: 'refresh_token' }) })
   const j = await r.json()
-  if (!j.access_token) throw new Error(`YouTube: no se pudo renovar el permiso (${j.error_description || j.error || r.status}). Vuelve a ejecutar youtube-token.mjs.`)
+  if (!j.access_token) throw new Error(j.error === 'invalid_client'
+    ? `YouTube: Google no reconoce la app (${j.error_description || j.error}). Revisa que YT_CLIENT_ID y YT_CLIENT_SECRET de GitHub sean los del cliente OAuth que existe ahora en Google Cloud, y que el token se sacara con ese mismo cliente.`
+    : `YouTube: no se pudo renovar el permiso (${j.error_description || j.error || r.status}). Vuelve a ejecutar youtube-token.mjs.`)
   return j.access_token
 }
 
