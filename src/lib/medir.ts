@@ -6,7 +6,7 @@ import { firebaseActivo, appFirebase } from './firebase'
 import { rutaActual } from './ruta'
 import { logroDeEvento, marcarLogro } from './logros'
 
-export type Evento = 'comparar_presupuestos' | 'lote_facturas' | 'ya_pagado' | 'pendiente_factura' | 'seguros_texto' | 'seguros_plan' | 'seguros_recibo' | 'seguros_pregunta' | 'seguros_aporte' | 'visita' | 'story' | 'insertar' | 'boletin' | 'vista' | 'comprobar' | 'compartir' | 'abrir_compartido' | 'subir_enviado' | 'avisame' | 'presupuesto' | 'alerta' | 'sin_resultado' | 'sugerencia' | 'recordatorio' | 'asesor_seguros' | 'banco_comisiones' | 'renovacion_seguro' | 'subida_seguro' | 'seguir_factura' | 'mis_facturas' | 'acceso_vista' | 'acceso_subir' | 'acceso_dado' | 'provincia_ver' | 'provincia_mapa' | 'provincia_trabajo' | 'provincia_subir' | 'calculadora' | 'reclamar'
+export type Evento = 'comparar_presupuestos' | 'lote_facturas' | 'ya_pagado' | 'pendiente_factura' | 'seguros_texto' | 'seguros_plan' | 'seguros_recibo' | 'seguros_pregunta' | 'seguros_aporte' | 'visita' | 'story' | 'insertar' | 'boletin' | 'vista' | 'comprobar' | 'compartir' | 'abrir_compartido' | 'subir_enviado' | 'avisame' | 'presupuesto' | 'alerta' | 'sin_resultado' | 'sugerencia' | 'recordatorio' | 'asesor_seguros' | 'banco_comisiones' | 'renovacion_seguro' | 'subida_seguro' | 'seguir_factura' | 'mis_facturas' | 'acceso_vista' | 'acceso_subir' | 'acceso_dado' | 'provincia_ver' | 'provincia_mapa' | 'provincia_trabajo' | 'provincia_subir' | 'calculadora' | 'reclamar' | 'salida'
 const produccion = () => firebaseActivo && location.protocol === 'https:' && /(^|\.)preciopagado\.es$/.test(location.hostname)
 
 // De dónde viene: ?utm_source=instagram, ?ref=compartido o la web anterior (solo el dominio)

@@ -27,7 +27,7 @@ function quitar(s: string, k: string) { guardar(leer().filter(x => !(x.s === s &
 export function irASubir(sector: string) { sectorPendiente.s = sector; ir('subir') }
 
 // 1) En el resultado del comprobador
-export function YaPagado({ a, precio, alSubir }: { a: Analisis; precio: number | null; alSubir: () => void }) {
+export function YaPagado({ a, precio, alSubir, apilado = false }: { a: Analisis; precio: number | null; alSubir: () => void; apilado?: boolean }) {
   const s = a.s, op = a.op, nombre = op.nombre.toLowerCase()
   const [paso, setPaso] = useState<'' | 'luego' | 'aqui' | 'email'>('')
   const [email, setEmail] = useState(''), [estado, setEstado] = useState<'' | 'enviando' | 'error'>(''), [aviso, setAviso] = useState('')
@@ -54,7 +54,7 @@ export function YaPagado({ a, precio, alSubir }: { a: Analisis; precio: number |
 
   return (
     <div className="pp-ya-pagado rounded-[20px] bg-white p-4 ring-1 ring-[#EADFCE] sm:p-5">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className={cn('flex flex-col gap-4', !apilado && 'sm:flex-row sm:items-center sm:justify-between')}>
         <div className="min-w-0">
           <h3 className="text-[16.5px] font-semibold text-azul">{paso === 'luego' ? '¿Te lo recordamos cuando lo pagues?' : '¿Ya lo has pagado?'}</h3>
           <p className="mt-1 text-[14px] leading-snug text-[#5f594d]">
@@ -68,7 +68,7 @@ export function YaPagado({ a, precio, alSubir }: { a: Analisis; precio: number |
           <button type="button" onClick={() => { setPaso('luego'); medir('ya_pagado', { sector: op.sector, k: op.k, veredicto: 'luego' }) }} className="pildora h-11 bg-white px-4 text-[14.5px] font-semibold text-azul ring-1 ring-[#E3D8C6] hover:bg-[#F6F0E6]">Aún no</button>
         </div>}
       </div>
-      {paso === 'luego' && <div className="pp-ya-pagado-luego mt-4 grid gap-2 sm:grid-cols-2">
+      {paso === 'luego' && <div className={cn('pp-ya-pagado-luego mt-4 grid gap-2', !apilado && 'sm:grid-cols-2')}>
         <button type="button" onClick={aqui} className="flex items-start gap-3 rounded-[16px] bg-[#FCF9F4] p-3.5 text-left ring-1 ring-[#EADFCE] transition-colors hover:bg-[#F6F0E6]">
           <Clock className="mt-0.5 h-5 w-5 shrink-0 text-azul" />
           <span><b className="block text-[14.5px] text-azul">Cuando vuelva a la web</b><span className="text-[13px] text-[#8a7f6e]">Sin email. Se guarda solo en este navegador.</span></span>
