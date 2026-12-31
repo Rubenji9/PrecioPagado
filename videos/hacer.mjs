@@ -101,6 +101,21 @@ async function main() {
     }
     t = e.fin
   })
+  // Bocas de dibujo animado: Rhubarb Lip Sync saca de cada audio la forma de la boca en cada momento (las 6 de
+  // Hanna-Barbera, A–F, más G, H y X de reposo). Solo si PP_RHUBARB apunta al programa; si no, la boca de siempre.
+  const visemas = []
+  if (v && process.env.PP_RHUBARB && existsSync(process.env.PP_RHUBARB)) {
+    guion.escenas.forEach((e, i) => {
+      if (!v[i]?.audio) return
+      try {
+        const wav = join(TMP, `rh-${i}.wav`)
+        execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', v[i].audio, '-ar', '16000', '-ac', '1', wav])
+        const j = JSON.parse(execFileSync(process.env.PP_RHUBARB, ['-r', 'phonetic', '-f', 'json', '-q', wav], { encoding: 'utf8', maxBuffer: 1e7 }))
+        j.mouthCues.forEach(c => visemas.push({ v: c.value, ini: e.ini + 0.15 + c.start, fin: e.ini + 0.15 + c.end }))
+      } catch (err) { log('Rhubarb falló en la escena', i, String(err.message).split('\n')[0]) }
+    })
+    log('Bocas (Rhubarb):', visemas.length)
+  }
   const total = t + 0.2
   log(`Duración ${total.toFixed(1)} s ·`, guion.escenas.map(e => `${e.tipo} ${e.ini.toFixed(1)}`).join(' | '))
 
@@ -109,7 +124,7 @@ async function main() {
   await capturas(navegador, guion.escenas)
   const pag = await navegador.newPage({ viewport: { width: 1080, height: 1920 } })
   await pag.goto(pathToFileURL(join(AQUI, 'plantilla.html')).href)
-  await pag.evaluate(g => window.preparar(g), { escenas: guion.escenas, palabras, numero: guion.numero || null, serie: guion.serie || null, estilo: guion.estilo || 1 })
+  await pag.evaluate(g => window.preparar(g), { escenas: guion.escenas, palabras, visemas, numero: guion.numero || null, serie: guion.serie || null, estilo: guion.estilo || 1 })
   const efectos = await pag.evaluate(() => window.sonidos ? window.sonidos() : [])
   await pag.evaluate(() => document.fonts.ready)
   await pag.waitForTimeout(400)

@@ -1,0 +1,70 @@
+# Prueba de voz: el mismo vídeo con la voz de ahora (Chirp 3 HD) y con Gemini TTS actuando + bocas de Rhubarb Lip Sync.
+# Se lanza sola al subir la rama «prueba-voz» (y a mano desde Actions). Usa 1 petición de Gemini por vídeo (2 en total)
+# del plan gratuito. Los vídeos quedan en la rama «voces» (para verlos desde el móvil) y en la ejecución («prueba-voz»).
+# Necesita el secreto GEMINI_API_KEY (clave gratuita de Google AI Studio). Sin él, la versión Gemini sale con Chirp.
+name: Probar voz Gemini y bocas
+on:
+  push:
+    branches: [prueba-voz]
+  workflow_dispatch:
+    inputs:
+      voz: { description: 'Voz de Gemini (Puck, Charon, Fenrir, Orus, Kore…)', default: 'Puck' }
+permissions:
+  contents: write
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: videos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: videos/package-lock.json }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Instalar herramientas (ffmpeg, Chrome, Rhubarb)
+        run: |
+          if curl -sfL --retry 3 -m 120 https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz -o "$RUNNER_TEMP/ff.tar.xz" \
+             && mkdir -p "$RUNNER_TEMP/ff" && tar -xJf "$RUNNER_TEMP/ff.tar.xz" -C "$RUNNER_TEMP/ff" --strip-components=1; then
+            echo "$RUNNER_TEMP/ff/bin" >> "$GITHUB_PATH"
+          else
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          npm install --no-audit --no-fund
+          if [ -x /opt/google/chrome/chrome ]; then echo "PP_CHROME=chrome" >> "$GITHUB_ENV"; else npx playwright install --with-deps chromium; fi
+          pip install -q edge-tts google-cloud-texttospeech
+          curl -sfL --retry 3 -m 180 https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip -o "$RUNNER_TEMP/rh.zip"
+          unzip -q "$RUNNER_TEMP/rh.zip" -d "$RUNNER_TEMP/rh"
+          echo "RHUBARB=$(find "$RUNNER_TEMP/rh" -name rhubarb -type f | head -1)" >> "$GITHUB_ENV"
+      - name: Credenciales de Google (Chirp)
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PRECIOPAGADO_BC090 }}
+        run: |
+          printf '%s' "$SA" > "$RUNNER_TEMP/gcp.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/gcp.json" >> "$GITHUB_ENV"
+      - name: Hacer los vídeos (A = como ahora, B = Gemini + bocas)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PP_VOZ_GEMINI: ${{ github.event.inputs.voz || 'Puck' }}
+          PP_VOZ_CHIRP: ${{ vars.PP_VOZ_CHIRP }}
+          PP_RITMO_CHIRP: ${{ vars.PP_RITMO_CHIRP }}
+        run: |
+          set -o pipefail
+          mkdir -p ../voces
+          for g in historia juicio; do
+            PP_MOTOR=chirp node hacer.mjs --guion ejemplos/prueba-$g.json --sin-publicar 2>&1 | grep -v fotograma | tee -a ../voces/registro.txt
+            cp salida/prueba-$g.mp4 "../voces/$g-A-como-ahora.mp4"
+            PP_MOTOR=gemini PP_RHUBARB="$RHUBARB" node hacer.mjs --guion ejemplos/prueba-$g.json --sin-publicar 2>&1 | grep -v fotograma | tee -a ../voces/registro.txt
+            cp salida/prueba-$g.mp4 "../voces/$g-B-gemini-y-bocas.mp4"
+          done
+          grep -E "Gemini TTS|Bocas|no ha ido|falló" ../voces/registro.txt > ../voces/resumen.txt || true
+          cat ../voces/resumen.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: prueba-voz, path: voces, retention-days: 7 }
+      - name: Subir a la rama «voces» para verlos desde el móvil
+        working-directory: voces
+        run: |
+          git init -q -b voces && git config user.name voces && git config user.email voces@preciopagado.es
+          git add . && git commit -qm "Prueba de voz: Chirp frente a Gemini + bocas" && git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" voces

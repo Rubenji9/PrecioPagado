@@ -1,0 +1,111 @@
+{
+ "id": "prueba-historia",
+ "estilo": 2,
+ "tipo": "historia",
+ "serie": "Historias",
+ "numero": 3,
+ "escenas": [
+  {
+   "tipo": "plano",
+   "set": "taller",
+   "luz": "dia",
+   "camara": "general",
+   "texto": "El primer día de vacaciones. Y el coche dice *basta*",
+   "voz": "El primer día de vacaciones. Y de repente, a Paco se le enciende un testigo naranja en el coche y no sabe qué es.",
+   "quien": {
+    "accion": "cabeza",
+    "expresion": "preocupado",
+    "grita": "¡NO!"
+   }
+  },
+  {
+   "tipo": "plano",
+   "set": "taller",
+   "luz": "dia",
+   "camara": "medio",
+   "texto": "Hay que *llamar*",
+   "voz": "Lo lleva a que lo conecten a la máquina. [pausa] ¿Sabes cuánto le pueden cobrar?",
+   "quien": {
+    "accion": "telefono",
+    "expresion": "preocupado"
+   }
+  },
+  {
+   "tipo": "plano",
+   "set": "taller",
+   "luz": "dia",
+   "camara": "general",
+   "texto": "¿*98* euros?",
+   "voz": "Hay quien ha pagado 98 € por esto.",
+   "objeto": "factura",
+   "cifra": 98,
+   "titulo": "PAGADO",
+   "quien": {
+    "accion": "sostiene",
+    "expresion": "sorpresa"
+   },
+   "otro": {
+    "rol": "mecanico",
+    "accion": "explica"
+   }
+  },
+  {
+   "tipo": "plano",
+   "set": "tablero",
+   "luz": "dia",
+   "camara": "general",
+   "texto": "Lo *normal*",
+   "voz": "Pero lo normal son 45 €. La mitad de los precios que tenemos está entre 35 € y 98 €.",
+   "quien": {
+    "accion": "señala",
+    "expresion": "enfadado"
+   },
+   "tablero": {
+    "titulo": "Lo normal por diagnosis",
+    "valor": 45,
+    "lo": 35,
+    "hi": 98,
+    "min": 18,
+    "max": 157,
+    "tuyo": 98,
+    "pie": "9 precios reales"
+   }
+  },
+  {
+   "tipo": "plano",
+   "set": "tablero",
+   "luz": "dia",
+   "camara": "general",
+   "texto": "",
+   "voz": "Y ojo: la factura tiene que detallar cada operación, las piezas y las horas, con su importe. Pregunta antes cuánto cuesta la diagnosis.",
+   "quien": {
+    "accion": "explica",
+    "expresion": "contento"
+   },
+   "notas": [
+    "Pregunta antes cuánto cuesta la diagnosis",
+    "Pregunta si se descuenta de la reparación",
+    "Pide la factura detallada"
+   ]
+  },
+  {
+   "tipo": "plano",
+   "set": "taller",
+   "luz": "dia",
+   "camara": "medio",
+   "texto": "¿Te ha *pasado*?",
+   "voz": "¿Te ha pasado? Cuéntalo en los comentarios, y compáralo en precio pagado punto es.",
+   "quien": {
+    "accion": "saluda",
+    "expresion": "contento"
+   }
+  }
+ ],
+ "caption": "El primer día de vacaciones: a Paco le pasa esto. ¿Sabes cuánto te pueden cobrar por diagnosis?\n\nLos precios son reales. ¿Te ha pasado? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).",
+ "hashtags": [
+  "preciopagado",
+  "historias",
+  "consumo",
+  "ahorro"
+ ]
+}

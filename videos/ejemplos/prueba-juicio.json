@@ -1,0 +1,101 @@
+{
+ "id": "prueba-juicio",
+ "estilo": 2,
+ "tipo": "reclamar",
+ "serie": "El juicio de Paco",
+ "numero": 3,
+ "escenas": [
+  {
+   "tipo": "plano",
+   "set": "juicio",
+   "caso": 3,
+   "quien": {
+    "accion": "explica",
+    "expresion": "normal"
+   },
+   "texto": "Se abre el *juicio*",
+   "voz": "Caso número 3. Se abre el juicio."
+  },
+  {
+   "tipo": "plano",
+   "set": "juicio",
+   "papel": {
+    "titulo": "EL CASO",
+    "lineas": [
+     "Me arreglaron el coche y ha vuelto a fallar lo mismo"
+    ]
+   },
+   "quien": {
+    "accion": "pensando",
+    "expresion": "pensando"
+   },
+   "texto": "¿Se puede *reclamar*?",
+   "voz": "Me arreglaron el coche y ha vuelto a fallar lo mismo. ¿Se puede reclamar?"
+  },
+  {
+   "tipo": "plano",
+   "set": "juicio",
+   "papel": {
+    "titulo": "LO QUE DICE EL DECRETO",
+    "lineas": [
+     "3 meses o 2.000 km",
+     "Mano de obra, piezas y grúa",
+     "Vuelve al mismo taller"
+    ]
+   },
+   "quien": {
+    "accion": "explica",
+    "expresion": "normal"
+   },
+   "texto": "",
+   "voz": "La norma dice esto: 3 meses o 2.000 km, mano de obra, piezas y grúa, vuelve al mismo taller."
+  },
+  {
+   "tipo": "plano",
+   "set": "juicio",
+   "veredicto": "si",
+   "quien": {
+    "accion": "explica",
+    "expresion": "enfadado"
+   },
+   "portada": true,
+   "texto": "El *veredicto*",
+   "voz": "Veredicto: [pausa] puedes reclamar."
+  },
+  {
+   "tipo": "plano",
+   "set": "juicio",
+   "papel": {
+    "titulo": "QUÉ PEDIR",
+    "lineas": [
+     "Que lo arreglen sin cobrar",
+     "O que devuelvan lo pagado",
+     "Lleva la primera factura"
+    ]
+   },
+   "quien": {
+    "accion": "explica",
+    "expresion": "contento"
+   },
+   "texto": "",
+   "voz": "Pide esto: que lo arreglen sin cobrar, o que devuelvan lo pagado, lleva la primera factura. Y siempre por escrito."
+  },
+  {
+   "tipo": "plano",
+   "set": "juicio",
+   "quien": {
+    "accion": "saluda",
+    "expresion": "contento"
+   },
+   "texto": "¿Te ha *pasado*?",
+   "voz": "¿Te ha pasado? El escrito para reclamar, listo, en precio pagado punto es."
+  }
+ ],
+ "caption": "Caso nº 3: Me arreglaron el coche y ha vuelto a fallar lo mismo. ¿Puedes reclamar?\n\nQué dice la norma, qué pedir y el escrito listo, gratis, en preciopagado.es (enlace en el perfil).",
+ "hashtags": [
+  "preciopagado",
+  "reclamar",
+  "consumo",
+  "derechos"
+ ]
+}

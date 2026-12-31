@@ -8,6 +8,11 @@
 # En el texto, «[pausa]» marca un silencio corto antes de una revelación (se quita de los subtítulos).
 # El tono de cada escena cambia el ritmo: Chirp no admite instrucciones de actuación, pero el ritmo sí.
 #
+# Motor en pruebas: Gemini TTS (PP_MOTOR=gemini, necesita GEMINI_API_KEY de Google AI Studio, plan gratuito).
+# Actúa: cada escena con su tono (intriga, sorpresa…) como indicación de actuación. Todo el vídeo va en UNA sola
+# petición (el plan gratuito da unas 10 al día) y luego se corta por los silencios entre escenas. Si algo no cuadra
+# o Gemini dice que no (cupo, error), se hace con Chirp como siempre.
+#
 # Uso: python3 voz.py entrada.json carpeta_salida [voz]
 #   PP_MOTOR=chirp|edge (por defecto chirp si hay credenciales) · PP_VOZ_CHIRP=es-ES-Chirp3-HD-Puck
 #   PP_RITMO_CHIRP=1.1 (ritmo base) · PP_VOZ / PP_RITMO / PP_TONO para Edge
@@ -91,6 +96,73 @@ async def una_edge(texto, ruta, voz):
                 palabras.append({'t': c['text'], 'ini': c['offset'] / 1e7, 'fin': (c['offset'] + c['duration']) / 1e7})
     return {'audio': ruta, 'dur': duracion(ruta), 'palabras': palabras}
 
+# ---------- Gemini TTS ----------
+ACTUA = {'intriga': 'con intriga, bajando un poco la voz', 'sorpresa': 'sorprendido de verdad', 'explica': 'tranquilo, explicándolo claro',
+         'complice': 'cómplice, como un amigo que te da un consejo', 'energia': 'con energía', 'cierre': 'cercano, para despedirse'}
+
+def gemini_prompt(partes):
+    guion = '\n\n'.join(f"[{ACTUA.get(t or '', 'natural')}] " + PAUSA.sub(lambda m: ' [long pause] ' if 'larga' in m.group(0).lower() else ' [short pause] ', x).strip() for x, t in partes)
+    return ('# PERFIL\nPaco, el personaje de dibujos animados de Precio Pagado: un chico joven de España, simpático, expresivo y '
+            'con gracia, que cuenta lo que de verdad cuesta cada cosa. Habla en español de España, natural, nada de locutor.\n\n'
+            '# NOTAS DEL DIRECTOR\nEs un vídeo corto para redes: ritmo ágil pero claro, que se entienda cada número. Actúa cada '
+            'párrafo según la indicación entre corchetes del principio (no la leas en voz alta). Entre un párrafo y el '
+            'siguiente deja SIEMPRE un silencio claro de un segundo.\n\n# GUION\n' + guion)
+
+def gemini_audio(prompt, ruta_wav):
+    import base64, urllib.request, urllib.error
+    clave = os.environ.get('GEMINI_API_KEY', '').strip()
+    if not clave: raise RuntimeError('sin GEMINI_API_KEY')
+    voz = os.environ.get('PP_VOZ_GEMINI') or 'Puck'
+    cuerpo = json.dumps({'contents': [{'parts': [{'text': prompt}]}], 'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voz}}}}}).encode()
+    ultimo = None
+    for modelo in [m for m in [os.environ.get('PP_GEMINI_MODELO'), 'gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'] if m]:
+        req = urllib.request.Request(f'https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent', data=cuerpo, headers={'Content-Type': 'application/json', 'x-goog-api-key': clave})
+        try:
+            d = json.load(urllib.request.urlopen(req, timeout=180))
+        except urllib.error.HTTPError as e:
+            ultimo = f'{modelo}: {e.code} {e.read()[:200]!r}'
+            if e.code == 404: continue  # ese modelo no existe con esta clave: prueba el siguiente
+            raise RuntimeError(ultimo)
+        datos = d['candidates'][0]['content']['parts'][0]['inlineData']['data']
+        pcm = ruta_wav + '.pcm'
+        with open(pcm, 'wb') as f: f.write(base64.b64decode(datos))
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', '24000', '-ac', '1', '-i', pcm, ruta_wav], check=True)
+        print(f'Gemini TTS: {modelo}, voz {voz}', file=sys.stderr)
+        return
+    raise RuntimeError(ultimo or 'ningún modelo')
+
+def silencios(ruta, minimo):
+    err = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', ruta, '-af', f'silencedetect=noise=-38dB:d={minimo}', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    return list(zip([float(x) for x in re.findall(r'silence_start: ([\d.]+)', err)], [float(x) for x in re.findall(r'silence_end: ([\d.]+)', err)]))
+
+def con_gemini(escenas, salida):
+    # Una petición para todo el vídeo; después se corta en las N-1 pausas más largas y se comprueba que cada trozo
+    # dura más o menos lo que le toca por su número de letras (si no, mejor Chirp que subtítulos descolocados).
+    con = [e for e in escenas if limpio(e.get('texto') or '')]
+    if not con: return None
+    todo = os.path.join(salida, 'voz-gemini.wav')
+    gemini_audio(gemini_prompt([(e['texto'], e.get('tono')) for e in con]), todo)
+    dur = duracion(todo)
+    sil = [(a, b) for a, b in silencios(todo, 0.35) if a > 0.2 and b < dur - 0.2]
+    if len(sil) < len(con) - 1: raise RuntimeError(f'Gemini: {len(sil)} pausas para {len(con)} escenas')
+    cortes = sorted(sorted(sil, key=lambda x: x[1] - x[0], reverse=True)[:len(con) - 1])
+    bordes = [0.0] + [x for a, b in cortes for x in (a + 0.12, b - 0.06)] + [dur]
+    trozos = [(bordes[2 * k], bordes[2 * k + 1]) for k in range(len(con))]
+    letras = [len(limpio(e['texto'])) for e in con]
+    hablado = sum(b - a for a, b in trozos)
+    for (a, b), n in zip(trozos, letras):
+        r = (b - a) / (hablado * n / sum(letras))
+        if not 0.4 < r < 2.5: raise RuntimeError(f'Gemini: un trozo no cuadra con su texto ({r:.2f})')
+    tempo = float(os.environ.get('PP_RITMO_GEMINI') or 1.0)
+    out = {}
+    for e, (a, b) in zip(con, trozos):
+        ruta = os.path.join(salida, f"voz-{e['i']}.mp3")
+        filtro = ['-af', f'atempo={tempo}'] if abs(tempo - 1) > 0.01 else []
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', f'{max(0, a - 0.04):.3f}', '-to', f'{b:.3f}', '-i', todo, *filtro, '-ar', '44100', '-ac', '1', '-b:a', '160k', ruta], check=True)
+        d = duracion(ruta)
+        out[e['i']] = {'audio': ruta, 'dur': d, 'palabras': repartir(e['texto'], tramos_de_voz(ruta, d))}
+    return [{'i': e['i'], **out[e['i']]} if e['i'] in out else {'i': e['i'], 'audio': None, 'dur': 0, 'palabras': []} for e in escenas]
+
 async def main():
     entrada, salida = sys.argv[1], sys.argv[2]
     voz_edge = sys.argv[3] if len(sys.argv) > 3 and 'Chirp' not in sys.argv[3] else (os.environ.get('PP_VOZ') or 'es-ES-AlvaroNeural')
@@ -98,6 +170,13 @@ async def main():
     motor = os.environ.get('PP_MOTOR') or ('chirp' if os.environ.get('GOOGLE_APPLICATION_CREDENTIALS') else 'edge')
     os.makedirs(salida, exist_ok=True)
     escenas = json.load(open(entrada))
+    if motor == 'gemini':
+        try:
+            r = con_gemini(escenas, salida)
+            if r: print(json.dumps(r, ensure_ascii=False)); return
+        except Exception as err:
+            print(f'Gemini TTS no ha ido ({str(err)[:240]}); uso Chirp', file=sys.stderr)
+        motor = 'chirp' if os.environ.get('GOOGLE_APPLICATION_CREDENTIALS') else 'edge'
     cliente = None
     if motor == 'chirp':
         try: cliente = chirp_cliente()

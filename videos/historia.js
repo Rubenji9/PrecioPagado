@@ -67,6 +67,16 @@ const BOCAS = {
   preocupado: R => `<path d="M${-R * 0.2} ${R * 0.06} q${R * 0.07} ${-R * 0.08} ${R * 0.13} 0 q${R * 0.07} ${R * 0.08} ${R * 0.13} 0 q${R * 0.07} ${-R * 0.08} ${R * 0.13} 0" fill="none" stroke="${LINEA}" stroke-width="8" stroke-linecap="round"/>`,
   enfadado: R => `<path d="M${-R * 0.18} ${R * 0.08} Q0 ${-R * 0.06} ${R * 0.18} ${R * 0.08}" fill="none" stroke="${LINEA}" stroke-width="9" stroke-linecap="round"/>`,
   habla: R => `<ellipse rx="${R * 0.15}" ry="${R * 0.1}" cy="${R * 0.04}" fill="${LINEA}"/><ellipse rx="${R * 0.08}" ry="${R * 0.04}" cy="${R * 0.1}" fill="#E8826B"/>`,
+  // Bocas para hablar de verdad (Rhubarb): A cerrada (m, b, p) · B entreabierta con dientes · C abierta (e) ·
+  // D muy abierta (a) · E redonda (o) · F fruncida (u, w) · G dientes sobre el labio (f, v) · H lengua arriba (l)
+  vA: R => `<path d="M${-R * 0.13} ${R * 0.03} Q0 ${R * 0.07} ${R * 0.13} ${R * 0.03}" fill="none" stroke="${LINEA}" stroke-width="10" stroke-linecap="round"/>`,
+  vB: R => `<rect x="${-R * 0.15}" y="${-R * 0.02}" width="${R * 0.3}" height="${R * 0.13}" rx="${R * 0.06}" fill="${LINEA}"/><rect x="${-R * 0.11}" y="${-R * 0.005}" width="${R * 0.22}" height="${R * 0.045}" rx="${R * 0.02}" fill="#fff"/>`,
+  vC: R => `<ellipse rx="${R * 0.16}" ry="${R * 0.1}" cy="${R * 0.05}" fill="${LINEA}"/><rect x="${-R * 0.1}" y="${-R * 0.035}" width="${R * 0.2}" height="${R * 0.035}" rx="${R * 0.015}" fill="#fff"/><ellipse rx="${R * 0.08}" ry="${R * 0.035}" cy="${R * 0.11}" fill="#E8826B"/>`,
+  vD: R => `<ellipse rx="${R * 0.18}" ry="${R * 0.16}" cy="${R * 0.08}" fill="${LINEA}"/><rect x="${-R * 0.11}" y="${-R * 0.065}" width="${R * 0.22}" height="${R * 0.04}" rx="${R * 0.015}" fill="#fff"/><ellipse rx="${R * 0.1}" ry="${R * 0.055}" cy="${R * 0.17}" fill="#E8826B"/>`,
+  vE: R => `<ellipse rx="${R * 0.11}" ry="${R * 0.13}" cy="${R * 0.06}" fill="${LINEA}"/><ellipse rx="${R * 0.06}" ry="${R * 0.035}" cy="${R * 0.13}" fill="#E8826B"/>`,
+  vF: R => `<ellipse rx="${R * 0.07}" ry="${R * 0.075}" cy="${R * 0.05}" fill="${LINEA}" stroke="#C9614E" stroke-width="5"/>`,
+  vG: R => `<rect x="${-R * 0.14}" y="${-R * 0.01}" width="${R * 0.28}" height="${R * 0.11}" rx="${R * 0.05}" fill="${LINEA}"/><rect x="${-R * 0.1}" y="${-R * 0.005}" width="${R * 0.2}" height="${R * 0.05}" rx="${R * 0.015}" fill="#fff"/>`,
+  vH: R => `<ellipse rx="${R * 0.15}" ry="${R * 0.11}" cy="${R * 0.05}" fill="${LINEA}"/><ellipse rx="${R * 0.07}" ry="${R * 0.04}" cy="${R * 0.0}" fill="#E8826B"/>`,
 }
 // Cejas: inclinación de cada una (izquierda, derecha) y altura
 const CEJAS = { normal: [0, 0, 0], contento: [-8, 8, -6], sorpresa: [-6, 6, -22], preocupado: [-18, 18, -8], enfadado: [22, -22, 6], pensando: [10, -14, -4] }
@@ -76,7 +86,7 @@ const POSES = {
   quieto: { i: [12, -6], d: [-12, 6] },
   saluda: { i: [12, -6], d: [-140, 55] },
   cabeza: { i: [150, 70], d: [-150, -70] },
-  telefono: { i: [12, -6], d: [-150, -118] },
+  telefono: { i: [12, -6], d: [-100, -130] },  // el móvil en la oreja, sin tapar la boca
   señala: { i: [12, -6], d: [-100, 0] },
   sostiene: { i: [40, -95], d: [-40, 95] },
   encoge: { i: [60, -100], d: [-60, 100] },
@@ -218,6 +228,8 @@ const EMPUJE = { tranquila: 0.025, normal: 0.05, movida: 0.1 }
 const CAMARA = { general: { s: 1 }, medio: { s: 1.4, y: 520 }, cerca: { s: 1.9, y: 520 }, tablero: { s: 1 } }
 const POS = { izq: 230, centro: 540, der: 850, tablero: 890 }
 const habla = (e, l) => { const t = e.ini + l, P = G?.palabras || []; return P.some(p => t >= p.ini && t < p.fin) }
+// La forma de la boca en este momento según Rhubarb (null si este vídeo no la trae)
+const visema = (e, l) => { const V = G?.visemas; if (!V?.length) return null; const t = e.ini + l, c = V.find(c => t >= c.ini && t < c.fin); return c ? c.v : 'X' }
 
 V2.plano = {
   min: 2.6,
@@ -327,7 +339,8 @@ function animar(o, r, p, q, l, x, sx, e, sy = 1) {
   contenedor.setAttribute('transform', `translate(${(x + entra + tiembla).toFixed(1)} ${(SUELO + 10 + paso + salto).toFixed(1)}) scale(${sx} ${sy})`)
   r.cuerpo.setAttribute('transform', `translate(0 ${resp.toFixed(1)}) rotate(${(acc === 'encoge' ? Math.sin(l * 4) * 2 : 0).toFixed(1)})`)
   // Cabeza: un poco de balanceo, y asiente al hablar
-  const hablaYa = p === 'q' && (q?.habla ?? true) && habla(e, l)
+  const vis = p === 'q' && (q?.habla ?? true) ? visema(e, l) : null
+  const hablaYa = p === 'q' && (q?.habla ?? true) && (vis ? vis !== 'X' : habla(e, l))
   r.cabeza.setAttribute('transform', `translate(0 ${(-440 - R * 0.95 + (hablaYa ? Math.sin(l * 18) * 3 : 0)).toFixed(1)}) rotate(${(Math.sin(l * 1.3) * 3 + (acc === 'pensando' ? 8 : 0)).toFixed(1)})`)
   // Ojos: parpadeo cada pocos segundos y pupilas que miran
   const ciclo = (l + (p === 'q' ? 0 : 1.3)) % 3.4, cerrado = ciclo > 3.2 ? 0.12 : expr === 'sorpresa' ? 1.18 : 1
@@ -338,7 +351,8 @@ function animar(o, r, p, q, l, x, sx, e, sy = 1) {
   r.cejas[0].setAttribute('transform', `translate(${-R * 0.36} ${-R * 0.36 + cy}) rotate(${ci})`)
   r.cejas[1].setAttribute('transform', `translate(${R * 0.36} ${-R * 0.36 + cy}) rotate(${cd})`)
   // Boca: la de la expresión, y abierta en las sílabas cuando habla
-  const boca = hablaYa && Math.floor(l * 9) % 2 === 0 ? 'habla' : (BOCAS[expr] ? expr : expr === 'pensando' ? 'normal' : 'normal')
+  const reposo = BOCAS[expr] ? expr : 'normal'
+  const boca = vis ? (vis === 'X' ? reposo : 'v' + vis) : hablaYa && Math.floor(l * 9) % 2 === 0 ? 'habla' : reposo
   if (o.bocaAct[p] !== boca) { r.boca.innerHTML = BOCAS[boca](R); o.bocaAct[p] = boca }
   r.sudor.setAttribute('opacity', expr === 'preocupado' || acc === 'cabeza' ? 1 : 0)
   if (expr === 'preocupado' || acc === 'cabeza') r.sudor.setAttribute('transform', `translate(0 ${((l * 30) % 30).toFixed(1)})`)
