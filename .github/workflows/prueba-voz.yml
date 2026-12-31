@@ -58,8 +58,9 @@ jobs:
             cp salida/prueba-$g.mp4 "../voces/$g-A-como-ahora.mp4"
             PP_MOTOR=gemini PP_RHUBARB="$RHUBARB" node hacer.mjs --guion ejemplos/prueba-$g.json --sin-publicar 2>&1 | grep -v fotograma | tee -a ../voces/registro.txt
             cp salida/prueba-$g.mp4 "../voces/$g-B-gemini-y-bocas.mp4"
+            [ -f salida/voz-gemini.wav ] && ffmpeg -loglevel error -y -i salida/voz-gemini.wav -b:a 128k "../voces/$g-gemini-audio-entero.mp3" && rm salida/voz-gemini.wav
           done
-          grep -E "Gemini TTS|Bocas|no ha ido|falló" ../voces/registro.txt > ../voces/resumen.txt || true
+          grep -E "Gemini|Bocas|no ha ido|falló" ../voces/registro.txt > ../voces/resumen.txt || true
           cat ../voces/resumen.txt
       - uses: actions/upload-artifact@v4
         with: { name: prueba-voz, path: voces, retention-days: 7 }

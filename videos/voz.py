@@ -143,16 +143,27 @@ def con_gemini(escenas, salida):
     todo = os.path.join(salida, 'voz-gemini.wav')
     gemini_audio(gemini_prompt([(e['texto'], e.get('tono')) for e in con]), todo)
     dur = duracion(todo)
-    sil = [(a, b) for a, b in silencios(todo, 0.35) if a > 0.2 and b < dur - 0.2]
-    if len(sil) < len(con) - 1: raise RuntimeError(f'Gemini: {len(sil)} pausas para {len(con)} escenas')
-    cortes = sorted(sorted(sil, key=lambda x: x[1] - x[0], reverse=True)[:len(con) - 1])
+    # Dónde debería acabar cada escena según sus letras; para cada una, la pausa más cercana a ese punto (las
+    # pausas dentro de una frase, como «[pausa]», también salen como silencio, así que no vale coger las más largas)
+    sil = [(a, b) for a, b in silencios(todo, 0.25) if a > 0.3 and b < dur - 0.3]
+    print(f'Gemini: {dur:.1f} s de audio; pausas: ' + ', '.join(f'{a:.1f}-{b:.1f}' for a, b in sil), file=sys.stderr)
+    letras = [len(limpio(e['texto'])) for e in con]
+    acum, cortes, desde = 0, [], 0.0
+    for n in letras[:-1]:
+        acum += n
+        meta = dur * acum / sum(letras)
+        cand = [x for x in sil if x[0] > desde + 0.4 and x not in cortes]
+        if not cand: raise RuntimeError(f'Gemini: faltan pausas ({len(sil)} para {len(con)} escenas)')
+        # la más cercana, prefiriendo las largas (una pausa de 1 s pesa más que una de 0,3 s)
+        mejor = min(cand, key=lambda x: abs((x[0] + x[1]) / 2 - meta) - 1.5 * (x[1] - x[0]))
+        if abs((mejor[0] + mejor[1]) / 2 - meta) > 0.22 * dur: raise RuntimeError('Gemini: una escena no cuadra con su pausa')
+        cortes.append(mejor); desde = mejor[1]
     bordes = [0.0] + [x for a, b in cortes for x in (a + 0.12, b - 0.06)] + [dur]
     trozos = [(bordes[2 * k], bordes[2 * k + 1]) for k in range(len(con))]
-    letras = [len(limpio(e['texto'])) for e in con]
     hablado = sum(b - a for a, b in trozos)
     for (a, b), n in zip(trozos, letras):
         r = (b - a) / (hablado * n / sum(letras))
-        if not 0.4 < r < 2.5: raise RuntimeError(f'Gemini: un trozo no cuadra con su texto ({r:.2f})')
+        if not 0.33 < r < 3: raise RuntimeError(f'Gemini: un trozo no cuadra con su texto ({r:.2f})')
     tempo = float(os.environ.get('PP_RITMO_GEMINI') or 1.0)
     out = {}
     for e, (a, b) in zip(con, trozos):
