@@ -208,7 +208,7 @@ export function MisFacturas() {
               </div>
               {siguiente ? <>
                 <span className="mt-4 block h-2.5 overflow-hidden rounded-full bg-[#efe5d4]"><Barra p={((r.puntos - nivel[0]) / (siguiente[0] - nivel[0])) * 100} className="bg-[linear-gradient(90deg,#E8894F,#F0A979)]" retraso={350} /></span>
-                <p className="mt-2 text-[13.5px] text-[#6b6455]">Te faltan <b className="text-azul">{siguiente[0] - r.puntos}</b> puntos para <b className="text-azul">{siguiente[1]}</b>. Cada factura suma 20; cada persona que compara con tus precios, 2.</p>
+                <p className="mt-2 text-[13.5px] text-[#6b6455]">Te faltan <b className="text-azul">{siguiente[0] - r.puntos}</b> puntos para <b className="text-azul">{siguiente[1]}</b>. Cada factura suma 20; cada precio publicado, 5; cada sector nuevo, 10; cada herramienta que usas, 5, y cada persona que compara con tus precios, 2.</p>
               </> : <p className="mt-3 text-[14px] text-[#6b6455]">Has llegado al nivel más alto. Gracias de verdad.</p>}
             </div>}
           </div>
