@@ -1544,7 +1544,9 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   const pubs = (await db.collection('precios').limit(5000).get()).docs.map(d => ({ id: d.id, ...d.data() }))
   const recientes = pubs.filter(p => (p.creado?.toDate?.().getTime?.() ?? 0) > Date.now() - 2 * DIA)
   const esnormal = await preguntasEsNormal(), calculadoras = await casosCalculadoras(), reclamar = await casosReclamar()
-  const temas = elegirTemas({ publicados: pubs, recientes, historial: hist, nombres: REF.nombres, sectores: REF.sectores, provincias: REF.provincias, ahora: new Date(), slot: turno, rendimiento, pesoSectores: fresca ? est.sectores ?? {} : {}, esnormal, calculadoras, reclamar, gustoH: gustoHistorias(hist) })
+  // Todos los concursos que ha habido (no solo los últimos): el concurso no repite trabajo hasta haberlos hecho todos
+  const concursoHechos = (await db.collection('videos').where('tipo', 'in', ['rango', 'temporada']).select('clave').get()).docs.map(d => d.get('clave')).filter(Boolean)
+  const temas = elegirTemas({ publicados: pubs, recientes, historial: hist, nombres: REF.nombres, sectores: REF.sectores, provincias: REF.provincias, ahora: new Date(), slot: turno, rendimiento, pesoSectores: fresca ? est.sectores ?? {} : {}, esnormal, calculadoras, reclamar, gustoH: gustoHistorias(hist), concursoHechos })
   if (!temas.length) { res.status(204).end(); return }
   // La parrilla dice qué serie va en este turno (la decide el director según las vistas); si no hay temas de ella,
   // sus reservas. Nunca un sector que ya ha salido hoy.
@@ -1554,7 +1556,7 @@ export const guionVideo = onRequest({ region: REGION, secrets: [CLAVE, VIDEOS, C
   const delHueco = hueco.temas.length ? hueco.temas : temas
   // (la IA elige entre los mejores candidatos de la serie el que crea que más va a enganchar hoy)
   let tema = delHueco[0], porque = hueco.formato && hueco.formato !== hueco.pedido ? `Reserva: no había temas de ${FORMATOS[hueco.pedido]?.nombre}` : ''
-  if (delHueco.length > 1) {
+  if (delHueco.length > 1 && !hueco.ordenado) {
     const cand = []
     for (const t of delHueco) { if (cand.length >= 8) break; if (cand.filter(c => c.tipo === t.tipo).length < 2) cand.push(t) }
     try {

@@ -241,7 +241,7 @@ V2.plano = {
           ${q.grita ? `<g transform="translate(${xq + 150} ${SUELO - 690})">${burbuja(q.grita)}</g>` : ''}
         </g>
       </svg>
-      ${e.texto ? `<div data-rotulo style="position:absolute;left:70px;right:70px;top:250px;color:#fff;text-shadow:0 6px 0 ${LINEA},0 -3px 0 ${LINEA},4px 0 0 ${LINEA},-4px 0 0 ${LINEA},0 10px 30px rgba(0,0,0,.35)">${cinetico(e.texto, tam(e.texto, 104))}</div>` : ''}
+      ${e.texto ? `<div data-rotulo class="rotulo" style="position:absolute;left:70px;right:70px;top:250px;color:#fff;text-shadow:0 6px 0 ${LINEA},0 -3px 0 ${LINEA},4px 0 0 ${LINEA},-4px 0 0 ${LINEA},0 10px 30px rgba(0,0,0,.35)">${cinetico(e.texto, tam(e.texto, 104))}</div>` : ''}
     </div>`)
     const sel = s => el.querySelector(s), all = s => [...el.querySelectorAll(s)]
     const rig = p => ({ g: sel(`[data-${p}]`), cuerpo: sel(`[data-${p}-cuerpo]`), cabeza: sel(`[data-${p}-cabeza]`), ojos: all(`[data-${p}-ojo]`), pupilas: all(`[data-${p}-pupila]`), cejas: [sel(`[data-${p}-cejai]`), sel(`[data-${p}-cejad]`)], boca: sel(`[data-${p}-boca]`), sudor: sel(`[data-${p}-sudor]`), h: { i: sel(`[data-${p}-hi]`), d: sel(`[data-${p}-hd]`) }, c: { i: sel(`[data-${p}-ci]`), d: sel(`[data-${p}-cd]`) }, mano: { i: sel(`[data-${p}-manoi]`), d: sel(`[data-${p}-manod]`) } })

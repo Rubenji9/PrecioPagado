@@ -3,6 +3,9 @@
 import { readFileSync } from 'node:fs'
 const DATOS = JSON.parse(readFileSync(new URL('./videos.json', import.meta.url)))
 import { SITUACIONES, momentosDe, NORMA_GIRO, luzDe } from './historias.js'
+import { queEs, NO_CONCURSO, ORDEN_CONCURSO } from './frases.js'
+export { queEs }
+const mayus = x => { x = String(x || ''); return x ? x[0].toUpperCase() + x.slice(1) : x }
 
 export const eurV = v => `${String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')} €`
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
@@ -64,7 +67,7 @@ const provinciaDe = l => { const x = String(l || '').split(',').pop().trim(); re
 // Generador pseudoaleatorio con semilla (cada día y turno sale una muestra distinta, pero repetible)
 const azar = semilla => () => { semilla = (semilla * 1103515245 + 12345) % 2147483648; return semilla / 2147483648 }
 
-export function elegirTemas({ publicados, recientes, historial, nombres, sectores, provincias, ahora = new Date(), slot = 0, rendimiento = {}, pesoSectores = {}, esnormal = [], calculadoras = [], reclamar = [], gustoH = {} }) {
+export function elegirTemas({ publicados, recientes, historial, nombres, sectores, provincias, ahora = new Date(), slot = 0, rendimiento = {}, pesoSectores = {}, esnormal = [], calculadoras = [], reclamar = [], gustoH = {}, concursoHechos = [] }) {
   const trab = porTrabajo(publicados)
   const nombre = (s, k) => nombres?.[s]?.[k] || k
   const usado = c => historial.findIndex(h => h.clave === c) // -1 si no
@@ -78,10 +81,13 @@ export function elegirTemas({ publicados, recientes, historial, nombres, sectore
     if (!st || st.n < 5 || usado(`hoy:${p.id}`) >= 0) continue
     opciones.push({ tipo: 'hoy', clave: `hoy:${p.id}`, peso: 6, s: p.sector, k: p.clave, nombre: nombre(p.sector, p.clave), precio: p.precio, lugar: provincias?.[p.provincia]?.nombre || '', cuando: MESES[+p.mes - 1] ? `${MESES[+p.mes - 1]} ${p.anio || ''}`.trim() : '', st })
   }
-  // 2) Rango y extremos de trabajos con suficientes precios
+  // 2) Rango y extremos de trabajos con suficientes precios. El rango es el concurso: va en orden (ORDEN_CONCURSO,
+  // un sector distinto cada vez) y no repite un trabajo hasta haber hecho todos los demás (concursoHechos: todos los
+  // concursos que ha habido, no solo los últimos)
+  const hechosC = new Set(concursoHechos.map(c => String(c).split(':')[1])), rangos = []  // trabajos (sector/clave) que ya han salido
   for (const [c, e] of trab) {
     const st = estad(e.vs); if (!st || st.n < 6) continue
-    if (usado(`rango:${c}`) < 0 || usado(`rango:${c}`) > 40) opciones.push({ tipo: 'rango', clave: `rango:${c}`, peso: 2, s: e.s, k: e.k, nombre: nombre(e.s, e.k), sector: sectores?.[e.s] || e.s, st, pagados: e.pg })
+    if (!NO_CONCURSO.has(c) && ORDEN_CONCURSO.includes(c)) rangos.push({ tipo: 'rango', clave: `rango:${c}`, peso: 2, s: e.s, k: e.k, nombre: nombre(e.s, e.k), sector: sectores?.[e.s] || e.s, st, pagados: e.pg, orden: ORDEN_CONCURSO.indexOf(c) })
     if (st.n >= 8 && st.max / st.min >= 2.5 && st.max / st.min <= 6 && (usado(`extremos:${c}`) < 0 || usado(`extremos:${c}`) > 40)) opciones.push({ tipo: 'extremos', clave: `extremos:${c}`, peso: 2, s: e.s, k: e.k, nombre: nombre(e.s, e.k), st, veces: Math.round(st.max / st.min * 10) / 10 })
     // Talleres: oficial vs independiente
     if (e.s === 'talleres') {
@@ -94,6 +100,8 @@ export function elegirTemas({ publicados, recientes, historial, nombres, sectore
       if (uni && pri && uni.n >= 3 && pri.n >= 3 && pri.med > uni.med * 1.15 && usado(`comparar:${c}`) < 0) opciones.push({ tipo: 'comparar', clave: `comparar:${c}`, peso: 3, nombre: nombre(e.s, e.k), a: { t: e.s === 'dentistas' ? 'Clínica privada' : 'Clínica privada', v: pri.med, n: pri.n }, b: { t: e.s === 'dentistas' ? 'Clínica universitaria' : 'Hospital universitario', v: uni.med, n: uni.n } })
     }
   }
+  const nuevosC = rangos.filter(x => !hechosC.has(`${x.s}/${x.k}`))
+  opciones.push(...(nuevosC.length ? nuevosC : rangos))  // cuando ya han salido todos, vuelta a empezar
   for (const [s, k1, k2, t1, t2] of PARES) {
     const a = trab.get(`${s}/${k1}`), b = trab.get(`${s}/${k2}`), sa = a && estad(a.vs), sb = b && estad(b.vs)
     if (sa && sb && sa.n >= 3 && sb.n >= 3 && usado(`par:${s}/${k1}/${k2}`) < 0) opciones.push({ tipo: 'comparar', clave: `par:${s}/${k1}/${k2}`, peso: 3, nombre: sectores?.[s] || s, a: { t: t1, v: sa.med, n: sa.n }, b: { t: t2, v: sb.med, n: sb.n } })
@@ -101,7 +109,7 @@ export function elegirTemas({ publicados, recientes, historial, nombres, sectore
   // 3) Temporada
   for (const [s, k, gancho] of TEMPORADA[ahora.getMonth()] ?? []) {
     const e = trab.get(`${s}/${k}`), st = e && estad(e.vs), c = `temporada:${s}/${k}:${ahora.getFullYear()}-${ahora.getMonth()}`
-    if (st && st.n >= 4 && usado(c) < 0) opciones.push({ tipo: 'temporada', clave: c, peso: 4, s, k, nombre: nombre(s, k), gancho, st })
+    if (st && st.n >= 4 && usado(c) < 0 && !hechosC.has(`${s}/${k}`)) opciones.push({ tipo: 'temporada', clave: c, peso: 4, s, k, nombre: nombre(s, k), gancho, st })
   }
   // 4) Funciones de la web
   for (const f of FUNCIONES) { const i = usado(`funcion:${f.id}`); if (i < 0 || i > 60) opciones.push({ tipo: 'funcion', clave: `funcion:${f.id}`, peso: 2, ...f }) }
@@ -416,6 +424,8 @@ export const TEXTO_IA = new Set(['pregunta', 'opciones', 'cta'])
 // Hechos que la IA puede usar (y los únicos números permitidos)
 export function hechos(t) {
   const f = FORMATO_TXT[t.tipo] ? [FORMATO_TXT[t.tipo]] : []
+  const q = queEs(t)
+  if (q && t.nombre && !/\(/.test(q)) f.push(`El trabajo se dice siempre así, con su contexto, para que se entienda: «${q}». Nunca «${t.nombre}» a secas.`)
   const st = t.st
   if (t.tipo === 'hoy') f.push(`Alguien acaba de publicar su factura: pagó ${eurV(t.precio)} por "${t.nombre}"${t.lugar ? ` en ${t.lugar}` : ''}${t.cuando ? ` (${t.cuando})` : ''}.`)
   if (t.tipo === 'temporada') f.push(`Tema de temporada: ${t.gancho}.`)
@@ -499,7 +509,7 @@ export function planoHistoria(t, x) {
   const acc = ACCIONES.includes(x.accion) ? x.accion : 'quieto', ex = EXPRESIONES.includes(x.expresion) ? x.expresion : 'normal'
   if (x.papel === 'factura') return { ...base, camara: base.camara === 'cerca' ? 'medio' : base.camara, objeto: 'factura', cifra: Math.round(alto.p), titulo: alto.pagado ? 'PAGADO' : 'PRESUPUESTO', quien: { accion: 'sostiene', expresion: ['sorpresa', 'enfadado', 'preocupado'].includes(ex) ? ex : 'sorpresa' }, otro: { rol: sit.rol, accion: ACCIONES.includes(x.otro_accion) ? x.otro_accion : 'explica' } }
   if (x.papel === 'datos') return { ...base, set: 'tablero', camara: 'general', quien: { accion: 'señala', expresion: ['enfadado', 'sorpresa', 'pensando'].includes(ex) ? ex : 'enfadado' },
-    tablero: { titulo: `Lo normal por ${String(t.nombre).toLowerCase()}`, valor: Math.round(st.med), lo: st.p25, hi: st.p75, min: Math.max(0, Math.round(Math.min(st.min, st.p25 * 0.5))), max: Math.round(Math.max(st.p75 * 1.6, alto.p * 1.12)), tuyo: Math.round(alto.p), pie: `${st.n} precios reales` } }
+    tablero: { titulo: mayus(queEs(t)), valor: Math.round(st.med), lo: st.p25, hi: st.p75, min: Math.max(0, Math.round(Math.min(st.min, st.p25 * 0.5))), max: Math.round(Math.max(st.p75 * 1.6, alto.p * 1.12)), tuyo: Math.round(alto.p), pie: `${st.n} precios reales` } }
   if (x.papel === 'consejos') return { ...base, set: 'tablero', camara: 'general', quien: { accion: 'explica', expresion: 'contento' }, notas: sit.consejos.slice(0, 3) }
   if (x.papel === 'cierre') return { ...base, quien: { accion: 'saluda', expresion: 'contento' }, texto: x.texto || '¿Te ha *pasado*?' }
   return { ...base, quien: { accion: acc, expresion: ex, ...(GRITOS.includes(x.grita) ? { grita: x.grita } : {}) }, ...(x.otro ? { otro: { rol: sit.rol, accion: ACCIONES.includes(x.otro_accion) ? x.otro_accion : 'quieto', ...(x.entra ? { entra: 'der' } : {}) } } : {}), ...(x.golpe ? { efecto: 'golpe' } : {}) }
@@ -516,7 +526,7 @@ export function historiaBase(t) {
     { papel: 'consejos', texto: '', voz: `${norma ? `Y ojo: ${norma}. ` : ''}${sit.consejos[0]}.` },
     { papel: 'cierre', camara: 'medio', texto: '¿Te ha *pasado*?', voz: '¿Te ha pasado? Cuéntalo en los comentarios, y compáralo en precio pagado punto es.' },
   ]
-  return { escenas: piezas.map(x => planoHistoria(t, x)), caption: `${may(mom.t)}: a ${P} le pasa esto. ¿Sabes cuánto te pueden cobrar por ${String(t.nombre).toLowerCase()}?\n\nLos precios son reales. ¿Te ha pasado? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).`, hashtags: ['preciopagado', 'historias', 'consumo', 'ahorro'] }
+  return { escenas: piezas.map(x => planoHistoria(t, x)), caption: `${may(mom.t)}: a ${P} le pasa esto. ¿Sabes cuánto te pueden cobrar por ${queEs(t)}?\n\nLos precios son reales. ¿Te ha pasado? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).`, hashtags: ['preciopagado', 'historias', 'consumo', 'ahorro'] }
 }
 const fmtV = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 // Lo que escribe la IA: la historia entera, plano a plano, con piezas cerradas (decorado, cámara, gestos) y la voz
@@ -603,7 +613,7 @@ export function gustoHistorias(videos) {
 // Cada una devuelve sus planos (dibujos de videos/series.js) con voz y rótulo de respaldo; la IA reescribe voz y rótulos.
 const P = (set, x) => ({ tipo: 'plano', set, ...x })
 const minus = x => String(x || '').toLowerCase()
-const tableroDe = t => ({ titulo: `Lo normal por ${minus(t.nombre)}`, valor: Math.round(t.st.med), lo: t.st.p25, hi: t.st.p75, min: Math.max(0, Math.round(Math.min(t.st.min, t.st.p25 * 0.5))), max: Math.round(Math.max(t.st.p75 * 1.6, t.st.max * 0.8)), pie: `${t.st.n} precios reales` })
+const tableroDe = t => ({ titulo: mayus(queEs(t)), valor: Math.round(t.st.med), lo: t.st.p25, hi: t.st.p75, min: Math.max(0, Math.round(Math.min(t.st.min, t.st.p25 * 0.5))), max: Math.round(Math.max(t.st.p75 * 1.6, t.st.max * 0.8)), pie: `${t.st.n} precios reales` })
 const cierre = (set, x, texto, voz) => P(set, { ...x, quien: { accion: 'saluda', expresion: 'contento', ...(x.quien || {}) }, texto, voz })
 const fin = (escenas, caption, hashtags) => ({ escenas, caption, hashtags: ['preciopagado', ...hashtags] })
 // Ciudades y provincias con su latitud y longitud (para el mapa de «Paco de viaje»)
@@ -628,7 +638,7 @@ export const PLANOS = {
     const zs = t.items.map(z => ({ ...z, ll: LUGARES[sinAcento(z.t)] })).filter(z => z.ll).sort((a, b) => a.v - b.v)
     if (zs.length < 2) return null
     const zonas = zs.map((z, i) => { const [x, y] = proyMapa(...z.ll); return { t: z.t, v: Math.round(z.v), x, y, barato: i === 0, caro: i === zs.length - 1 } })
-    const caro = zonas[zonas.length - 1], barato = zonas[0], pct = Math.round((caro.v / barato.v - 1) * 100), n = minus(t.nombre)
+    const caro = zonas[zonas.length - 1], barato = zonas[0], pct = Math.round((caro.v / barato.v - 1) * 100), n = queEs(t)
     return fin([
       P('mapa', { sinQuien: true, zonas, desde: 0, hasta: 0, texto: '¿Dónde cuesta *más*?', voz: `¿Dónde se paga más por ${n}? Paco coge el coche para averiguarlo.` }),
       P('mapa', { sinQuien: true, zonas, desde: 0, hasta: zonas.length, portada: true, texto: '', voz: zonas.map(z => `${z.t}: ${eurV(z.v)}.`).join(' ') }),
@@ -646,24 +656,24 @@ export const PLANOS = {
     const base = { cabecera: 'FACTURA REAL', lugar: [t.lugar, t.anio].filter(Boolean).join(' · '), lineas: ls, total: Math.round(t.precio), normal: Math.round(t.st.med) }
     const escaneos = ls.length > 1 ? ls.slice(0, 2).map((x, i) => P('rayos', { ...base, fase: 'escaneo', foco: i, quien: { accion: 'señala', expresion: 'pensando' }, texto: '', voz: `${x.t}: ${eurV(x.v)}${x.nota ? `, ${x.nota}` : ''}.` })) : []
     return fin([
-      P('rayos', { ...base, fase: 'intro', normal: 0, quien: { accion: 'explica', expresion: 'normal' }, texto: 'Rayos X a una *factura*', voz: `Esta factura es real: ${minus(t.nombre)}${t.lugar ? ` en ${t.lugar}` : ''}. Vamos a hacerle rayos X.` }),
+      P('rayos', { ...base, fase: 'intro', normal: 0, quien: { accion: 'explica', expresion: 'normal' }, texto: 'Rayos X a una *factura*', voz: `Esta factura es real: ${queEs(t)}${t.lugar ? ` en ${t.lugar}` : ''}. Vamos a hacerle rayos X.` }),
       ...escaneos,
       P('rayos', { ...base, fase: 'total', portada: true, quien: { accion: 'señala', expresion: t.precio > t.st.p75 ? 'sorpresa' : 'contento' }, texto: '', voz: `En total, ${eurV(t.precio)}. Lo normal son ${eurV(t.st.med)}.` }),
       P('rayos', { ...base, fase: 'total', quien: { accion: t.precio > t.st.p75 ? 'encoge' : 'explica', expresion: t.precio > t.st.p75 ? 'enfadado' : 'contento' }, texto: t.precio > t.st.p75 ? 'Por *encima*' : t.precio < t.st.p25 ? 'Salió *barata*' : 'Dentro de lo *normal*', voz: `La mitad de los precios que tenemos está entre ${eurV(t.st.p25)} y ${eurV(t.st.p75)}. [pausa] ${t.precio > t.st.p75 ? 'Esta se pasa.' : t.precio < t.st.p25 ? 'Esta salió barata.' : 'Esta está dentro de lo normal.'}` }),
       P('tablero', { notas: ls.length > 1 ? ['Mira cada línea', 'Pregunta las horas', 'Compara el total'] : ['Pide el desglose', 'Cada cosa, su precio', 'Compara el total'], quien: { accion: 'explica', expresion: 'contento' }, texto: '', voz: ls.length > 1 ? 'El truco: mira cada línea, y pregunta cuántas horas te cobran.' : 'El truco: pide siempre el desglose, con cada cosa y su precio.' }),
       cierre('rayos', { ...base, fase: 'total' }, '¿Y la *tuya*?', '¿Quieres que le hagamos rayos X a la tuya? Súbela en precio pagado punto es.'),
-    ], `Rayos X a una factura real: ${eurV(t.precio)} por ${minus(t.nombre)}. ¿Es normal?\n\nSube la tuya (sin tus datos) en preciopagado.es y la comparamos línea a línea (enlace en el perfil).`, ['factura', 'rayosx', 'consumo'])
+    ], `Rayos X a una factura real: ${eurV(t.precio)} por ${queEs(t)}. ¿Es normal?\n\nSube la tuya (sin tus datos) en preciopagado.es y la comparamos línea a línea (enlace en el perfil).`, ['factura', 'rayosx', 'consumo'])
   },
   anuncio(t) {
-    const a = Math.round(t.tar.med), r = Math.round(t.gen.med), pct = Math.round(Math.abs(r / a - 1) * 100), sube = r > a, n = minus(t.nombre)
+    const a = Math.round(t.tar.med), r = Math.round(t.gen.med), pct = Math.round(Math.abs(r / a - 1) * 100), sube = r > a, n = queEs(t)
     const base = { anunciado: a, real: r, nombre: t.nombre }
     return fin([
-      P('anuncio', { ...base, fase: 'cartel', quien: { accion: 'señala', expresion: 'contento' }, texto: 'Lo que *anuncian*', voz: `${t.nombre}: las tarifas que publican los negocios dicen ${eurV(a)}.` }),
+      P('anuncio', { ...base, fase: 'cartel', quien: { accion: 'señala', expresion: 'contento' }, texto: 'Lo que *anuncian*', voz: `Para ${n}, las tarifas que publican los negocios dicen ${eurV(a)}.` }),
       P('anuncio', { ...base, fase: 'factura', quien: { accion: 'sostiene', expresion: sube ? 'sorpresa' : 'contento' }, texto: 'Lo que se *paga*', voz: `Pero lo que cuenta la gente que lo pagó: ${eurV(r)}.` }),
       P('anuncio', { ...base, fase: 'diferencia', pct: sube ? pct : 0, portada: true, quien: { accion: 'encoge', expresion: sube ? 'enfadado' : 'contento' }, texto: sube ? `Un *${pct} %* más` : 'Y sale *menos*', voz: sube ? `Un ${pct} % más de lo anunciado.` : `Un ${pct} % menos de lo anunciado.` }),
       P('tablero', { notas: sube ? ['Pregunta qué no incluye', 'Ojo con la urgencia', 'Pide el total por escrito'] : ['Pide varios presupuestos', 'Pregunta por ofertas', 'Compara antes de aceptar'], quien: { accion: 'explica', expresion: 'contento' }, texto: '', voz: sube ? 'Antes de aceptar, pregunta qué no incluye y pide el total por escrito.' : 'Pide varios presupuestos y compara antes de aceptar.' }),
       cierre('anuncio', { ...base, fase: 'diferencia', pct: sube ? pct : 0 }, '¿Te ha *pasado*?', '¿Te ha pasado? Cuéntalo, y compara en precio pagado punto es.'),
-    ], `${t.nombre}: anuncian ${eurV(a)} y se paga ${eurV(r)}.\n\n¿Te ha pasado? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).`, ['anuncio', 'precios', 'consumo'])
+    ], `${mayus(n)}: anuncian ${eurV(a)} y se paga ${eurV(r)}.\n\n¿Te ha pasado? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).`, ['anuncio', 'precios', 'consumo'])
   },
   ranking(t) {
     const ps = [...t.items].sort((a, b) => a.v - b.v).slice(0, 5).map(x => ({ t: x.t, v: Math.round(x.v) })), k = Math.min(3, ps.length)
@@ -680,11 +690,11 @@ export const PLANOS = {
     const v = Math.round(t.viejo.med), nu = Math.round(t.nuevo.med), pct = Math.round((nu / v - 1) * 100), hoy = new Date().getFullYear()
     const base = { desde: t.desde, hasta: hoy, viejo: v, nuevo: nu }
     return fin([
-      P('tiempo', { ...base, fase: 'antes', quien: { accion: 'quieto', expresion: 'normal' }, texto: `${t.nombre} en *${t.desde}*`, voz: `Paco viaja a ${t.desde}. ${t.nombre} costaba entonces unos ${eurV(v)}.` }),
+      P('tiempo', { ...base, fase: 'antes', quien: { accion: 'quieto', expresion: 'normal' }, texto: `Paco viaja a *${t.desde}*`, voz: `Paco viaja a ${t.desde}. Entonces, ${queEs(t)} costaba unos ${eurV(v)}.` }),
       P('tiempo', { ...base, fase: 'viaje', quien: { accion: 'cabeza', expresion: 'sorpresa' }, texto: '', voz: 'Y ahora, vuelve al presente. [pausa]' }),
       P('tiempo', { ...base, fase: 'ahora', pct, portada: true, quien: { accion: 'encoge', expresion: 'enfadado' }, texto: `Un *${pct} %* más`, voz: `Hoy son ${eurV(nu)}: un ${pct} % más, según los precios que ha contado la gente.` }),
       cierre('tiempo', { ...base, fase: 'ahora', pct }, '¿Te ha *subido*?', '¿A ti también te ha subido? Compara lo que pagas en precio pagado punto es.'),
-    ], `${t.nombre}: de ${eurV(v)} a ${eurV(nu)}. ¿Cuánto ha subido?\n\nPrecios que ha contado la gente. Compara el tuyo gratis en preciopagado.es (enlace en el perfil).`, ['antesyahora', 'precios', 'inflacion'])
+    ], `${mayus(queEs(t))}: de ${eurV(v)} a ${eurV(nu)}. ¿Cuánto ha subido?\n\nPrecios que ha contado la gente. Compara el tuyo gratis en preciopagado.es (enlace en el perfil).`, ['antesyahora', 'precios', 'inflacion'])
   },
   calculadora(t) {
     const q = t.q, bl = q.lineas.slice(0, 4)
@@ -697,7 +707,7 @@ export const PLANOS = {
   },
 }
 function concurso(t) {
-  const o = opcionesPrecio(t), med = Math.round(t.st.med), n = minus(t.nombre), L = 'ABC'[o.correcta]
+  const o = opcionesPrecio(t), med = Math.round(t.st.med), n = queEs(t), L = 'ABC'[o.correcta]
   const base = { opciones: o.items.map(Math.round), correcta: o.correcta }
   return fin([
     P('concurso', { pregunta: `¿Cuánto cuesta ${n}?`, quien: { accion: 'explica', expresion: 'contento' }, texto: '¿Cuánto *cuesta*?', voz: `Pregunta para Paco: ¿cuánto cuesta ${n}?` }),
@@ -763,8 +773,10 @@ export function temasDelHueco(temas, parrilla, turno, sectoresHoy = new Set()) {
   const f = pa.huecos[turno] ?? PARRILLA_BASE.huecos[turno] ?? 'concurso'
   const orden = [...new Set([f, ...(pa.reservas?.[f] ?? PARRILLA_BASE.reservas[f] ?? []), ...Object.keys(FORMATOS)])]
   for (const k of orden) {
-    const xs = temas.filter(t => FORMATOS[k]?.tipos.includes(t.tipo) && (!PLANOS[t.tipo] || PLANOS[t.tipo](t)))
+    let xs = temas.filter(t => FORMATOS[k]?.tipos.includes(t.tipo) && (!PLANOS[t.tipo] || PLANOS[t.tipo](t)))
     if (!xs.length) continue
+    // El concurso, en su orden: primero uno de temporada si toca (Navidad, verano…), si no el siguiente de la lista
+    if (k === 'concurso') return { formato: k, pedido: f, temas: [...xs].sort((a, b) => (a.tipo === 'temporada' ? -1 : a.orden ?? 999) - (b.tipo === 'temporada' ? -1 : b.orden ?? 999)).slice(0, 1), ordenado: true }
     const sin = xs.filter(t => !temasDe(t).sectores.some(s => sectoresHoy.has(s)))
     return { formato: k, pedido: f, temas: sin.length ? sin : xs }
   }
