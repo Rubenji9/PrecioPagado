@@ -373,3 +373,12 @@ html.cargando .pp-404 * { animation-play-state: paused !important; }
 @keyframes pp-teclea { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) } }
 .pp-escrito .pp-linea-escrito { animation: pp-teclea .9s steps(28, end) both; animation-delay: calc(var(--i, 0) * 650ms + 600ms) }
 @media (prefers-reduced-motion: reduce) { .pp-burbuja, .pp-palabra, .pp-escribe span, .pp-pieza-on, .pp-hoja, .pp-ranura, .pp-hoja *, .pp-sello-golpe, .pp-hoja-marco, .pp-escrito * { animation: none !important } }
+
+/* Antes de irte: el fondo se oscurece, el ticket sale de la impresora a tirones y el veredicto entra suave */
+.pp-salida-fondo { animation: pp-salida-fondo .3s ease-out both; }
+.pp-salida-fondo-sale { animation: pp-salida-fondo .24s ease-in reverse both; }
+@keyframes pp-salida-fondo { from { background-color: rgba(19,26,46,0) } to { background-color: rgba(19,26,46,.55) } }
+.pp-salida-imprime { animation: pp-404-imprime 1.1s steps(12, end) .15s both; }
+.pp-salida-veredicto { animation: pp-fila .5s cubic-bezier(.22,1,.36,1) both; }
+.pp-salida-sale { animation: pp-recordatorio-sale .24s ease-in both; }
+@media (prefers-reduced-motion: reduce) { .pp-salida-fondo, .pp-salida-fondo-sale, .pp-salida-imprime, .pp-salida-veredicto, .pp-salida-sale { animation: none; } }

@@ -34,6 +34,7 @@ import { Compartido } from '@/components/pp/Compartido'
 import { NoEncontrada } from '@/components/pp/NoEncontrada'
 import { Buscador } from '@/components/pp/Buscador'
 import { RecordatorioFactura } from '@/components/pp/YaPagado'
+import { Salida } from '@/components/pp/Salida'
 import { AvisoCookies } from '@/components/pp/AvisoCookies'
 import { CalculadoraInsertada } from '@/components/pp/Insertada'
 import { Reclamar } from '@/components/pp/Reclamar'
@@ -154,6 +155,7 @@ export default function App() {
       <RecordatorioFactura />
       <AvisoApp />
       <AvisoCookies />
+      <Salida />
     </div>
   )
 }
