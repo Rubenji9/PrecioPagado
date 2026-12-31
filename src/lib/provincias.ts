@@ -164,6 +164,40 @@ export function preguntasProvincia(d: DatosProvincia, sector?: string): { p: str
   return q
 }
 
+// Lo que más se busca de cada sector, para el título de su página por provincia (así coincide con lo que la gente
+// escribe en Google: «implantes dentales precio barcelona»). [palabras del título, trabajos para la descripción]
+const BUSCADO: Record<string, [string[], string[]]> = {
+  dentistas: [['implantes', 'ortodoncia', 'empastes'], ['implante_corona', 'empaste']],
+  talleres: [['frenos', 'cambio de aceite', 'neumáticos'], ['frenos', 'aceite']],
+  veterinarios: [['consulta', 'vacunas', 'esterilización'], ['consulta', 'vacuna']],
+  hogar: [['fontanero por hora', 'desatascos', 'urgencias'], ['hora', 'desatasco']],
+  cerrajeros: [['abrir una puerta', 'cambiar el bombín'], ['apertura', 'bombin']],
+  reformas: [['reformar el baño', 'pintar', 'contenedor de escombros'], ['reforma_bano', 'pintar_habitacion']],
+  climatizacion: [['revisión de la caldera', 'aire acondicionado'], ['revision_caldera', 'split_instalado']],
+  electronica: [['pantalla de iPhone', 'batería del móvil'], ['pantalla_iphone', 'bateria_iphone']],
+  electrodomesticos: [['reparar la lavadora', 'el frigorífico'], ['reparar_lavadora', 'reparar_frigorifico']],
+  mudanzas: [['mudanza', 'guardamuebles'], ['local', 'guardamuebles']],
+  peluqueria_canina: [['baño y corte', 'cortar las uñas'], ['corte_mediano', 'unas']],
+  salud: [[], ['fisioterapia', 'psicologo']],  // el nombre del sector ya dice fisio, podólogo y psicólogo
+  autoescuelas: [['carnet de coche', 'clases prácticas'], ['carnet', 'practica']],
+  funerarias: [['entierro', 'incineración'], ['entierro', 'incineracion']],
+  opticas: [['gafas graduadas', 'progresivas'], ['gafas_graduadas', 'progresivas']],
+  tramites: [['testamento', 'cambiar el coche de nombre'], ['testamento', 'transferencia']],
+}
+function cabeceraSector(x: NonNullable<ReturnType<typeof datosProvinciaSector>>, d: DatosProvincia) {
+  const [palabras, ks] = BUSCADO[x.sector] ?? [[], []]
+  const lista = (ws: string[]) => ws.length > 1 ? `${ws.slice(0, -1).join(', ')} y ${ws[ws.length - 1]}` : ws[0]
+  let t = `${x.nombreSector} en ${d.nombre}: cuánto se paga de verdad`
+  for (let n = palabras.length; n >= 2; n--) { const c = `${x.nombreSector} en ${d.nombre}: precio de ${lista(palabras.slice(0, n))}`; if (c.length <= 70) { t = c; break } }
+  // En la descripción, lo normal de los trabajos más buscados, diciendo de dónde sale cada número
+  const donde = (f: Fila) => f.nivel === 'provincia' ? `en ${d.nombre}` : f.nivel === 'comunidad' ? `en ${d.nombreCcaa}` : 'en España'
+  const fs = ks.map(k => x.filas.find(f => f.k === k)).filter((f): f is Fila => !!f)
+  const datos = fs.map(f => `${f.nombre.replace(/\s*\(.*\)$/, '').toLowerCase()}, ${eur(f.med)} ${donde(f)}`).join('; ')
+  const dsc = datos ? `Lo normal: ${datos}. ${x.comparables ? `${x.comparables} ${x.comparables === 1 ? 'precio' : 'precios'} de ${d.nombre}` : 'Precios reales'} ${x.comparables === 1 ? 'comparado' : 'comparados'} con el resto de España, cada uno con su fuente.`
+    : `Lo que se paga en ${d.nombre} por ${x.ejemplo.toLowerCase()}${x.comparables ? `: ${x.comparables} precios de la provincia` : ''}, comparados con el resto de España. Cada precio con su fuente.`
+  return { t, d: dsc }
+}
+
 // Título, descripción e indexación de cada dirección /precios-en/…
 export function cabeceraProvincia(h: string): { t: string; d: string; indexar: boolean } | null {
   const [a, b, s] = h.split('/')
@@ -174,7 +208,7 @@ export function cabeceraProvincia(h: string): { t: string; d: string; indexar: b
   if (s) {
     const x = datosProvinciaSector(c, s)
     if (!x) return null
-    return { t: `${x.nombreSector} en ${d.nombre}: cuánto se paga de verdad`, d: `Lo que se paga en ${d.nombre} por ${x.ejemplo.toLowerCase()}${x.comparables ? `: ${x.comparables} precios de la provincia` : ''}, comparados con el resto de España. Cada precio con su fuente.`, indexar: x.indexar }
+    return { ...cabeceraSector(x, d), indexar: x.indexar }
   }
   const top = d.filas.filter(f => f.nivel !== 'espana').slice(0, 3).map(f => f.nombre.toLowerCase())
   return {
