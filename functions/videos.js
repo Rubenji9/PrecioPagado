@@ -2,7 +2,7 @@
 // Las cifras las calcula siempre el código; la IA solo escribe el texto (y se comprueba que no invente números).
 import { readFileSync } from 'node:fs'
 const DATOS = JSON.parse(readFileSync(new URL('./videos.json', import.meta.url)))
-import { SITUACIONES, momentosDe, NORMA_GIRO, luzDe } from './historias.js'
+import { SITUACIONES, momentosDe, NORMA_GIRO, luzDe, TOPICOS, COMPARTIR } from './historias.js'
 import { queEs, NO_CONCURSO, ORDEN_CONCURSO } from './frases.js'
 export { queEs }
 const mayus = x => { x = String(x || ''); return x ? x[0].toUpperCase() + x.slice(1) : x }
@@ -524,7 +524,7 @@ export function historiaBase(t) {
     { papel: 'factura', camara: 'general', expresion: 'sorpresa', texto: `¿*${fmtV(alto.p)}* euros?`, voz: `${alto.pagado ? 'Hay quien ha pagado' : 'A alguien le pidieron'} ${eurV(alto.p)} por esto.` },
     { papel: 'datos', expresion: 'enfadado', texto: 'Lo *normal*', voz: `Pero lo normal son ${eurV(st.med)}. La mitad de los precios que tenemos está entre ${eurV(st.p25)} y ${eurV(st.p75)}.` },
     { papel: 'consejos', texto: '', voz: `${norma ? `Y ojo: ${norma}. ` : ''}${sit.consejos[0]}.` },
-    { papel: 'cierre', camara: 'medio', texto: '¿Te ha *pasado*?', voz: '¿Te ha pasado? Cuéntalo en los comentarios, y compáralo en precio pagado punto es.' },
+    { papel: 'cierre', camara: 'medio', texto: '¿Te ha *pasado*?', voz: `¿Te ha pasado? ${COMPARTIR[sit.rol] || 'Mándaselo a quien le vaya a pasar'}, y compáralo en precio pagado punto es.` },
   ]
   return { escenas: piezas.map(x => planoHistoria(t, x)), caption: `${may(mom.t)}: a ${P} le pasa esto. ¿Sabes cuánto te pueden cobrar por ${queEs(t)}?\n\nLos precios son reales. ¿Te ha pasado? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).`, hashtags: ['preciopagado', 'historias', 'consumo', 'ahorro'] }
 }
@@ -565,8 +565,14 @@ Arco (puedes variar los planos de historia, pero el orden de las piezas es este)
 3. Un plano «factura»: le enseñan lo que le cobran o le piden. La voz cuenta la sorpresa.
 4. Un plano «datos»: lo normal, con los precios reales.
 5. Un plano «consejos»: cómo evitarlo (y la norma si la hay).
-6. Un plano «cierre»: pregunta si les ha pasado y di «precio pagado punto es».
+6. Un plano «cierre»: pide que se lo manden a alguien («${COMPARTIR[sit.rol] || 'Mándaselo a quien le vaya a pasar'}», o algo en esa línea) y di «precio pagado punto es».
 Entre 5 y 8 planos en total, unos 90-120 palabras de voz. Usa la cámara para dar ritmo: «cerca» en los sustos, «general» para situar.
+
+Lo que hace que se comparta (lo más importante):
+- Que quien lo vea piense «esto me ha pasado» o «esto es mi cuñado» en el primer segundo. El rótulo del primer plano puede ser del tipo «Cuando el ${ROL_TXT[sit.rol] || 'técnico'} dice…» o una frase que todo el mundo ha dicho alguna vez.
+- Mete UNO de estos tópicos reconocibles, el que mejor encaje (o uno parecido que todo el mundo conozca): ${(TOPICOS[sit.rol] || []).join('; ')}.
+- ${PERSONAJE} reacciona exagerado, como en los dibujos: la cara, el grito, quedarse de piedra. El humor va de la situación y de ${PERSONAJE}, nunca de burlarse del profesional ni de un oficio.
+- Un remate con gracia justo antes del cierre (una frase corta, un giro).
 
 Reglas (si no se cumplen, la historia se descarta):
 - Usa SOLO las cifras de los hechos. No inventes precios, porcentajes, plazos ni fechas.
