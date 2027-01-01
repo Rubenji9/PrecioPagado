@@ -789,7 +789,8 @@ export const avisarPublicada = onDocumentUpdated({ document: 'envios/{id}', regi
 const ADMINS = defineString('ADMIN_EMAILS', { description: 'Emails de Google que pueden entrar al panel, separados por comas' })
 function soloAdmin(req) {
   const t = req.auth?.token
-  // Los emails con acceso vienen de ADMIN_EMAILS (functions/.env.preciopagado-bc090, que va en el repositorio)
+  // Los emails con acceso vienen de ADMIN_EMAILS (functions/.env.preciopagado-bc090, que está solo en tu ordenador:
+  // no va en el repositorio, que es público)
   const lista = ADMINS.value().split(',').map(x => x.trim().toLowerCase()).filter(Boolean)
   if (!t?.email) throw new HttpsError('unauthenticated', 'No hay sesión: vuelve a entrar con Google')
   if (!lista.includes(t.email.toLowerCase())) throw new HttpsError('permission-denied', `La cuenta ${t.email} no tiene acceso al panel`)

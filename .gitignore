@@ -41,3 +41,6 @@ videos/.venv/
 .indexnow.json
 .cache-rutas.json
 __pycache__/
+
+# Parámetros de las funciones (correos con acceso al panel): solo en tu ordenador, el repositorio es público
+functions/.env*
