@@ -93,3 +93,21 @@ export const luzDe = m => ['noche', 'nieve'].includes(m.ambiente) ? 'noche' : m.
 export function momentosDe(sit, mes) {
   return MOMENTOS.filter(m => (!m.meses.length || m.meses.includes(mes)) && (sit.cuando ? sit.cuando.includes(m.k) : !m.calor || ['nevera', 'aire_casa', 'aire_coche'].includes(sit.k)))
 }
+
+// Lo que hace que una historia se comparta: que la gente reconozca la situación («esto me ha pasado», «esto es mi
+// cuñado») y se la mande a alguien. Frases y momentos típicos de cada profesional, como tópico de humor (nunca de un
+// negocio concreto), y a quién mandársela en el cierre.
+export const TOPICOS = {
+  mecanico: ['«Ya que estamos, le cambio también…»', '«Esto viene de antes»', '«Le pongo pieza original, ¿vale?»', 'el ruido que desaparece justo cuando llegas al taller', 'el «esto es un momento» que acaba en toda la mañana'],
+  cerrajero: ['«Esta cerradura es de las difíciles»', '«De noche va aparte»', 'la puerta que se abre en un minuto', 'el «ahora mismo voy» que tarda una eternidad'],
+  tecnico: ['«La pieza hay que pedirla»', '«Le sale más a cuenta uno nuevo»', '«Quien le instaló esto no sabía lo que hacía»', 'el «desplazamiento» que se cobra aunque no arregle nada', 'el aparato que funciona perfecto cuando llega el técnico'],
+  bata: ['«Ya que estás, hacemos una limpieza»', '«Esto hay que mirarlo con calma»', 'la revisión gratis que acaba en presupuesto', 'contestar con la boca abierta a «¿qué tal el trabajo?»'],
+  vet: ['«Le hacemos una analítica por si acaso»', 'el perro que en casa estaba fatal y en la consulta está perfecto', 'la cara que pones al ver lo que cuesta cuidar de él'],
+  pintor: ['«Con una mano no basta»', '«El gotelé es otro precio»', 'el presupuesto que crece en cada habitación'],
+  repartidor: ['«El sofá no cabe por la escalera»', '«Sin ascensor es otro precio»', 'las cajas que aparecen de debajo de las piedras'],
+}
+export const COMPARTIR = {
+  mecanico: 'Mándaselo a quien tenga que llevar el coche al taller', cerrajero: 'Mándaselo a quien siempre se deja las llaves',
+  tecnico: 'Mándaselo a quien tenga que llamar al técnico', bata: 'Mándaselo a quien tenga cita en el dentista',
+  vet: 'Mándaselo a quien tenga perro o gato', pintor: 'Mándaselo a quien esté con obras en casa', repartidor: 'Mándaselo a quien se vaya a mudar',
+}
