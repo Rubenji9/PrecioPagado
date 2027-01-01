@@ -84,7 +84,7 @@ const fn = <A, R>(nombre: string) => (a: A): Promise<R> => DEMO ? new Promise(ok
 const eur = (v: number) => `${v.toLocaleString('es-ES', { maximumFractionDigits: 2 })} €`
 const errorTexto = (e: unknown) => {
   const x = e as { code?: string; message?: string }
-  if (x?.code === 'functions/permission-denied') return `${x.message || 'Esta cuenta no tiene acceso al panel'}. Sal (botón de arriba a la derecha) y entra con rubenaradillamacias@gmail.com.`
+  if (x?.code === 'functions/permission-denied') return `${x.message || 'Esta cuenta no tiene acceso al panel'}. Sal (botón de arriba a la derecha) y entra con la cuenta de Google de administración.`
   if (x?.code === 'functions/unauthenticated') return 'La sesión ha caducado. Sal y vuelve a entrar con Google.'
   if (x?.code === 'functions/not-found' || x?.code === 'functions/internal') return `El servidor no responde (${x.code.replace('functions/', '')}). Puede que falte hacer el deploy de las funciones.`
   return `No se ha podido cargar (${x?.code?.replace('functions/', '') || 'sin código'}: ${x?.message || 'error desconocido'}). Inténtalo de nuevo.`
