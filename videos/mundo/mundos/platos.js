@@ -199,7 +199,7 @@ function juicio(e0) {
       if (tipo !== 'juicio') return null
       const P = h.P
       if (e.papel) {
-        h.toma(1.2, k => { const c0 = P(); return { p: c0.clone().add(V(0.5 - k * 0.2, 0.1, 3.0)), t: c0.clone().add(V(0, -0.3, 0)), fov: 42 } })
+        h.toma(1.2, k => ({ p: V(0.3 - k * 0.2, 2.1, 7.4 - k * 0.3), t: V(0, 1.75, 1.8), fov: 46 }))
         h.toma(Math.max(0.6, d - 2.6), k => ({ p: V(0.1, 1.75, 6.3 - ease(k) * 0.4), t: V(0, 1.6, 2.3), fov: 50 }))
         h.toma(1.4, k => ({ p: V(-1.6 + k * 0.4, 2.2, 5.2), t: V(0, 1.7, 1.6), fov: 46 }))
       } else if (e.veredicto) {
