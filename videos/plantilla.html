@@ -74,6 +74,11 @@ body.v2 #subs .caja { display: inline-block; background: #1F2A48; color: #F6F0E6
 .esc-lab { position: absolute; text-align: center; width: 170px; font-size: 30px; font-weight: 700; line-height: 1.1 }
 .mitad { position: absolute; left: 0; right: 0; height: 50%; padding: 0 80px; display: flex; flex-direction: column; justify-content: center }
 .vs { position: absolute; left: 50%; top: 50%; width: 190px; height: 190px; margin: -95px 0 0 -95px; border-radius: 50%; background: #F0A979; color: #1F2A48; display: grid; place-items: center; font-family: Archivo, sans-serif; font-weight: 900; font-size: 84px; box-shadow: 0 0 0 16px #1F2A48 }
+.v3-esc { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; perspective: 1400px; overflow: hidden }
+.v3-mundo { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-style: preserve-3d }
+.v3-capa { position: absolute; left: 0; top: 0; backface-visibility: hidden }
+#v3-aire { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; z-index: 3 }
+#v3-luz { position: absolute; inset: 0; pointer-events: none; z-index: 3; mix-blend-mode: normal }
 .caja-com { background: #fff; color: #1F2A48; border-radius: 30px; padding: 30px 36px; font-size: 44px; display: flex; align-items: center; gap: 24px; box-shadow: 0 30px 60px -34px rgba(0,0,0,.6) }
 </style></head>
 <body><div id="lienzo">
@@ -495,15 +500,16 @@ window.preparar = function (guion) {
   if (G.numero) document.getElementById('serie').textContent = `${G.serie || '¿Cuánto cuesta?'} #${G.numero}`
   const cont = document.getElementById('escenas'); cont.innerHTML = ''
   document.getElementById('barras').innerHTML = G.escenas.map(() => '<i><b style="width:0"></b></i>').join('')
-  V = G.estilo === 2; SFX = []
-  document.body.classList.toggle('v2', V)
+  V = G.estilo >= 2; V3on = G.estilo >= 3 && !!window.V3; SFX = []
+  document.body.classList.toggle('v2', V); document.body.classList.toggle('v3', V3on)
   nodos = G.escenas.map(e => {
     const n = V && V2[e.tipo] ? Object.assign(V2[e.tipo].hacer(e), { e, v2: true }) : construir(e)
+    if (V3on && n.v2 && e.tipo === 'plano') window.V3.preparar(n)
     if (V) { const f = e.fondo || FONDO_DEF[e.tipo] || 'noche'; n.fondo = f; n.el.style.setProperty('--tinta', TINTA[f]); n.el.style.setProperty('--fondo', COLOR[f]); n.el.style.setProperty('--marca', f === 'melo' ? '#FFFFFF' : '#F0A979'); n.el.style.opacity = 0; if (n.v2) V2[e.tipo].sonidos?.(e) }
     cont.appendChild(n.el); return n
   })
 }
-let V = false
+let V = false, V3on = false
 window.sonidos = () => SFX
 
 function construir(e) {
@@ -605,9 +611,10 @@ window.pintar = function (t) {
     const zoom = 1 + (1 - ent) * .09 + clamp(l / d) * .035 - sal * .04
     if (V) { // estilo 2: golpe de zoom al entrar y salida rápida hacia delante
       const golpe = 1 + (1 - ease(l / .22)) * .07 + sal * .06
-      n.el.style.opacity = (i === 0 ? 1 : clamp(l / .06)) * (1 - sal)
+      n.el.style.opacity = (i === 0 ? 1 : clamp(l / .06)) * (V3on ? 1 : 1 - sal)  // estilo 3: corte seco, sin fundido a oscuro
       n.el.style.transform = `scale(${i === 0 ? 1 + sal * .06 : golpe})`
       if (n.v2) V2[e.tipo].mover(n, la, d); else animar(n, la, d)
+      if (V3on) window.V3.camara(n, la, d, i)
       return
     }
     n.el.style.opacity = clamp(l / .12) * (1 - sal)
@@ -625,6 +632,7 @@ window.pintar = function (t) {
     // Sacudida de cámara en los golpes
     const e = G.escenas[i], sx = cur.v2 && V2[e.tipo].sacudida ? V2[e.tipo].sacudida(e, t - e.ini) : 0
     document.getElementById('escenas').style.transform = `translate(${sx.toFixed(1)}px, ${(sx * .5).toFixed(1)}px)`
+    if (V3on) window.V3.pintarAire(t)
   }
   // Destello corto en cada cambio de escena
   const ini = G.escenas.slice(1).map(e => e.ini).find(x => t >= x && t < x + .12)
@@ -676,4 +684,5 @@ function animar(n, l, d) {
 }
 </script>
 <script src="historia.js"></script>
-<script src="series.js"></script></body></html>
+<script src="series.js"></script>
+<script src="profundidad.js"></script></body></html>

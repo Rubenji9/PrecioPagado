@@ -84,6 +84,7 @@ function sonido(s) {
 
 async function main() {
   const guion = await pedirGuion()
+  if ((guion.estilo || 1) >= 2 && guion.escenas.every(e => e.tipo === 'plano') && process.env.PP_ESTILO !== '2') guion.estilo = 3
   const id = guion.id || `prueba-${Date.now()}`
   log('Guion', id, guion.tipo || '', '·', guion.escenas.map(e => e.tipo).join(' → '))
 
@@ -93,7 +94,7 @@ async function main() {
   const palabras = []
   guion.escenas.forEach((e, i) => {
     const habla = v?.[i]?.dur || (e.voz ? e.voz.replace(/\[pausa(?: larga)?\]/gi, ' ').split(/\s+/).filter(Boolean).length / 2.7 : 0)
-    e.ini = t; e.fin = t + Math.max(minDe(e), habla + 0.3)
+    e.ini = t; e.fin = t + Math.max(minDe(e), habla + (guion.estilo >= 3 ? 0.18 : 0.3))
     if (v?.[i]) { e.audio = v[i].audio; v[i].palabras.forEach(p => palabras.push({ t: p.t, ini: e.ini + 0.15 + p.ini, fin: e.ini + 0.15 + p.fin })) }
     else if (e.voz) { // sin voz: subtítulos repartidos en el tiempo de la escena
       const ws = e.voz.replace(/\[pausa(?: larga)?\]/gi, ' ').split(/\s+/).filter(Boolean), paso = (habla || 1) / ws.length
@@ -134,12 +135,22 @@ async function main() {
   const final = join(TMP, `${id}.mp4`)
   const voces = guion.escenas.map((e, i) => e.audio ? { ruta: e.audio, ms: Math.round((e.ini + 0.15) * 1000) } : null).filter(Boolean)
   const musicas = existsSync(join(AQUI, 'musica')) ? readdirSync(join(AQUI, 'musica')).filter(x => /\.(mp3|m4a|wav)$/i.test(x)) : []
-  const musica = musicas.length ? join(AQUI, 'musica', musicas[Math.floor(Date.now() / 864e5) % musicas.length]) : null
+  // La música de la serie (musica.py hace una pista por tipo de serie); si no, una distinta cada día
+  const PISTA = { 'Historias': 'curiosidad', 'El concurso': 'concurso', 'El juicio de Paco': 'juicio', 'Paco de viaje': 'curiosidad', 'La máquina del tiempo': 'curiosidad', 'Rayos X': 'datos', 'El ascensor de precios': 'datos', 'Paco hace cuentas': 'datos' }
+  const propia = musicas.find(x => x.startsWith(`${PISTA[guion.serie] || 'datos'}.`))
+  const musica = propia ? join(AQUI, 'musica', propia) : musicas.length ? join(AQUI, 'musica', musicas[Math.floor(Date.now() / 864e5) % musicas.length]) : null
   if (!voces.length && !musica && !efectos.length) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', mudo, '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-movflags', '+faststart', final])
   else {
     const ins = ['-i', mudo], filtros = [], mezcla = []
-    voces.forEach((x, i) => { ins.push('-i', x.ruta); filtros.push(`[${i + 1}:a]adelay=${x.ms}|${x.ms},aresample=44100[v${i}]`); mezcla.push(`[v${i}]`) })
-    if (musica) { ins.push('-stream_loop', '-1', '-i', musica); const k = voces.length + 1; filtros.push(`[${k}:a]volume=${voces.length ? 0.12 : 0.5},afade=t=out:st=${(total - 1.2).toFixed(2)}:d=1.2,aresample=44100[mu]`); mezcla.push('[mu]') }
+    voces.forEach((x, i) => { ins.push('-i', x.ruta); filtros.push(`[${i + 1}:a]adelay=${x.ms}|${x.ms},aresample=44100,aformat=channel_layouts=stereo[v${i}]`) })
+    // La música suena más alta cuando nadie habla y baja sola debajo de la voz (compresión con la voz como llave)
+    if (voces.length) { filtros.push(`${voces.map((_, i) => `[v${i}]`).join('')}amix=inputs=${voces.length}:normalize=0${musica ? ',asplit=2[voz][llave]' : '[voz]'}`); mezcla.push('[voz]') }
+    if (musica) {
+      ins.push('-stream_loop', '-1', '-i', musica); const k = voces.length + 1
+      filtros.push(`[${k}:a]volume=${voces.length ? 0.3 : 0.5},afade=t=in:d=0.4,afade=t=out:st=${(total - 1.2).toFixed(2)}:d=1.2,aresample=44100,aformat=channel_layouts=stereo[mu0]`)
+      if (voces.length) { filtros.push('[mu0][llave]sidechaincompress=threshold=0.02:ratio=6:attack=15:release=350:makeup=1[mu]') } else filtros.push('[mu0]anull[mu]')
+      mezcla.push('[mu]')
+    }
     // Efectos: un «whoosh» en cada cambio de escena (ruido filtrado que barre, generado aquí: sin derechos)
     const cambios = guion.escenas.slice(1).map(e => Math.max(0, Math.round((e.ini - 0.12) * 1000)))
     if (cambios.length && !tiene('--sin-efectos')) {
@@ -160,7 +171,7 @@ async function main() {
     // cortos, ffmpeg pierde las marcas de tiempo y no termina nunca)
     const kb = ins.filter(y => y === '-i').length
     ins.push('-f', 'lavfi', '-t', total.toFixed(2), '-i', 'anullsrc=r=44100:cl=stereo'); mezcla.unshift(`[${kb}:a]`)
-    filtros.push(`${mezcla.join('')}amix=inputs=${mezcla.length}:normalize=0:duration=first,aresample=async=1[a]`)
+    filtros.push(`${mezcla.join('')}amix=inputs=${mezcla.length}:normalize=0:duration=first,aresample=async=1,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]`)  // volumen de redes: igual en todos los vídeos
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...ins, '-filter_complex', filtros.join(';'), '-map', '0:v', '-map', '[a]', '-t', total.toFixed(2), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', final])
   }
   log('Vídeo listo:', final)

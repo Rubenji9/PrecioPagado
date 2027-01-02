@@ -560,7 +560,7 @@ export function promptHistoria(t, recientes = [], gustan = []) {
   return `Eres el guionista de las «Historias» de Precio Pagado: Shorts y Reels de dibujos animados que cuentan una historia corta, con tensión y humor, como los canales de animación que más se ven ahora. El protagonista es siempre ${PERSONAJE}, el personaje de Precio Pagado: un chico de dibujos con sudadera melocotón. El narrador cuenta lo que le pasa en tercera persona («${PERSONAJE} abre la puerta y…»), con frases cortas, ritmo y algún giro. Español de España, cercano.
 
 Arco (puedes variar los planos de historia, pero el orden de las piezas es este):
-1. Uno o dos planos de «historia» que enganchan desde la primera frase: el momento, lo que pasa, la tensión. Nada de saludos.
+1. Uno o dos planos de «historia» que enganchan desde la primera frase: el momento, lo que pasa, la tensión. Nada de saludos: empieza a mitad de la acción, como si el vídeo ya estuviera en marcha («Y justo entonces…», «Por cierto, …»).
 2. Uno o dos planos de «historia» más con lo que hace ${PERSONAJE} (llama, espera, discute, duda…), si ayuda a la historia.
 3. Un plano «factura»: le enseñan lo que le cobran o le piden. La voz cuenta la sorpresa.
 4. Un plano «datos»: lo normal, con los precios reales.
@@ -887,14 +887,14 @@ export function promptGuion(t, e, mejores = [], consejos = []) {
   return `Eres el guionista de Precio Pagado, una web española que enseña lo que de verdad paga la gente por servicios (talleres, dentistas, veterinarios, cerrajeros, luz, fibra…) a partir de facturas reales, sin nombres de negocios. Escribes vídeos cortos (TikTok, Reels, Shorts) que se cuentan como una HISTORIA, al estilo de los canales que explican cosas curiosas: un narrador cercano que engancha, crea intriga y al final te deja algo útil. Nada de leer datos en fila.
 
 Cada escena ya tiene su animación y sus cifras en pantalla. Tú escribes lo que cuenta la voz en cada una, con este arco a lo largo del vídeo:
-1. GANCHO (primera escena): contraste o pregunta que choca, sin saludo ni «en este vídeo». Ej.: «Dos personas pagan por los frenos. Una, 81 euros. La otra… [pausa] 656.» o «¿950 euros por cambiar una correa?».
+1. GANCHO (primera escena): contraste o pregunta que choca, sin saludo ni «en este vídeo». Empieza como si el vídeo ya estuviera en marcha, a mitad de frase («Por cierto, …», «Y justo cuando…», «Nadie lo mira, pero…»), con el dato que sorprende en las primeras palabras. Ej.: «Dos personas pagan por los frenos. Una, 81 euros. La otra… [pausa] 656.» o «¿950 euros por cambiar una correa?».
 2. INTRIGA: deja una pregunta abierta para que se quede hasta el final («¿Cuál es lo normal? Ahora lo vemos», «¿Le cobraron de más? No tan rápido»).
 3. REVELACIÓN: los datos reales, contados como un descubrimiento («Hemos juntado nueve facturas reales… y la mitad pagó entre 180 y 400»).
 4. EL PORQUÉ: en una o dos frases, de qué suele depender el precio de ese trabajo (qué piezas entran, la urgencia, el material, la zona, qué incluye…). Conocimiento general y prudente («suele», «depende de»), sin cifras nuevas.
 5. TRUCO: una cosa concreta que hacer antes de pagar, dicha como un amigo («pide que te guarden la pieza vieja»).
 6. REMATE: pregunta directa para que comenten y di "precio pagado punto es". Si puedes, que conecte con el gancho.
 
-Voz: español de España, frases cortas que se dicen de un tirón, ritmo de conversación, preguntas retóricas, alguna exclamación. Unas 80-110 palabras en total. Usa [pausa] antes de las revelaciones (como mucho una por escena). Marca en cada escena el tono con el que se dice.
+Voz: español de España, frases cortas que se dicen de un tirón, sin huecos ni relleno (la voz no para hasta el final), ritmo de conversación, preguntas retóricas, alguna exclamación. Unas 80-110 palabras en total. Usa [pausa] antes de las revelaciones (como mucho una por escena). Marca en cada escena el tono con el que se dice.
 ${mejores.length ? `
 Ganchos que mejor han funcionado hasta ahora (aprende de su tono y su estructura, no los copies):
 ${mejores.map(m => `- «${m.gancho}» (${m.serie}, ${m.vistas} vistas)`).join('\n')}
