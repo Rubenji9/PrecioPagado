@@ -76,7 +76,7 @@ const POSES = {
   quieto: { i: [12, -6], d: [-12, 6] },
   saluda: { i: [12, -6], d: [-140, 55] },
   cabeza: { i: [150, 70], d: [-150, -70] },
-  telefono: { i: [12, -6], d: [-150, -118] },
+  telefono: { i: [12, -6], d: [-100, -130] },  // el móvil en la oreja, sin tapar la boca
   señala: { i: [12, -6], d: [-100, 0] },
   sostiene: { i: [40, -95], d: [-40, 95] },
   encoge: { i: [60, -100], d: [-60, 100] },
@@ -236,9 +236,9 @@ V2.plano = {
           <g data-capa="suelo">${d.suelo}</g>
           ${o ? `<g data-otro transform="translate(${xo} ${SUELO + 10}) scale(${-0.95} 0.95)">${personaje('o', ESTILOS[o.rol] || ESTILOS.tecnico)}</g>` : ''}
           ${e.sinQuien ? '' : `<g data-quien transform="translate(${xq} ${SUELO + 10}) scale(${(q.mira === 'izq' || e.set === 'tablero' ? -1 : 1) * escala} ${escala})">${personaje('q', ESTILOS.nuestro)}</g>`}
-          ${X?.delante ? X.delante(e) : ''}
+          ${X?.delante ? `<g data-delante>${X.delante(e)}</g>` : ''}
           <g data-cosa>${e.objeto === 'factura' ? factura(e.cifra, e.titulo) : ''}</g>
-          ${q.grita ? `<g transform="translate(${xq + 150} ${SUELO - 690})">${burbuja(q.grita)}</g>` : ''}
+          ${q.grita ? `<g data-globo><g transform="translate(${xq + 150} ${SUELO - 690})">${burbuja(q.grita)}</g></g>` : ''}
         </g>
       </svg>
       ${e.texto ? `<div data-rotulo class="rotulo" style="position:absolute;left:70px;right:70px;top:250px;color:#fff;text-shadow:0 6px 0 ${LINEA},0 -3px 0 ${LINEA},4px 0 0 ${LINEA},-4px 0 0 ${LINEA},0 10px 30px rgba(0,0,0,.35)">${cinetico(e.texto, tam(e.texto, 104))}</div>` : ''}
@@ -254,6 +254,7 @@ V2.plano = {
     o2.factura = sel('[data-factura]'); o2.cifra = sel('[data-cifra]'); o2.burbuja = sel('[data-burbuja]')
     o2.tb = { valor: sel('[data-tbvalor]'), franja: sel('[data-tbfranja]'), tuyo: sel('[data-tbtuyo]') }; o2.notas = all('[data-nota]')
     X?.preparar?.(o2)
+    o2.cabeza3 = [xq * 0.75 + 540 * 0.25, SUELO + 10 - 440 - ESTILOS.nuestro.cabeza * 2.05]
     return o2
   },
   sonidos(e) {
@@ -295,8 +296,11 @@ V2.plano = {
     }
     o.notas.forEach((n, i) => { const k = back(clamp((l - 0.6 - i * 0.7) / 0.4)); n.setAttribute('opacity', clamp((l - 0.6 - i * 0.7) / 0.1)); n.style.transformOrigin = '310px 80px'; n.style.transformBox = 'fill-box'; n.style.scale = (0.4 + k * 0.6).toFixed(3) })
     // Estrellas y farola
-    o.el.querySelectorAll('[data-estrella]').forEach((x, i) => x.setAttribute('opacity', (.4 + .6 * Math.abs(Math.sin(l * 1.8 + i))).toFixed(2)))
-    const halo = o.el.querySelector('[data-halo]'); if (halo) halo.setAttribute('opacity', (.14 + Math.sin(l * 3) * .04).toFixed(3))
+    // (en 3D el fondo queda quieto: así no hay que volver a pintarlo con su desenfoque en cada fotograma)
+    if (!o.v3) {
+      o.el.querySelectorAll('[data-estrella]').forEach((x, i) => x.setAttribute('opacity', (.4 + .6 * Math.abs(Math.sin(l * 1.8 + i))).toFixed(2)))
+      const halo = o.el.querySelector('[data-halo]'); if (halo) halo.setAttribute('opacity', (.14 + Math.sin(l * 3) * .04).toFixed(3))
+    }
     // Puerta que se cierra de golpe, coche echando humo, lavadora girando
     const pu = o.el.querySelector('[data-puerta]'); if (pu && e.efecto === 'golpe') { const k = ease(clamp((l - 0.05) / 0.3)); pu.setAttribute('transform', `translate(594 ${PT}) scale(${(0.15 + 0.85 * k).toFixed(3)} 1)`) }
     o.el.querySelectorAll('[data-humo]').forEach((h, i) => { const k = ((l * 0.7 + i / 3) % 1); h.setAttribute('cy', (110 - k * 260).toFixed(1)); h.setAttribute('cx', (60 - k * 90).toFixed(1)); h.setAttribute('r', (30 + k * 70).toFixed(1)); h.setAttribute('opacity', (Math.sin(k * Math.PI) * .6).toFixed(2)) })
