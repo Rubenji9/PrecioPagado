@@ -505,7 +505,7 @@ const PAPELES = ['historia', 'factura', 'datos', 'consejos', 'cierre']
 // Un plano de la historia a partir de lo que decide la IA (o el respaldo). Las cifras las pone siempre la web.
 export function planoHistoria(t, x) {
   const { sit, mom, alto, st } = t
-  const base = { tipo: 'plano', set: sit.set, ...(sit.variante ? { variante: sit.variante } : {}), luz: luzDe(mom), camara: CAMARAS.includes(x.camara) ? x.camara : 'general', texto: x.texto || '', voz: x.voz, ...(x.tono ? { tono: x.tono } : {}) }
+  const base = { tipo: 'plano', set: sit.set, ...(sit.variante ? { variante: sit.variante } : {}), luz: luzDe(mom), ...(mom.ambiente ? { clima: mom.ambiente } : {}), camara: CAMARAS.includes(x.camara) ? x.camara : 'general', texto: x.texto || '', voz: x.voz, ...(x.tono ? { tono: x.tono } : {}) }
   const acc = ACCIONES.includes(x.accion) ? x.accion : 'quieto', ex = EXPRESIONES.includes(x.expresion) ? x.expresion : 'normal'
   if (x.papel === 'factura') return { ...base, camara: base.camara === 'cerca' ? 'medio' : base.camara, objeto: 'factura', cifra: Math.round(alto.p), titulo: alto.pagado ? 'PAGADO' : 'PRESUPUESTO', quien: { accion: 'sostiene', expresion: ['sorpresa', 'enfadado', 'preocupado'].includes(ex) ? ex : 'sorpresa' }, otro: { rol: sit.rol, accion: ACCIONES.includes(x.otro_accion) ? x.otro_accion : 'explica' } }
   if (x.papel === 'datos') return { ...base, set: 'tablero', camara: 'general', quien: { accion: 'señala', expresion: ['enfadado', 'sorpresa', 'pensando'].includes(ex) ? ex : 'enfadado' },
@@ -977,7 +977,7 @@ export function filasEstratega(videos, ahora = Date.now()) {
     const c = v.creado?.toDate?.() ?? null, dias = c ? (ahora - c.getTime()) / 864e5 : 0
     const x = v.stats48 || v.stats, cuando = v.stats48 ? 'a 2-3 días' : `a ${Math.round(dias)} días`
     const extra = [x.igAlcance != null && `alcance IG ${x.igAlcance}`, x.igCompartidos != null && `compartido ${x.igCompartidos}`, x.igGuardados != null && `guardado ${x.igGuardados}`, x.igSegundos != null && `visto de media ${x.igSegundos} s`, x.ytMegusta != null && `me gusta YT ${x.ytMegusta}`, x.ytComentarios != null && `coment. YT ${x.ytComentarios}`].filter(Boolean).join(', ')
-    return `- ${horaMadrid(c)} | ${v.tipo} (${v.serie || serieDe(v.tipo)}) | ${(v.sectores ?? []).join('+') || '-'} | «${String(v.gancho || String(v.caption || '').split('\n')[0]).replace(/\*/g, '').slice(0, 80)}» | YouTube ${x.yt ?? 0}, Instagram ${x.ig ?? 0} vistas ${cuando}${extra ? ` (${extra})` : ''}`
+    return `- ${horaMadrid(c)} | ${v.tipo} (${v.serie || serieDe(v.tipo)}) | ${(v.sectores ?? []).join('+') || '-'}${v.mundo ? ` | 3D ${v.mundo}` : ''} | «${String(v.gancho || String(v.caption || '').split('\n')[0]).replace(/\*/g, '').slice(0, 80)}» | YouTube ${x.yt ?? 0}, Instagram ${x.ig ?? 0} vistas ${cuando}${extra ? ` (${extra})` : ''}`
   })
 }
 // Una línea por serie: cuántos vídeos, vistas medias y la mejor y peor

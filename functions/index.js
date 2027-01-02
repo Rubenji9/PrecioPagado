@@ -1666,7 +1666,7 @@ export const publicarVideo = onRequest({ region: REGION, secrets: [VIDEOS, INSTA
   if (req.method !== 'POST' || !claveVideos(req)) { res.status(403).send('No autorizado'); return }
   const id = String(req.query.id || '')
   if (!/^\d{4}-\d{2}-\d{2}-\d$/.test(id)) { res.status(400).send('id no válido'); return }
-  const ytId = String(req.query.yt || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20), xId = String(req.query.x || '').replace(/\D/g, '').slice(0, 25), sinX = req.query.sinx === '1'
+  const mundo = String(req.query.mundo || '').replace(/[^a-z0-9-]/g, '').slice(0, 30), ytId = String(req.query.yt || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20), xId = String(req.query.x || '').replace(/\D/g, '').slice(0, 25), sinX = req.query.sinx === '1'
   const db = getFirestore(), ref = db.doc(`videos/${id}`), v = (await ref.get()).data()
   if (!v) { res.status(404).send('No hay guion con ese id'); return }
   if (v.estado === 'publicado') { res.json({ ok: true, ya: true, permalink: v.permalink }); return }
@@ -1676,7 +1676,7 @@ export const publicarVideo = onRequest({ region: REGION, secrets: [VIDEOS, INSTA
   const bucket = getStorage().bucket(), ruta = `videos/${id}.mp4`, tok = randomUUID()
   await bucket.file(ruta).save(cuerpo, { contentType: 'video/mp4', metadata: { metadata: { firebaseStorageDownloadTokens: tok } } })
   const url = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(ruta)}?alt=media&token=${tok}`
-  await ref.update({ estado: 'subido', url, ...(ytId ? { yt: ytId } : {}), ...(xId ? { x: xId } : {}) })
+  await ref.update({ estado: 'subido', url, ...(ytId ? { yt: ytId } : {}), ...(xId ? { x: xId } : {}), ...(mundo ? { mundo } : {}) })
   // 2) TikTok, a través de Buffer (no bloquea Instagram si falla; queda anotado para reintentar desde el panel)
   const tt = v.tiktokBuffer?.post ? v.tiktokBuffer : await tiktokConBuffer(db, { id, url, caption: v.caption })
   // 3) Instagram

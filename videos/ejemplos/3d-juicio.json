@@ -1,0 +1,101 @@
+{
+ "id": "3d-juicio",
+ "estilo": 3,
+ "tipo": "reclamar",
+ "serie": "El juicio de Paco",
+ "numero": 4,
+ "escenas": [
+  {
+   "tipo": "plano",
+   "set": "juicio",
+   "caso": 4,
+   "quien": {
+    "accion": "explica",
+    "expresion": "normal"
+   },
+   "texto": "Se abre el *juicio*",
+   "voz": "Caso número 4. Se abre el juicio."
+  },
+  {
+   "tipo": "plano",
+   "set": "juicio",
+   "papel": {
+    "titulo": "EL CASO",
+    "lineas": [
+     "La factura del taller es más cara que el presupuesto"
+    ]
+   },
+   "quien": {
+    "accion": "pensando",
+    "expresion": "pensando"
+   },
+   "texto": "¿Se puede *reclamar*?",
+   "voz": "La factura del taller es más cara que el presupuesto. ¿Se puede reclamar?"
+  },
+  {
+   "tipo": "plano",
+   "set": "juicio",
+   "papel": {
+    "titulo": "LO QUE DICE EL DECRETO",
+    "lineas": [
+     "El presupuesto aceptado obliga",
+     "Lo nuevo te lo tienen que decir",
+     "Y tú aceptarlo antes"
+    ]
+   },
+   "quien": {
+    "accion": "explica",
+    "expresion": "normal"
+   },
+   "texto": "",
+   "voz": "La norma dice esto: el presupuesto aceptado obliga, lo nuevo te lo tienen que decir, y tú aceptarlo antes."
+  },
+  {
+   "tipo": "plano",
+   "set": "juicio",
+   "veredicto": "si",
+   "quien": {
+    "accion": "explica",
+    "expresion": "enfadado"
+   },
+   "portada": true,
+   "texto": "El *veredicto*",
+   "voz": "Veredicto: [pausa] puedes reclamar."
+  },
+  {
+   "tipo": "plano",
+   "set": "juicio",
+   "papel": {
+    "titulo": "QUÉ PEDIR",
+    "lineas": [
+     "Que cobren lo presupuestado",
+     "Que devuelvan la diferencia",
+     "Todo por escrito"
+    ]
+   },
+   "quien": {
+    "accion": "explica",
+    "expresion": "contento"
+   },
+   "texto": "",
+   "voz": "Pide esto: que cobren lo presupuestado, que devuelvan la diferencia, todo por escrito. Y siempre por escrito."
+  },
+  {
+   "tipo": "plano",
+   "set": "juicio",
+   "quien": {
+    "accion": "saluda",
+    "expresion": "contento"
+   },
+   "texto": "¿Te ha *pasado*?",
+   "voz": "¿Te ha pasado? El escrito para reclamar, listo, en precio pagado punto es."
+  }
+ ],
+ "caption": "Caso nº 4: La factura del taller es más cara que el presupuesto. ¿Puedes reclamar?\n\nQué dice la norma, qué pedir y el escrito listo, gratis, en preciopagado.es (enlace en el perfil).",
+ "hashtags": [
+  "preciopagado",
+  "reclamar",
+  "consumo",
+  "derechos"
+ ]
+}

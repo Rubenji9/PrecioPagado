@@ -1,0 +1,98 @@
+{
+ "id": "3d-cuentas",
+ "estilo": 3,
+ "tipo": "calculadora",
+ "serie": "Paco hace cuentas",
+ "numero": 4,
+ "escenas": [
+  {
+   "tipo": "plano",
+   "set": "pizarra",
+   "titulo": "4,6 kW · 250 kWh al mes",
+   "bloques": [],
+   "quien": {
+    "accion": "explica",
+    "expresion": "normal"
+   },
+   "texto": "¿Cuánto debería pagar de *luz*?",
+   "voz": "¿Cuánto debería pagar de luz? Paco hace las cuentas. Ejemplo: 4,6 kW · 250 kWh al mes."
+  },
+  {
+   "tipo": "plano",
+   "set": "pizarra",
+   "titulo": "4,6 kW · 250 kWh al mes",
+   "bloques": [
+    {
+     "t": "Potencia",
+     "v": 14
+    },
+    {
+     "t": "Energía",
+     "v": 37
+    },
+    {
+     "t": "Impuestos y otros",
+     "v": 16
+    }
+   ],
+   "total": 67,
+   "totalTxt": "Deberías pagar",
+   "portada": true,
+   "quien": {
+    "accion": "explica",
+    "expresion": "sorpresa"
+   },
+   "texto": "",
+   "voz": "Potencia, 14 €. Energía, 37 €. Impuestos y otros, 16 €. Deberías pagar: 67 €."
+  },
+  {
+   "tipo": "plano",
+   "set": "tablero",
+   "notas": [
+    "Mira el precio del kWh",
+    "Revisa la potencia contratada",
+    "Quita servicios que no usas"
+   ],
+   "quien": {
+    "accion": "explica",
+    "expresion": "contento"
+   },
+   "texto": "",
+   "voz": "Con la tarifa más barata 161 € menos al año."
+  },
+  {
+   "tipo": "plano",
+   "set": "pizarra",
+   "titulo": "4,6 kW · 250 kWh al mes",
+   "bloques": [
+    {
+     "t": "Potencia",
+     "v": 14
+    },
+    {
+     "t": "Energía",
+     "v": 37
+    },
+    {
+     "t": "Impuestos y otros",
+     "v": 16
+    }
+   ],
+   "total": 67,
+   "totalTxt": "Deberías pagar",
+   "quien": {
+    "accion": "saluda",
+    "expresion": "contento"
+   },
+   "texto": "Hazla con *tus números*",
+   "voz": "Es un ejemplo. Hazla con tus números en precio pagado punto es."
+  }
+ ],
+ "caption": "¿Cuánto debería pagar de luz?\n\nUn ejemplo hecho con la calculadora de Precio Pagado, con precios reales. Hazla con tus números, gratis, en preciopagado.es (enlace en el perfil).",
+ "hashtags": [
+  "preciopagado",
+  "calculadora",
+  "ahorro",
+  "cuentas"
+ ]
+}

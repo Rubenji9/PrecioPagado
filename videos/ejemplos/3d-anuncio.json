@@ -1,0 +1,90 @@
+{
+ "id": "3d-anuncio",
+ "estilo": 3,
+ "tipo": "anuncio",
+ "serie": "Lo que anuncian y lo que pagas",
+ "numero": 4,
+ "escenas": [
+  {
+   "tipo": "plano",
+   "set": "anuncio",
+   "anunciado": 215,
+   "real": 420,
+   "nombre": "Castración de perro",
+   "fase": "cartel",
+   "quien": {
+    "accion": "señala",
+    "expresion": "contento"
+   },
+   "texto": "Lo que *anuncian*",
+   "voz": "Para castrar a un perro, las tarifas que publican los negocios dicen 215 €."
+  },
+  {
+   "tipo": "plano",
+   "set": "anuncio",
+   "anunciado": 215,
+   "real": 420,
+   "nombre": "Castración de perro",
+   "fase": "factura",
+   "quien": {
+    "accion": "sostiene",
+    "expresion": "sorpresa"
+   },
+   "texto": "Lo que se *paga*",
+   "voz": "Pero lo que cuenta la gente que lo pagó: 420 €."
+  },
+  {
+   "tipo": "plano",
+   "set": "anuncio",
+   "anunciado": 215,
+   "real": 420,
+   "nombre": "Castración de perro",
+   "fase": "diferencia",
+   "pct": 95,
+   "portada": true,
+   "quien": {
+    "accion": "encoge",
+    "expresion": "enfadado"
+   },
+   "texto": "Un *95 %* más",
+   "voz": "Un 95 % más de lo anunciado."
+  },
+  {
+   "tipo": "plano",
+   "set": "tablero",
+   "notas": [
+    "Pregunta qué no incluye",
+    "Ojo con la urgencia",
+    "Pide el total por escrito"
+   ],
+   "quien": {
+    "accion": "explica",
+    "expresion": "contento"
+   },
+   "texto": "",
+   "voz": "Antes de aceptar, pregunta qué no incluye y pide el total por escrito."
+  },
+  {
+   "tipo": "plano",
+   "set": "anuncio",
+   "anunciado": 215,
+   "real": 420,
+   "nombre": "Castración de perro",
+   "fase": "diferencia",
+   "pct": 95,
+   "quien": {
+    "accion": "saluda",
+    "expresion": "contento"
+   },
+   "texto": "¿Te ha *pasado*?",
+   "voz": "¿Te ha pasado? Cuéntalo, y compara en precio pagado punto es."
+  }
+ ],
+ "caption": "Castrar a un perro: anuncian 215 € y se paga 420 €.\n\n¿Te ha pasado? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).",
+ "hashtags": [
+  "preciopagado",
+  "anuncio",
+  "precios",
+  "consumo"
+ ]
+}

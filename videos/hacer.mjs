@@ -106,12 +106,17 @@ async function main() {
   log(`Duración ${total.toFixed(1)} s ·`, guion.escenas.map(e => `${e.tipo} ${e.ini.toFixed(1)}`).join(' | '))
 
   // 2) Fotogramas
-  const navegador = await chromium.launch(process.env.PP_CHROME ? { channel: process.env.PP_CHROME } : {}).catch(e => { log('Sin el Chrome del sistema, uso el de Playwright:', e.message.split('\n')[0]); return chromium.launch() })
+  // (--enable-unsafe-swiftshader: WebGL por CPU para los mundos 3D, que en GitHub no hay tarjeta gráfica)
+  const GL = { args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }
+  const navegador = await chromium.launch(process.env.PP_CHROME ? { channel: process.env.PP_CHROME, ...GL } : GL).catch(e => { log('Sin el Chrome del sistema, uso el de Playwright:', e.message.split('\n')[0]); return chromium.launch(GL) })
   await capturas(navegador, guion.escenas)
   const pag = await navegador.newPage({ viewport: { width: 1080, height: 1920 } })
   await pag.goto(pathToFileURL(join(AQUI, 'plantilla.html')).href)
   await pag.evaluate(g => window.preparar(g), { escenas: guion.escenas, palabras, numero: guion.numero || null, serie: guion.serie || null, estilo: guion.estilo || 1 })
   const efectos = await pag.evaluate(() => window.sonidos ? window.sonidos() : [])
+  // Qué mundo 3D ha salido (se guarda con el vídeo para que el director aprenda qué decorados funcionan)
+  const mundo = await pag.evaluate(() => document.body.classList.contains('mundo') ? `${window.MUNDO.principal(window.MUNDO._R().g)}-${window.MUNDO._R().clima.luz}` : '')
+  log(mundo ? `Mundo 3D: ${mundo}` : 'Sin mundo 3D (diorama de capas)')
   await pag.evaluate(() => document.fonts.ready)
   await pag.waitForTimeout(400)
   if (arg('--fotos') || tiene('--revision')) { // revisión rápida: unos fotogramas sueltos en vez del vídeo (--revision: uno por escena, ya animada)
@@ -208,7 +213,7 @@ async function main() {
   const marcada = guion.escenas.find(e => e.portada && e.fin != null) || guion.escenas.find(e => e.tipo === 'plano' && e.tablero && e.fin != null)
   const ep = guion.escenas.find(e => PORTADA[e.tipo] != null) || guion.escenas.find(e => ['precio', 'rango', 'comparar', 'veredicto', 'factura'].includes(e.tipo))
   const portada = marcada ? Math.round((marcada.ini + (marcada.fin - marcada.ini) * 0.7) * 1000) : ep ? Math.round(Math.min(ep.fin - 0.3, ep.ini + (PORTADA[ep.tipo] ?? 2.2)) * 1000) : 1500
-  const r = await fetch(`${URLF}/publicarVideo?id=${encodeURIComponent(id)}&portada=${portada}${ytId ? `&yt=${ytId}` : ''}${xId ? `&x=${xId}` : ''}${xListo() ? '' : '&sinx=1'}`, { method: 'POST', headers: { 'x-clave': CLAVE, 'Content-Type': 'video/mp4' }, body: readFileSync(final) })
+  const r = await fetch(`${URLF}/publicarVideo?id=${encodeURIComponent(id)}&portada=${portada}${mundo ? `&mundo=${mundo}` : ''}${ytId ? `&yt=${ytId}` : ''}${xId ? `&x=${xId}` : ''}${xListo() ? '' : '&sinx=1'}`, { method: 'POST', headers: { 'x-clave': CLAVE, 'Content-Type': 'video/mp4' }, body: readFileSync(final) })
   const txt = await r.text()
   if (!r.ok) { fallos++; console.error(`publicarVideo ${r.status}: ${txt}`) } else log('Publicado:', txt)
   if (fallos) process.exit(1)

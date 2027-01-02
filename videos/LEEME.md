@@ -38,9 +38,25 @@ node hacer.mjs --guion ejemplos/cerrajero.json --sin-publicar
 
 El vídeo sale en `salida/`. Con `--sin-voz` no usa la voz, y con `--fotos 2,5,8` saca solo unas fotos sueltas para revisar el diseño.
 
+## Mundos 3D (enero de 2027)
+
+Todos los vídeos de Paco (las nueve series) se pintan en 3D de verdad con three.js: Paco y los profesionales son muñecos 3D con el mismo contorno azul de los dibujos, y la cámara vuela por el decorado con un corte cada 1,5–2 segundos (más seguidos si el director pone la serie «movida»). Si algún día sale un decorado que aún no tiene mundo, o el navegador no tiene WebGL, ese vídeo sale con el diorama de capas de antes.
+
+Cada decorado tiene su mundo:
+
+- **Historias**: la calle con el portal de Paco (de día, de tarde, con lluvia o de noche; nieve en invierno y guirnaldas en fiestas), el taller con el coche en el elevador, la cocina (con la lavadora que gotea, la nevera abierta o el horno que humea), el salón (caldera o aire acondicionado), la consulta (dentista o veterinario, con el perro en la mesa), la tienda de reparar móviles y el piso (pintura o mudanza). El profesional llega andando con su herramienta (maletín, llave inglesa, rodillo, carpeta…).
+- **Series**: el plató del concurso (pantalla gigante, respuestas, cuenta atrás y confeti), la sala del juicio (Paco con toga, el mazo y el sello del veredicto), el mapa de España en relieve con las chinchetas y el cochecito de la ruta, la sala de Rayos X con el escáner, el cartel de oferta frente a la factura real, el ascensor que abre las puertas en cada piso, el túnel de la máquina del tiempo y la pizarra de Paco hace cuentas.
+- Los datos (torre de precios con lo normal y lo que le pidieron, y los consejos) salen dentro del mismo mundo de cada vídeo.
+
+Cada vídeo guarda qué mundo ha salido (`mundo` en su documento de `videos`) y el director semanal lo ve junto a las vistas, así que aprende también qué decorados funcionan mejor.
+
+- El código está en `mundo/`: `nucleo.js` (personajes y piezas), `objetos.js` (presupuesto, torre, notas, sellos, rótulo), `motor.js` (el director de cámara y el pintado) y `mundos/` (un archivo por grupo de decorados). Después de cambiarlo, ejecuta `npm run mundo`, que lo empaqueta en `mundo/mundo.js` (eso es lo que carga la plantilla; súbelo también).
+- Para revisar unos fotogramas: `node hacer.mjs --guion ejemplos/3d-concurso.json --sin-voz --fotos 2,9,15 --sin-publicar`. Hay un ejemplo por serie en `ejemplos/3d-*.json`.
+- Cada fotograma tarda algo más de medio segundo (en GitHub no hay tarjeta gráfica y se pinta con el procesador), así que un vídeo de 40 s tarda unos 10–15 minutos.
+
 ## Música
 
-Si pones `.mp3` libres de derechos en `musica/`, suenan bajitos debajo de la voz (uno distinto cada día).
+`musica.py` genera una pista propia por tipo de serie (sin derechos de nadie). Sube sola cuando nadie habla y baja debajo de la voz.
 
 ## Voz
 

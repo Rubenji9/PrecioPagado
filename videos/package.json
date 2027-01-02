@@ -3,6 +3,16 @@
   "private": true,
   "type": "module",
   "description": "Reels diarios de Precio Pagado para Instagram",
-  "scripts": { "video": "node hacer.mjs", "prueba": "node hacer.mjs --guion ejemplos/hoy.json --sin-publicar" },
-  "dependencies": { "playwright": "1.63.0" }
+  "scripts": {
+    "video": "node hacer.mjs",
+    "prueba": "node hacer.mjs --guion ejemplos/hoy.json --sin-publicar",
+    "mundo": "esbuild mundo/fuente.js --bundle --minify --format=iife --target=chrome120 --legal-comments=none --outfile=mundo/mundo.js"
+  },
+  "dependencies": {
+    "playwright": "1.63.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.2",
+    "three": "^0.172.0"
+  }
 }

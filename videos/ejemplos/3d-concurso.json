@@ -1,0 +1,92 @@
+{
+ "id": "3d-concurso",
+ "estilo": 3,
+ "tipo": "temporada",
+ "serie": "El concurso",
+ "numero": 4,
+ "escenas": [
+  {
+   "tipo": "plano",
+   "set": "concurso",
+   "pregunta": "¿Cuánto cuesta la revisión de la caldera?",
+   "quien": {
+    "accion": "explica",
+    "expresion": "contento"
+   },
+   "texto": "¿Cuánto *cuesta*?",
+   "voz": "Pregunta para Paco: ¿cuánto cuesta la revisión de la caldera?"
+  },
+  {
+   "tipo": "plano",
+   "set": "concurso",
+   "opciones": [
+    70,
+    30,
+    150
+   ],
+   "correcta": 0,
+   "fase": "pregunta",
+   "portada": true,
+   "quien": {
+    "accion": "pensando",
+    "expresion": "pensando"
+   },
+   "texto": "",
+   "voz": "¿70 €, 30 €, 150 €? Tienes tres segundos."
+  },
+  {
+   "tipo": "plano",
+   "set": "concurso",
+   "opciones": [
+    70,
+    30,
+    150
+   ],
+   "correcta": 0,
+   "fase": "revela",
+   "quien": {
+    "accion": "saluda",
+    "expresion": "sorpresa"
+   },
+   "texto": "¡La *A*!",
+   "voz": "¡La A! Lo normal son 70 €."
+  },
+  {
+   "tipo": "plano",
+   "set": "tablero",
+   "tablero": {
+    "titulo": "La revisión de la caldera",
+    "valor": 70,
+    "lo": 70,
+    "hi": 70,
+    "min": 35,
+    "max": 112,
+    "pie": "9 precios reales"
+   },
+   "quien": {
+    "accion": "señala",
+    "expresion": "contento"
+   },
+   "texto": "",
+   "voz": "La mitad de los 9 precios que tenemos está entre 70 € y 70 €."
+  },
+  {
+   "tipo": "plano",
+   "set": "concurso",
+   "pregunta": "¿Has acertado?",
+   "quien": {
+    "accion": "saluda",
+    "expresion": "contento"
+   },
+   "texto": "¿Has *acertado*?",
+   "voz": "¿Has acertado? Dímelo en comentarios, y compara tu presupuesto en precio pagado punto es."
+  }
+ ],
+ "caption": "¿Cuánto cuesta la revisión de la caldera? Lo normal son 70 €.\n\n¿Has acertado? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).",
+ "hashtags": [
+  "preciopagado",
+  "concurso",
+  "precios",
+  "cuantocuesta"
+ ]
+}

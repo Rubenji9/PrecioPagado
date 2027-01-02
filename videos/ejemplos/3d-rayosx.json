@@ -1,0 +1,116 @@
+{
+ "id": "3d-rayosx",
+ "estilo": 3,
+ "tipo": "factura",
+ "serie": "Rayos X",
+ "numero": 4,
+ "escenas": [
+  {
+   "tipo": "plano",
+   "set": "rayos",
+   "cabecera": "FACTURA REAL",
+   "lugar": "2021",
+   "lineas": [
+    {
+     "t": "Implante completo",
+     "v": 1200
+    }
+   ],
+   "total": 1200,
+   "normal": 0,
+   "fase": "intro",
+   "quien": {
+    "accion": "explica",
+    "expresion": "normal"
+   },
+   "texto": "Rayos X a una *factura*",
+   "voz": "Esta factura es real: un implante dental completo. Vamos a hacerle rayos X."
+  },
+  {
+   "tipo": "plano",
+   "set": "rayos",
+   "cabecera": "FACTURA REAL",
+   "lugar": "2021",
+   "lineas": [
+    {
+     "t": "Implante completo",
+     "v": 1200
+    }
+   ],
+   "total": 1200,
+   "normal": 1250,
+   "fase": "total",
+   "portada": true,
+   "quien": {
+    "accion": "señala",
+    "expresion": "contento"
+   },
+   "texto": "",
+   "voz": "En total, 1.200 €. Lo normal son 1.250 €."
+  },
+  {
+   "tipo": "plano",
+   "set": "rayos",
+   "cabecera": "FACTURA REAL",
+   "lugar": "2021",
+   "lineas": [
+    {
+     "t": "Implante completo",
+     "v": 1200
+    }
+   ],
+   "total": 1200,
+   "normal": 1250,
+   "fase": "total",
+   "quien": {
+    "accion": "explica",
+    "expresion": "contento"
+   },
+   "texto": "Dentro de lo *normal*",
+   "voz": "La mitad de los precios que tenemos está entre 1.200 € y 1.500 €. [pausa] Esta está dentro de lo normal."
+  },
+  {
+   "tipo": "plano",
+   "set": "tablero",
+   "notas": [
+    "Pide el desglose",
+    "Cada cosa, su precio",
+    "Compara el total"
+   ],
+   "quien": {
+    "accion": "explica",
+    "expresion": "contento"
+   },
+   "texto": "",
+   "voz": "El truco: pide siempre el desglose, con cada cosa y su precio."
+  },
+  {
+   "tipo": "plano",
+   "set": "rayos",
+   "cabecera": "FACTURA REAL",
+   "lugar": "2021",
+   "lineas": [
+    {
+     "t": "Implante completo",
+     "v": 1200
+    }
+   ],
+   "total": 1200,
+   "normal": 1250,
+   "fase": "total",
+   "quien": {
+    "accion": "saluda",
+    "expresion": "contento"
+   },
+   "texto": "¿Y la *tuya*?",
+   "voz": "¿Quieres que le hagamos rayos X a la tuya? Súbela en precio pagado punto es."
+  }
+ ],
+ "caption": "Rayos X a una factura real: 1.200 € por un implante dental completo. ¿Es normal?\n\nSube la tuya (sin tus datos) en preciopagado.es y la comparamos línea a línea (enlace en el perfil).",
+ "hashtags": [
+  "preciopagado",
+  "factura",
+  "rayosx",
+  "consumo"
+ ]
+}
