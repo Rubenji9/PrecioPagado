@@ -2363,7 +2363,10 @@ async function gqlBuffer(db, key, query, variables = {}, tope = BUFFER_TOPE) {
 const textoTikTok = c => String(c || '').replace(/\s*\n+\s*/g, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, 2200)
 const textoFacebook = c => {
   const t = String(c || '').replace(/\s*\(enlace en (el|mi) perfil\)/gi, '').trim()
-  return (/https?:\/\//.test(t) ? t : `${t}\n\n👉 https://preciopagado.es`).slice(0, 5000)
+  if (/https?:\/\//.test(t)) return t.slice(0, 5000)
+  // El enlace va antes de los hashtags del final, si los hay
+  const m = t.match(/\n\s*((?:#\S+\s*)+)$/)
+  return (m ? `${t.slice(0, m.index).trim()}\n\n👉 https://preciopagado.es\n\n${m[1].trim()}` : `${t}\n\n👉 https://preciopagado.es`).slice(0, 5000)
 }
 const REDES_BUFFER = {
   tiktok: { nombre: 'TikTok', campo: 'tiktokBuffer', auto: 'tiktokAuto', canal: 'bufferCanal', nombreCanal: 'bufferCanalNombre', texto: textoTikTok },
