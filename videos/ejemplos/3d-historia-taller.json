@@ -1,0 +1,111 @@
+{
+ "id": "3d-historia-taller",
+ "estilo": 3,
+ "tipo": "historia",
+ "serie": "Historias",
+ "numero": 4,
+ "escenas": [
+  {
+   "tipo": "plano",
+   "set": "taller",
+   "luz": "dia",
+   "camara": "general",
+   "texto": "La víspera de Reyes. Las llaves, *dentro*",
+   "voz": "La víspera de Reyes. Y de repente, Paco sale un momento y la puerta se cierra de golpe con las llaves dentro.",
+   "quien": {
+    "accion": "cabeza",
+    "expresion": "preocupado",
+    "grita": "¡NO!"
+   }
+  },
+  {
+   "tipo": "plano",
+   "set": "taller",
+   "luz": "dia",
+   "camara": "medio",
+   "texto": "Hay que *llamar*",
+   "voz": "Lo lleva al primer taller que encuentra.",
+   "quien": {
+    "accion": "telefono",
+    "expresion": "preocupado"
+   }
+  },
+  {
+   "tipo": "plano",
+   "set": "taller",
+   "luz": "dia",
+   "camara": "general",
+   "texto": "¿*280* euros?",
+   "voz": "A alguien le pidieron 280 € por esto.",
+   "objeto": "factura",
+   "cifra": 280,
+   "titulo": "PRESUPUESTO",
+   "quien": {
+    "accion": "sostiene",
+    "expresion": "sorpresa"
+   },
+   "otro": {
+    "rol": "mecanico",
+    "accion": "explica"
+   }
+  },
+  {
+   "tipo": "plano",
+   "set": "tablero",
+   "luz": "dia",
+   "camara": "general",
+   "texto": "Lo *normal*",
+   "voz": "Pero lo normal son 85 €. La mitad de los precios que tenemos está entre 60 € y 115 €.",
+   "quien": {
+    "accion": "señala",
+    "expresion": "enfadado"
+   },
+   "tablero": {
+    "titulo": "Que un cerrajero te abra la puerta",
+    "valor": 85,
+    "lo": 60,
+    "hi": 115,
+    "min": 30,
+    "max": 314,
+    "tuyo": 280,
+    "pie": "10 precios reales"
+   }
+  },
+  {
+   "tipo": "plano",
+   "set": "tablero",
+   "luz": "dia",
+   "camara": "general",
+   "texto": "",
+   "voz": "Y ojo: antes de contratar te tienen que decir el precio total, con impuestos y recargos. Pide un precio cerrado por teléfono.",
+   "quien": {
+    "accion": "explica",
+    "expresion": "contento"
+   },
+   "notas": [
+    "Pide un precio cerrado por teléfono",
+    "Pregunta el recargo de noche o festivo",
+    "Pide factura con desglose"
+   ]
+  },
+  {
+   "tipo": "plano",
+   "set": "taller",
+   "luz": "dia",
+   "camara": "medio",
+   "texto": "¿Te ha *pasado*?",
+   "voz": "¿Te ha pasado? Mándaselo a quien siempre se deja las llaves, y compáralo en precio pagado punto es.",
+   "quien": {
+    "accion": "saluda",
+    "expresion": "contento"
+   }
+  }
+ ],
+ "caption": "La víspera de Reyes: a Paco le pasa esto. ¿Sabes cuánto te pueden cobrar por que un cerrajero te abra la puerta?\n\nLos precios son reales. ¿Te ha pasado? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).",
+ "hashtags": [
+  "preciopagado",
+  "historias",
+  "consumo",
+  "ahorro"
+ ]
+}

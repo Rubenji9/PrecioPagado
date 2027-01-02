@@ -1,0 +1,153 @@
+{
+ "id": "3d-ascensor",
+ "estilo": 3,
+ "tipo": "ranking",
+ "serie": "El ascensor de precios",
+ "numero": 4,
+ "escenas": [
+  {
+   "tipo": "plano",
+   "set": "ascensor",
+   "pisos": [
+    {
+     "t": "Línea móvil con 100 GB",
+     "v": 10
+    },
+    {
+     "t": "Solo fibra (300 a 750 Mb)",
+     "v": 26
+    },
+    {
+     "t": "Línea móvil con gigas ilimitados",
+     "v": 26
+    },
+    {
+     "t": "Solo fibra de 1 Gb o más",
+     "v": 31
+    },
+    {
+     "t": "Fibra y una línea móvil",
+     "v": 35
+    }
+   ],
+   "desde": 0,
+   "hasta": 0,
+   "quien": {
+    "accion": "quieto",
+    "expresion": "normal"
+   },
+   "texto": "Fibra y móvil: de *barato* a caro",
+   "voz": "Fibra y móvil, del más barato al más caro. Paco sube en el ascensor de precios."
+  },
+  {
+   "tipo": "plano",
+   "set": "ascensor",
+   "pisos": [
+    {
+     "t": "Línea móvil con 100 GB",
+     "v": 10
+    },
+    {
+     "t": "Solo fibra (300 a 750 Mb)",
+     "v": 26
+    },
+    {
+     "t": "Línea móvil con gigas ilimitados",
+     "v": 26
+    },
+    {
+     "t": "Solo fibra de 1 Gb o más",
+     "v": 31
+    },
+    {
+     "t": "Fibra y una línea móvil",
+     "v": 35
+    }
+   ],
+   "desde": 0,
+   "hasta": 3,
+   "quien": {
+    "accion": "quieto",
+    "expresion": "contento"
+   },
+   "texto": "",
+   "voz": "Línea móvil con 100 GB, 10 €. Solo fibra (300 a 750 Mb), 26 €. Línea móvil con gigas ilimitados, 26 €."
+  },
+  {
+   "tipo": "plano",
+   "set": "ascensor",
+   "pisos": [
+    {
+     "t": "Línea móvil con 100 GB",
+     "v": 10
+    },
+    {
+     "t": "Solo fibra (300 a 750 Mb)",
+     "v": 26
+    },
+    {
+     "t": "Línea móvil con gigas ilimitados",
+     "v": 26
+    },
+    {
+     "t": "Solo fibra de 1 Gb o más",
+     "v": 31
+    },
+    {
+     "t": "Fibra y una línea móvil",
+     "v": 35
+    }
+   ],
+   "desde": 3,
+   "hasta": 5,
+   "portada": true,
+   "quien": {
+    "accion": "cabeza",
+    "expresion": "sorpresa"
+   },
+   "texto": "",
+   "voz": "Y arriba del todo: Solo fibra de 1 Gb o más, 31 €. Fibra y una línea móvil, 35 €."
+  },
+  {
+   "tipo": "plano",
+   "set": "ascensor",
+   "pisos": [
+    {
+     "t": "Línea móvil con 100 GB",
+     "v": 10
+    },
+    {
+     "t": "Solo fibra (300 a 750 Mb)",
+     "v": 26
+    },
+    {
+     "t": "Línea móvil con gigas ilimitados",
+     "v": 26
+    },
+    {
+     "t": "Solo fibra de 1 Gb o más",
+     "v": 31
+    },
+    {
+     "t": "Fibra y una línea móvil",
+     "v": 35
+    }
+   ],
+   "desde": 4,
+   "hasta": 5,
+   "quien": {
+    "accion": "saluda",
+    "expresion": "contento"
+   },
+   "texto": "¿Te ha *sorprendido*?",
+   "voz": "¿Cuál te ha sorprendido más? Compara tu presupuesto en precio pagado punto es."
+  }
+ ],
+ "caption": "Fibra y móvil, del más barato al más caro, con precios reales.\n\n¿Cuál te ha sorprendido? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).",
+ "hashtags": [
+  "preciopagado",
+  "ranking",
+  "precios",
+  "ahorro"
+ ]
+}

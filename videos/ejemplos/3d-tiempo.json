@@ -1,0 +1,79 @@
+{
+ "id": "3d-tiempo",
+ "estilo": 3,
+ "tipo": "antes",
+ "serie": "La máquina del tiempo",
+ "numero": 4,
+ "escenas": [
+  {
+   "tipo": "plano",
+   "set": "tiempo",
+   "desde": 2012,
+   "hasta": 2027,
+   "viejo": 35,
+   "nuevo": 98,
+   "fase": "antes",
+   "quien": {
+    "accion": "quieto",
+    "expresion": "normal"
+   },
+   "texto": "Paco viaja a *2012*",
+   "voz": "Paco viaja a 2012. Entonces, una diagnosis en el taller costaba unos 35 €."
+  },
+  {
+   "tipo": "plano",
+   "set": "tiempo",
+   "desde": 2012,
+   "hasta": 2027,
+   "viejo": 35,
+   "nuevo": 98,
+   "fase": "viaje",
+   "quien": {
+    "accion": "cabeza",
+    "expresion": "sorpresa"
+   },
+   "texto": "",
+   "voz": "Y ahora, vuelve al presente. [pausa]"
+  },
+  {
+   "tipo": "plano",
+   "set": "tiempo",
+   "desde": 2012,
+   "hasta": 2027,
+   "viejo": 35,
+   "nuevo": 98,
+   "fase": "ahora",
+   "pct": 180,
+   "portada": true,
+   "quien": {
+    "accion": "encoge",
+    "expresion": "enfadado"
+   },
+   "texto": "Un *180 %* más",
+   "voz": "Hoy son 98 €: un 180 % más, según los precios que ha contado la gente."
+  },
+  {
+   "tipo": "plano",
+   "set": "tiempo",
+   "desde": 2012,
+   "hasta": 2027,
+   "viejo": 35,
+   "nuevo": 98,
+   "fase": "ahora",
+   "pct": 180,
+   "quien": {
+    "accion": "saluda",
+    "expresion": "contento"
+   },
+   "texto": "¿Te ha *subido*?",
+   "voz": "¿A ti también te ha subido? Compara lo que pagas en precio pagado punto es."
+  }
+ ],
+ "caption": "Una diagnosis en el taller: de 35 € a 98 €. ¿Cuánto ha subido?\n\nPrecios que ha contado la gente. Compara el tuyo gratis en preciopagado.es (enlace en el perfil).",
+ "hashtags": [
+  "preciopagado",
+  "antesyahora",
+  "precios",
+  "inflacion"
+ ]
+}

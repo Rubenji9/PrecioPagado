@@ -1,0 +1,153 @@
+{
+ "id": "3d-viaje",
+ "estilo": 3,
+ "tipo": "provincia",
+ "serie": "Paco de viaje",
+ "numero": 4,
+ "escenas": [
+  {
+   "tipo": "plano",
+   "set": "mapa",
+   "sinQuien": true,
+   "zonas": [
+    {
+     "t": "Barcelona",
+     "v": 140,
+     "x": 908,
+     "y": 621,
+     "barato": true,
+     "caro": false
+    },
+    {
+     "t": "Madrid",
+     "v": 167,
+     "x": 490,
+     "y": 712,
+     "barato": false,
+     "caro": true
+    }
+   ],
+   "desde": 0,
+   "hasta": 0,
+   "texto": "¿Dónde cuesta *más*?",
+   "voz": "¿Dónde se paga más por castrar a un gato? Paco coge el coche para averiguarlo."
+  },
+  {
+   "tipo": "plano",
+   "set": "mapa",
+   "sinQuien": true,
+   "zonas": [
+    {
+     "t": "Barcelona",
+     "v": 140,
+     "x": 908,
+     "y": 621,
+     "barato": true,
+     "caro": false
+    },
+    {
+     "t": "Madrid",
+     "v": 167,
+     "x": 490,
+     "y": 712,
+     "barato": false,
+     "caro": true
+    }
+   ],
+   "desde": 0,
+   "hasta": 2,
+   "portada": true,
+   "texto": "",
+   "voz": "Barcelona: 140 €. Madrid: 167 €."
+  },
+  {
+   "tipo": "plano",
+   "set": "mapa",
+   "sinQuien": true,
+   "zonas": [
+    {
+     "t": "Barcelona",
+     "v": 140,
+     "x": 908,
+     "y": 621,
+     "barato": true,
+     "caro": false
+    },
+    {
+     "t": "Madrid",
+     "v": 167,
+     "x": 490,
+     "y": 712,
+     "barato": false,
+     "caro": true
+    }
+   ],
+   "desde": 2,
+   "hasta": 2,
+   "compara": {
+    "caro": "Madrid",
+    "barato": "Barcelona",
+    "pct": 19
+   },
+   "texto": "Un *19 %* más",
+   "voz": "En Madrid se paga un 19 % más que en Barcelona por lo mismo."
+  },
+  {
+   "tipo": "plano",
+   "set": "tablero",
+   "tablero": {
+    "titulo": "Castrar a un gato",
+    "valor": 100,
+    "lo": 90,
+    "hi": 110,
+    "min": 45,
+    "max": 176,
+    "pie": "12 precios reales"
+   },
+   "quien": {
+    "accion": "señala",
+    "expresion": "pensando"
+   },
+   "texto": "Lo *normal*",
+   "voz": "En toda España, lo normal son 100 €."
+  },
+  {
+   "tipo": "plano",
+   "set": "mapa",
+   "zonas": [
+    {
+     "t": "Barcelona",
+     "v": 140,
+     "x": 908,
+     "y": 621,
+     "barato": true,
+     "caro": false
+    },
+    {
+     "t": "Madrid",
+     "v": 167,
+     "x": 490,
+     "y": 712,
+     "barato": false,
+     "caro": true
+    }
+   ],
+   "desde": 2,
+   "hasta": 2,
+   "sinQuien": true,
+   "quien": {
+    "accion": "saluda",
+    "expresion": "contento"
+   },
+   "texto": "¿Y en tu *zona*?",
+   "voz": "¿Cuánto se paga en tu zona? Cuéntalo en comentarios, y compáralo en precio pagado punto es."
+  }
+ ],
+ "caption": "¿Dónde se paga más por castrar a un gato? En Madrid, un 19 % más que en Barcelona.\n\n¿Y en tu zona? Compara tu presupuesto gratis en preciopagado.es (enlace en el perfil).",
+ "hashtags": [
+  "preciopagado",
+  "viaje",
+  "precios",
+  "españa"
+ ]
+}
