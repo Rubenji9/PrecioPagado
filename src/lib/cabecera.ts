@@ -45,6 +45,10 @@ function meta(sel: string, crear: () => HTMLElement, attr: string, valor: string
 const mil = (n: number) => redondo(n).toLocaleString('es-ES', { useGrouping: 'always', maximumFractionDigits: 4 } as Intl.NumberFormatOptions)
 const entre = (lo: number, hi: number) => redondo(lo) === redondo(hi) ? `${mil(lo)} €` : `entre ${mil(lo)} y ${mil(hi)} €`
 const TITULO_TALLER = Object.fromEntries(TRABAJOS.map(t => [t.k, t.titulo]))
+// La marca solo si cabe: Google corta los títulos largos (y ya enseña el nombre de la web aparte)
+const conMarca = (t: string) => t.length <= 48 ? `${t} | ${MARCA}` : t
+// Frases de la descripción hasta donde quepan (Google enseña unos 155 caracteres)
+const corta = (fr: string[]) => fr.reduce((a, x) => !a ? x : (a + ' ' + x).length <= 158 ? a + ' ' + x : a, '')
 
 // Título, descripción, robots y dirección canónica de una ruta. Sin tocar la página: lo usan la web y el generador de HTML.
 export function cabeceraDe(h: string, existe = true): { t: string; d: string; robots: string; canon: string } {
@@ -69,13 +73,19 @@ export function cabeceraDe(h: string, existe = true): { t: string; d: string; ro
     const [a, b] = ficha.split('/'), sc = SECTORES.find(x => x.k === a), op = OPCIONES.find(o => o.sector === a && o.k === b)
     if (sc && op) {
       const f = fichas(a).find(x => x.k === b), titulo = a === 'talleres' && TITULO_TALLER[b] ? TITULO_TALLER[b] : `${op.nombre}: cuánto cuesta y lo que paga la gente`
+      // En Google, el precio ya en el título y en la primera frase: quien busca «cuánto cuesta…» ve la respuesta y entra a comparar
+      const hora = f?.porHora ? ' la hora' : ''
+      const cifra = !f ? '' : f.habitual ? (f.habitual.pocos ? `${entre(f.habitual.lo, f.habitual.hi)}${hora}` : `unos ${mil(f.habitual.med)} €${hora}`)
+        : f.orientativo ? `${entre(f.orientativo.lo, f.orientativo.hi)}${hora}` : ''
       const datos = !f ? '' : f.habitual
-        ? `Lo habitual: ${mil(f.habitual.med)} €${f.porHora ? ' la hora' : ''}${f.habitual.pocos ? ` (${entre(f.habitual.lo, f.habitual.hi)} con pocos casos)` : ` (la mitad paga ${entre(f.habitual.lo, f.habitual.hi)})`}. `
-        : f.orientativo ? `Orientativo: ${entre(f.orientativo.lo, f.orientativo.hi)}. ` : ''
-      ;[t, d] = [`${titulo} | ${MARCA}`, `${datos}${f ? `${f.total} ${f.total === 1 ? 'precio' : 'precios'} con su fuente${f.pagados ? `, ${f.pagados} ${f.pagados === 1 ? 'pagado' : 'pagados'} de verdad` : ''}` : 'Precios reales con su fuente'}. Compara tu presupuesto gratis.`]
-      // Con guía: el título como lo busca la gente y la descripción con lo que trae la guía
-      const g = guiaDe(a, b)
-      if (g) [t, d] = [`${tituloGuia(g, f)} | ${MARCA}`, `${datos}Qué entra en el precio, de qué depende, señales de que te cobran de más y qué preguntar antes de pagar.`]
+        ? `La gente paga unos ${mil(f.habitual.med)} €${hora}${f.habitual.pocos ? ` (${entre(f.habitual.lo, f.habitual.hi)}, aún con pocos casos)` : redondo(f.habitual.lo) === redondo(f.habitual.hi) ? '' : ` (la mitad, ${entre(f.habitual.lo, f.habitual.hi)})`}`
+        : f.orientativo ? `Orientativo: ${entre(f.orientativo.lo, f.orientativo.hi)}${hora}` : ''
+      const fuente = !f ? 'Precios reales con su fuente' : `${f.total} ${f.total === 1 ? 'precio' : 'precios'} con su fuente${f.pagados >= 3 ? ` (${f.pagados} facturas reales)` : ''}`
+      const g = guiaDe(a, b), sinGuia = titulo.replace(/: cuánto cuesta y lo que paga la gente$/, '')
+      const largo = g ? (cifra ? `${g.titulo}: ${cifra}` : tituloGuia(g, f)) : cifra ? (sinGuia !== titulo ? `${sinGuia}: cuánto cuesta (${cifra})` : `${titulo}: ${cifra}`) : titulo
+      // Si no cabe en lo que enseña Google (unos 62 caracteres), el nombre corto del trabajo para que el precio no se corte
+      t = conMarca(largo.length <= 62 || !cifra ? largo : [`${op.nombre}: cuánto cuesta (${cifra})`, `${op.nombre}: ${cifra}`].find(x => x.length <= 62) || `${op.nombre}: ${cifra}`)
+      d = corta([datos ? `${datos}, según ${fuente}.` : `${fuente}.`, g ? 'Qué entra en el precio y qué preguntar antes de pagar.' : 'Compara tu presupuesto gratis.'])
     }
   }
   if (h.startsWith('mapa/')) {

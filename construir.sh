@@ -107,7 +107,7 @@ def pon(s, pat, valor):
     n = re.subn(pat, lambda m: m.group(1) + html.escape(valor, quote=True) + m.group(2), s, count=1)
     return n[0]
 for p in json.load(open('.cache-paginas.json')):
-    t = p['t'] + ' | Precio Pagado'; u = f"{SITIO}/{p['ruta']}"
+    t = p['t'] + (' | Precio Pagado' if len(p['t']) <= 48 else ''); u = f"{SITIO}/{p['ruta']}"
     s = base.replace(re.search(r'<title>.*?</title>', base).group(0), f'<title>{html.escape(t)}</title>', 1)
     s = pon(s, r'(<meta name="description" content=")[^"]*(")', p['d'])
     for k in ('og:title', 'twitter:title'): s = pon(s, r'(<meta (?:property|name)="' + k + r'" content=")[^"]*(")', t)
@@ -140,7 +140,7 @@ import shutil
 shutil.rmtree('publico/insertar', ignore_errors=True); os.makedirs('publico/insertar/calculadora')
 for p in json.load(open('.cache-paginas.json')):
     if not p['ruta'].startswith('calculadoras/'): continue
-    slug = p['ruta'].split('/')[1]; t = p['t'] + ' | Precio Pagado'
+    slug = p['ruta'].split('/')[1]; t = p['t'] + (' | Precio Pagado' if len(p['t']) <= 48 else '')
     s = re.sub(r'<title>[^<]*</title>', f'<title>{html.escape(t)}</title><meta name="robots" content="noindex">', base, count=1)
     s = pon(s, r'(<link rel="canonical" href=")[^"]*(")', f"{SITIO}/{p['ruta']}")
     open(f'publico/insertar/calculadora/{slug}.html', 'w').write(s)
