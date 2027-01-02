@@ -1933,5 +1933,240 @@
    "podologo",
    "cuanto cuesta podologo"
   ]
+ },
+ {
+  "slug": "reparar-lavadora",
+  "sector": "electrodomesticos",
+  "k": "reparar_lavadora",
+  "pregunta": "¿Es normal lo que me han cobrado por reparar la lavadora?",
+  "corta": "Arreglar una avería de la lavadora en casa: visita del técnico, mano de obra y pieza.",
+  "normal": [
+   [
+    "Placa o rodamientos",
+    "Cambiar la placa electrónica o los rodamientos del tambor cuesta mucho más que desatascar la bomba."
+   ],
+   [
+    "Servicio oficial de la marca",
+    "Suele cobrar más la hora y las piezas que un técnico independiente."
+   ],
+   [
+    "Varias visitas",
+    "Si el técnico tiene que volver con la pieza, a veces se suma otra salida."
+   ]
+  ],
+  "alarma": [
+   "No te dieron presupuesto antes de reparar ni te preguntaron si renunciabas a él.",
+   "No te devuelven ni te enseñan la pieza que dicen haber cambiado.",
+   "La factura no separa desplazamiento, mano de obra y pieza.",
+   "Te cobran la reparación aunque la lavadora es nueva y tiene un fallo de fábrica.",
+   "La misma avería vuelve al poco tiempo y te la vuelven a cobrar."
+  ],
+  "faq": [
+   {
+    "p": "¿La reparación tiene garantía?",
+    "r": "Sí: las reparaciones de aparatos de casa tienen garantía de 3 meses. Si la misma avería vuelve en ese plazo, no te la pueden volver a cobrar."
+   },
+   {
+    "p": "¿Tienen que darme presupuesto?",
+    "r": "Tienes derecho a presupuesto previo por escrito, salvo que renuncies a él. Si lo pides y no lo aceptas, solo pueden cobrarte una cantidad limitada por hacerlo."
+   },
+   {
+    "p": "¿Compensa arreglarla?",
+    "r": "Si el arreglo pasa de la mitad de lo que cuesta una nueva y la lavadora tiene muchos años, piénsalo."
+   }
+  ],
+  "claves": [
+   "reparar lavadora precio",
+   "arreglar lavadora",
+   "tecnico lavadora precio",
+   "cuanto cuesta arreglar una lavadora"
+  ],
+  "auto": "2027-01-02"
+ },
+ {
+  "slug": "reparar-frigorifico",
+  "sector": "electrodomesticos",
+  "k": "reparar_frigorifico",
+  "pregunta": "¿Es normal lo que me han cobrado por reparar el frigorífico?",
+  "corta": "Arreglar una avería del frigorífico o la nevera en casa: visita, mano de obra y pieza.",
+  "normal": [
+   [
+    "Compresor",
+    "Cambiar el compresor es la reparación más cara de un frigorífico."
+   ],
+   [
+    "Fuga de gas",
+    "Encontrar y cerrar la fuga, y después recargar el gas, lleva más trabajo que cambiar una pieza."
+   ],
+   [
+    "No-frost o americano",
+    "Estos modelos tienen piezas más caras."
+   ]
+  ],
+  "alarma": [
+   "Te recargan el gas sin buscar ni reparar la fuga.",
+   "Te cobran una avería grande y solo han cambiado el termostato o la junta.",
+   "No te dieron presupuesto antes de reparar.",
+   "No te devuelven la pieza cambiada.",
+   "La factura no separa desplazamiento, mano de obra y pieza."
+  ],
+  "faq": [
+   {
+    "p": "¿La reparación tiene garantía?",
+    "r": "Sí: las reparaciones de aparatos de casa tienen garantía de 3 meses, y te tienen que ofrecer las piezas que cambien."
+   },
+   {
+    "p": "¿Y si el frigorífico es casi nuevo?",
+    "r": "Si lo compraste a partir de 2022 y tiene menos de 3 años, un fallo de fábrica lo tiene que reparar gratis el vendedor por la garantía legal."
+   }
+  ],
+  "claves": [
+   "reparar frigorifico precio",
+   "arreglar nevera",
+   "frigorifico no enfria reparacion",
+   "carga de gas frigorifico precio"
+  ],
+  "auto": "2027-01-02"
+ },
+ {
+  "slug": "veterinario-vacuna",
+  "sector": "veterinarios",
+  "k": "vacuna",
+  "pregunta": "¿Es normal lo que me ha cobrado el veterinario por la vacuna?",
+  "corta": "Poner una vacuna a un perro o un gato: rabia, polivalente o trivalente felina.",
+  "normal": [
+   [
+    "Consulta aparte",
+    "Algunas clínicas cobran la consulta además de la vacuna. Es normal si te lo dicen antes."
+   ],
+   [
+    "Vacunas más completas",
+    "La polivalente o la de la leucemia felina suelen costar más que la de la rabia."
+   ],
+   [
+    "Urgencias o domicilio",
+    "Vacunar fuera de horario o en casa cuesta más."
+   ]
+  ],
+  "alarma": [
+   "Te cobran la consulta aparte sin haberte avisado.",
+   "Te ponen vacunas que no te explicaron ni pediste.",
+   "No te la apuntan en la cartilla o el pasaporte.",
+   "No te dan factura desglosada."
+  ],
+  "faq": [
+   {
+    "p": "¿Es obligatoria la vacuna de la rabia?",
+    "r": "En perros lo es en casi todas las comunidades; en gatos depende de la comunidad. Pregunta a tu veterinario."
+   },
+   {
+    "p": "¿Hay vacunas más baratas?",
+    "r": "Algunos ayuntamientos organizan campañas de vacunación antirrábica. Pregunta en el tuyo."
+   }
+  ],
+  "claves": [
+   "vacuna perro precio",
+   "vacuna rabia precio",
+   "vacunar gato precio",
+   "precio vacunas veterinario"
+  ],
+  "auto": "2027-01-02"
+ },
+ {
+  "slug": "autoescuela-matricula",
+  "sector": "autoescuelas",
+  "k": "matricula",
+  "pregunta": "¿Es normal lo que me ha cobrado la autoescuela por la matrícula?",
+  "corta": "Apuntarse a la autoescuela para el carnet B: alta, material y preparación del teórico.",
+  "normal": [
+   [
+    "Incluye prácticas",
+    "Si la matrícula trae algunas clases prácticas, es lógico que cueste más."
+   ],
+   [
+    "Teórico presencial",
+    "Las clases de teórico en el aula suelen costar más que la plataforma online."
+   ],
+   [
+    "Ciudad grande",
+    "En las ciudades grandes las autoescuelas suelen ser más caras."
+   ]
+  ],
+  "alarma": [
+   "No te dijeron por escrito qué incluye la matrícula.",
+   "Te dicen que la tasa de Tráfico va incluida y luego te la cobran aparte.",
+   "La matrícula es barata pero las clases prácticas salen muy caras.",
+   "Te cobran por darte el expediente si te cambias de autoescuela."
+  ],
+  "faq": [
+   {
+    "p": "¿La tasa de la DGT va incluida?",
+    "r": "No, se paga aparte y es la misma en toda España. Te da derecho a presentarte dos veces a cada examen."
+   },
+   {
+    "p": "¿Puedo sacarme el teórico por mi cuenta?",
+    "r": "Sí. El examen teórico te lo puedes preparar y presentar por tu cuenta, y luego apuntarte solo para las prácticas."
+   },
+   {
+    "p": "¿Puedo cambiarme de autoescuela?",
+    "r": "Sí, puedes cambiarte llevándote el expediente."
+   }
+  ],
+  "claves": [
+   "matricula autoescuela precio",
+   "cuanto cuesta la matricula de la autoescuela",
+   "autoescuela teorico precio",
+   "autoescuela cara"
+  ],
+  "auto": "2027-01-02"
+ },
+ {
+  "slug": "precio-fibra-al-mes",
+  "sector": "telecos",
+  "k": "fibra",
+  "pregunta": "¿Es normal lo que pago al mes por la fibra?",
+  "corta": "Solo fibra en casa, a una velocidad normal, sin móvil ni televisión.",
+  "normal": [
+   [
+    "Compañía grande",
+    "Las grandes compañías suelen cobrar más que las de bajo coste por la misma velocidad."
+   ],
+   [
+    "Fijo o router incluidos",
+    "Si lleva línea fija o un router mejor, el precio sube un poco."
+   ],
+   [
+    "Sin permanencia",
+    "Algunas tarifas sin permanencia son algo más caras."
+   ]
+  ],
+  "alarma": [
+   "Terminó la promoción y el precio subió sin que te dieras cuenta.",
+   "Te cobran servicios que no pediste, como un seguro o un antivirus.",
+   "Te subieron la cuota y no te avisaron con tiempo.",
+   "Pagas el alquiler de un router que creías incluido.",
+   "Te dicen que tienes permanencia y no la firmaste."
+  ],
+  "faq": [
+   {
+    "p": "¿Me pueden subir el precio?",
+    "r": "Si la compañía cambia las condiciones, te tiene que avisar con un mes y puedes irte sin penalización."
+   },
+   {
+    "p": "¿Cómo me doy de baja?",
+    "r": "Puedes darte de baja cuando quieras avisando con 2 días hábiles; pasado ese plazo no te pueden cobrar."
+   },
+   {
+    "p": "¿Pierdo el número fijo si cambio?",
+    "r": "No: la portabilidad se pide a la compañía nueva y es gratis."
+   }
+  ],
+  "claves": [
+   "precio fibra al mes",
+   "pago mucho de fibra",
+   "fibra barata",
+   "cuanto cuesta la fibra"
+  ],
+  "auto": "2027-01-02"
  }
 ]

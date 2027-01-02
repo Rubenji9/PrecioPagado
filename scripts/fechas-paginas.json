@@ -276,187 +276,207 @@
 "f": "2026-12-29"
 },
 "es-normal": {
-"h": "af48db7e428241b3",
+"h": "8eff3ab409f70ab3",
 "f": "2027-01-02"
 },
 "es-normal/aire-acondicionado-con-instalacion": {
-"h": "5dc375216ca8a516",
+"h": "d32348f743144b47",
 "f": "2027-01-02"
 },
 "es-normal/autoescuela-clase-practica": {
-"h": "6e9bdd2f81b760c6",
+"h": "d98cbea3114fa065",
+"f": "2027-01-02"
+},
+"es-normal/autoescuela-matricula": {
+"h": "10aeec5218072985",
 "f": "2027-01-02"
 },
 "es-normal/cambiar-caldera": {
-"h": "6225f42d52f3d0fb",
+"h": "1a6b88071b490eff",
 "f": "2027-01-02"
 },
 "es-normal/castrar-gato": {
-"h": "42718d405eda37f8",
+"h": "cdee1e18bf097ce0",
 "f": "2027-01-02"
 },
 "es-normal/castrar-perro": {
-"h": "23cafb3ac15ac754",
+"h": "eed4a2c91357d929",
 "f": "2027-01-02"
 },
 "es-normal/cerrajero-abrir-puerta": {
-"h": "68a185fcadd6bd94",
+"h": "5267493633d98487",
 "f": "2027-01-02"
 },
 "es-normal/cerrajero-abrir-y-cambiar-cerradura": {
-"h": "94a5dcb807d93f09",
+"h": "8337a853874ce207",
 "f": "2027-01-02"
 },
 "es-normal/cerrajero-urgencia-noche-festivo": {
-"h": "b05ac140ddd299ab",
-"f": "2026-12-29"
+"h": "c648e28fe2b45406",
+"f": "2027-01-02"
 },
 "es-normal/dentista-blanqueamiento": {
-"h": "0ac54939a9e98277",
+"h": "3f6220d232a83cb8",
 "f": "2027-01-02"
 },
 "es-normal/dentista-corona-funda": {
-"h": "0c4e637a7448e99b",
+"h": "4bd75dbd05d8bb9c",
 "f": "2027-01-02"
 },
 "es-normal/dentista-empaste": {
-"h": "6fc4a3c41772d1ea",
+"h": "5aa65be611372a29",
 "f": "2027-01-02"
 },
 "es-normal/dentista-endodoncia": {
-"h": "b2eff4c114dd572f",
+"h": "19a2d0dcf18be846",
 "f": "2027-01-02"
 },
 "es-normal/dentista-implante": {
-"h": "f6f51a7979565367",
+"h": "be767f1b553b5fe9",
 "f": "2027-01-02"
 },
 "es-normal/desatasco": {
-"h": "5ae67a09e87d0f0c",
+"h": "08ce953b7fabffd8",
 "f": "2027-01-02"
 },
 "es-normal/entierro": {
-"h": "1d084eded80a3287",
+"h": "746a0cab9fb191c8",
 "f": "2027-01-02"
 },
 "es-normal/esterilizar-gata": {
-"h": "1bbabb14ca9f88ab",
+"h": "4c903eac4266daa8",
 "f": "2027-01-02"
 },
 "es-normal/esterilizar-perra": {
-"h": "858f0b1e502931fe",
+"h": "15fe0131c0b62c85",
 "f": "2027-01-02"
 },
 "es-normal/factura-del-agua": {
-"h": "bf2bd316391703e5",
-"f": "2026-12-29"
+"h": "729916eff73ee943",
+"f": "2027-01-02"
 },
 "es-normal/fibra-y-movil": {
-"h": "581c628321eedf3c",
+"h": "59aae2ba7e6a0478",
 "f": "2027-01-02"
 },
 "es-normal/fontanero-desplazamiento": {
-"h": "7189e3a09c83a760",
+"h": "823bc090f1eccd33",
 "f": "2027-01-02"
 },
 "es-normal/fontanero-electricista-urgencia": {
-"h": "c6890aab83dfe5dd",
+"h": "105c8bf4a29bf285",
 "f": "2027-01-02"
 },
 "es-normal/funeral-incineracion": {
-"h": "029cc8c2e73857d1",
+"h": "6ebcb0b340523904",
 "f": "2027-01-02"
 },
 "es-normal/instalacion-aire-acondicionado-extras": {
-"h": "5ce4ffd82a0906b3",
+"h": "0eb2559889606c0e",
 "f": "2027-01-02"
 },
 "es-normal/limpieza-dental": {
-"h": "f2dd8526c3643da3",
+"h": "3a4a38c5138a0b21",
 "f": "2027-01-02"
 },
 "es-normal/mantenimiento-caldera-anual": {
-"h": "9912fc76fcf5d996",
+"h": "5e16d82a28a9a979",
 "f": "2027-01-02"
 },
 "es-normal/mudanza-misma-ciudad": {
-"h": "952d28b46edd6a29",
+"h": "b386592453006d5b",
 "f": "2027-01-02"
 },
 "es-normal/muela-del-juicio": {
-"h": "6d9101eb453f1a86",
+"h": "9b4aacc42a4c4473",
 "f": "2027-01-02"
 },
 "es-normal/nota-simple-registro": {
-"h": "4e3dc39cc7d94d05",
+"h": "a432981411c41602",
 "f": "2027-01-02"
 },
 "es-normal/ortodoncia-invisible": {
-"h": "553b4722493e4373",
+"h": "ca44be29037b763e",
 "f": "2027-01-02"
 },
 "es-normal/pantalla-iphone": {
-"h": "8a945544533baf28",
+"h": "bf50a7a55401a19a",
 "f": "2027-01-02"
 },
 "es-normal/peluqueria-canina": {
-"h": "07a123c688add031",
+"h": "f0403872b65f5aa1",
 "f": "2027-01-02"
 },
 "es-normal/pintar-piso": {
-"h": "b5da5e69e5b4e7b2",
+"h": "cb0cb21b243a97e1",
 "f": "2027-01-02"
 },
 "es-normal/podologo": {
-"h": "17dbeebfe110be9f",
+"h": "fd45db9a63abc315",
+"f": "2027-01-02"
+},
+"es-normal/precio-fibra-al-mes": {
+"h": "f6f861f7aa4d5736",
+"f": "2027-01-02"
+},
+"es-normal/reparar-frigorifico": {
+"h": "8a60a0238e8691f4",
+"f": "2027-01-02"
+},
+"es-normal/reparar-lavadora": {
+"h": "ca7b9d7abe595f63",
 "f": "2027-01-02"
 },
 "es-normal/revision-caldera": {
-"h": "96a3472f01558e70",
+"h": "fcde85012f5a73e4",
 "f": "2027-01-02"
 },
 "es-normal/taller-amortiguadores": {
-"h": "e3fcc8e5232a4289",
-"f": "2026-12-29"
+"h": "e784ce5c29d1a417",
+"f": "2027-01-02"
 },
 "es-normal/taller-cambio-aceite": {
-"h": "35b5c16d88f820f5",
+"h": "1eeb406b12a7ff6d",
 "f": "2027-01-02"
 },
 "es-normal/taller-correa-distribucion": {
-"h": "fad89fe2839685e2",
+"h": "cea1abe49f050b5d",
 "f": "2027-01-02"
 },
 "es-normal/taller-diagnosis": {
-"h": "835b58cbd9f25bf2",
+"h": "5eb586745dbb4719",
 "f": "2027-01-02"
 },
 "es-normal/taller-embrague": {
-"h": "6fe64738a9cb7d1a",
+"h": "a94fc6ba055a0bd0",
 "f": "2027-01-02"
 },
 "es-normal/taller-frenos": {
-"h": "9a683613e594c806",
+"h": "ff77217b083d03f3",
 "f": "2027-01-02"
 },
 "es-normal/taller-recarga-aire-acondicionado": {
-"h": "336c9195ea9f369d",
+"h": "1668529f17ba82c4",
 "f": "2027-01-02"
 },
 "es-normal/tecnico-electrodomesticos-desplazamiento": {
-"h": "76fa575394e90dfe",
+"h": "d49dcfa9a22fa347",
 "f": "2027-01-02"
 },
 "es-normal/veterinario-analisis-sangre": {
-"h": "afc83216085521ed",
+"h": "236898b471cb62b7",
 "f": "2027-01-02"
 },
 "es-normal/veterinario-consulta": {
-"h": "e03c85022368f59a",
+"h": "8db3478f40cb887e",
 "f": "2027-01-02"
 },
 "es-normal/veterinario-urgencias": {
-"h": "7c2a96d017cea4ab",
+"h": "6f17a8313c4e456e",
+"f": "2027-01-02"
+},
+"es-normal/veterinario-vacuna": {
+"h": "aabcc6f5d06adb26",
 "f": "2027-01-02"
 },
 "funerarias": {
