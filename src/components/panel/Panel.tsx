@@ -51,11 +51,12 @@ const EJEMPLO: Record<string, unknown> = {
     { id: '2026-12-23-3', url: '', caption: '¿Empaste a 40 € o a 120 €? Depende de dónde vivas. Compara tu presupuesto gratis (enlace en el perfil).\n\n#preciopagado #dentista #ahorro', serie: '¿Qué es más caro?', numero: 2, creado: new Date().toISOString(), tiktok: null },
     { id: '2026-12-23-0', url: '', caption: '¿Te dejas las llaves dentro en Navidad? La mitad paga entre 60 € y 115 €.', serie: '¿Caro o barato?', numero: 1, creado: new Date(Date.now() - 36e5 * 5).toISOString(), tiktok: { modo: 'borrador' } },
   ] },
-  panelBuffer: { conectado: true, canal: 'preciopagado', pausado: false, ia: true, motivo: '', uso: 41, limite: 1000, videos: [
-    { id: '2026-12-27-0', caption: 'Lo que de verdad cuesta cambiar el embrague 👇', url: '', tiktok: { estado: 'publicado', post: 'p1', fecha: new Date().toISOString() } },
-    { id: '2026-12-26-1', caption: '¿Empaste a 40 € o a 120 €? Depende de dónde vivas', url: '', tiktok: { estado: 'enviado', post: 'p2', fecha: new Date(Date.now() - 864e5).toISOString() } },
-    { id: '2026-12-26-0', caption: '¿Te dejas las llaves dentro en Navidad?', url: 'x', tiktok: { estado: 'error', error: 'Buffer: el vídeo dura más de 10 minutos', fecha: new Date(Date.now() - 864e5).toISOString() } },
-    { id: '2026-12-25-0', caption: 'Lo que cuesta la ITV este año', url: 'x', tiktok: null },
+  panelBuffer: { conectado: true, canal: 'preciopagado', pausado: false, ia: true, motivo: '', uso: 41, limite: 1000,
+    redes: { tiktok: { conectada: true, canal: 'preciopagado', pausada: false }, facebook: { conectada: true, canal: 'Precio Pagado', pausada: false, tipo: 'reel' } }, videos: [
+    { id: '2026-12-27-0', caption: 'Lo que de verdad cuesta cambiar el embrague 👇', url: '', tiktok: { estado: 'publicado', post: 'p1', fecha: new Date().toISOString() }, facebook: { estado: 'enviado', post: 'f1', fecha: new Date().toISOString() } },
+    { id: '2026-12-26-1', caption: '¿Empaste a 40 € o a 120 €? Depende de dónde vivas', url: '', tiktok: { estado: 'enviado', post: 'p2', fecha: new Date(Date.now() - 864e5).toISOString() }, facebook: { estado: 'publicado', post: 'f2', fecha: new Date(Date.now() - 864e5).toISOString() } },
+    { id: '2026-12-26-0', caption: '¿Te dejas las llaves dentro en Navidad?', url: 'x', tiktok: { estado: 'error', error: 'Buffer: el vídeo dura más de 10 minutos', fecha: new Date(Date.now() - 864e5).toISOString() }, facebook: null },
+    { id: '2026-12-25-0', caption: 'Lo que cuesta la ITV este año', url: 'x', tiktok: null, facebook: null },
   ] },
   panelIndice: { suscriptores: 12, pendientes: 3, id: '2026-12', titulo: 'Abrir una puerta en Navidad: de 35 € a 400 € por lo mismo', enviados: null },
   repasoVideosAhora: { pesos: { trio: 1.6, factura: 1.3, adivina: 1, ranking: 0.7 }, sectores: { talleres: 1.3, dentistas: 0.8 }, consejos: ['Abre con la cifra más alta en la primera frase', 'Los de talleres con dos precios enfrentados retienen más'], horas: 'La noche (21:13) va mejor que la mañana.', resumen: 'Los vídeos de «La barata, la normal y la cara» se ven el doble que la media y se comparten más. Los rankings largos se abandonan pronto. Esta semana habrá más tríos y facturas reales de talleres.', n: 14, fecha: new Date().toISOString() },
@@ -113,7 +114,7 @@ export function Panel() {
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-5">
           <a href="/" aria-label="Ir a la web"><span className="sm:hidden"><Logo claro={false} texto={0} /></span><span className="hidden sm:inline"><Logo claro={false} /></span></a>
           <nav role="tablist" className="ml-auto flex sm:ml-4 gap-0.5 sm:gap-1 rounded-full bg-azul/[.06] p-1">
-            {([['revision', Inbox, 'Revisión'], ['agente', Bot, 'Agente'], ['cifras', BarChart3, 'Cifras'], ['videos', Clapperboard, 'Vídeos'], ['tiktok', Music2, 'TikTok'], ['sectores', SquarePlus, 'Sectores']] as const).map(([k, I, t]) => (
+            {([['revision', Inbox, 'Revisión'], ['agente', Bot, 'Agente'], ['cifras', BarChart3, 'Cifras'], ['videos', Clapperboard, 'Vídeos'], ['tiktok', Music2, 'Redes'], ['sectores', SquarePlus, 'Sectores']] as const).map(([k, I, t]) => (
               <button key={k} role="tab" aria-label={t} aria-selected={pestana === k} onClick={() => setPestana(k)} className={cn('inline-flex h-9 items-center gap-2 rounded-full px-3 text-[14px] font-medium lg:px-4', pestana === k ? 'bg-azul text-white' : 'hover:bg-white')}><I className="h-4 w-4" /><span className="hidden sm:inline">{t}</span></button>))}
           </nav>
           <span className="ml-auto hidden max-w-[30vw] truncate text-[13px] text-[#8a7f6e] sm:block">{usuario.email}</span>
@@ -678,55 +679,72 @@ function IndicePanel() {
   )
 }
 
-// TikTok automático con Buffer (plan gratis): estado de la conexión y de cada vídeo, pausar y reintentar
-type VideoBuffer = { id: string; caption: string; url: string; tiktok: { estado: string; post?: string; error?: string; fecha?: string } | null }
-type EstadoBuffer = { conectado: boolean; motivo?: string; canal?: string; pausado?: boolean; ia?: boolean; uso?: number; limite?: number; videos?: VideoBuffer[] }
-const ESTADO_TT: Record<string, [string, string]> = { publicado: ['Publicado en TikTok', 'bg-[#e6f0e8] text-[#2f5d43]'], enviado: ['En Buffer, publicándose', 'bg-[#fbf0dc] text-[#8a5a12]'], error: ['No se publicó', 'bg-[#E2774A]/10 text-[#9b3b14]'] }
+// TikTok y Facebook automáticos con Buffer (plan gratis): estado de cada red y de cada vídeo, pausar y reintentar
+type EnvioRed = { estado: string; post?: string; error?: string; fecha?: string } | null
+type VideoBuffer = { id: string; caption: string; url: string; tiktok: EnvioRed; facebook?: EnvioRed }
+type RedBuffer = { conectada: boolean; canal?: string; pausada?: boolean; tipo?: string }
+type EstadoBuffer = { conectado: boolean; motivo?: string; canal?: string; pausado?: boolean; ia?: boolean; uso?: number; limite?: number; redes?: { tiktok: RedBuffer; facebook: RedBuffer }; videos?: VideoBuffer[] }
+const REDES = [['tiktok', 'TikTok'], ['facebook', 'Facebook']] as const
+const ESTADO_ENVIO: Record<string, [string, string]> = { publicado: ['Publicado', 'bg-[#e6f0e8] text-[#2f5d43]'], enviado: ['Publicándose', 'bg-[#fbf0dc] text-[#8a5a12]'], error: ['No se publicó', 'bg-[#E2774A]/10 text-[#9b3b14]'] }
 function BufferTarjeta() {
   const [d, setD] = useState<EstadoBuffer | null>(null), [error, setError] = useState(''), [ocupado, setOcupado] = useState('')
   const llamar = (datos: object) => fn<object, EstadoBuffer>('panelBuffer')(datos)
-  const cargar = useCallback((accion = 'estado') => { setError(''); setOcupado(accion); llamar({ accion }).then(setD).catch(e => setError(errorTexto(e))).finally(() => setOcupado('')) }, [])
+  const cargar = useCallback((accion = 'estado', red = 'tiktok') => { setError(''); setOcupado(accion + red); llamar({ accion, red }).then(setD).catch(e => setError(errorTexto(e))).finally(() => setOcupado('')) }, [])
   useEffect(() => { cargar() }, [cargar])
-  const reintentar = async (id: string) => { setOcupado(id); setError(''); try { await llamar({ accion: 'reintentar', id }); cargar() } catch (e) { setError(errorTexto(e)); setOcupado('') } }
+  const reintentar = async (id: string, red: string) => { setOcupado(id + red); setError(''); try { await llamar({ accion: 'reintentar', id, red }); cargar() } catch (e) { setError(errorTexto(e)); setOcupado('') } }
+  // Compatibilidad con funciones aún sin desplegar (solo TikTok)
+  const redes = d?.redes ?? { tiktok: { conectada: !!d?.conectado, canal: d?.canal, pausada: d?.pausado }, facebook: { conectada: false } }
+  const activas = REDES.filter(([k]) => redes[k].conectada)
   return (
     <div className="mt-6 rounded-[22px] bg-white p-5 ring-1 ring-[#eadfce] sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="flex items-center gap-2 text-[17px] font-semibold">
-            <span className={cn('h-2.5 w-2.5 rounded-full', !d ? 'bg-[#d8cbb3]' : d.conectado && !d.pausado ? 'bg-[#2E8B64]' : d.conectado ? 'bg-[#E0A43A]' : 'bg-[#E2774A]')} />
-            {!d ? 'Comprobando Buffer…' : d.conectado ? (d.pausado ? 'Publicación automática en pausa' : 'Publicación automática activa') : 'Buffer sin conectar'}
-          </p>
-          <p className="mt-1 text-[14px] text-[#6b6455]">{d?.conectado ? `Cada vídeo del día sale solo en TikTok${d.canal ? ` (${d.canal})` : ''} a través de Buffer, en público${d.ia ? ' y marcado como contenido hecho con IA' : ''}.` : 'Con el plan gratis de Buffer, los vídeos se publican solos en TikTok y en público.'}</p>
+          <p className="text-[17px] font-semibold">{!d ? 'Comprobando Buffer…' : d.conectado ? 'Publicación automática con Buffer' : 'Buffer sin conectar'}</p>
+          <p className="mt-1 text-[14px] text-[#6b6455]">{d?.conectado ? `Cada vídeo del día sale solo, en público, en ${activas.map(([, n]) => n).join(' y ')}${d.ia && redes.tiktok.conectada ? ' (en TikTok, marcado como contenido hecho con IA)' : ''}.` : 'Con el plan gratis de Buffer, los vídeos se publican solos en TikTok y en la página de Facebook.'}</p>
         </div>
-        {d?.conectado && <div className="flex gap-2">
-          <button onClick={() => cargar(d.pausado ? 'reanudar' : 'pausar')} disabled={!!ocupado} className="pildora h-10 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-suave disabled:opacity-60">{d.pausado ? 'Reanudar' : 'Pausar'}</button>
-          <button onClick={() => cargar('refrescar')} disabled={!!ocupado} className="pildora h-10 gap-2 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-suave disabled:opacity-60"><RefreshCw className={cn('h-4 w-4', ocupado === 'refrescar' && 'animate-spin')} />Actualizar</button>
-        </div>}
+        {d?.conectado && <button onClick={() => cargar('refrescar')} disabled={!!ocupado} className="pildora h-10 gap-2 px-4 text-[14px] ring-1 ring-azul/20 hover:bg-suave disabled:opacity-60"><RefreshCw className={cn('h-4 w-4', ocupado === 'refrescartiktok' && 'animate-spin')} />Actualizar</button>}
       </div>
       {error && <p role="alert" className="mt-4 rounded-[14px] bg-[#E2774A]/10 px-4 py-3 text-[14px] text-[#9b3b14]">{error}</p>}
+      {d?.conectado && <ul className="mt-4 divide-y divide-[#f0e8dc] rounded-[16px] bg-suave/60 ring-1 ring-[#f0e8dc]">
+        {REDES.map(([k, n]) => { const r = redes[k]; return (
+          <li key={k} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+            <span className={cn('h-2.5 w-2.5 shrink-0 rounded-full', !r.conectada ? 'bg-[#d8cbb3]' : r.pausada ? 'bg-[#E0A43A]' : 'bg-[#2E8B64]')} />
+            <span className="min-w-0 flex-1 text-[14.5px]"><b>{n}</b>{r.canal ? <span className="text-[#6b6455]"> · {r.canal}</span> : null}
+              <span className="block text-[13px] text-[#6b6455]">{!r.conectada ? (k === 'facebook' ? 'Sin conectar: en Buffer, añade la página de Facebook y pulsa «Actualizar».' : 'Sin conectar: en Buffer, añade la cuenta de TikTok y pulsa «Actualizar».') : r.pausada ? 'En pausa: los vídeos nuevos no se publican aquí.' : k === 'facebook' ? `Activa: cada vídeo sale como ${r.tipo || 'reel'}, con el enlace a la web.` : 'Activa.'}</span>
+            </span>
+            {r.conectada && <button onClick={() => cargar(r.pausada ? 'reanudar' : 'pausar', k)} disabled={!!ocupado} className="pildora h-9 px-3.5 text-[13px] ring-1 ring-azul/20 hover:bg-white disabled:opacity-60">{r.pausada ? 'Reanudar' : 'Pausar'}</button>}
+          </li>) })}
+      </ul>}
       {d?.conectado && d.limite ? <div className="mt-4">
         <div className="flex justify-between text-[12.5px] text-[#6b6455]"><span>Llamadas a Buffer en los últimos 30 días</span><b className="tabular-nums">{d.uso ?? 0} de {d.limite.toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions)}</b></div>
         <div className="mt-1 h-2 overflow-hidden rounded-full bg-[#f3ece0]"><div className={cn('h-full rounded-full', (d.uso ?? 0) > 600 ? 'bg-[#E0A43A]' : 'bg-[#2E8B64]')} style={{ width: `${Math.min(100, ((d.uso ?? 0) / d.limite) * 100)}%` }} /></div>
-        <p className="mt-1 text-[12px] text-[#8a7f6e]">Cada vídeo gasta 1 (o 2). Abrir esta pestaña no gasta; «Actualizar» comprueba en Buffer los vídeos en camino.</p>
+        <p className="mt-1 text-[12px] text-[#8a7f6e]">Cada vídeo gasta 1 o 2 por red. Abrir esta pestaña no gasta; «Actualizar» comprueba en Buffer los vídeos en camino y si has conectado otra red.</p>
       </div> : null}
       {d && !d.conectado && <div className="mt-4 rounded-[16px] bg-suave p-4 text-[14px] leading-relaxed">
         {d.motivo && <p className="mb-2 font-medium text-[#9b3b14]">{d.motivo}</p>}
         <ol className="list-decimal space-y-1 pl-5">
-          <li>Crea una cuenta gratis en buffer.com y conecta ahí la cuenta de TikTok de Precio Pagado.</li>
+          <li>Crea una cuenta gratis en buffer.com y conecta ahí la cuenta de TikTok y la página de Facebook de Precio Pagado.</li>
           <li>En Buffer, Ajustes → API, crea una clave con permisos de publicaciones y de archivos (lectura y escritura).</li>
           <li>En tu ordenador: <code className="rounded bg-white px-1.5 py-0.5 text-[13px]">firebase functions:secrets:set BUFFER_API_KEY</code> y pega la clave allí.</li>
           <li>Despliega las funciones y vuelve aquí.</li>
         </ol>
       </div>}
       {d?.conectado && (d.videos ?? []).length > 0 && <ul className="mt-5 divide-y divide-[#f0e8dc] rounded-[16px] ring-1 ring-[#f0e8dc]">
-        {(d.videos ?? []).map(v => { const e = v.tiktok ? ESTADO_TT[v.tiktok.estado] : null; return (
-          <li key={v.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-            <span className="w-[112px] shrink-0 whitespace-nowrap text-[12.5px] tabular-nums text-[#8a7f6e]">{v.id.slice(8, 10)}/{v.id.slice(5, 7)} · turno {v.id.slice(11)}</span>
-            <span className="min-w-0 flex-1 truncate text-[14.5px]">{v.caption.split('\n')[0]}</span>
-            <span className={cn('rounded-full px-2.5 py-1 text-[12px] font-semibold', e?.[1] ?? 'bg-[#f3ece0] text-[#6b6455]')} title={v.tiktok?.error || ''}>{e?.[0] ?? 'Sin enviar'}</span>
-            {(!v.tiktok || v.tiktok.estado === 'error') && v.url && <button onClick={() => reintentar(v.id)} disabled={!!ocupado} className="pildora h-9 px-3.5 text-[13px] ring-1 ring-azul/20 hover:bg-suave disabled:opacity-60">{ocupado === v.id ? 'Enviando…' : v.tiktok ? 'Reintentar' : 'Enviar a TikTok'}</button>}
-            {v.tiktok?.estado === 'error' && v.tiktok.error && <p className="w-full text-[12.5px] text-[#9b3b14]">{v.tiktok.error}</p>}
-          </li>) })}
+        {(d.videos ?? []).map(v => (
+          <li key={v.id} className="px-4 py-3">
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <span className="w-[112px] shrink-0 whitespace-nowrap text-[12.5px] tabular-nums text-[#8a7f6e]">{v.id.slice(8, 10)}/{v.id.slice(5, 7)} · turno {v.id.slice(11)}</span>
+              <span className="min-w-0 flex-1 truncate text-[14.5px]">{v.caption.split('\n')[0]}</span>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {activas.map(([k, n]) => { const x = v[k] ?? null, e = x ? ESTADO_ENVIO[x.estado] : null; return (
+                <span key={k} className="flex items-center gap-1.5">
+                  <span className={cn('rounded-full px-2.5 py-1 text-[12px] font-semibold', e?.[1] ?? 'bg-[#f3ece0] text-[#6b6455]')} title={x?.error || ''}>{n}: {e?.[0] ?? 'sin enviar'}</span>
+                  {(!x || x.estado === 'error') && v.url && <button onClick={() => reintentar(v.id, k)} disabled={!!ocupado} className="pildora h-8 px-3 text-[12.5px] ring-1 ring-azul/20 hover:bg-suave disabled:opacity-60">{ocupado === v.id + k ? 'Enviando…' : x ? 'Reintentar' : 'Enviar'}</button>}
+                </span>) })}
+            </div>
+            {activas.map(([k, n]) => { const x = v[k]; return x?.estado === 'error' && x.error ? <p key={k} className="mt-1.5 text-[12.5px] text-[#9b3b14]">{n}: {x.error}</p> : null })}
+          </li>))}
       </ul>}
     </div>
   )
@@ -753,7 +771,7 @@ function TikTokVista() {
   return (
     <section>
       <div className="flex items-end justify-between gap-4">
-        <div><h1 className="display text-[34px]">TikTok</h1><p className="mt-1 max-w-2xl text-[15px] text-[#6b6455]">Los vídeos del día se publican solos en TikTok a través de Buffer. Aquí ves cómo ha ido cada uno.</p></div>
+        <div><h1 className="display text-[34px]">TikTok y Facebook</h1><p className="mt-1 max-w-2xl text-[15px] text-[#6b6455]">Los vídeos del día se publican solos en TikTok y en la página de Facebook a través de Buffer. Aquí ves cómo ha ido cada uno.</p></div>
       </div>
       <BufferTarjeta />
       <details className="group mt-8">
