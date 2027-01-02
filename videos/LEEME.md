@@ -38,9 +38,18 @@ node hacer.mjs --guion ejemplos/cerrajero.json --sin-publicar
 
 El vídeo sale en `salida/`. Con `--sin-voz` no usa la voz, y con `--fotos 2,5,8` saca solo unas fotos sueltas para revisar el diseño.
 
+## Mundos 3D (enero de 2027)
+
+Cuando todos los decorados de una historia tienen mundo 3D, el vídeo se pinta en 3D de verdad con three.js: Paco y los demás son muñecos 3D con el mismo contorno azul de los dibujos, y la cámara vuela por el decorado con un corte cada 1,5–2 segundos. Si falta algún decorado (o el navegador no tiene WebGL), sale como siempre, con el diorama de capas.
+
+- Primer mundo: **la calle de noche en invierno** (decorados `portal` y `tablero` con `luz: noche`). Tiene el portal de Paco con el pasillo iluminado y las llaves dentro, la farola con su cono de luz, guirnaldas, nieve que cae, la torre de precios (lo normal, y el cartel rojo de lo que le pidieron) y el rótulo de preciopagado.es que se enciende al final.
+- El código está en `mundo/fuente.js`. Después de cambiarlo, ejecuta `npm run mundo`, que lo empaqueta en `mundo/mundo.js` (eso es lo que carga la plantilla; súbelo también).
+- Para revisar unos fotogramas: `node hacer.mjs --guion ejemplos/cerrajero-3d.json --sin-voz --fotos 2,9,15 --sin-publicar`.
+- Cada fotograma tarda más de medio segundo (en GitHub no hay tarjeta gráfica y se pinta con el procesador), así que un vídeo de 40 s tarda unos 10–15 minutos.
+
 ## Música
 
-Si pones `.mp3` libres de derechos en `musica/`, suenan bajitos debajo de la voz (uno distinto cada día).
+`musica.py` genera una pista propia por tipo de serie (sin derechos de nadie). Sube sola cuando nadie habla y baja debajo de la voz.
 
 ## Voz
 

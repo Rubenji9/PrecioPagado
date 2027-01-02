@@ -106,12 +106,15 @@ async function main() {
   log(`Duración ${total.toFixed(1)} s ·`, guion.escenas.map(e => `${e.tipo} ${e.ini.toFixed(1)}`).join(' | '))
 
   // 2) Fotogramas
-  const navegador = await chromium.launch(process.env.PP_CHROME ? { channel: process.env.PP_CHROME } : {}).catch(e => { log('Sin el Chrome del sistema, uso el de Playwright:', e.message.split('\n')[0]); return chromium.launch() })
+  // (--enable-unsafe-swiftshader: WebGL por CPU para los mundos 3D, que en GitHub no hay tarjeta gráfica)
+  const GL = { args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }
+  const navegador = await chromium.launch(process.env.PP_CHROME ? { channel: process.env.PP_CHROME, ...GL } : GL).catch(e => { log('Sin el Chrome del sistema, uso el de Playwright:', e.message.split('\n')[0]); return chromium.launch(GL) })
   await capturas(navegador, guion.escenas)
   const pag = await navegador.newPage({ viewport: { width: 1080, height: 1920 } })
   await pag.goto(pathToFileURL(join(AQUI, 'plantilla.html')).href)
   await pag.evaluate(g => window.preparar(g), { escenas: guion.escenas, palabras, numero: guion.numero || null, serie: guion.serie || null, estilo: guion.estilo || 1 })
   const efectos = await pag.evaluate(() => window.sonidos ? window.sonidos() : [])
+  if (await pag.evaluate(() => document.body.classList.contains('mundo'))) log('Mundo 3D: la calle de noche (three.js)')
   await pag.evaluate(() => document.fonts.ready)
   await pag.waitForTimeout(400)
   if (arg('--fotos') || tiene('--revision')) { // revisión rápida: unos fotogramas sueltos en vez del vídeo (--revision: uno por escena, ya animada)

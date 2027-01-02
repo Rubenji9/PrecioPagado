@@ -500,16 +500,27 @@ window.preparar = function (guion) {
   if (G.numero) document.getElementById('serie').textContent = `${G.serie || '¿Cuánto cuesta?'} #${G.numero}`
   const cont = document.getElementById('escenas'); cont.innerHTML = ''
   document.getElementById('barras').innerHTML = G.escenas.map(() => '<i><b style="width:0"></b></i>').join('')
-  V = G.estilo >= 2; V3on = G.estilo >= 3 && !!window.V3; SFX = []
-  document.body.classList.toggle('v2', V); document.body.classList.toggle('v3', V3on)
+  V = G.estilo >= 2; SFX = []
+  // Estilo 3 con mundo 3D de verdad (three.js) cuando todos los decorados de la historia lo tienen; si no, el diorama de capas
+  M = V && G.estilo >= 3 && !!window.MUNDO && !G.sinMundo && window.MUNDO.puede(G)
+  V3on = G.estilo >= 3 && !!window.V3 && !M
+  document.body.classList.toggle('v2', V); document.body.classList.toggle('v3', V3on); document.body.classList.toggle('mundo', M)
   nodos = G.escenas.map(e => {
-    const n = V && V2[e.tipo] ? Object.assign(V2[e.tipo].hacer(e), { e, v2: true }) : construir(e)
+    const n = M && e.tipo === 'plano' ? nodoMundo(e) : V && V2[e.tipo] ? Object.assign(V2[e.tipo].hacer(e), { e, v2: true }) : construir(e)
     if (V3on && n.v2 && e.tipo === 'plano') window.V3.preparar(n)
     if (V) { const f = e.fondo || FONDO_DEF[e.tipo] || 'noche'; n.fondo = f; n.el.style.setProperty('--tinta', TINTA[f]); n.el.style.setProperty('--fondo', COLOR[f]); n.el.style.setProperty('--marca', f === 'melo' ? '#FFFFFF' : '#F0A979'); n.el.style.opacity = 0; if (n.v2) V2[e.tipo].sonidos?.(e) }
     cont.appendChild(n.el); return n
   })
+  // El mundo 3D pinta textos en sus texturas: primero se cargan las fuentes
+  if (M) return Promise.all(['800 100px Archivo', '900 100px Archivo', '500 40px Geist', '600 40px Geist', '700 40px Geist'].map(f => document.fonts.load(f)))
+    .then(() => { window.MUNDO.preparar(G, document.getElementById('lienzo')); window.MUNDO.sonidos(G).forEach(x => suena(x.t, x.s, x.vol)) })
 }
-let V = false, V3on = false
+let V = false, V3on = false, M = false
+// En el mundo 3D la escena de HTML solo lleva el rótulo; lo demás lo pinta la cámara
+function nodoMundo(e) {
+  const el = $(`<div class="v2e" style="top:0;height:1920px;padding:0">${e.texto ? `<div class="rotulo" style="position:absolute;left:70px;right:70px;top:250px;color:#fff;text-shadow:0 6px 0 ${LINEA},0 -3px 0 ${LINEA},4px 0 0 ${LINEA},-4px 0 0 ${LINEA},0 10px 30px rgba(0,0,0,.35)">${cinetico(e.texto, tam(e.texto, 104))}</div>` : ''}</div>`)
+  return { el, e, mundo: true, ws: [...el.querySelectorAll('.w')], hls: [...el.querySelectorAll('.hl')], tHl: 0.45 }
+}
 window.sonidos = () => SFX
 
 function construir(e) {
@@ -613,7 +624,7 @@ window.pintar = function (t) {
       const golpe = 1 + (1 - ease(l / .22)) * .07 + sal * .06
       n.el.style.opacity = (i === 0 ? 1 : clamp(l / .06)) * (V3on ? 1 : 1 - sal)  // estilo 3: corte seco, sin fundido a oscuro
       n.el.style.transform = `scale(${i === 0 ? 1 + sal * .06 : golpe})`
-      if (n.v2) V2[e.tipo].mover(n, la, d); else animar(n, la, d)
+      if (n.mundo) moverCinetico(n, la, 0.08, 0.15); else if (n.v2) V2[e.tipo].mover(n, la, d); else animar(n, la, d)
       if (V3on) window.V3.camara(n, la, d, i)
       return
     }
@@ -633,6 +644,7 @@ window.pintar = function (t) {
     const e = G.escenas[i], sx = cur.v2 && V2[e.tipo].sacudida ? V2[e.tipo].sacudida(e, t - e.ini) : 0
     document.getElementById('escenas').style.transform = `translate(${sx.toFixed(1)}px, ${(sx * .5).toFixed(1)}px)`
     if (V3on) window.V3.pintarAire(t)
+    if (M) window.MUNDO.pintar(t)
   }
   // Destello corto en cada cambio de escena
   const ini = G.escenas.slice(1).map(e => e.ini).find(x => t >= x && t < x + .12)
@@ -685,4 +697,5 @@ function animar(n, l, d) {
 </script>
 <script src="historia.js"></script>
 <script src="series.js"></script>
-<script src="profundidad.js"></script></body></html>
+<script src="profundidad.js"></script>
+<script src="mundo/mundo.js"></script></body></html>
